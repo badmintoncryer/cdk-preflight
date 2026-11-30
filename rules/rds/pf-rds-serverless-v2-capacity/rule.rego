@@ -28,8 +28,10 @@ violation contains make_diag_full("pf-rds-serverless-v2-capacity", "ERROR", name
 
 # Aurora MySQL raised the ceiling to 384 ACUs on 2026-11-23 (supported engine
 # versions only, so 257-384 on an older MySQL version is left unflagged).
-_pf_rdssv2_cap(name) := 384 if {
+# 256 applies only when the engine is a known literal other than aurora-mysql;
+# an engine behind Ref / Fn::If gets the looser 384 so it is never a false positive.
+_pf_rdssv2_cap(name) := 256 if {
 	eng := resolve(name, "Properties.Engine")
 	is_string(eng)
-	lower(eng) == "aurora-mysql"
-} else := 256
+	lower(eng) != "aurora-mysql"
+} else := 384
