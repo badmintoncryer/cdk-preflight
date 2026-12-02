@@ -8,5 +8,6 @@ benchRegion: us-east-1
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"\"; the pass template reached CREATE_COMPLETE."
+  evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"\"; the pass template reached CREATE_COMPLETE.; bench 2026-12-01 us-east-1 (#296): a probe calls CreateListener in verify mode with a real ACTIVE trust store in ap-northeast-1 (bench/fixtures.sh, /cdkpf/fixtures/xregion/truststore) before the Listener is created; the service reports a trust store in another Region as not found. pass: the probe creates the listener without mTLS -> fail \"probe FAILED: TrustStoreNotFound from CreateListener: Trust store 'arn:aws:elasticloadbalancing:ap-northeast-1:502761806921:truststore/cdkpf-xregion/2aa58fbf8c706bda' not found\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "TrustStoreNotFound from CreateListener: Trust store"
 addedOn: 2026-09-08

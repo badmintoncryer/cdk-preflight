@@ -8,5 +8,6 @@ constraintSource: https://docs.aws.amazon.com/bedrock/latest/APIReference/API_da
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 us-east-1 (API/CFN probe): blueprint ARN in us-west-2 (a real blueprint) attached from us-east-1 -> CreateDataAutomationProject 400 ValidationException: Incorrect Blueprint Arn or Version provided in the custom configuration. Silent in warn mode and in Region-agnostic apps; verify-rule.sh 2026-09-06 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-bedrock-bda-project-blueprint-region.log"
+  evidence: "bench 2026-09-06 us-east-1 (API/CFN probe): blueprint ARN in us-west-2 (a real blueprint) attached from us-east-1 -> CreateDataAutomationProject 400 ValidationException: Incorrect Blueprint Arn or Version provided in the custom configuration. Silent in warn mode and in Region-agnostic apps; verify-rule.sh 2026-09-06 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-bedrock-bda-project-blueprint-region.log; bench 2026-12-01 us-east-1 (#296): the fail template now attaches the AWS-owned us-west-2 blueprint (bedrock-data-automation-public-invoice, which GetBlueprint finds in us-west-2), so the handler relays the service error; the same blueprint in us-east-1 creates the project -> fail \"Incorrect Blueprint Arn or Version provided in the custom configuration.\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "Incorrect Blueprint Arn or Version provided in the custom configuration"
 addedOn: 2026-09-06

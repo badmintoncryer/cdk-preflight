@@ -19,6 +19,151 @@
         "KinesisStreamSpecification": {
           "StreamArn": "arn:aws:kinesis:ap-northeast-1:123456789012:stream/app-events"
         }
+      },
+      "DependsOn": [
+        "Probe"
+      ]
+    },
+    "ProbeTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "pk",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "pk",
+            "KeyType": "HASH"
+          }
+        ],
+        "BillingMode": "PAY_PER_REQUEST"
+      }
+    },
+    "Probe": {
+      "Type": "Custom::CdkpfProbe",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "ProbeFn",
+            "Arn"
+          ]
+        },
+        "ServiceTimeout": "300",
+        "TableName": {
+          "Ref": "ProbeTable"
+        },
+        "StreamRegion": "ap-northeast-1",
+        "StreamName": {
+          "Fn::Join": [
+            "",
+            [
+              "cdkpf-probe-",
+              {
+                "Fn::Select": [
+                  2,
+                  {
+                    "Fn::Split": [
+                      "/",
+                      {
+                        "Ref": "AWS::StackId"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      },
+      "DependsOn": [
+        "ProbeTable"
+      ]
+    },
+    "ProbeFn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Timeout": 240,
+        "Role": {
+          "Fn::GetAtt": [
+            "ProbeRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import json, time, urllib.request, boto3\nfrom botocore.exceptions import ClientError\ndef handler(event, context):\n    reason = None\n    try:\n        if event['RequestType'] == 'Create':\n            reason = check(event['ResourceProperties'], context)\n        elif event['RequestType'] == 'Delete':\n            undo(event['ResourceProperties'])\n    except Exception as e:\n        if event['RequestType'] == 'Create':\n            reason = 'cdkpf probe could not run: %r' % e\n    body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n            'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n            'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n    urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\ndef said(e):\n    err = e.response.get('Error', {})\n    return ('%s from %s: %s' % (err.get('Code'), e.operation_name, err.get('Message') or '')).rstrip(': ')\ndef undo(p):\n    pass\ndef check(p, ctx):\n    k, d, n, t = boto3.client('kinesis', region_name=p['StreamRegion']), boto3.client('dynamodb'), p['StreamName'], p['TableName']\n    k.create_stream(StreamName=n, ShardCount=1)\n    try:\n        k.get_waiter('stream_exists').wait(StreamName=n, WaiterConfig={'Delay': 5, 'MaxAttempts': 24})\n        arn = k.describe_stream_summary(StreamName=n)['StreamDescriptionSummary']['StreamARN']\n        try:\n            d.enable_kinesis_streaming_destination(TableName=t, StreamArn=arn)\n        except ClientError as e:\n            return said(e)\n        st = None\n        for _ in range(24):\n            st = [x for x in d.describe_kinesis_streaming_destination(TableName=t)['KinesisDataStreamDestinations'] if x['StreamArn'] == arn]\n            if st and st[0]['DestinationStatus'] in ('ACTIVE', 'ENABLE_FAILED'):\n                break\n            time.sleep(5)\n        if st and st[0]['DestinationStatus'] == 'ENABLE_FAILED':\n            return 'ENABLE_FAILED from EnableKinesisStreamingDestination: %s' % st[0].get('DestinationStatusDescription')\n        if not st or st[0]['DestinationStatus'] != 'ACTIVE':\n            return 'cdkpf probe could not run: destination %r after 120 s' % st\n        d.disable_kinesis_streaming_destination(TableName=t, StreamArn=arn)\n    finally:\n        k.delete_stream(StreamName=n, EnforceConsumerDeletion=True)\n"
+        }
+      }
+    },
+    "ProbeRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "probe",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "kinesis:CreateStream",
+                    "kinesis:DescribeStream",
+                    "kinesis:DescribeStreamSummary",
+                    "kinesis:DeleteStream",
+                    "kinesis:PutRecord",
+                    "kinesis:PutRecords",
+                    "kinesis:ListShards"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:CreateServiceLinkedRole",
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/aws-service-role/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:EnableKinesisStreamingDestination",
+                    "dynamodb:DisableKinesisStreamingDestination",
+                    "dynamodb:DescribeKinesisStreamingDestination",
+                    "dynamodb:DescribeTable"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "ProbeTable",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     }
   }

@@ -8,5 +8,6 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_Cr
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> CREATE_FAILED with an empty Route 53 400 (the CloudFormation handler relays no text); creating the second collection with the same name straight against CreateCidrCollection answers CidrCollectionAlreadyExistsException (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> CREATE_FAILED with an empty Route 53 400 (the CloudFormation handler relays no text); creating the second collection with the same name straight against CreateCidrCollection answers CidrCollectionAlreadyExistsException (ROLLBACK_COMPLETE); bench 2026-12-01 us-east-1 (#296): a probe calls CreateCidrCollection twice with one name before the CidrCollection resources are created, because the handler relays an empty 400 (the pass probe uses two names) -> fail \"probe FAILED: CidrCollectionAlreadyExistsException from CreateCidrCollection\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "CidrCollectionAlreadyExistsException from CreateCidrCollection"
 addedOn: 2026-09-10

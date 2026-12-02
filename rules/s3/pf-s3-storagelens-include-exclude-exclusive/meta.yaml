@@ -8,5 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"(Service: S3Control, Status Code: 400, Request ID: ETZC5NBVKPF4CCB2, Extended Request ID: Ngin5j6H6IJHhmFOm9ybZXpG0oLZht01sA2E1kzsK+RnvD+Z10ufm4Stuuu+ylfK6VpH2Q8+AaM=)\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"(Service: S3Control, Status Code: 400, Request ID: ETZC5NBVKPF4CCB2, Extended Request ID: Ngin5j6H6IJHhmFOm9ybZXpG0oLZht01sA2E1kzsK+RnvD+Z10ufm4Stuuu+ylfK6VpH2Q8+AaM=)\"; pass template -> CREATE_COMPLETE; bench 2026-12-01 us-east-1 (#296): a probe puts the same StorageLensConfiguration straight to PutStorageLensConfiguration before the StorageLens resource is created, because the handler relays an empty 400 -> fail \"probe FAILED: InvalidIncludeExcludeContainers from PutStorageLensConfiguration: Only one of Include or Exclude should be present.\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "InvalidIncludeExcludeContainers from PutStorageLensConfiguration: Only one of Include or Exclude should be present"
 addedOn: 2026-09-06

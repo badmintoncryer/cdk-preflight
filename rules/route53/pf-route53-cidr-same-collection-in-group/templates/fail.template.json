@@ -40,6 +40,115 @@
             }
           }
         ]
+      },
+      "DependsOn": [
+        "Probe"
+      ]
+    },
+    "Probe": {
+      "Type": "Custom::CdkpfProbe",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "ProbeFn",
+            "Arn"
+          ]
+        },
+        "ServiceTimeout": "300",
+        "Name": {
+          "Fn::Join": [
+            "",
+            [
+              "cdkpf-probe-",
+              {
+                "Fn::Select": [
+                  2,
+                  {
+                    "Fn::Split": [
+                      "/",
+                      {
+                        "Ref": "AWS::StackId"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "HostedZoneId": {
+          "Ref": "Zone"
+        },
+        "RecordName": "www.cdkpf-example.com",
+        "Collections": "2"
+      },
+      "DependsOn": [
+        "Zone"
+      ]
+    },
+    "ProbeFn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Timeout": 60,
+        "Role": {
+          "Fn::GetAtt": [
+            "ProbeRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import json, time, urllib.request, boto3\nfrom botocore.exceptions import ClientError\ndef handler(event, context):\n    reason = None\n    try:\n        if event['RequestType'] == 'Create':\n            reason = check(event['ResourceProperties'], context)\n        elif event['RequestType'] == 'Delete':\n            undo(event['ResourceProperties'])\n    except Exception as e:\n        if event['RequestType'] == 'Create':\n            reason = 'cdkpf probe could not run: %r' % e\n    body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n            'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n            'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n    urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\ndef said(e):\n    err = e.response.get('Error', {})\n    return ('%s from %s: %s' % (err.get('Code'), e.operation_name, err.get('Message') or '')).rstrip(': ')\ndef undo(p):\n    pass\ndef check(p, ctx):\n    r53, n, cols = boto3.client('route53'), p['Name'], []\n    try:\n        two = p['Collections'] == '2'\n        for i, (loc, cidr) in enumerate((('loc1', '192.0.2.0/24'), ('loc2', '198.51.100.0/24'))):\n            if i == 0 or two:\n                c = r53.create_cidr_collection(Name='%s-%d' % (n, i), CallerReference='%s-%d' % (n, i))['Collection']['Id']\n            cols.append((c, loc, cidr))\n            r53.change_cidr_collection(Id=c, Changes=[{'LocationName': loc, 'Action': 'PUT', 'CidrList': [cidr]}])\n        sets = [{'Name': p['RecordName'], 'Type': 'A', 'TTL': 60, 'ResourceRecords': [{'Value': '192.0.2.1'}], 'SetIdentifier': 's%d' % i,\n                 'CidrRoutingConfig': {'CollectionId': c, 'LocationName': loc}} for i, (c, loc, cidr) in enumerate(cols)]\n        try:\n            r53.change_resource_record_sets(HostedZoneId=p['HostedZoneId'], ChangeBatch={'Changes': [{'Action': 'CREATE', 'ResourceRecordSet': s} for s in sets]})\n        except ClientError as e:\n            return said(e)\n        r53.change_resource_record_sets(HostedZoneId=p['HostedZoneId'], ChangeBatch={'Changes': [{'Action': 'DELETE', 'ResourceRecordSet': s} for s in sets]})\n    finally:\n        for c, loc, cidr in cols:\n            r53.change_cidr_collection(Id=c, Changes=[{'LocationName': loc, 'Action': 'DELETE_IF_EXISTS', 'CidrList': [cidr]}])\n        for c in dict.fromkeys(c for c, loc, cidr in cols):\n            r53.delete_cidr_collection(Id=c)\n"
+        }
+      }
+    },
+    "ProbeRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "probe",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "route53:CreateCidrCollection",
+                    "route53:DeleteCidrCollection",
+                    "route53:ChangeCidrCollection"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "route53:ChangeResourceRecordSets",
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:route53:::hostedzone/${Zone.Id}"
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     }
   }

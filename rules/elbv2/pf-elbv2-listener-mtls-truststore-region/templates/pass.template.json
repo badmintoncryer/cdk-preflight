@@ -48,6 +48,94 @@
         "MutualAuthentication": {
           "Mode": "off"
         }
+      },
+      "DependsOn": [
+        "Probe"
+      ]
+    },
+    "Probe": {
+      "Type": "Custom::CdkpfProbe",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "ProbeFn",
+            "Arn"
+          ]
+        },
+        "ServiceTimeout": "300",
+        "LoadBalancerArn": {
+          "Ref": "LB"
+        },
+        "TargetGroupArn": {
+          "Ref": "TG"
+        },
+        "CertificateArn": "{{resolve:ssm:/cdkpf/fixtures/acm/wildcard-appnao-com}}"
+      },
+      "DependsOn": [
+        "LB",
+        "TG"
+      ]
+    },
+    "ProbeFn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Timeout": 60,
+        "Role": {
+          "Fn::GetAtt": [
+            "ProbeRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import json, time, urllib.request, boto3\nfrom botocore.exceptions import ClientError\ndef handler(event, context):\n    reason = None\n    try:\n        if event['RequestType'] == 'Create':\n            reason = check(event['ResourceProperties'], context)\n        elif event['RequestType'] == 'Delete':\n            undo(event['ResourceProperties'])\n    except Exception as e:\n        if event['RequestType'] == 'Create':\n            reason = 'cdkpf probe could not run: %r' % e\n    body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n            'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n            'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n    urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\ndef said(e):\n    err = e.response.get('Error', {})\n    return ('%s from %s: %s' % (err.get('Code'), e.operation_name, err.get('Message') or '')).rstrip(': ')\ndef undo(p):\n    pass\ndef check(p, ctx):\n    elb = boto3.client('elbv2')\n    kw = {'LoadBalancerArn': p['LoadBalancerArn'], 'Protocol': 'HTTPS', 'Port': 8443, 'Certificates': [{'CertificateArn': p['CertificateArn']}],\n          'DefaultActions': [{'Type': 'forward', 'TargetGroupArn': p['TargetGroupArn']}]}\n    if p.get('TrustStoreArn'):\n        kw['MutualAuthentication'] = {'Mode': 'verify', 'TrustStoreArn': p['TrustStoreArn']}\n    try:\n        a = elb.create_listener(**kw)['Listeners'][0]['ListenerArn']\n    except ClientError as e:\n        return said(e)\n    elb.delete_listener(ListenerArn=a)\n"
+        }
+      }
+    },
+    "ProbeRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "probe",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "elasticloadbalancing:CreateListener",
+                    "elasticloadbalancing:DeleteListener",
+                    "elasticloadbalancing:AddListenerCertificates",
+                    "elasticloadbalancing:RemoveListenerCertificates",
+                    "elasticloadbalancing:DescribeTrustStores",
+                    "acm:DescribeCertificate",
+                    "acm:ListCertificates"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ]
       }
     }
   }

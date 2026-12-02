@@ -34,7 +34,9 @@
         "CustomOutputConfiguration": {
           "Blueprints": [
             {
-              "BlueprintArn": "arn:aws:bedrock:us-west-2:123456789012:blueprint/abcdef012345"
+              "BlueprintArn": {
+                "Fn::Sub": "arn:${AWS::Partition}:bedrock:us-west-2:aws:blueprint/bedrock-data-automation-public-invoice"
+              }
             }
           ]
         }

@@ -8,5 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"(Service: S3Control, Status Code: 400, Request ID: GKDZGYE73PGTK262, Extended Request ID: D6gowFt5jdJW8gCPPCPSGwoGmDotNaWhDGH/vVhjJs7Uev4wDnDi5xk3UODdm6SZj7XTeqe1Ei2+wOE23ixi3k6/zoGRwTps)\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"(Service: S3Control, Status Code: 400, Request ID: GKDZGYE73PGTK262, Extended Request ID: D6gowFt5jdJW8gCPPCPSGwoGmDotNaWhDGH/vVhjJs7Uev4wDnDi5xk3UODdm6SZj7XTeqe1Ei2+wOE23ixi3k6/zoGRwTps)\"; pass template -> CREATE_COMPLETE; bench 2026-12-01 us-east-1 (#296): a probe puts the same StorageLensConfiguration straight to PutStorageLensConfiguration before the StorageLens resource is created, because the handler relays an empty 400 -> fail \"probe FAILED: InvalidDestination from PutStorageLensConfiguration: Malformed S3 Bucket ARN.\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "InvalidDestination from PutStorageLensConfiguration: Malformed S3 Bucket ARN"
 addedOn: 2026-09-06

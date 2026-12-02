@@ -47,7 +47,9 @@
         "SslPolicy": "ELBSecurityPolicy-TLS13-1-2-2021-06",
         "MutualAuthentication": {
           "Mode": "passthrough",
-          "TrustStoreArn": "arn:aws:elasticloadbalancing:us-east-1:123456789012:truststore/ts/1111111111111111"
+          "TrustStoreArn": {
+            "Fn::Sub": "arn:${AWS::Partition}:elasticloadbalancing:${AWS::Region}:${AWS::AccountId}:truststore/ts/1111111111111111"
+          }
         }
       }
     }

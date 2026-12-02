@@ -1,11 +1,13 @@
 id: pf-dynamodb-kinesis-stream-region
 service: dynamodb
 resourceTypes: [AWS::DynamoDB::Table]
+benchRegion: us-east-1
 severity: ERROR
 title: A Kinesis streaming destination must be in the table's region
 constraintSource: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/kds.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-02 ap-northeast-1: table referencing a real 1-shard stream in us-east-1 -> ROLLBACK_COMPLETE via NotStabilized (\"did not stabilize\") — the service error does not name the constraint, but the same-region control stream deployed CREATE_COMPLETE, isolating region as the only variable. Evaluates only in enforce mode with a concrete app region (deploy_region injection); silent otherwise. Test fixtures assume the harness region us-east-1."
+  evidence: "bench 2026-09-02 ap-northeast-1: table referencing a real 1-shard stream in us-east-1 -> ROLLBACK_COMPLETE via NotStabilized (\"did not stabilize\") — the service error does not name the constraint, but the same-region control stream deployed CREATE_COMPLETE, isolating region as the only variable. Evaluates only in enforce mode with a concrete app region (deploy_region injection); silent otherwise. Test fixtures assume the harness region us-east-1.; bench 2026-12-01 us-east-1 (#296): a probe creates a real 1-shard stream in ap-northeast-1 and calls EnableKinesisStreamingDestination for it on a us-east-1 table before the Table with the cross-region StreamArn is created, because the stack only reports NotStabilized; the stream is deleted by the probe. pass: the probe uses a stream in the deploy Region and the table streams to a real same-Region stream -> fail \"probe FAILED: ENABLE_FAILED from EnableKinesisStreamingDestination: The kinesis Arn used to enable kinesis replication belongs to a stream which is not in the current region\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "ENABLE_FAILED from EnableKinesisStreamingDestination: The kinesis Arn used to enable kinesis replication belongs to a stream which is not in the current region"
 addedOn: 2026-09-02
