@@ -57,27 +57,32 @@ cert cdkpf.appnao.com /cdkpf/fixtures/acm/cdkpf-appnao-com
 # 指すと「存在しない」と「リージョン違い」が同じ文面になって見分けられない（#296）。probe がこの実物で
 # CreateListener を呼ぶ。トラストストアは同じリージョンのバケットからしか読めないので、そのリージョンにも置く。
 # 証明書は自己署名をその場で作って取り込む（鍵はコミットしない）。どちらも課金なし
-X=ap-northeast-1
-XB="cdkpf-fixtures-$A-$X"
-aws s3api head-bucket --bucket "$XB" --region $X >/dev/null 2>&1 ||
-  aws s3api create-bucket --bucket "$XB" --region $X --create-bucket-configuration LocationConstraint=$X >/dev/null
-aws s3 cp fixtures/ca.pem "s3://$XB/ca.pem" --region $X --only-show-errors
-ts=$(aws elbv2 describe-trust-stores --region $X --names cdkpf-xregion \
-  --query 'TrustStores[0].TrustStoreArn' --output text 2>/dev/null) ||
-  ts=$(aws elbv2 create-trust-store --region $X --name cdkpf-xregion --ca-certificates-bundle-s3-bucket "$XB" \
-    --ca-certificates-bundle-s3-key ca.pem --query 'TrustStores[0].TrustStoreArn' --output text)
-put /cdkpf/fixtures/xregion/truststore "$ts"
-xc=$(aws acm list-certificates --region $X --includes keyTypes=RSA_2048 \
-  --query "CertificateSummaryList[?DomainName=='cdkpf-xregion.invalid'].CertificateArn | [0]" --output text)
-if [ "$xc" = None ]; then
-  k=$(mktemp -d)
-  openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=cdkpf-xregion.invalid \
-    -keyout "$k/key.pem" -out "$k/cert.pem" 2>/dev/null
-  xc=$(aws acm import-certificate --region $X --certificate "fileb://$k/cert.pem" \
-    --private-key "fileb://$k/key.pem" --query CertificateArn --output text)
-  rm -rf "$k"
-fi
-put /cdkpf/fixtures/xregion/acm "$xc"
+# 落ちてもこの先（既定 VPC、ECR など）は止めない。値が取れなかったときは SSM を書き換えない
+xregion() {
+  local X=ap-northeast-1 XB ts xc k
+  XB="cdkpf-fixtures-$A-$X"
+  aws s3api head-bucket --bucket "$XB" --region $X >/dev/null 2>&1 ||
+    aws s3api create-bucket --bucket "$XB" --region $X --create-bucket-configuration LocationConstraint=$X >/dev/null ||
+    return 1
+  aws s3 cp fixtures/ca.pem "s3://$XB/ca.pem" --region $X --only-show-errors || return 1
+  ts=$(aws elbv2 describe-trust-stores --region $X --names cdkpf-xregion \
+    --query 'TrustStores[0].TrustStoreArn' --output text 2>/dev/null) ||
+    ts=$(aws elbv2 create-trust-store --region $X --name cdkpf-xregion --ca-certificates-bundle-s3-bucket "$XB" \
+      --ca-certificates-bundle-s3-key ca.pem --query 'TrustStores[0].TrustStoreArn' --output text) || return 1
+  case "$ts" in arn:*) put /cdkpf/fixtures/xregion/truststore "$ts" ;; *) return 1 ;; esac
+  xc=$(aws acm list-certificates --region $X --includes keyTypes=RSA_2048 \
+    --query "CertificateSummaryList[?DomainName=='cdkpf-xregion.invalid'].CertificateArn | [0]" --output text) || return 1
+  if [ "$xc" = None ]; then
+    k=$(mktemp -d)
+    openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=cdkpf-xregion.invalid \
+      -keyout "$k/key.pem" -out "$k/cert.pem" 2>/dev/null &&
+      xc=$(aws acm import-certificate --region $X --certificate "fileb://$k/cert.pem" \
+        --private-key "fileb://$k/key.pem" --query CertificateArn --output text)
+    rm -rf "$k"
+  fi
+  case "$xc" in arn:*) put /cdkpf/fixtures/xregion/acm "$xc" ;; *) return 1 ;; esac
+}
+xregion || echo "!! xregion: could not set up the ap-northeast-1 certificate or trust store in $A — the cross-Region elbv2 fixtures will be INCONCLUSIVE"
 
 # 既定 VPC: bench の既定 VPC を直書きしたフィクスチャは、verify-rule.sh がここの ID に読み替える
 [ "$(aws ec2 describe-vpcs --region $R --filters Name=is-default,Values=true \
