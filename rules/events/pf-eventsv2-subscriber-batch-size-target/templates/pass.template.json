@@ -1,0 +1,83 @@
+{
+  "Resources": {
+    "Bus": {
+      "Type": "AWS::EventsV2::EventBus",
+      "Properties": {
+        "Name": {
+          "Fn::Sub": "${AWS::StackName}-bus"
+        }
+      }
+    },
+    "Q": {
+      "Type": "AWS::SQS::Queue"
+    },
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "events.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "send",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sqs:SendMessage",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Q",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "X": {
+      "Type": "AWS::EventsV2::Subscriber",
+      "Properties": {
+        "Name": {
+          "Fn::Sub": "${AWS::StackName}-sub"
+        },
+        "EventBusArn": {
+          "Fn::GetAtt": [
+            "Bus",
+            "EventBusArn"
+          ]
+        },
+        "InvokeConfiguration": {
+          "TargetArn": {
+            "Fn::GetAtt": [
+              "Q",
+              "Arn"
+            ]
+          },
+          "RoleArn": {
+            "Fn::GetAtt": [
+              "Role",
+              "Arn"
+            ]
+          }
+        },
+        "BatchConfiguration": {
+          "MaxBatchSize": 10
+        }
+      }
+    }
+  }
+}

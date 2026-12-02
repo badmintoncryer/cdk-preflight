@@ -1,0 +1,13 @@
+id: pf-lambda-network-connector-security-group-vpc
+service: lambda
+benchRegion: us-east-1
+resourceTypes: [AWS::Lambda::NetworkConnector, AWS::EC2::SecurityGroup]
+severity: ERROR
+title: "A Lambda network connector's security groups must be in the subnets' VPC"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-lambda-networkconnector-vpcegressconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-02 us-east-1: PLACEHOLDER awaiting the real deploy gate"
+  expect: ""
+addedOn: 2026-12-02

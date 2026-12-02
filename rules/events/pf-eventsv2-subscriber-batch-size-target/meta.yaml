@@ -1,0 +1,13 @@
+id: pf-eventsv2-subscriber-batch-size-target
+service: events
+benchRegion: us-east-1
+resourceTypes: [AWS::EventsV2::Subscriber]
+severity: ERROR
+title: "An EventsV2 subscriber's MaxBatchSize is capped by its target's service"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eventsv2-subscriber-batchconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-02 us-east-1: PLACEHOLDER awaiting the real deploy gate"
+  expect: ""
+addedOn: 2026-12-02

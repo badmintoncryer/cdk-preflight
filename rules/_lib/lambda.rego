@@ -330,3 +330,20 @@ _pf_lam_handler_fn(rt, h) := parts[count(parts) - 1] if {
 }
 
 _pf_lam_handler_fn(rt, h) := split(h, ".")[1] if startswith(rt, "nodejs")
+
+# --- NetworkConnector (pf-lambda-network-connector-*) ---
+# VPC logical id of an in-template subnet or security group (VpcId: Ref).
+_pf_lnc_vpc(x) := v if {
+	v := resolve(x, "Properties.VpcId")
+	is_string(v)
+	v in resources_of_type("AWS::EC2::VPC")
+}
+
+# In-template resources of type t that a list of the egress configuration references.
+_pf_lnc_refs(name, key, t) := {id |
+	path := sprintf("Properties.Configuration.VpcEgressConfiguration.%s", [key])
+	_pf_unconditional_list(name, path)
+	some it in flatten_list(name, path)
+	id := _pf_oval(it.value, "__ref")
+	id in resources_of_type(t)
+}

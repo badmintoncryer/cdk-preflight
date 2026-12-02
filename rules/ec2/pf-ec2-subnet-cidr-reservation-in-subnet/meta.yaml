@@ -1,0 +1,13 @@
+id: pf-ec2-subnet-cidr-reservation-in-subnet
+service: ec2
+benchRegion: us-east-1
+resourceTypes: [AWS::EC2::SubnetCidrReservation, AWS::EC2::Subnet]
+severity: ERROR
+title: "A subnet CIDR reservation must lie inside the subnet's CIDR block"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-subnetcidrreservation.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-02 us-east-1: PLACEHOLDER awaiting the real deploy gate"
+  expect: ""
+addedOn: 2026-12-02

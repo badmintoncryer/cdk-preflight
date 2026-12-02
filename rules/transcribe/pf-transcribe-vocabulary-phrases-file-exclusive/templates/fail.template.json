@@ -1,0 +1,23 @@
+{
+  "Resources": {
+    "V": {
+      "Type": "AWS::Transcribe::Vocabulary",
+      "Properties": {
+        "VocabularyName": {
+          "Fn::Sub": "${AWS::StackName}-v"
+        },
+        "LanguageCode": "en-US",
+        "Phrases": [
+          "cdkpf"
+        ],
+        "VocabularyFileUri": {
+          "Fn::Sub": "s3://${B}/v.txt"
+        }
+      }
+    },
+    "B": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Delete"
+    }
+  }
+}

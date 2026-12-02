@@ -1,0 +1,13 @@
+id: pf-eventsv2-subscriber-pit-timestamp-starting-point
+service: events
+benchRegion: us-east-1
+resourceTypes: [AWS::EventsV2::Subscriber]
+severity: ERROR
+title: "An EventsV2 subscriber starting at a TIMESTAMP needs StartingPoint"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eventsv2-subscriber-pointintimeconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-02 us-east-1: PLACEHOLDER awaiting the real deploy gate"
+  expect: ""
+addedOn: 2026-12-02

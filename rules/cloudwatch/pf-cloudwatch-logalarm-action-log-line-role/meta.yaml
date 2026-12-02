@@ -1,0 +1,13 @@
+id: pf-cloudwatch-logalarm-action-log-line-role
+service: cloudwatch
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudWatch::LogAlarm]
+severity: ERROR
+title: "A log alarm with ActionLogLineCount above 0 needs ActionLogLineRoleArn"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudwatch-logalarm.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-02 us-east-1: PLACEHOLDER awaiting the real deploy gate"
+  expect: ""
+addedOn: 2026-12-02

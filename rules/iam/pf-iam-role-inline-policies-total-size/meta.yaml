@@ -1,0 +1,13 @@
+id: pf-iam-role-inline-policies-total-size
+service: iam
+benchRegion: us-east-1
+resourceTypes: [AWS::IAM::Role, AWS::IAM::Policy, AWS::IAM::RolePolicy]
+severity: ERROR
+title: "The inline policies on a role share one 10,240-character limit"
+constraintSource: https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-02 us-east-1: PLACEHOLDER awaiting the real deploy gate"
+  expect: ""
+addedOn: 2026-12-02

@@ -1,0 +1,98 @@
+{
+  "Resources": {
+    "Stream": {
+      "Type": "AWS::Kinesis::Stream",
+      "Properties": {
+        "ShardCount": 1
+      }
+    },
+    "B": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Delete"
+    },
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "kinesis.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "p",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "kinesis:*",
+                    "s3:*",
+                    "kms:*",
+                    "glue:*",
+                    "s3tables:*",
+                    "logs:*"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Ch": {
+      "Type": "AWS::Kinesis::Channel",
+      "Properties": {
+        "ChannelName": {
+          "Fn::Sub": "${AWS::StackName}-ch"
+        },
+        "ServiceExecutionRoleARN": {
+          "Fn::GetAtt": [
+            "Role",
+            "Arn"
+          ]
+        },
+        "StreamConfigurationList": [
+          {
+            "StreamARN": {
+              "Fn::GetAtt": [
+                "Stream",
+                "Arn"
+              ]
+            },
+            "RecordConfiguration": {
+              "RecordFormatType": "JSON"
+            }
+          }
+        ],
+        "S3DestinationConfiguration": {
+          "StorageConfiguration": {
+            "BucketARN": {
+              "Fn::GetAtt": [
+                "B",
+                "Arn"
+              ]
+            },
+            "ExpectedBucketOwner": {
+              "Ref": "AWS::AccountId"
+            },
+            "CompressionType": "GZIP"
+          }
+        },
+        "EncryptionConfiguration": {
+          "EncryptionType": "KMS",
+          "KeyId": "alias/aws/kinesis"
+        }
+      }
+    }
+  }
+}

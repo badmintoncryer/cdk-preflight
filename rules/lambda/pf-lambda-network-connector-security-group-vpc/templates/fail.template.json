@@ -1,0 +1,85 @@
+{
+  "Resources": {
+    "V": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.0.0.0/16"
+      }
+    },
+    "S": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "V"
+        },
+        "CidrBlock": "10.0.0.0/24",
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        }
+      }
+    },
+    "S2": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "V"
+        },
+        "CidrBlock": "10.0.1.0/24",
+        "AvailabilityZone": {
+          "Fn::Select": [
+            1,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        }
+      }
+    },
+    "G": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "cdkpf",
+        "VpcId": {
+          "Ref": "V2"
+        }
+      }
+    },
+    "X": {
+      "Type": "AWS::Lambda::NetworkConnector",
+      "Properties": {
+        "Configuration": {
+          "VpcEgressConfiguration": {
+            "SubnetIds": [
+              {
+                "Ref": "S"
+              },
+              {
+                "Ref": "S2"
+              }
+            ],
+            "SecurityGroupIds": [
+              {
+                "Ref": "G"
+              }
+            ],
+            "NetworkProtocol": "IPv4",
+            "AssociatedComputeResourceTypes": [
+              "WebFunction"
+            ]
+          }
+        }
+      }
+    },
+    "V2": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.1.0.0/16"
+      }
+    }
+  }
+}
