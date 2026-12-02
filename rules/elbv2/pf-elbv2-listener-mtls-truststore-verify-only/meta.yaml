@@ -8,5 +8,6 @@ benchRegion: us-east-1
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"\"; the pass template reached CREATE_COMPLETE."
+  evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"\"; the pass template reached CREATE_COMPLETE.; bench 2026-12-01 us-east-1 (#296): the fail template now names a trust store ARN in the deploy account; the earlier empty 403 came from the foreign account -> fail \"Mutual Authentication mode passthrough does not support trust store arn\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "Mutual Authentication mode passthrough does not support trust store arn"
 addedOn: 2026-09-08

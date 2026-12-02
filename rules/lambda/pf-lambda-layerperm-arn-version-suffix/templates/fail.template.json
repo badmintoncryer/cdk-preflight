@@ -6,9 +6,26 @@
       "Properties": {
         "Action": "lambda:GetLayerVersion",
         "LayerVersionArn": {
-          "Fn::Sub": "arn:aws:lambda:us-east-1:${AWS::AccountId}:layer:l:1"
+          "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:layer:${AWS::StackName}-l"
         },
-        "Principal": "111122223333"
+        "Principal": {
+          "Ref": "AWS::AccountId"
+        }
+      },
+      "DependsOn": "L"
+    },
+    "L": {
+      "Type": "AWS::Lambda::LayerVersion",
+      "Properties": {
+        "LayerName": {
+          "Fn::Sub": "${AWS::StackName}-l"
+        },
+        "Content": {
+          "S3Bucket": {
+            "Fn::Sub": "cdkpf-fixtures-${AWS::AccountId}"
+          },
+          "S3Key": "l.zip"
+        }
       }
     }
   }

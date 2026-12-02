@@ -8,5 +8,6 @@ benchRegion: us-east-1
 upstream: none
 repro:
   method: real-deploy
-  evidence: 'AddLayerVersionPermission (us-east-1, 2026-09-07): "Layer version arn:aws:lambda:us-east-1:214794239830:layer:l:1 does not exist." CONFOUND: an unversioned layer ARN cannot name a layer version that exists, so the service reports the lookup miss rather than the missing suffix.'
+  evidence: "AddLayerVersionPermission (us-east-1, 2026-09-07): \"Layer version arn:aws:lambda:us-east-1:214794239830:layer:l:1 does not exist.\" CONFOUND: an unversioned layer ARN cannot name a layer version that exists, so the service reports the lookup miss rather than the missing suffix.; bench 2026-12-01 us-east-1 (#296): the fail template now creates a real layer and grants on its unversioned ARN, so the lookup miss is gone -> fail \"Invalid LayerVersion ARN: arn:aws:lambda:us-east-1:502761806921:layer:cdkpf-pf-lambda-layerperm-arn-version-suffix-fail-l\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "Invalid LayerVersion ARN"
 addedOn: 2026-09-07

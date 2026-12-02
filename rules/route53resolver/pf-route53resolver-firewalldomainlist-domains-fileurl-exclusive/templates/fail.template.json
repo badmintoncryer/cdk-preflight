@@ -27,7 +27,9 @@
         "Domains": [
           "cdkpf-example.com"
         ],
-        "DomainFileUrl": "s3://cdkpf-nonexistent-bucket/domains.txt"
+        "DomainFileUrl": {
+          "Fn::Sub": "s3://cdkpf-fixtures-${AWS::AccountId}/domains.txt"
+        }
       }
     }
   }

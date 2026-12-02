@@ -8,5 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"(Service: S3Control, Status Code: 400, Request ID: TDD173TCEY07A0J8, Extended Request ID: We5YOPuoQ5rrFvi6pNJOs0emHz4CIsqT0aiW1aclmnIouja2A9FrQkay9UArKD4wurNgC5qbjh9SxPwwYJ9EM4jZwZQzEW0w)\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"(Service: S3Control, Status Code: 400, Request ID: TDD173TCEY07A0J8, Extended Request ID: We5YOPuoQ5rrFvi6pNJOs0emHz4CIsqT0aiW1aclmnIouja2A9FrQkay9UArKD4wurNgC5qbjh9SxPwwYJ9EM4jZwZQzEW0w)\"; pass template -> CREATE_COMPLETE; bench 2026-12-01 us-east-1 (#296): a probe puts the same StorageLensConfiguration straight to PutStorageLensConfiguration before the StorageLens resource is created, because the handler relays an empty 400 -> fail \"probe FAILED: PrefixDelimiterTooLongOrTooShort from PutStorageLensConfiguration: Length of Prefix Delimiter should be 1.\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "PrefixDelimiterTooLongOrTooShort from PutStorageLensConfiguration: Length of Prefix Delimiter should be 1"
 addedOn: 2026-09-06

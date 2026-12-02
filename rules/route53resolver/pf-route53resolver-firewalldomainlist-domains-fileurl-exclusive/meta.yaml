@@ -8,5 +8,6 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/reso
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> null (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> null (ROLLBACK_COMPLETE); bench 2026-12-01 us-east-1 (#296): the fail template now points DomainFileUrl at a real file (cdkpf-fixtures-<account>/domains.txt from bench/fixtures/); the earlier null came from the nonexistent bucket. The same list with DomainFileUrl alone reaches CREATE_COMPLETE -> fail \"Invalid request provided: UpdateFirewallDomainsRequest(FirewallDomainListId=rslvr-fdl-ed9412bfc8044372, Operation=ADD, Domains=[cdkpf-example.com])\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "Invalid request provided: UpdateFirewallDomainsRequest"
 addedOn: 2026-09-10
