@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-02 us-east-1: PLACEHOLDER awaiting the real deploy gate"
-  expect: ""
-addedOn: 2026-12-02
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, PointType TIMESTAMP without StartingPoint -> PointInTimeConfiguration.StartingPoint is required and must be > 0 when PointType is TIMESTAMP (Service: EventBridgeV2) (ROLLBACK_COMPLETE); pass, PointType HORIZON (a TIMESTAMP start must fall inside the bus retention window, which a bus created in the same stack does not have yet: an hour-old StartingPoint was rejected with falls outside the bus retention window) -> CREATE_COMPLETE."
+  expect: "PointInTimeConfiguration.StartingPoint is required and must be > 0 when PointType is"
+addedOn: 2026-12-03

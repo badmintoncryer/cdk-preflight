@@ -76,8 +76,7 @@
         },
         "StartingPosition": "POINT_IN_TIME",
         "PointInTimeConfiguration": {
-          "PointType": "TIMESTAMP",
-          "StartingPoint": 1798761600
+          "PointType": "HORIZON"
         }
       }
     }

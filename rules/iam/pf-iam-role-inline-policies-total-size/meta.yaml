@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-02 us-east-1: PLACEHOLDER awaiting the real deploy gate"
-  expect: ""
-addedOn: 2026-12-02
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, a role whose Policies entry (5120 characters) and an AWS::IAM::Policy on it (5121) add up to 10241 -> Maximum policy size of 10240 bytes exceeded for role cdkpf-pf-iam-role-inline-policies-total-size-fail-R-BZ1g13gGfSEm (Service: Iam) (ROLLBACK_COMPLETE); pass, 5120 + 5120 = 10240 -> CREATE_COMPLETE."
+  expect: "Maximum policy size of 10240 bytes exceeded for role"
+addedOn: 2026-12-03

@@ -3,7 +3,9 @@
     "Stream": {
       "Type": "AWS::Kinesis::Stream",
       "Properties": {
-        "ShardCount": 1
+        "StreamModeDetails": {
+          "StreamMode": "ON_DEMAND"
+        }
       }
     },
     "B": {

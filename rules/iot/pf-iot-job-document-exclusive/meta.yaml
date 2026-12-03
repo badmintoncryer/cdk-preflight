@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/iot/latest/apireference/API_Create
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-02 us-east-1: PLACEHOLDER awaiting the real deploy gate"
-  expect: ""
-addedOn: 2026-12-02
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, Document and DocumentSource together -> Job document and job document source cannot be specified at the same time. (Service: IoT) (ROLLBACK_COMPLETE); pass, Document only -> CREATE_COMPLETE."
+  expect: "Job document and job document source cannot be specified at the same time"
+addedOn: 2026-12-03

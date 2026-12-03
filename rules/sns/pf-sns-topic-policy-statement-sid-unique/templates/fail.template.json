@@ -23,6 +23,16 @@
               "Resource": {
                 "Ref": "T"
               }
+            },
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "cloudwatch.amazonaws.com"
+              },
+              "Action": "sns:Publish",
+              "Resource": {
+                "Ref": "T"
+              }
             }
           ]
         }

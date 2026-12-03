@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/quer
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-02 us-east-1: PLACEHOLDER awaiting the real deploy gate"
-  expect: ""
-addedOn: 2026-12-02
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, a well-formed log group ARN in eu-west-1 -> The ARN for the CloudWatch Logs log group is invalid. (Service: Route 53) (ROLLBACK_COMPLETE); pass, the stack's own us-east-1 log group with the route53 resource policy -> CREATE_COMPLETE. The same answer as for a malformed ARN, as with pf-route53-hostedzone-querylogging-loggroup-region: the region is what Route 53 objects to."
+  expect: "The ARN for the CloudWatch Logs log group is invalid"
+addedOn: 2026-12-03

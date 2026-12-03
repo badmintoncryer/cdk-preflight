@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_Cr
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-02 us-east-1: PLACEHOLDER awaiting the real deploy gate"
-  expect: ""
-addedOn: 2026-12-02
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, a hosted zone with a VPC (private) -> You can't create a query logging config for a private hosted zone. (Service: Route 53) (ROLLBACK_COMPLETE); pass, the same zone without VPCs -> CREATE_COMPLETE."
+  expect: "You can't create a query logging config for a private hosted zone"
+addedOn: 2026-12-03

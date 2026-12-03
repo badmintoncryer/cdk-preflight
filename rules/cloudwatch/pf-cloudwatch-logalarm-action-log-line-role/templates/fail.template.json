@@ -57,7 +57,7 @@
         "QueryResultsToEvaluate": 1,
         "ScheduledQueryConfiguration": {
           "QueryString": "fields @message",
-          "AggregationExpression": "stats count(*) as c",
+          "AggregationExpression": "count(*)",
           "ScheduledQueryRoleARN": {
             "Fn::GetAtt": [
               "QRole",

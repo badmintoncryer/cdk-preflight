@@ -3,7 +3,9 @@
     "Stream": {
       "Type": "AWS::Kinesis::Stream",
       "Properties": {
-        "ShardCount": 1
+        "StreamModeDetails": {
+          "StreamMode": "ON_DEMAND"
+        }
       }
     },
     "B": {
@@ -53,7 +55,7 @@
       "Type": "AWS::S3Tables::TableBucket",
       "Properties": {
         "TableBucketName": {
-          "Fn::Sub": "${AWS::StackName}-tb"
+          "Fn::Sub": "${AWS::StackName}-tb3"
         }
       }
     },
@@ -79,7 +81,7 @@
         },
         "DataFormat": "JSON",
         "Compatibility": "NONE",
-        "SchemaDefinition": "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}}}"
+        "SchemaDefinition": "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"ts\":{\"type\":\"string\",\"format\":\"date-time\"}}}"
       }
     },
     "Ch": {
@@ -118,7 +120,15 @@
               },
               "Namespace": "cdkpf",
               "TableName": "t",
-              "CompressionType": "ZSTD"
+              "CompressionType": "ZSTD",
+              "PartitionSpec": {
+                "PartitionFields": [
+                  {
+                    "SourceName": "ts",
+                    "Transform": "TIME_HOUR"
+                  }
+                ]
+              }
             }
           ],
           "DeadLetterQueueS3Configuration": {
