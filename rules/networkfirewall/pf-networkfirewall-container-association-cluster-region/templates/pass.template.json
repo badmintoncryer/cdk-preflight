@@ -1,0 +1,26 @@
+{
+  "Resources": {
+    "Cluster": {
+      "Type": "AWS::ECS::Cluster"
+    },
+    "CA": {
+      "Type": "AWS::NetworkFirewall::ContainerAssociation",
+      "Properties": {
+        "ContainerAssociationName": {
+          "Fn::Sub": "${AWS::StackName}-ca"
+        },
+        "Type": "ECS",
+        "ContainerMonitoringConfigurations": [
+          {
+            "ClusterArn": {
+              "Fn::GetAtt": [
+                "Cluster",
+                "Arn"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
