@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "DailyAudit": {
+      "Type": "AWS::IoT::ScheduledAudit",
+      "Properties": {
+        "Frequency": "DAILY",
+        "TargetCheckNames": ["AUTHENTICATED_COGNITO_ROLE_OVERLY_PERMISSIVE_CHECK"]
+      }
+    }
+  }
+}

@@ -175,15 +175,15 @@ project.buildWorkflow!.addPostBuildJob('package-smoke', {
   ],
 });
 
-// 実テンプレート回帰（scripts/corpus-sweep.ts）。aws-cdk の統合テストのスナップショット（integ-runner が
-// 実際にデプロイしたテンプレート約 3,000 枚）に全ルールを掛け、rules/_corpus-accepted.txt に無い指摘で落とす。
+// 実テンプレート回帰（scripts/corpus-sweep.ts）。aws-cdk と aws-solutions-constructs の統合テストのスナップショット
+// （integ-runner が実際にデプロイしたテンプレート約 3,800 枚）に全ルールを掛け、rules/_corpus-accepted.txt に無い指摘で落とす。
 // 誤検知はどれもデプロイ済みのアプリから見つかっていたので、書き手の想定の外の形をここで流す。
 const corpus = project.addTask('corpus', {
-  description: 'Run every rule over the aws-cdk integ snapshots and compare with rules/_corpus-accepted.txt',
+  description: 'Run every rule over the aws-cdk and aws-solutions-constructs integ snapshots and compare with rules/_corpus-accepted.txt',
 });
 corpus.spawn(bundleRules);
 corpus.exec('bash scripts/fetch-corpus.sh .corpus');
-corpus.exec('ts-node --project test/tsconfig.json scripts/corpus-sweep.ts --check .corpus/packages');
+corpus.exec('ts-node --project test/tsconfig.json scripts/corpus-sweep.ts --check .corpus/aws-cdk/packages .corpus/solutions-constructs/source/patterns');
 project.gitignore.addPatterns('/.corpus/');
 
 // 参照の差し替え回帰（scripts/reference-sweep.ts）。各ルールの pass テンプレートの文字列を 1 つずつ
@@ -209,7 +209,7 @@ project.github!.tryFindWorkflow('build')!.addJob('corpus', {
       with: { 'node-version': '24' },
     },
     { name: 'Install dependencies', run: 'yarn install --check-files --frozen-lockfile' },
-    { name: 'Rules over the aws-cdk integ snapshots', run: 'npx projen corpus' },
+    { name: 'Rules over the integ snapshots', run: 'npx projen corpus' },
     { name: 'Rules over references in place of literals', run: 'npx projen reference-sweep' },
   ],
 });
