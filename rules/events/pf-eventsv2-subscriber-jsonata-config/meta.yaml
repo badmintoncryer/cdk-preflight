@@ -8,6 +8,8 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, Transformer Type JSONATA without JsonataConfiguration -> JsonataConfiguration is required when Transformer.Type is JSONATA (Service: EventBridgeV2) (ROLLBACK_COMPLETE); pass, with Expression {% $ %} -> CREATE_COMPLETE."
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, Transformer Type JSONATA without JsonataConfiguration -> JsonataConfiguration is required when Transformer.Type is JSONATA (Service: EventBridgeV2) (ROLLBACK_COMPLETE); pass, with Expression {% $ %} -> CREATE_COMPLETE; omission: the fail template above is this omission (the pass template without Transformer.JsonataConfiguration) and is rejected with the same message"
   expect: "JsonataConfiguration is required when Transformer.Type is JSONATA"
 addedOn: 2026-12-03
+omissionFails:
+  - "AWS::EventsV2::Subscriber.Transformer.JsonataConfiguration"

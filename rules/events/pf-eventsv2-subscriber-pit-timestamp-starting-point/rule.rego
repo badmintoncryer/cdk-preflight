@@ -3,7 +3,8 @@ package cdk_preflight
 import rego.v1
 
 # PointInTimeConfiguration.StartingPoint is "Required when PointType is TIMESTAMP"
-# (schema prose only).
+# (schema prose only). Judged only with StartingPosition POINT_IN_TIME, the variant
+# measured (with LATEST the point-in-time settings may never be read).
 
 # The raw properties object, when it is a literal object (not an intrinsic marker).
 _pf_evpit_raw(name, path) := o if {
@@ -26,6 +27,7 @@ violation contains make_diag_full("pf-eventsv2-subscriber-pit-timestamp-starting
 	"Set StartingPoint (seconds since the Unix epoch), or use PointType HORIZON",
 	"https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eventsv2-subscriber-pointintimeconfiguration.html") if {
 	some name in resources_of_type("AWS::EventsV2::Subscriber")
+	_pf_lit(name, "Properties.StartingPosition") == "POINT_IN_TIME"
 	_pf_lit(name, "Properties.PointInTimeConfiguration.PointType") == "TIMESTAMP"
 	o := _pf_evpit_raw(name, ["PointInTimeConfiguration"])
 	_pf_evpit_absent(o, "StartingPoint")
