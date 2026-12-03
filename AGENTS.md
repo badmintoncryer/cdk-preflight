@@ -106,6 +106,23 @@ A retired rule is **not deleted while any supported `aws-cdk-lib` still bundles 
 
 **Release contract.** New rules land in **minor** releases. Because `enforce` is the default, a minor upgrade can newly fail a `cdk synth` that passed yesterday — that is the intended behavior of a pack whose whole purpose is to grow, not a regression to be apologised for. The documented escape hatches are: pin the version for a frozen rule set, `exclude: ['<rule-id>']` for one rule, `enforce: false` for warn-only. Keep that sentence in the README whenever it is reworded.
 
+## Fixing a false positive
+
+A reported false positive (the `false-positive` issue template, label `false-positive`) is fixed in the rule and pinned in the rule's own directory, so the shape it reported stays tested after the fix:
+
+1. Save the reporter's minimal template as `rules/<service>/<rule-id>/templates/pass.<issue>.template.json`, unchanged except for redaction. Before touching the rule, confirm it fires there (`scripts/rule-check.ts check <rule-id>` reports `regression #<issue>: own rule fired` once step 2 is in place).
+2. Declare it in `meta.yaml`, with the Region the reporter deployed to when the rule reads `deploy_region` or the template's ARNs name one:
+
+   ```yaml
+   regressions:
+     - issue: 395
+       region: ap-northeast-1   # optional; default is fixtureRegion, then us-east-1
+   ```
+
+3. Fix the rule. `test/rule-table.ts` then checks, for every entry, that the rule stays silent on that template in that Region. Only the rule itself is held to it: the reported shape is kept as it was, so another rule's correct finding on it is not a failure.
+
+`bundle-rules` fails when a declared issue has no file or a `pass.<n>.template.json` is not declared, so a fixture cannot sit in the directory untested. When one report hits several rules (#394 hit the service and the cluster strategy rules), each rule gets its own copy shaped for its resource type. The first six entries (#238, #392–#395) were back-filled on 2026-12-03 and each was checked to fire on the rule as it was before its fix.
+
 ## Repository layout
 
 ```
@@ -115,6 +132,7 @@ rules/<service>/<rule-id>/
                             # supersededBy (retired rules only)
   templates/fail.template.json
   templates/pass.template.json
+  templates/pass.<issue>.template.json  # reported false positives, declared in meta.yaml#regressions (optional)
 rules/_lib/<name>.rego      # shared helpers (never emit violations); loaded before every rule, in every mode,
                             # regardless of `exclude` — so a rule may depend on a lib but never on another rule
 src/index.ts                # Preflight.apply / PreflightOptions (jsii surface — keep minimal)

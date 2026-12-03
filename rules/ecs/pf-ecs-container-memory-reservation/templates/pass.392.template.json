@@ -1,0 +1,16 @@
+{
+  "Resources": {
+    "TaskDef": {
+      "Type": "AWS::ECS::TaskDefinition",
+      "Properties": {
+        "RequiresCompatibilities": ["FARGATE"],
+        "NetworkMode": "awsvpc",
+        "Cpu": "1024",
+        "Memory": "2048",
+        "ContainerDefinitions": [
+          { "Name": "app", "Image": "public.ecr.aws/docker/library/nginx:latest", "MemoryReservation": 512 }
+        ]
+      }
+    }
+  }
+}

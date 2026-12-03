@@ -1,0 +1,17 @@
+{
+  "Resources": {
+    "Fn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": { "ZipFile": "exports.handler = async () => {};" },
+        "Handler": "index.handler",
+        "Role": "arn:aws:iam::123456789012:role/example",
+        "Runtime": "nodejs22.x",
+        "Layers": [
+          "arn:aws:lambda:eu-west-1:580247275435:layer:LambdaInsightsExtension:53",
+          "arn:aws:lambda:eu-west-1:615299751070:layer:AWSOpenTelemetryDistroJs:12"
+        ]
+      }
+    }
+  }
+}

@@ -21,6 +21,8 @@ interface Meta {
   fixtureRegion?: string;
   /** The bundled engine blocks the fail template by itself from this version on (AGENTS.md "Rule lifecycle"). */
   supersededBy?: SupersededBy;
+  /** Reported false positives, each pinned by templates/pass.<issue>.template.json (AGENTS.md "Fixing a false positive"). */
+  regressions?: unknown;
 }
 
 export interface SupersededBy {
@@ -71,6 +73,58 @@ export function supersededProblem(upstream: string, s: SupersededBy | undefined)
     return 'meta.supersededBy.engineRules must be a non-empty list of engine rule ids';
   }
   return undefined;
+}
+
+/**
+ * 報告された誤検知 1 件。templates/pass.<issue>.template.json に報告の形をそのまま置き、
+ * ルールがそこで鳴らないことを test/rule-table.ts が見続ける（直した形が後の変更で戻らないように）。
+ * region は報告者がデプロイしたリージョン（deploy_region を読むルールの誤検知はそこでしか再現しない）。
+ */
+export interface Regression {
+  readonly issue: number;
+  readonly region?: string;
+}
+
+const REGION_ID = /^[a-z]{2}(?:-gov|-iso[a-z]?)?-[a-z]+-\d$/;
+
+/** pass.<n>.template.json の名前。 */
+export function regressionFile(issue: number): string {
+  return `pass.${issue}.template.json`;
+}
+
+/**
+ * meta.regressions の形と、templates/ に置いた pass.<n>.template.json との 1 対 1。
+ * 宣言だけでファイルが無い、ファイルだけで宣言が無い（＝どのテストにも乗らない）、の両方を落とす。
+ */
+export function regressionProblem(raw: unknown, files: readonly string[]): string | undefined {
+  const extra = files.filter((f) => /^pass\.[^.]+\.template\.json$/.test(f)).sort();
+  if (raw === undefined) {
+    return extra.length > 0 ? `templates/${extra[0]} is not declared in meta.regressions` : undefined;
+  }
+  if (!Array.isArray(raw) || raw.length === 0) return 'meta.regressions must be a non-empty list of { issue, region? }';
+  const seen = new Set<number>();
+  for (const r of raw) {
+    if (typeof r !== 'object' || r === null || Array.isArray(r)) return 'meta.regressions entries must be { issue: <number>, region?: <region> }';
+    const keys = Object.keys(r);
+    const bad = keys.find((k) => k !== 'issue' && k !== 'region');
+    if (bad) return `meta.regressions: unknown key ${bad}`;
+    const { issue, region } = r as { issue?: unknown; region?: unknown };
+    if (typeof issue !== 'number' || !Number.isInteger(issue) || issue <= 0) return 'meta.regressions[].issue must be the GitHub issue number';
+    if (region !== undefined && (typeof region !== 'string' || !REGION_ID.test(region))) {
+      return `meta.regressions: #${issue} region must be a Region id like ap-northeast-1`;
+    }
+    if (seen.has(issue)) return `meta.regressions lists #${issue} twice`;
+    seen.add(issue);
+    if (!files.includes(regressionFile(issue))) return `meta.regressions lists #${issue} but templates/${regressionFile(issue)} is missing`;
+  }
+  const stray = extra.find((f) => !seen.has(Number(f.split('.')[1])));
+  return stray ? `templates/${stray} is not declared in meta.regressions` : undefined;
+}
+
+/** ルールのディレクトリから meta.regressions を読む（検証は collectRules が済ませている前提）。 */
+export function readRegressions(rdir: string): Regression[] {
+  const meta = YAML.parse(fs.readFileSync(path.join(rdir, 'meta.yaml'), 'utf8')) as Meta;
+  return Array.isArray(meta.regressions) ? meta.regressions as Regression[] : [];
 }
 
 /** エンジン診断のうち、重複判定に使う部分。 */
@@ -559,6 +613,12 @@ export function collectRules(root: string): BundledRule[] {
         const p = path.join(rdir, 'templates', f);
         if (!fs.existsSync(p)) throw new Error(`${id}: missing templates/${f}`);
         JSON.parse(fs.readFileSync(p, 'utf8')); // must be valid JSON
+      }
+      const tplFiles = fs.readdirSync(path.join(rdir, 'templates'));
+      const regProblem = regressionProblem(meta.regressions, tplFiles);
+      if (regProblem) throw new Error(`${id}: ${regProblem}`);
+      for (const r of (meta.regressions ?? []) as Regression[]) {
+        JSON.parse(fs.readFileSync(path.join(rdir, 'templates', regressionFile(r.issue)), 'utf8')); // must be valid JSON
       }
       if (meta.id !== id) throw new Error(`${rdir}: meta.id (${meta.id}) != directory name (${id})`);
       if (meta.service !== service) throw new Error(`${rdir}: meta.service (${meta.service}) != directory (${service})`);

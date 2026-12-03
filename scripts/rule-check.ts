@@ -20,7 +20,7 @@ import * as path from 'path';
 import * as YAML from 'yaml';
 import { deployEnvironmentModule, engineVersion, isSuperseded, loadEngine, validateTemplate } from '../src/private/enforce';
 import type { BundledRuleData } from '../src/rules.generated';
-import { collectLibs, type SupersededBy, uncoveredFindings } from './bundle-rules';
+import { collectLibs, readRegressions, regressionFile, type SupersededBy, uncoveredFindings } from './bundle-rules';
 
 interface Diagnostic {
   readonly ruleId: string;
@@ -146,6 +146,11 @@ function check(filters: string[]): number {
       if (b.length > 0 && !covered) problems.push(`${kind}: engine ${b.map((d) => `${d.ruleId}/${d.severity}`).join(' ')}`);
       if (kind === 'fail' && !custom.some((d) => d.ruleId === rule.id)) problems.push('fail: own rule silent');
       if (kind === 'pass' && custom.length > 0) problems.push(`pass: ${[...new Set(custom.map((d) => d.ruleId))].join(' ')} fired`);
+    }
+    // meta.regressions: 報告された誤検知の形で自分のルールが鳴らないこと（test/rule-table.ts と同じ判定）
+    for (const reg of readRegressions(rule.dir)) {
+      const ds = evaluate(engineFor(reg.region ?? region), path.join(rule.dir, 'templates', regressionFile(reg.issue)), reg.region ?? region);
+      if (ds.some((d) => d.source === 'CUSTOM' && d.ruleId === rule.id)) problems.push(`regression #${reg.issue}: own rule fired`);
     }
     const note = rule.fixtureRegion ? `  (fixtureRegion ${rule.fixtureRegion})` : '';
     if (problems.length > 0) { bad++; console.log(`NG  ${rule.id}${note}  ${problems.join('; ')}`); } else console.log(`ok  ${rule.id}${note}`);

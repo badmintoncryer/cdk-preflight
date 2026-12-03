@@ -1,0 +1,57 @@
+name: False positive
+description: "cdk-preflight reported a finding on a template that deploys fine"
+title: "<service>: <rule-id> <what it misreads>"
+labels: ["false-positive"]
+body:
+  - type: checkboxes
+    attributes:
+      label: Qualification
+      options:
+        - label: "The template (or the same resource with the same property values) deploys, or has deployed, without the error the finding predicts"
+          required: true
+        - label: "All account-specific data below is redacted (account IDs → 123456789012, real ARNs/domains → placeholders)"
+          required: true
+  - type: input
+    attributes:
+      label: Rule id
+      placeholder: "pf-ecs-container-memory-reservation"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Finding
+      description: The finding as cdk-preflight printed it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Minimal template
+      description: >-
+        The smallest synthesized template (JSON, with `Resources`) on which the rule fires. It becomes the
+        regression fixture `templates/pass.<issue>.template.json` as it is, so keep it complete and free of
+        account data. If it came from an L2 construct, the construct and props that produce it help too.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Evidence that it deploys
+      description: >-
+        How you know: a stack that reached CREATE_COMPLETE / UPDATE_COMPLETE, a `describe-*` output, a doc
+        or announcement. Say what the rule should allow instead, if you know.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Deploy Region
+      description: The Region the template deploys to. Some rules judge values against it.
+      placeholder: "ap-northeast-1"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Versions
+      placeholder: "aws-cdk-lib 2.276.0, cdk-preflight 1.16.0"
+    validations:
+      required: true

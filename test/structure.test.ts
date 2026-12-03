@@ -9,7 +9,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as YAML from 'yaml';
-import { boundaryProblem, crossFieldProblem, collectLibs, collectRules, defaultsProblems, DEFAULTS_MODULE, docOnlyProblem, evidenceProblem, EXPECT_REQUIRED_FROM, expectProblem, headerProblem, nameCollisions, readDefaults, renderDocs, renderGenerated, renderSupported, severityProblem, supersededProblem, topLevelNames, uncoveredFindings } from '../scripts/bundle-rules';
+import { boundaryProblem, crossFieldProblem, collectLibs, collectRules, defaultsProblems, DEFAULTS_MODULE, docOnlyProblem, evidenceProblem, EXPECT_REQUIRED_FROM, expectProblem, headerProblem, nameCollisions, readDefaults, regressionProblem, renderDocs, renderGenerated, renderSupported, severityProblem, supersededProblem, topLevelNames, uncoveredFindings } from '../scripts/bundle-rules';
 import { confidenceProblems, listRegistryProblems, literalLists, readLists, violationBlocks } from '../scripts/confidence';
 import { lintProblems, lintRego, lintRules } from '../scripts/lint-rules';
 import { BUNDLED_LIBS, BUNDLED_RULES } from '../src/rules.generated';
@@ -245,6 +245,23 @@ test('supersededBy and upstream: retired go together, with versions and engine r
   expect(supersededProblem('retired', { ...s, engine: '1.8' })).toMatch(/engine must be a version/);
   expect(supersededProblem('retired', { ...s, cdk: 'latest' })).toMatch(/cdk must be a version/);
   expect(supersededProblem('retired', { ...s, engineRules: [] })).toMatch(/engineRules/);
+});
+
+test('meta.regressions and templates/pass.<issue>.template.json match one to one', () => {
+  const base = ['fail.template.json', 'pass.template.json'];
+  expect(regressionProblem(undefined, base)).toBeUndefined();
+  expect(regressionProblem([{ issue: 392 }], [...base, 'pass.392.template.json'])).toBeUndefined();
+  expect(regressionProblem([{ issue: 395, region: 'ap-northeast-1' }], [...base, 'pass.395.template.json'])).toBeUndefined();
+  // a file nobody declared would never be tested
+  expect(regressionProblem(undefined, [...base, 'pass.392.template.json'])).toMatch(/not declared/);
+  expect(regressionProblem([{ issue: 392 }], [...base, 'pass.392.template.json', 'pass.393.template.json'])).toMatch(/pass.393.template.json is not declared/);
+  expect(regressionProblem([{ issue: 392 }], base)).toMatch(/missing/);
+  expect(regressionProblem([], base)).toMatch(/non-empty list/);
+  expect(regressionProblem([392], [...base, 'pass.392.template.json'])).toMatch(/entries must be/);
+  expect(regressionProblem([{ issue: '392' }], [...base, 'pass.392.template.json'])).toMatch(/issue number/);
+  expect(regressionProblem([{ issue: 392, region: 'tokyo' }], [...base, 'pass.392.template.json'])).toMatch(/Region id/);
+  expect(regressionProblem([{ issue: 392, note: 'x' }], [...base, 'pass.392.template.json'])).toMatch(/unknown key note/);
+  expect(regressionProblem([{ issue: 392 }, { issue: 392 }], [...base, 'pass.392.template.json'])).toMatch(/twice/);
 });
 
 test('a rule counts as covered only where the engine blocks the same property', () => {

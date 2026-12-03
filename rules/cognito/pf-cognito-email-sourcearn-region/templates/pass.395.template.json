@@ -1,0 +1,14 @@
+{
+  "Resources": {
+    "Pool": {
+      "Type": "AWS::Cognito::UserPool",
+      "Properties": {
+        "EmailConfiguration": {
+          "EmailSendingAccount": "DEVELOPER",
+          "From": "noreply@example.com",
+          "SourceArn": { "Fn::Sub": "arn:aws:ses:ap-northeast-1:${AWS::AccountId}:identity/example.com" }
+        }
+      }
+    }
+  }
+}
