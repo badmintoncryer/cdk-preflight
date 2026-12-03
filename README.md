@@ -441,6 +441,29 @@ missing a rule. Report it:
    aws-cdk-lib / cdk-preflight versions.
 ```
 
+### Report false positives
+
+A finding on a template that deploys is a bug in the rule. `exclude` or an acknowledgement unblocks your build, but only a report fixes it for everyone: each fixed report is kept as a regression fixture, so the same shape cannot come back. Paste this into your repository's `AGENTS.md` (or `CLAUDE.md`) next to the section above:
+
+```markdown
+## cdk-preflight: report false positives
+
+If cdk-preflight reports a finding on a resource that deploys fine — the same
+template (or the same resource with the same property values) reached
+CREATE_COMPLETE / UPDATE_COMPLETE, or is already running — the rule is wrong.
+Unblock the build with an acknowledgement or `exclude`, then report it:
+
+1. Reduce it to the smallest synthesized template (`Resources` only) on which
+   the rule still fires; run `npx cdkpf check <template> --region <deploy Region>`
+   to confirm.
+2. Redact account-specific data (account IDs -> 123456789012, real ARNs/domains
+   -> placeholders).
+3. Search existing issues: https://github.com/badmintoncryer/cdk-preflight/issues
+4. With your user's approval, open a "False positive" issue with the rule id,
+   the finding text, the minimal template, how you know it deploys, the deploy
+   Region, and your aws-cdk-lib / cdk-preflight versions.
+```
+
 ## Scope and rule lifecycle
 
 A constraint belongs in the pack when violating it makes a real deployment fail, or lets the deployment succeed and then makes every run of the deployed resource fail (an SSM Automation association that targets several tags, for example), *and* no layer that sees the same synthesized template already blocks it. There is no further "is this worth a rule" question — if the gap is real, it gets a rule.

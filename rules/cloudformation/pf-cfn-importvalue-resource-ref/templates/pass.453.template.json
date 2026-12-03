@@ -1,0 +1,29 @@
+{
+  "Parameters": { "CodeBuildStack": { "Type": "String" } },
+  "Resources": {
+    "Topic": { "Type": "AWS::SNS::Topic" },
+    "Rule": {
+      "Type": "AWS::Events::Rule",
+      "Properties": {
+        "EventPattern": { "source": ["aws.codecommit"], "resources": [{ "Fn::ImportValue": { "Fn::Sub": "${CodeBuildStack}-CodeCommitArn" } }] },
+        "Targets": [{ "Id": "t", "Arn": { "Fn::Join": ["", ["arn:aws:sns:", { "Ref": "AWS::Region" }, ":", { "Ref": "AWS::AccountId" }, ":", { "Fn::GetAtt": ["Topic", "TopicName"] }]] } }]
+      }
+    },
+    "SubElsewhere": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "DisplayName": { "Fn::ImportValue": { "Fn::Sub": "${CodeBuildStack}-x" } },
+        "TopicName": { "Fn::Sub": "${Topic.TopicName}-y" }
+      }
+    },
+    "JoinInAnotherTag": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "Tags": [
+          { "Key": "a", "Value": { "Fn::ImportValue": { "Fn::Sub": "${CodeBuildStack}-x" } } },
+          { "Key": "b", "Value": { "Fn::Join": ["", [{ "Ref": "Topic" }]] } }
+        ]
+      }
+    }
+  }
+}

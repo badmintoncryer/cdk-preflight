@@ -1,0 +1,14 @@
+{
+  "Resources": {
+    "Cluster": {
+      "Type": "AWS::ECS::Cluster",
+      "Properties": {
+        "CapacityProviders": ["FARGATE", "FARGATE_SPOT"],
+        "DefaultCapacityProviderStrategy": [
+          { "CapacityProvider": "FARGATE_SPOT", "Base": 2, "Weight": 2 },
+          { "CapacityProvider": "FARGATE", "Base": 0, "Weight": 1 }
+        ]
+      }
+    }
+  }
+}

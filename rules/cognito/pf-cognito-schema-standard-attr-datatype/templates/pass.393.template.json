@@ -1,0 +1,13 @@
+{
+  "Resources": {
+    "Pool": {
+      "Type": "AWS::Cognito::UserPool",
+      "Properties": {
+        "Schema": [
+          { "Name": "email", "Required": true, "Mutable": true },
+          { "Name": "given_name", "Required": false, "Mutable": true }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "Resources": {
+    "Cluster": { "Type": "AWS::ECS::Cluster", "Properties": {} },
+    "Svc": {
+      "Type": "AWS::ECS::Service",
+      "Properties": {
+        "Cluster": { "Ref": "Cluster" },
+        "TaskDefinition": "arn:aws:ecs:us-east-1:123456789012:task-definition/app:1",
+        "DesiredCount": 1,
+        "NetworkConfiguration": { "AwsvpcConfiguration": { "Subnets": ["subnet-0123456789abcdef0"] } },
+        "CapacityProviderStrategy": [
+          { "CapacityProvider": "FARGATE_SPOT", "Base": 2, "Weight": 2 },
+          { "CapacityProvider": "FARGATE", "Base": 0, "Weight": 1 }
+        ]
+      }
+    }
+  }
+}

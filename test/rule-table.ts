@@ -20,7 +20,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { uncoveredFindings } from '../scripts/bundle-rules';
+import { readRegressions, regressionFile, uncoveredFindings } from '../scripts/bundle-rules';
 import {
   compareVersions, deployEnvironmentModule, engineVersion, isSuperseded, loadEngine, mergeRuleModules, prune, templateResourceTypes,
   validateTemplate,
@@ -153,6 +153,18 @@ export function describeRuleTable(shard: number, total: number): void {
         expect((compareVersions(CDK_FLOOR, rule.supersededBy!.cdk) ?? -1) < 0
           ? [] : [`${rule.id}: the peerDependency floor aws-cdk-lib ${CDK_FLOOR} already bundles an engine that`
             + ` blocks it (from ${rule.supersededBy!.cdk}) — delete it: rm -rf rules/${rule.service}/${rule.id}/`]).toEqual([]);
+      });
+    }
+
+    // meta.regressions: 報告された誤検知の形（templates/pass.<issue>.template.json）。直したあとも
+    // ルールがそこで鳴らないことを見続ける。報告者のデプロイしたリージョンで評価し、見るのは
+    // このルールだけ（報告の形はそのまま置くので、他のルールの正しい指摘まで消す義務は負わせない）。
+    for (const reg of readRegressions(path.join(__dirname, '..', 'rules', rule.service, rule.id))) {
+      test(`stays silent on the reported false positive #${reg.issue}`, () => {
+        const file = path.join(__dirname, '..', 'rules', rule.service, rule.id, 'templates', regressionFile(reg.issue));
+        const ds = diagnose(file, reg.region ?? region);
+        expect(ds.filter((d) => d.source === 'CUSTOM' && d.ruleId === rule.id)
+          .map((d) => `#${reg.issue} ${d.entity?.logicalId}: ${d.message}`)).toEqual([]);
       });
     }
 

@@ -11,8 +11,8 @@
  * Condition / Fn::If は enforce と同じく既定値で畳む。
  *
  *   npx ts-node --transpile-only --project test/tsconfig.json scripts/corpus-sweep.ts <dir-with-templates> [out.tsv]
- *   ... scripts/corpus-sweep.ts --check <aws-cdk の packages/>   （CI: rules/_corpus-accepted.txt と突き合わせる）
- *   bash scripts/fetch-corpus.sh <dir>                           （aws-cdk を CORPUS_REF で sparse clone する）
+ *   ... scripts/corpus-sweep.ts --check <dir>...                （CI: rules/_corpus-accepted.txt と突き合わせる）
+ *   bash scripts/fetch-corpus.sh <dir>                           （aws-cdk と aws-solutions-constructs を ref 固定で sparse clone する）
  *
  * 出力: <rule-id> <severity> <template（dir からの相対パス）> <logicalId> <message>
  */
@@ -44,7 +44,7 @@ function templatesUnder(dir: string): string[] {
   return out.sort();
 }
 
-export function corpusFindings(dir: string, log: (s: string) => void = () => {}): CorpusFinding[] {
+export function corpusFindings(dir: string, log: (s: string) => void = () => {}, seenTypes?: Set<string>): CorpusFinding[] {
   const engine = loadEngine();
   const ids = new Set(BUNDLED_RULES.map((r) => r.id));
   const files = templatesUnder(dir);
@@ -65,6 +65,9 @@ export function corpusFindings(dir: string, log: (s: string) => void = () => {})
       return;
     }
     if (!(template as any)?.Resources) return;
+    for (const r of Object.values((template as any).Resources)) {
+      if (typeof (r as any)?.Type === 'string') seenTypes?.add((r as any).Type);
+    }
     const checked = path.join(tmp, 't.json');
     fs.writeFileSync(checked, JSON.stringify(specializeTemplate(template) ?? template));
     let ds: any[];
@@ -114,7 +117,7 @@ export function corpusProblems(findings: CorpusFinding[], accepted: Set<string>)
     if (f.rule === ENGINE_ERROR) {
       problems.push(`evaluating ${f.template} is a runtime error, which stops every rule of the failing service: ${f.message}`);
     } else if (!accepted.has(k)) {
-      problems.push(`${f.rule} fires on a template aws-cdk deployed (${f.template} ${f.logicalId}): ${f.message}\n`
+      problems.push(`${f.rule} fires on a template an integ test deployed (${f.template} ${f.logicalId}): ${f.message}\n`
         + '  If that template really deploys, the rule is a false positive: fix it. If it cannot deploy (placeholder values, '
         + 'a feature retired since), add the line to rules/_corpus-accepted.txt with the reason.');
     }
@@ -123,11 +126,36 @@ export function corpusProblems(findings: CorpusFinding[], accepted: Set<string>)
   return problems;
 }
 
+/**
+ * コーパスに対象のリソース型が 1 つも出てこないルール。ここに並ぶルールは --check を何度回しても評価されないので、
+ * 「コーパスで新規指摘ゼロ」はそのルールについて何も言っていない。ゲートにはしない（ルールを足す PR が毎回この
+ * 一覧に触ると、ルール PR 同士が衝突しない今の作りが崩れる）。数を出して、コーパスを足す先の目安にする。
+ */
+export function unseenRules(rules: readonly { id: string; resourceTypes: readonly string[] }[], seen: ReadonlySet<string>): string[] {
+  return rules.filter((r) => !r.resourceTypes.some((t) => t === '*' || seen.has(t))).map((r) => r.id);
+}
+
 if (require.main === module && process.argv[2] === '--check') {
-  const dir = process.argv[3];
-  if (!dir) throw new Error('usage: corpus-sweep.ts --check <dir>');
-  const problems = corpusProblems(corpusFindings(dir, (s) => console.error(s)), readAccepted());
+  const dirs = process.argv.slice(3);
+  if (dirs.length === 0) throw new Error('usage: corpus-sweep.ts --check <dir>...');
+  // テンプレートのパスはそれぞれの dir からの相対で、受け入れ行のキーになる。コーパスごとに
+  // 先頭のディレクトリ（@aws-cdk-testing/, @aws-cdk/, @aws-solutions-constructs/）が違うので衝突しない。
+  const seen = new Set<string>();
+  const findings = dirs.flatMap((d) => corpusFindings(d, (s) => console.error(`${d}: ${s}`), seen));
+  const problems = corpusProblems(findings, readAccepted());
   for (const p of problems) console.log(p);
+  const unseen = unseenRules(BUNDLED_RULES, seen);
+  const by = new Map<string, number>();
+  for (const id of unseen) {
+    const svc = BUNDLED_RULES.find((r) => r.id === id)!.service;
+    by.set(svc, (by.get(svc) ?? 0) + 1);
+  }
+  const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, v]) => `${k} ${v}`).join(', ');
+  const line = `${unseen.length} of ${BUNDLED_RULES.length} rules have no resource type in the corpus, so it never evaluates them (most: ${top})`;
+  console.error(`-- ${line}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Corpus coverage\n\n${line}.\n\n<details><summary>Rules the corpus never evaluates</summary>\n\n${unseen.join('\n')}\n\n</details>\n`);
+  }
   console.error(`-- ${problems.length} problem(s)`);
   process.exitCode = problems.length ? 1 : 0;
 } else if (require.main === module) {
