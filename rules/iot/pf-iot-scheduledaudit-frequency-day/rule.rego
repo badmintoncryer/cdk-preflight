@@ -5,6 +5,9 @@ import rego.v1
 # Each schema has the day properties and the frequency enum, but not the table
 # that ties them together. UNSET_VALUE is a member of both day enums and means
 # exactly what it says, so a daily audit carrying it is not carrying a day.
+# The DAILY block reads the day with the "__pf_absent" sentinel, which is a
+# string too: without the sentinel check every daily audit that omits both
+# days fired (aws-cdk aws-iot-alpha integ.audit-configuration, #454).
 violation contains make_diag_full("pf-iot-scheduledaudit-frequency-day", "ERROR", name,
 	"Properties.DayOfMonth",
 	"the audit runs MONTHLY but sets no DayOfMonth; CreateScheduledAudit answers \"Invalid combination of frequency and day-of-week/day-of-month\"",
@@ -36,5 +39,6 @@ violation contains make_diag_full("pf-iot-scheduledaudit-frequency-day", "ERROR"
 	some day in ["DayOfWeek", "DayOfMonth"]
 	v := object.get(_pf_iotlib_props(name), day, "__pf_absent")
 	is_string(v)
+	v != "__pf_absent"
 	v != "UNSET_VALUE"
 }
