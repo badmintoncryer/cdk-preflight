@@ -1044,6 +1044,8 @@
 | `pf-cloudwatch-insight-rule-log-format` | AWS::CloudWatch::InsightRule | LogFormat must be JSON or CLF | ERROR | none |
 | `pf-cloudwatch-insight-rule-log-groups` | AWS::CloudWatch::InsightRule | The rule body needs at least one log group | ERROR | none |
 | `pf-cloudwatch-insight-rule-schema` | AWS::CloudWatch::InsightRule | The rule body Schema must be CloudWatchLogRule version 1 | ERROR | none |
+| `pf-cloudwatch-logalarm-action-log-line-role` | AWS::CloudWatch::LogAlarm | A log alarm with ActionLogLineCount above 0 needs ActionLogLineRoleArn | ERROR | none |
+| `pf-cloudwatch-logalarm-tags-propagation-include-exclude-exclusive` | AWS::CloudWatch::LogAlarm | A log alarm's AlarmTagsPropagation takes IncludedTagKeys or ExcludedTagKeys, not both | ERROR | none |
 | `pf-cloudwatch-metric-namespace-ascii` | AWS::CloudWatch::Alarm | Metric namespaces must not contain non-ASCII characters | ERROR | none |
 | `pf-cloudwatch-metric-query-exclusive` | AWS::CloudWatch::Alarm | Expression and MetricStat are mutually exclusive per query | ERROR | none |
 | `pf-cloudwatch-metric-query-returndata` | AWS::CloudWatch::Alarm | One metric query must return data, or two for an anomaly alarm | ERROR | none |
@@ -1055,7 +1057,7 @@
 | `pf-cloudwatch-metric-stream-role-account` | AWS::CloudWatch::MetricStream | RoleArn must be in the stack's own account | ERROR | none |
 | `pf-cloudwatch-metricstat-stat-syntax` | AWS::CloudWatch::Alarm | MetricStat.Stat must be a CloudWatch statistic | ERROR | none |
 | `pf-cloudwatch-threshold-metric-id` | AWS::CloudWatch::Alarm | ThresholdMetricId must match a metric query that returns data | ERROR | none |
-| `pf-codebuild-artifacts-encryption-disabled-s3-only` | AWS::CodeBuild::Project | Artifacts.EncryptionDisabled is only set for S3 artifacts | ERROR | none |
+| `pf-codebuild-artifacts-encryption-disabled-s3-only` | AWS::CodeBuild::Project | Artifacts.EncryptionDisabled cannot be set on NO_ARTIFACTS | ERROR | none |
 | `pf-codebuild-artifacts-no-artifacts-no-location` | AWS::CodeBuild::Project | NO_ARTIFACTS carries no Location | ERROR | none |
 | `pf-codebuild-artifacts-s3-location-required` | AWS::CodeBuild::Project | S3 artifacts carry a Location | ERROR | none |
 | `pf-codebuild-badge-not-supported-for-s3-source` | AWS::CodeBuild::Project | Build badges are not enabled on an S3 or source-less project | ERROR | none |
@@ -1436,6 +1438,7 @@
 | `pf-ec2-sg-port-range` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | Security group TCP/UDP ports must be within 0-65535 and FromPort <= ToPort | ERROR | none |
 | `pf-ec2-sg-rule-description` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | Security group rule descriptions are limited to 255 chars of a restricted ASCII set | ERROR | none |
 | `pf-ec2-sg-source-exclusive` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | A security group rule takes exactly one source/destination field | ERROR | retired: engine F3014 covers it from aws-cdk-lib 2.268.0 |
+| `pf-ec2-subnet-cidr-reservation-in-subnet` | AWS::EC2::SubnetCidrReservation<br>AWS::EC2::Subnet | A subnet CIDR reservation must lie inside the subnet's CIDR block | ERROR | none |
 | `pf-ec2-subnet-cidr-size` | AWS::EC2::Subnet | Subnet IPv4 CIDR netmask must be between /16 and /28 | ERROR | none |
 | `pf-ec2-subnet-dns64-ipv6` | AWS::EC2::Subnet | EnableDns64 requires the subnet to have an IPv6 CIDR | ERROR | none |
 | `pf-ec2-subnet-ipv6-native-cidr` | AWS::EC2::Subnet | An IPv6-only subnet cannot carry IPv4 addressing | ERROR | none |
@@ -1934,6 +1937,9 @@
 | `pf-events-target-redshift-parameters` | AWS::Events::Rule | RedshiftDataParameters takes one statement form and one credential form | ERROR | none |
 | `pf-events-target-role-required` | AWS::Events::Rule | Targets other than Lambda, SNS, SQS and CloudWatch Logs require RoleArn | ERROR | none |
 | `pf-events-target-role-trust` | AWS::Events::Rule<br>AWS::IAM::Role | A target's RoleArn must be a role that trusts events.amazonaws.com | ERROR | none |
+| `pf-eventsv2-subscriber-batch-size-target` | AWS::EventsV2::Subscriber | An EventsV2 subscriber's MaxBatchSize is capped by its target's service | ERROR | none |
+| `pf-eventsv2-subscriber-jsonata-config` | AWS::EventsV2::Subscriber | An EventsV2 subscriber's JSONATA transformer needs JsonataConfiguration | ERROR | none |
+| `pf-eventsv2-subscriber-pit-timestamp-starting-point` | AWS::EventsV2::Subscriber | An EventsV2 subscriber starting at a TIMESTAMP needs StartingPoint | ERROR | none |
 | `pf-eventschemas-discoverer-source` | AWS::EventSchemas::Discoverer | A discoverer source must be an event bus in the discoverer's Region | ERROR | none |
 | `pf-eventschemas-registry-name-reserved` | AWS::EventSchemas::Registry | A registry name may not use the reserved aws. prefix | ERROR | none |
 | `pf-eventschemas-registry-policy` | AWS::EventSchemas::RegistryPolicy | A registry policy must declare a Version | ERROR | none |
@@ -2123,6 +2129,7 @@
 | `pf-iam-policy-statement-unknown-field` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy<br>AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::RolePolicy<br>AWS::IAM::UserPolicy<br>AWS::IAM::GroupPolicy | A statement holds only the documented policy elements | ERROR | retired: engine E3510 covers it from aws-cdk-lib 2.268.0 |
 | `pf-iam-policy-unknown-toplevel-field` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy<br>AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::RolePolicy<br>AWS::IAM::UserPolicy<br>AWS::IAM::GroupPolicy | A policy document holds only Version, Id and Statement | ERROR | retired: engine E3510 covers it from aws-cdk-lib 2.268.0 |
 | `pf-iam-policy-version` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy | Policy Version must be 2012-10-17 or 2008-10-17 | ERROR | retired: engine E3510 covers it from aws-cdk-lib 2.268.0 |
+| `pf-iam-role-inline-policies-total-size` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::RolePolicy | The inline policies on a role share one 10,240-character limit | ERROR | none |
 | `pf-iam-slr-service-name-format` | AWS::IAM::ServiceLinkedRole | AWSServiceName is a service principal | ERROR | none |
 | `pf-iam-trust-policy-action-sts-only` | AWS::IAM::Role | A trust policy allows only the STS AssumeRole family | ERROR | none |
 | `pf-iam-trust-policy-aws-principal-format` | AWS::IAM::Role | An AWS principal is an account id or an IAM ARN | ERROR | none |
@@ -2140,6 +2147,8 @@
 | `pf-iot-domainconfiguration-auth-combo` | AWS::IoT::DomainConfiguration | AuthenticationType needs ApplicationProtocol, and CUSTOM_AUTH needs an AuthorizerConfig | ERROR | none |
 | `pf-iot-domainconfiguration-name-charset` | AWS::IoT::DomainConfiguration | DomainConfigurationName accepts only [A-Za-z0-9_.-] | ERROR | cfn-schema |
 | `pf-iot-domainconfiguration-service-type` | AWS::IoT::DomainConfiguration | Only the DATA service type can be created | ERROR | none |
+| `pf-iot-job-document-exclusive` | AWS::IoT::Job | An IoT job takes Document or DocumentSource, not both | ERROR | none |
+| `pf-iot-job-document-required` | AWS::IoT::Job | An IoT job needs a job document | ERROR | none |
 | `pf-iot-jobtemplate-abort-threshold` | AWS::IoT::JobTemplate | AbortCriteria ThresholdPercentage must be greater than 0 | ERROR | none |
 | `pf-iot-jobtemplate-document-exactly-one` | AWS::IoT::JobTemplate | A job template needs exactly one of Document and DocumentSource | ERROR | none |
 | `pf-iot-jobtemplate-rate-increase-criteria` | AWS::IoT::JobTemplate | RateIncreaseCriteria takes one of the two thing counts | ERROR | none |
@@ -2164,6 +2173,9 @@
 | `pf-iot-topicrule-role-account` | AWS::IoT::TopicRule | A topic rule action's RoleArn must live in the deploy account | ERROR | none |
 | `pf-iot-topicruledestination-exactly-one` | AWS::IoT::TopicRuleDestination | A topic rule destination must carry exactly one of HttpUrlProperties / VpcProperties | ERROR | none |
 | `pf-iot-topicruledestination-https` | AWS::IoT::TopicRuleDestination | A topic rule destination's ConfirmationUrl must be https | ERROR | none |
+| `pf-kinesis-channel-kms-aws-managed-alias` | AWS::Kinesis::Channel | A Kinesis channel cannot use the AWS managed key alias/aws/kinesis | ERROR | none |
+| `pf-kinesis-channel-s3tables-gsr-schema` | AWS::Kinesis::Channel | A Kinesis channel delivering to S3 Tables needs a GSR schema | ERROR | none |
+| `pf-kinesis-channel-table-bucket-region` | AWS::Kinesis::Channel | A Kinesis channel TableBucketARN must name the deploy Region | ERROR | none |
 | `pf-kinesis-consumer-duplicate-name` | AWS::Kinesis::StreamConsumer | Two consumers of one stream cannot share a ConsumerName | ERROR | none |
 | `pf-kinesis-consumer-stream-region` | AWS::Kinesis::StreamConsumer | A stream consumer must reference a stream in its own region | ERROR | none |
 | `pf-kinesis-encryption-key-region` | AWS::Kinesis::Stream | The stream encryption key must live in the stream region | ERROR | none |
@@ -2312,6 +2324,8 @@
 | `pf-lambda-loggroup-pattern` | AWS::Lambda::Function | A log group name follows the CloudWatch Logs naming rules | ERROR | none |
 | `pf-lambda-loglevel-requires-json` | AWS::Lambda::Function | Log-level filters need JSON log format | ERROR | none |
 | `pf-lambda-memory-max` | AWS::Lambda::Function | MemorySize tops out at 10240 | ERROR | pending-engine |
+| `pf-lambda-network-connector-security-group-vpc` | AWS::Lambda::NetworkConnector<br>AWS::EC2::SecurityGroup | A Lambda network connector's security groups must be in the subnets' VPC | ERROR | none |
+| `pf-lambda-network-connector-subnets-same-vpc` | AWS::Lambda::NetworkConnector<br>AWS::EC2::Subnet | A Lambda network connector's subnets must share one VPC | ERROR | none |
 | `pf-lambda-perm-cross-region-function` | AWS::Lambda::Permission | A permission stays in the function region | ERROR | none |
 | `pf-lambda-perm-function-name-latest` | AWS::Lambda::Permission | A permission cannot name $LATEST | ERROR | none |
 | `pf-lambda-perm-function-url-auth-type-enum` | AWS::Lambda::Permission | FunctionUrlAuthType is AWS_IAM or NONE | ERROR | pending-engine |
@@ -2505,6 +2519,7 @@
 | `pf-neptunegraph-graph-name-lowercase` | AWS::NeptuneGraph::Graph | GraphName must be lowercase and must not start with g- | ERROR | none |
 | `pf-neptunegraph-private-endpoint-subnet-vpc-match` | AWS::NeptuneGraph::PrivateGraphEndpoint<br>AWS::EC2::Subnet | PrivateGraphEndpoint SubnetIds must belong to its VpcId | ERROR | none |
 | `pf-neptunegraph-vector-dimension-range` | AWS::NeptuneGraph::Graph | VectorSearchDimension must be within 1-65536 | ERROR | none |
+| `pf-networkfirewall-container-association-cluster-region` | AWS::NetworkFirewall::ContainerAssociation | A container association ClusterArn must name the deploy Region | ERROR | none |
 | `pf-networkfirewall-policy-custom-action-defined` | AWS::NetworkFirewall::FirewallPolicy | A custom action named in a default-action list must be defined on the policy | ERROR | none |
 | `pf-networkfirewall-policy-fragment-default-action-standard` | AWS::NetworkFirewall::FirewallPolicy | A firewall policy needs exactly one standard StatelessFragmentDefaultActions entry | ERROR | none |
 | `pf-networkfirewall-policy-override-managed-only` | AWS::NetworkFirewall::FirewallPolicy | Override only works on a managed rule group reference | ERROR | none |
@@ -2721,6 +2736,7 @@
 | `pf-redshift-master-password-length` | AWS::Redshift::Cluster | MasterUserPassword must be at least 8 characters | ERROR | none |
 | `pf-redshift-master-password-secret-kms-requires-manage` | AWS::Redshift::Cluster | MasterPasswordSecretKmsKeyId requires ManageMasterPassword true | ERROR | none |
 | `pf-redshift-master-username-reserved-public` | AWS::Redshift::Cluster | MasterUsername must not be PUBLIC | ERROR | none |
+| `pf-redshift-multi-az-single-node` | AWS::Redshift::Cluster | Multi-AZ Redshift clusters must be multi-node | ERROR | none |
 | `pf-redshift-multi-node-min-nodes` | AWS::Redshift::Cluster | multi-node clusters need NumberOfNodes of at least 2 | ERROR | none |
 | `pf-redshift-node-type-single-node-support` | AWS::Redshift::Cluster | ra3.4xlarge, ra3.16xlarge, rg.4xlarge, rg.12xlarge and dc2.8xlarge have no single-node configuration | ERROR | none |
 | `pf-redshift-port-range-ra3` | AWS::Redshift::Cluster | RG and RA3 clusters accept only ports 5431-5455 or 8191-8215 | ERROR | none |
@@ -2851,6 +2867,9 @@
 | `pf-route53-naptr-regexp-replacement-exclusive` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | A NAPTR value carries either a regexp or a replacement, never both | ERROR | none |
 | `pf-route53-naptr-service-quotes` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | The NAPTR service field must be quoted | ERROR | none |
 | `pf-route53-private-zone-health-check-policy` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | A record with no routing policy cannot reference a health check | ERROR | none |
+| `pf-route53-query-logging-config-arn-format` | AWS::Route53::QueryLoggingConfig | The standalone query logging configuration takes a log group ARN, not a name | ERROR | none |
+| `pf-route53-query-logging-config-loggroup-region` | AWS::Route53::QueryLoggingConfig | The standalone query logging configuration needs a log group in us-east-1 | ERROR | none |
+| `pf-route53-query-logging-config-private-zone` | AWS::Route53::QueryLoggingConfig<br>AWS::Route53::HostedZone | The standalone query logging configuration needs a public hosted zone | ERROR | none |
 | `pf-route53-record-comment-length` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | Comment is limited to 256 characters | ERROR | retired: engine F3033 covers it from aws-cdk-lib 2.269.0 |
 | `pf-route53-record-name-charset` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | A record name cannot contain a space | ERROR | none |
 | `pf-route53-record-name-label-length` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | Each label of a record name is limited to 63 bytes | ERROR | none |
@@ -3136,6 +3155,7 @@
 | `pf-sns-subscription-region` | AWS::SNS::Subscription | Subscription.Region must be the topic's region (the region in a literal TopicArn, or the deploy region for a topic in this template) | ERROR | none |
 | `pf-sns-topic-attribute-values` | AWS::SNS::Topic | Topic DisplayName is at most 100 characters, SignatureVersion is 1 or 2, and TracingConfig is PassThrough or Active | ERROR | none |
 | `pf-sns-topic-name-format` | AWS::SNS::Topic | Topic names allow only letters, numbers, hyphen and underscore (plus a .fifo suffix) | ERROR | none |
+| `pf-sns-topic-policy-statement-sid-unique` | AWS::SNS::TopicPolicy | The statements of an SNS topic policy need unique Sids | ERROR | none |
 | `pf-sns-topic-policy-topics` | AWS::SNS::TopicPolicy | TopicPolicy.Topics takes topic ARNs (Ref Topic), not topic names | ERROR | none |
 | `pf-sqs-aws-managed-key-delivery` | AWS::SQS::Queue<br>AWS::SNS::Subscription<br>AWS::SNS::Topic<br>AWS::Events::Rule | SNS and EventBridge cannot deliver to a queue encrypted with the AWS managed key alias/aws/sqs | ERROR | none |
 | `pf-sqs-dlq-same-type` | AWS::SQS::Queue | A dead-letter queue named by a literal ARN must be the same type as its source (FIFO for FIFO, standard for standard); Fn::GetAtt wiring is covered by engine rule E3502 | ERROR | none |
@@ -3208,6 +3228,8 @@
 | `pf-synthetics-canary-timeout-within-schedule` | AWS::Synthetics::Canary | A canary's run timeout cannot exceed its own run frequency | ERROR | none |
 | `pf-tags-aws-prefix` | * | Tag keys may not use the reserved aws: prefix | ERROR | none |
 | `pf-tags-count-max` | * | A resource may carry at most 50 tags | ERROR | none |
+| `pf-transcribe-vocabulary-phrases-file-exclusive` | AWS::Transcribe::Vocabulary | A Transcribe vocabulary takes Phrases or VocabularyFileUri, not both | ERROR | none |
+| `pf-transcribe-vocabulary-phrases-or-file` | AWS::Transcribe::Vocabulary | A Transcribe vocabulary needs Phrases or VocabularyFileUri | ERROR | none |
 | `pf-transfer-sftp-port-range` | AWS::Transfer::Server | SftpPort is 22 or 2000-65535 | ERROR | pending-engine |
 | `pf-transfer-sftp-ports-public-only` | AWS::Transfer::Server | SftpPorts is only for PUBLIC endpoints | ERROR | pending-engine |
 | `pf-avp-alias-name-prefix` | AWS::VerifiedPermissions::PolicyStoreAlias | AliasName starts with policy-store-alias/ | ERROR | none |
