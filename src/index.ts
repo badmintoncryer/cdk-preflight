@@ -1,5 +1,6 @@
 import { Duration, Stage, Validations } from 'aws-cdk-lib';
 import { IConstruct } from 'constructs';
+import { DEPLOYED_SKIPPED_RULE } from './private/deployed';
 import { engineVersion, installEnforceGate, isSuperseded, observePluginCached, PreflightEnforcePlugin, PreflightQuotaPlugin } from './private/enforce';
 import { EXPORT_RULE_IDS, PreflightExportPlugin } from './private/exports';
 import { installQuotaCacheFlush, QUOTA_RULE_IDS } from './private/quota';
@@ -83,7 +84,27 @@ export interface PreflightOptions {
   readonly checkQuotas?: boolean;
 
   /**
-   * How long `checkQuotas` reuses the usage and deployed-stack state it
+   * Before failing synthesis on a finding, look for the flagged resource in
+   * the already-deployed stack. If a stack that finished deploying
+   * (`CREATE_COMPLETE`, `UPDATE_COMPLETE` or `IMPORT_COMPLETE`) holds a
+   * resource with the same logical ID, type and properties, and the resources
+   * it references are unchanged as well, the template has evidently deployed
+   * in that account, so the finding is reported as a warning instead and
+   * points at the false-positive report form.
+   *
+   * Like `checkQuotas`, this makes synth call AWS, read-only
+   * (`cloudformation:GetTemplate`, `DescribeStacks`, `DescribeStackResource`),
+   * with the credentials in the app process (`AWS_PROFILE`; the CDK CLI does
+   * not pass `--profile` on to the app). Without usable credentials the
+   * findings stay errors and a `pf-deployed-compare-skipped` warning says why.
+   * Only effective in enforce mode, where findings fail synthesis.
+   *
+   * @default false
+   */
+  readonly compareDeployedStacks?: boolean;
+
+  /**
+   * How long `checkQuotas` and `compareDeployedStacks` reuse the usage and deployed-stack state they
    * fetched, cached under the cloud assembly directory (`cdk.out`). Quota
    * values themselves are cached for 24 hours.
    *
@@ -115,7 +136,7 @@ export class Preflight {
     // pf-quota-* と スタック間の Export のルールは Rego のルールではないので BUNDLED_RULES には無い
     // （src/private/quota.ts、src/private/exports.ts）
     const unknown = exclude.filter((id) => !BUNDLED_RULES.some((r) => r.id === id)
-      && !QUOTA_RULE_IDS.includes(id) && !EXPORT_RULE_IDS.includes(id));
+      && !QUOTA_RULE_IDS.includes(id) && !EXPORT_RULE_IDS.includes(id) && id !== DEPLOYED_SKIPPED_RULE);
     if (unknown.length > 0) {
       throw new Error(`cdk-preflight: unknown rule id(s) in exclude: ${unknown.join(', ')}`);
     }
@@ -132,15 +153,15 @@ export class Preflight {
       .filter((r) => !exclude.includes(r.id))
       .filter((r) => !isSuperseded(r, version));
 
-    const quotas = options.checkQuotas
-      ? { ttlMs: (options.quotaCacheTtl ?? Duration.minutes(5)).toMilliseconds(), exclude }
-      : undefined;
-    if (quotas) installQuotaCacheFlush(scope);
+    const ttlMs = (options.quotaCacheTtl ?? Duration.minutes(5)).toMilliseconds();
+    const quotas = options.checkQuotas ? { ttlMs, exclude } : undefined;
+    const deployed = options.compareDeployedStacks ? { ttlMs, exclude } : undefined;
+    if (quotas || deployed) installQuotaCacheFlush(scope);
     if (!EXPORT_RULE_IDS.every((id) => exclude.includes(id))) {
       Validations.of(scope).addPlugins(new PreflightExportPlugin(exclude));
     }
     if (enforce) {
-      Validations.of(scope).addPlugins(new PreflightEnforcePlugin(selected, strict, quotas));
+      Validations.of(scope).addPlugins(new PreflightEnforcePlugin(selected, strict, quotas, deployed));
       installEnforceGate(scope);
     } else {
       Validations.of(scope).addPlugins(observePluginCached(selected));

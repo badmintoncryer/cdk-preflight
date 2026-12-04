@@ -11,6 +11,7 @@ import {
 } from 'aws-cdk-lib';
 import type { IConstruct } from 'constructs';
 import { forceConditionalBranches, specializeTemplateFile, undecidedConditions } from './conditions';
+import { type DeployedCompareOptions, downgradeDeployed } from './deployed';
 import { checkQuotas, nestedTemplateFile, type QuotaCheckOptions } from './quota';
 import { BUNDLED_LIBS, type BundledRuleData } from '../rules.generated';
 
@@ -81,10 +82,15 @@ export class PreflightEnforcePlugin implements IPolicyValidationPlugin {
     private readonly strict: boolean,
     /** checkQuotas のときだけ渡る */
     private readonly quotas?: Omit<QuotaCheckOptions, 'severity'>,
+    /** compareDeployedStacks のときだけ渡る */
+    private readonly deployed?: Omit<DeployedCompareOptions, 'ruleIds'>,
   ) {}
 
   public validate(context: IPolicyValidationContext): PolicyValidationPluginReport {
-    const violations = [...this.validateRules(context)];
+    let violations = [...this.validateRules(context)];
+    if (this.deployed) {
+      violations = downgradeDeployed(context, violations, { ...this.deployed, ruleIds: new Set(this.rules.map((r) => r.id)) });
+    }
     if (this.quotas) {
       violations.push(...checkQuotas(context, { ...this.quotas, severity: 'error' }));
     }

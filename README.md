@@ -139,7 +139,8 @@ WARNING idle_timeout.timeout_seconds is 5000 but must be between 1 and 4000 seco
 | `exclude` | `[]` | Rule ids to disable |
 | `includeUpstreamPending` | `true` | Include rules already proposed to the upstream engine but not yet merged |
 | `checkQuotas` | `false` | Also check the target account's Service Quotas and current usage (calls AWS at synth time, see below) |
-| `quotaCacheTtl` | 5 minutes | How long `checkQuotas` reuses the usage and deployed-stack state it fetched |
+| `compareDeployedStacks` | `false` | Report a finding as a warning when the flagged resource is already deployed with the same properties (calls AWS at synth time, see below) |
+| `quotaCacheTtl` | 5 minutes | How long `checkQuotas` and `compareDeployedStacks` reuse the usage and deployed-stack state they fetched |
 
 To opt out of a single rule everywhere, pass its id in `exclude`. To suppress a
 single *finding* on one construct, acknowledge it — this works in both modes (in enforce
@@ -192,6 +193,31 @@ Preflight.apply(app, { checkQuotas: true });
   `cdk validate` with `--online`, below) warns when a stack would exceed a service quota. That warning runs per stack,
   after the template is uploaded, and never stops the deploy. `checkQuotas` adds up every stack of the app that
   targets the same account and Region, and fails `cdk synth` before anything is uploaded. Both can be on.
+
+## Comparing with deployed stacks (opt-in)
+
+A rule says the template fails to deploy. If the flagged resource is already deployed, with the same logical id, type
+and properties, the account has shown otherwise. `compareDeployedStacks: true` looks for that before failing synth:
+
+```ts
+Preflight.apply(app, { compareDeployedStacks: true });
+```
+
+- **A matching finding becomes a warning** that names the deployed resource and links the
+  [false-positive report form](https://github.com/badmintoncryer/cdk-preflight/issues/new?template=false-positive.yml).
+  Please report it: a fixed report becomes a regression fixture, so the rule stops misfiring for everyone.
+- **What counts as the same:** the stack (or nested stack) finished deploying (`CREATE_COMPLETE`, `UPDATE_COMPLETE` or
+  `IMPORT_COMPLETE`; a rolled-back stack proves nothing), and the resource's `Type`, `Properties`, `Condition` and
+  `DependsOn` are equal to the deployed template, as are those of the resources it references through `Ref`,
+  `Fn::GetAtt` and `Fn::Sub`. `Metadata` is ignored. A new stack, a changed value, or a changed referenced resource
+  leaves the finding an error.
+- The comparison cannot tell a false positive from a limit AWS tightened after the deploy, so the warning says so.
+- **Credentials, permissions and cache** work as for `checkQuotas`: set `AWS_PROFILE` in the app process; it needs
+  `cloudformation:GetTemplate`, `cloudformation:DescribeStacks` and `cloudformation:DescribeStackResource` (read-only).
+  AWS is asked only when a rule fires. When it cannot be asked, the findings stay errors and a
+  `pf-deployed-compare-skipped` warning says why. The templates are cached in
+  `cdk.out/.cdk-preflight/deployed-cache.json` for `quotaCacheTtl`.
+- Only effective in enforce mode (the default); with `enforce: false` every finding is a warning already.
 
 ## Across stacks
 

@@ -20,10 +20,11 @@ const preflightOptions: PreflightOptions = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#cdk-preflight.PreflightOptions.property.checkQuotas">checkQuotas</a></code> | <code>boolean</code> | Compare what the app is about to create against the target account's Service Quotas and current usage: VPCs, internet gateways and Elastic IPs per Region, and the unreserved Lambda concurrency left after reserved concurrency changes. |
+| <code><a href="#cdk-preflight.PreflightOptions.property.compareDeployedStacks">compareDeployedStacks</a></code> | <code>boolean</code> | Before failing synthesis on a finding, look for the flagged resource in the already-deployed stack. |
 | <code><a href="#cdk-preflight.PreflightOptions.property.enforce">enforce</a></code> | <code>boolean</code> | Fail synthesis when a bundled rule is violated. |
 | <code><a href="#cdk-preflight.PreflightOptions.property.exclude">exclude</a></code> | <code>string[]</code> | Rule ids to disable (see `Preflight.ruleIds()` or docs/rules.md). |
 | <code><a href="#cdk-preflight.PreflightOptions.property.includeUpstreamPending">includeUpstreamPending</a></code> | <code>boolean</code> | Include rules that are marked `pending-engine` (candidates that have been proposed to the upstream cloudformation-validate engine but are not merged yet). |
-| <code><a href="#cdk-preflight.PreflightOptions.property.quotaCacheTtl">quotaCacheTtl</a></code> | <code>aws-cdk-lib.Duration</code> | How long `checkQuotas` reuses the usage and deployed-stack state it fetched, cached under the cloud assembly directory (`cdk.out`). Quota values themselves are cached for 24 hours. |
+| <code><a href="#cdk-preflight.PreflightOptions.property.quotaCacheTtl">quotaCacheTtl</a></code> | <code>aws-cdk-lib.Duration</code> | How long `checkQuotas` and `compareDeployedStacks` reuse the usage and deployed-stack state they fetched, cached under the cloud assembly directory (`cdk.out`). Quota values themselves are cached for 24 hours. |
 | <code><a href="#cdk-preflight.PreflightOptions.property.strict">strict</a></code> | <code>boolean</code> | In enforce mode, additionally fail synthesis on error-class findings (severity ERROR/FATAL) of the built-in validation engine itself, e.g. schema violations like `F3034`. This is the workaround for the CDK behavior where all built-in findings are downgraded to warnings. |
 
 ---
@@ -49,6 +50,33 @@ for the target account in the app process: the CDK CLI does not pass
 instead. Without usable credentials the check is skipped with a warning
 and synth goes on. A finding fails synth in enforce mode and is a warning
 with `enforce: false`.
+
+---
+
+##### `compareDeployedStacks`<sup>Optional</sup> <a name="compareDeployedStacks" id="cdk-preflight.PreflightOptions.property.compareDeployedStacks"></a>
+
+```typescript
+public readonly compareDeployedStacks: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Before failing synthesis on a finding, look for the flagged resource in the already-deployed stack.
+
+If a stack that finished deploying
+(`CREATE_COMPLETE`, `UPDATE_COMPLETE` or `IMPORT_COMPLETE`) holds a
+resource with the same logical ID, type and properties, and the resources
+it references are unchanged as well, the template has evidently deployed
+in that account, so the finding is reported as a warning instead and
+points at the false-positive report form.
+
+Like `checkQuotas`, this makes synth call AWS, read-only
+(`cloudformation:GetTemplate`, `DescribeStacks`, `DescribeStackResource`),
+with the credentials in the app process (`AWS_PROFILE`; the CDK CLI does
+not pass `--profile` on to the app). Without usable credentials the
+findings stay errors and a `pf-deployed-compare-skipped` warning says why.
+Only effective in enforce mode, where findings fail synthesis.
 
 ---
 
@@ -116,7 +144,7 @@ public readonly quotaCacheTtl: Duration;
 - *Type:* aws-cdk-lib.Duration
 - *Default:* Duration.minutes(5)
 
-How long `checkQuotas` reuses the usage and deployed-stack state it fetched, cached under the cloud assembly directory (`cdk.out`). Quota values themselves are cached for 24 hours.
+How long `checkQuotas` and `compareDeployedStacks` reuse the usage and deployed-stack state they fetched, cached under the cloud assembly directory (`cdk.out`). Quota values themselves are cached for 24 hours.
 
 ---
 

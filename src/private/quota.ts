@@ -23,6 +23,8 @@ export interface QuotaRequest {
   readonly stackNames: string[];
   /** キャッシュのクォータ値がまだ新しいときは取り直さない */
   readonly skipQuotas?: boolean;
+  /** テンプレートとスタックの状態だけ読む（compareDeployedStacks。返り値は DeployedFacts） */
+  readonly onlyTemplates?: boolean;
 }
 
 export interface QuotaFacts {
@@ -331,7 +333,12 @@ export function cacheKey(region: string | undefined, env: NodeJS.ProcessEnv = pr
  * IllegalPluginOperation で synth を落とす（aws-cdk-lib 2.271.0 synthesis-validation）。
  * TTL 切れの上書きがちょうどそれに当たるので、書くのは synth が終わってからにする。
  */
-const pendingCache = new Map<string, Record<string, CacheEntry>>();
+const pendingCache = new Map<string, unknown>();
+
+/** synth の後で書くキャッシュを積む（deployed.ts も使う）。 */
+export function queueCacheWrite(file: string, data: unknown): void {
+  pendingCache.set(file, data);
+}
 
 export function flushQuotaCache(): void {
   for (const [file, cache] of pendingCache) {
@@ -365,13 +372,13 @@ export function installQuotaCacheFlush(scope: IConstruct): void {
 }
 
 /** Stage のスタックは cdk.out/assembly-*／に入るので、アプリの cdk.out まで上がる。 */
-function assemblyRoot(templatePath: string): string {
+export function assemblyRoot(templatePath: string): string {
   let dir = path.dirname(templatePath);
   while (path.basename(dir).startsWith('assembly-')) dir = path.dirname(dir);
   return dir;
 }
 
-function fetchFromAws(req: QuotaRequest): QuotaFacts {
+export function fetchFromAws(req: QuotaRequest): any {
   const worker = path.join(__dirname, 'quota-worker.js');
   if (!fs.existsSync(worker)) throw new Error(`quota worker not found at ${worker}`);
   const out = execFileSync(process.execPath, [worker], {

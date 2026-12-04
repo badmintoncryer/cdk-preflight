@@ -5,11 +5,12 @@
  * 利用者の synth には読み込みのコストも乗らない。
  */
 import * as fs from 'fs';
-import { CloudFormationClient, DescribeStackResourceCommand, GetTemplateCommand } from '@aws-sdk/client-cloudformation';
+import { CloudFormationClient, DescribeStackResourceCommand, DescribeStacksCommand, GetTemplateCommand } from '@aws-sdk/client-cloudformation';
 import { DescribeAddressesCommand, EC2Client, paginateDescribeInternetGateways, paginateDescribeVpcs } from '@aws-sdk/client-ec2';
 import { GetAccountSettingsCommand, LambdaClient } from '@aws-sdk/client-lambda';
 import { GetAWSDefaultServiceQuotaCommand, GetServiceQuotaCommand, ServiceQuotasClient } from '@aws-sdk/client-service-quotas';
 import { GetCallerIdentityCommand, STSClient } from '@aws-sdk/client-sts';
+import type { DeployedFacts } from './deployed';
 import type { QuotaFacts, QuotaRequest } from './quota';
 
 /** 調整可能なクォータ（2026-10-16 `list-aws-default-service-quotas` で確認、既定値はどれも 5）。 */
@@ -26,6 +27,18 @@ async function main(): Promise<void> {
   const region = await sts.config.region();
   const ec2 = new EC2Client({ region });
   const cfn = new CloudFormationClient({ region });
+
+  if (req.onlyTemplates) {
+    // compareDeployedStacks（src/private/deployed.ts）: テンプレートとスタックの状態だけ読む
+    const statuses: Record<string, string> = {};
+    const [who, tpls] = await Promise.all([
+      sts.send(new GetCallerIdentityCommand({})),
+      deployedTemplates(cfn, req.stackNames, statuses),
+    ]);
+    const out: DeployedFacts = { region, callerAccount: who.Account!, templates: tpls, statuses };
+    process.stdout.write(JSON.stringify(out));
+    return;
+  }
 
   const [identity, vpc, igw, eip, lambda, quotas, templates] = await Promise.all([
     sts.send(new GetCallerIdentityCommand({})),
@@ -71,8 +84,13 @@ async function readQuotas(sq: ServiceQuotasClient): Promise<QuotaFacts['quotas']
 /**
  * デプロイ済みのテンプレートを `スタック名` と `スタック名/論理ID/...`（ネストしたスタック）の
  * キーで返す。スタックが無ければ null、JSON として読めなければ 'unparseable'。
+ * statuses を渡したときだけ、同じキーでスタックの状態（DescribeStacks の StackStatus）も入れる。
  */
-async function deployedTemplates(cfn: CloudFormationClient, stackNames: string[]): Promise<QuotaFacts['templates']> {
+async function deployedTemplates(
+  cfn: CloudFormationClient,
+  stackNames: string[],
+  statuses?: Record<string, string>,
+): Promise<QuotaFacts['templates']> {
   const out: QuotaFacts['templates'] = {};
   const visit = async (key: string, stackName: string): Promise<void> => {
     let body: string | undefined;
@@ -93,6 +111,10 @@ async function deployedTemplates(cfn: CloudFormationClient, stackNames: string[]
       return;
     }
     out[key] = tpl;
+    if (statuses) {
+      const st = (await cfn.send(new DescribeStacksCommand({ StackName: stackName }))).Stacks?.[0]?.StackStatus;
+      if (st) statuses[key] = st;
+    }
     const nested = Object.entries<any>(tpl.Resources ?? {}).filter(([, r]) => r?.Type === 'AWS::CloudFormation::Stack');
     await Promise.all(nested.map(async ([logicalId]) => {
       const res = await cfn.send(new DescribeStackResourceCommand({ StackName: stackName, LogicalResourceId: logicalId }));
