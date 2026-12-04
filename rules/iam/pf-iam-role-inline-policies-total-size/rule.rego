@@ -18,11 +18,17 @@ _pf_iamrt_size(doc) := n if {
 	n := _pf_json_size_min(doc) - count(regex.find_n(` `, m, -1))
 }
 
-_pf_iamrt_is(v, r) if v == r
-
+# A Ref to the role, or a literal name equal to the role's own literal RoleName.
+# A literal that merely equals the role's logical id names some other role: a
+# role without RoleName gets a generated name, never its logical id.
 _pf_iamrt_is(v, r) if {
 	is_object(v)
 	object.get(v, "__ref", null) == r
+}
+
+_pf_iamrt_is(v, r) if {
+	is_string(v)
+	v == _pf_lit(r, "Properties.RoleName")
 }
 
 _pf_iamrt_unconditional(p) if object.get(input.resources[p], "condition", null) == null
@@ -39,7 +45,7 @@ _pf_iamrt_own(r) := {[sprintf("Policies.%d", [it.index]), n] |
 _pf_iamrt_rolepolicy(r) := {[p, n] |
 	some p in resources_of_type("AWS::IAM::RolePolicy")
 	_pf_iamrt_unconditional(p)
-	resolve(p, "Properties.RoleName") == r
+	_pf_iamrt_is(object.get(input.resources[p], ["properties", "RoleName"], null), r)
 	n := _pf_iamrt_size(resolve(p, "Properties.PolicyDocument"))
 }
 

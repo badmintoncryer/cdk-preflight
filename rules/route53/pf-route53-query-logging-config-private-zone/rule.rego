@@ -15,6 +15,7 @@ violation contains make_diag_full("pf-route53-query-logging-config-private-zone"
 	is_string(z)
 	z in resources_of_type("AWS::Route53::HostedZone")
 	v := object.get(_pf_r53z_props(z), "VPCs", [])
+	is_array(v)
 	_pf_unconditional_items(v)
 	count(v) > 0
 }
