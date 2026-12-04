@@ -1,0 +1,15 @@
+id: pf-transcribe-vocabulary-phrases-or-file
+service: transcribe
+benchRegion: us-east-1
+resourceTypes: [AWS::Transcribe::Vocabulary]
+severity: ERROR
+title: "A Transcribe vocabulary needs Phrases or VocabularyFileUri"
+constraintSource: https://docs.aws.amazon.com/transcribe/latest/APIReference/API_CreateVocabulary.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, neither Phrases nor VocabularyFileUri -> Either Phrases or VocabularyFileUri field should be provided. (Service: Transcribe) (ROLLBACK_COMPLETE); pass, Phrases only -> CREATE_COMPLETE; omission: the fail template above is this omission (the pass template without Phrases) and is rejected with the same message"
+  expect: "Either Phrases or VocabularyFileUri field should be provided"
+addedOn: 2026-12-03
+omissionFails:
+  - "AWS::Transcribe::Vocabulary.Phrases"

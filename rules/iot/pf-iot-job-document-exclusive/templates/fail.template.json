@@ -1,0 +1,31 @@
+{
+  "Resources": {
+    "Thing": {
+      "Type": "AWS::IoT::Thing"
+    },
+    "J": {
+      "Type": "AWS::IoT::Job",
+      "Properties": {
+        "JobId": {
+          "Fn::Sub": "${AWS::StackName}-job"
+        },
+        "Targets": [
+          {
+            "Fn::GetAtt": [
+              "Thing",
+              "Arn"
+            ]
+          }
+        ],
+        "Document": "{\"operation\":\"cdkpf\"}",
+        "DocumentSource": {
+          "Fn::Sub": "https://${B.RegionalDomainName}/job.json"
+        }
+      }
+    },
+    "B": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Delete"
+    }
+  }
+}

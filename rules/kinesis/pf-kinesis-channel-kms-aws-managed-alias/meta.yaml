@@ -1,0 +1,13 @@
+id: pf-kinesis-channel-kms-aws-managed-alias
+service: kinesis
+benchRegion: us-east-1
+resourceTypes: [AWS::Kinesis::Channel]
+severity: ERROR
+title: "A Kinesis channel cannot use the AWS managed key alias/aws/kinesis"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-kinesis-channel-encryptionconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, KeyId alias/aws/kinesis -> AWS managed KMS keys are not supported. Provide a customer managed KMS key. (Service: Kinesis) (ROLLBACK_COMPLETE); pass, a customer managed key from the stack -> CREATE_COMPLETE."
+  expect: "AWS managed KMS keys are not supported. Provide a customer managed KMS key"
+addedOn: 2026-12-03

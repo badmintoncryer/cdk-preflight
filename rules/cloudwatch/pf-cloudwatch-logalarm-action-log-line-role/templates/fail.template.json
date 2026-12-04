@@ -1,0 +1,81 @@
+{
+  "Resources": {
+    "Lg": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "RetentionInDays": 1
+      }
+    },
+    "QRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": [
+                  "cloudwatch.amazonaws.com",
+                  "logs.amazonaws.com"
+                ]
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "q",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:StartQuery",
+                    "logs:GetQueryResults",
+                    "logs:StopQuery",
+                    "logs:DescribeLogGroups",
+                    "logs:GetLogEvents",
+                    "logs:FilterLogEvents"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "A": {
+      "Type": "AWS::CloudWatch::LogAlarm",
+      "Properties": {
+        "ComparisonOperator": "GreaterThanThreshold",
+        "Threshold": 1,
+        "QueryResultsToAlarm": 1,
+        "QueryResultsToEvaluate": 1,
+        "ScheduledQueryConfiguration": {
+          "QueryString": "fields @message",
+          "AggregationExpression": "count(*)",
+          "ScheduledQueryRoleARN": {
+            "Fn::GetAtt": [
+              "QRole",
+              "Arn"
+            ]
+          },
+          "LogGroupIdentifiers": [
+            {
+              "Ref": "Lg"
+            }
+          ],
+          "ScheduleConfiguration": {
+            "ScheduleExpression": "rate(5 minutes)",
+            "StartTimeOffset": 300
+          }
+        },
+        "ActionLogLineCount": 1
+      }
+    }
+  }
+}

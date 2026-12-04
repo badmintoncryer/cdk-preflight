@@ -1,0 +1,13 @@
+id: pf-redshift-multi-az-single-node
+service: redshift
+benchRegion: us-east-1
+resourceTypes: [AWS::Redshift::Cluster]
+severity: ERROR
+title: "Multi-AZ Redshift clusters must be multi-node"
+constraintSource: https://docs.aws.amazon.com/redshift/latest/mgmt/test-cluster-multi-az.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, ClusterType single-node, ra3.xlplus, MultiAZ true -> MultiAZ feature is not supported on single node cluster. (Service: Redshift) (ROLLBACK_COMPLETE); pass, the same cluster with MultiAZ false -> CREATE_COMPLETE."
+  expect: "MultiAZ feature is not supported on single node cluster"
+addedOn: 2026-12-03

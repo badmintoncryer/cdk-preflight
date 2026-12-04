@@ -1,0 +1,13 @@
+id: pf-kinesis-channel-table-bucket-region
+service: kinesis
+benchRegion: us-east-1
+resourceTypes: [AWS::Kinesis::Channel]
+severity: ERROR
+title: "A Kinesis channel TableBucketARN must name the deploy Region"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-kinesis-channel-s3tablesconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, TableBucketARN in eu-west-1, the deploy account, only the Region differs -> The region specified in S3TablesDestinationConfiguration.S3TablesConfigurationList[0].TableBucketARN does not match the endpoint region. (Service: Kinesis) (ROLLBACK_COMPLETE); pass, the stack's own us-east-1 table bucket -> CREATE_COMPLETE. The same ARN in us-east-1 for a bucket that does not exist answers was not found instead (probe 2026-12-03), so the Region is what Kinesis objects to."
+  expect: "TableBucketARN does not match the endpoint region"
+addedOn: 2026-12-03

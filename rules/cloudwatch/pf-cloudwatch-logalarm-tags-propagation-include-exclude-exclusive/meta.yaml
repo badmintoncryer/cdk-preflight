@@ -1,0 +1,13 @@
+id: pf-cloudwatch-logalarm-tags-propagation-include-exclude-exclusive
+service: cloudwatch
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudWatch::LogAlarm]
+severity: ERROR
+title: "A log alarm's AlarmTagsPropagation takes IncludedTagKeys or ExcludedTagKeys, not both"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudwatch-logalarm.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, IncludedTagKeys [a] with ExcludedTagKeys [b] -> IncludedTagKeys and ExcludedTagKeys cannot be specified in the same AlarmTagsPropagation (Service: CloudWatch) (ROLLBACK_COMPLETE); pass, IncludedTagKeys only -> CREATE_COMPLETE."
+  expect: "IncludedTagKeys and ExcludedTagKeys cannot be specified in the same AlarmTagsPropagation"
+addedOn: 2026-12-03

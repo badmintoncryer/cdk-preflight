@@ -1,0 +1,15 @@
+id: pf-kinesis-channel-s3tables-gsr-schema
+service: kinesis
+benchRegion: us-east-1
+resourceTypes: [AWS::Kinesis::Channel]
+severity: ERROR
+title: "A Kinesis channel delivering to S3 Tables needs a GSR schema"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-kinesis-channel-recordconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, an S3 Tables destination with no GSRSchemaARN -> GSRSchemaARN is required when destination type is S3Tables. (Service: Kinesis) (ROLLBACK_COMPLETE); pass, with the Glue schema ARN -> CREATE_COMPLETE; omission: the fail template above is this omission (the pass template without StreamConfigurationList.*.RecordConfiguration.GSRSchemaARN) and is rejected with the same message"
+  expect: "GSRSchemaARN is required when destination type is S3Tables"
+addedOn: 2026-12-03
+omissionFails:
+  - "AWS::Kinesis::Channel.StreamConfigurationList.*.RecordConfiguration.GSRSchemaARN"

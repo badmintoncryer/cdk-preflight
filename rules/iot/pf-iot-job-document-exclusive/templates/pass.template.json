@@ -1,0 +1,24 @@
+{
+  "Resources": {
+    "Thing": {
+      "Type": "AWS::IoT::Thing"
+    },
+    "J": {
+      "Type": "AWS::IoT::Job",
+      "Properties": {
+        "JobId": {
+          "Fn::Sub": "${AWS::StackName}-job"
+        },
+        "Targets": [
+          {
+            "Fn::GetAtt": [
+              "Thing",
+              "Arn"
+            ]
+          }
+        ],
+        "Document": "{\"operation\":\"cdkpf\"}"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+id: pf-lambda-network-connector-subnets-same-vpc
+service: lambda
+benchRegion: us-east-1
+resourceTypes: [AWS::Lambda::NetworkConnector, AWS::EC2::Subnet]
+severity: ERROR
+title: "A Lambda network connector's subnets must share one VPC"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-lambda-networkconnector-vpcegressconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, subnets in two VPCs -> Subnets are required to be in the same VPC. (Service: LambdaCore) (ROLLBACK_COMPLETE); pass, two subnets of one VPC and a security group there -> CREATE_COMPLETE."
+  expect: "Subnets are required to be in the same VPC"
+addedOn: 2026-12-03

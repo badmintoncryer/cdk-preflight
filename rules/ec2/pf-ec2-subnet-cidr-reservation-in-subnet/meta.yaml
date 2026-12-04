@@ -1,0 +1,13 @@
+id: pf-ec2-subnet-cidr-reservation-in-subnet
+service: ec2
+benchRegion: us-east-1
+resourceTypes: [AWS::EC2::SubnetCidrReservation, AWS::EC2::Subnet]
+severity: ERROR
+title: "A subnet CIDR reservation must lie inside the subnet's CIDR block"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-subnetcidrreservation.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, reservation 10.0.1.0/28 in subnet 10.0.0.0/24 -> Reservation CIDR should within subnet CIDR block 10.0.0.0/24 (Service: EC2) (ROLLBACK_COMPLETE); pass, 10.0.0.240/28, the last /28 of the subnet -> CREATE_COMPLETE."
+  expect: "Reservation CIDR should within subnet CIDR block 10.0.0.0/24"
+addedOn: 2026-12-03

@@ -113,3 +113,5 @@ pf-networkfirewall-policy-stateless-capacity-sum  しきい値はテンプレー
 pf-elasticbeanstalk-opt-instances-type-count  しきい値の 40 はカンマ区切り文字列の要素数で、テンプレートに 40 / 41 という数字は現れない。fail は 41 種（限界に最も近い違反値）、pass は 40 種ちょうどをそれぞれ 1 本のカンマ区切りで持っている
 pf-vpclattice-rc-ip-format  しきい値の 255 は IpResource の文字列の中の 1 オクテットで、テンプレートに数値としては現れない。fail は 172.31.0.256（限界に最も近い違反値）、pass は 172.31.255.254 で、オクテット 255 ちょうどを持っている
 pf-lambda-timeout-max  pass は境界の 1800 ではなく 900: 同梱エンジン（1.17.1 まで）の E3717 が 901〜1800 を誤って ERROR にするため（上流 cloudformation-validate #517 で修正済み・未リリース）。1800 が通ることは bench 2026-11-20 で確認済み。エンジンが上がったら pass を 1800 に戻してこの行を消す
+pf-eventsv2-subscriber-batch-size-target  上限は TargetArn のサービスごとの表（sqs 10 / lambda 100 / kinesis 500 …）で、キーはフィクスチャの値として現れない。fail/pass は SQS キューを Fn::GetAtt で指して MaxBatchSize 11 / 10 と境界ちょうどに置いてある
+pf-iam-role-inline-policies-total-size  しきい値 10240 は文書の文字数の合計と比べる。フィクスチャの数値としては現れず、fail は 5120 + 5121、pass は 5120 + 5120 文字のポリシー文書で境界ちょうどに置いてある

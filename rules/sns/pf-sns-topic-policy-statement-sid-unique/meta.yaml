@@ -1,0 +1,13 @@
+id: pf-sns-topic-policy-statement-sid-unique
+service: sns
+benchRegion: us-east-1
+resourceTypes: [AWS::SNS::TopicPolicy]
+severity: ERROR
+title: "The statements of an SNS topic policy need unique Sids"
+constraintSource: https://docs.aws.amazon.com/sns/latest/dg/sns-access-policy-language-api-permissions-reference.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, two statements, neither with a Sid -> Invalid parameter: Every policy statement must have a unique ID (Service: Sns) (ROLLBACK_COMPLETE); pass, two statements with Sids AllowEvents and AllowAlarms -> CREATE_COMPLETE. Also measured: one statement without a Sid deploys, one with Sid A plus one without deploys, and two statements both with Sid X fail with the same message."
+  expect: "Invalid parameter: Every policy statement must have a unique ID"
+addedOn: 2026-12-03

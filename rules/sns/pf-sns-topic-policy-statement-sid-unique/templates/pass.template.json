@@ -1,0 +1,44 @@
+{
+  "Resources": {
+    "T": {
+      "Type": "AWS::SNS::Topic"
+    },
+    "P": {
+      "Type": "AWS::SNS::TopicPolicy",
+      "Properties": {
+        "Topics": [
+          {
+            "Ref": "T"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "AllowEvents",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "events.amazonaws.com"
+              },
+              "Action": "sns:Publish",
+              "Resource": {
+                "Ref": "T"
+              }
+            },
+            {
+              "Sid": "AllowAlarms",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "cloudwatch.amazonaws.com"
+              },
+              "Action": "sns:Publish",
+              "Resource": {
+                "Ref": "T"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
