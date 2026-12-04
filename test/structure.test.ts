@@ -11,7 +11,7 @@ import * as path from 'path';
 import * as YAML from 'yaml';
 import { boundaryProblem, crossFieldProblem, collectLibs, collectRules, defaultsProblems, DEFAULTS_MODULE, docOnlyProblem, evidenceProblem, EXPECT_REQUIRED_FROM, expectProblem, headerProblem, nameCollisions, readDefaults, regressionProblem, renderDocs, renderGenerated, renderSupported, severityProblem, supersededProblem, topLevelNames, uncoveredFindings } from '../scripts/bundle-rules';
 import { confidenceProblems, listRegistryProblems, literalLists, readLists, violationBlocks } from '../scripts/confidence';
-import { lintProblems, lintRego, lintRules } from '../scripts/lint-rules';
+import { lintProblems, lintRego, lintRules, readAbsentBaseline } from '../scripts/lint-rules';
 import { BUNDLED_LIBS, BUNDLED_RULES } from '../src/rules.generated';
 
 const root = path.join(__dirname, '..');
@@ -584,7 +584,7 @@ test('every fixture pair sits on the boundary, or is listed as an exception', ()
 describe('rule lint (scripts/lint-rules.ts)', () => {
   test('the rule pack has no lint problems', () => {
     const rulesDir = path.join(root, 'rules');
-    expect(lintProblems(lintRules(rulesDir))).toEqual([]);
+    expect(lintProblems(lintRules(rulesDir), readAbsentBaseline(path.join(rulesDir, '_absent-clause-baseline.txt')))).toEqual([]);
   });
 
   test('to_number is flagged everywhere but in the value lib, comments aside', () => {
@@ -611,6 +611,31 @@ describe('rule lint (scripts/lint-rules.ts)', () => {
     expect(lintRego('f', body('d == "V1"'))).toEqual([]);
     // 別のルール本体での束縛は別の変数
     expect(lintRego('f', `a if {\n  d := "V1"\n}\n${body('d := v.x')}`)).toEqual([]);
+  });
+
+  test('a clause that returns a value when the property is omitted is flagged (#461)', () => {
+    const flagged = [
+      '_t(name) := "default" if _pf_ec2lib_absent(name, "Tenancy")',
+      '_t(name) := "Standard" if {\n\tobject.get(input.resources[name].properties, "Tier", "__pf_absent") == "__pf_absent"\n}',
+      '_t(name) := 0 if not _pf_x_has(o, "WaitTimeInMinutes")',
+      '_t(name) := "ON_DEMAND" if {\n\tobject.get(p, "BillingMode", null) == null\n}',
+    ];
+    for (const r of flagged) expect(lintRego('f', `${r}\n`).map((f) => f.check)).toEqual(['absent-clause']);
+    // the absence test is the condition, a property path or a display name is not a value
+    const safe = [
+      '_t(name) := "default" if _pf_present(name, "Tenancy")',
+      '_t(name) := "Properties.Definition" if _pf_absent(name, "DefinitionString")',
+      '_t(name) := "<unset>" if _pf_absent(name, "Tier")',
+      '_t(name) := v if _pf_absent(name, "Tier")',
+    ];
+    for (const r of safe) expect(lintRego('f', `${r}\n`)).toEqual([]);
+  });
+
+  test('absent clauses are problems unless frozen in the baseline, and a stale baseline line is one too', () => {
+    const f = { check: 'absent-clause' as const, file: 'a.rego', line: 2, text: '_t "default"' };
+    expect(lintProblems([f])[0]).toMatch(/a\.rego:2: _t returns "default" when the property is omitted.*_defaults\.yaml/);
+    expect(lintProblems([f], new Set(['a.rego _t "default"']))).toEqual([]);
+    expect(lintProblems([], new Set(['a.rego _t "default"']))[0]).toMatch(/no longer exists/);
   });
 
   test('every finding is a problem, and an inline default points at the ledger', () => {
