@@ -251,7 +251,6 @@ pf-ssm-maintenance-window-schedule 12
 pf-ssm-maintenance-window-target 3
 pf-ssm-maintenance-window-task 5
 pf-ssm-parameter-policies 9
-pf-ssm-parameter-tier 2
 pf-ssm-parameter-value 4
 pf-sfn-asl-branch-shape 2
 pf-sfn-asl-choice-rules 5
