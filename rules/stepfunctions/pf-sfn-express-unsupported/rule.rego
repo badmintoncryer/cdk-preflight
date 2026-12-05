@@ -16,7 +16,9 @@ violation contains make_diag_full("pf-sfn-express-unsupported", "ERROR", name,
 	res := object.get(st, "Resource", null)
 	is_string(res)
 	some pat in [".sync", ".waitForTaskToken"]
-	regex.match(sprintf("[%s](:2)?$", [pat]), res)
+	# The suffix literally, with the optional :2 of the v2 .sync integrations. A bracketed pattern was a
+	# character class and matched any ARN ending in one of the suffix's letters (a Lambda function named translate).
+	_pf_sfnex_has_suffix(res, pat)
 }
 
 violation contains make_diag_full("pf-sfn-express-unsupported", "ERROR", name,
@@ -41,3 +43,7 @@ violation contains make_diag_full("pf-sfn-express-unsupported", "ERROR", name,
 	is_object(proc)
 	object.get(object.get(proc, "ProcessorConfig", {}), "Mode", null) == "DISTRIBUTED"
 }
+
+_pf_sfnex_has_suffix(res, pat) if endswith(res, pat)
+
+_pf_sfnex_has_suffix(res, pat) if endswith(res, concat("", [pat, ":2"]))

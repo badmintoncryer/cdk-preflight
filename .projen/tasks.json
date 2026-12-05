@@ -168,7 +168,7 @@
     },
     "corpus": {
       "name": "corpus",
-      "description": "Run every rule over the aws-cdk and aws-solutions-constructs integ snapshots and compare with rules/_corpus-accepted.txt",
+      "description": "Run every rule over the aws-cdk, aws-solutions-constructs and other construct libraries' integ snapshots and compare with rules/_corpus-accepted.txt",
       "steps": [
         {
           "spawn": "bundle-rules"
@@ -177,7 +177,7 @@
           "exec": "bash scripts/fetch-corpus.sh .corpus"
         },
         {
-          "exec": "ts-node --project test/tsconfig.json scripts/corpus-sweep.ts --check .corpus/aws-cdk/packages .corpus/solutions-constructs/source/patterns"
+          "exec": "ts-node --project test/tsconfig.json scripts/corpus-sweep.ts --check .corpus/aws-cdk/packages .corpus/solutions-constructs/source/patterns .corpus/constructs"
         }
       ]
     },
