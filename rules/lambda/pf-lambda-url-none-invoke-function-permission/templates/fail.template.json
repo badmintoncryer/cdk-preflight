@@ -66,6 +66,20 @@
         "FunctionUrlAuthType": "NONE"
       }
     },
+    "InvokePermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "Target",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "*",
+        "InvokedViaFunctionUrl": true
+      }
+    },
     "ProbeRole": {
       "Type": "AWS::IAM::Role",
       "Properties": {
@@ -129,7 +143,8 @@
       "Type": "Custom::CdkpfProbe",
       "DependsOn": [
         "Url",
-        "UrlPermission"
+        "UrlPermission",
+        "InvokePermission"
       ],
       "Properties": {
         "ServiceToken": {
