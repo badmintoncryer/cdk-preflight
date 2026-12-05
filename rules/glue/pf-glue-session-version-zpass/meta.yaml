@@ -1,0 +1,12 @@
+id: pf-glue-session-version-zpass
+service: glue
+benchRegion: us-east-1
+resourceTypes: [AWS::Glue::Session]
+severity: ERROR
+title: "A Glue interactive session needs GlueVersion above 2.0"
+constraintSource: https://docs.aws.amazon.com/glue/latest/webapi/API_CreateSession.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING real-deploy gate"
+addedOn: 2026-12-05

@@ -1,0 +1,145 @@
+{
+  "Resources": {
+    "Dash": {
+      "Type": "AWS::BCM::Dashboard",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "Widgets": [
+          {
+            "Title": "cost",
+            "Configs": [
+              {
+                "QueryParameters": {
+                  "CostAndUsage": {
+                    "Metrics": [
+                      "UnblendedCost"
+                    ],
+                    "Granularity": "MONTHLY",
+                    "TimeRange": {
+                      "StartTime": {
+                        "Type": "RELATIVE",
+                        "Value": "-P3M"
+                      },
+                      "EndTime": {
+                        "Type": "RELATIVE",
+                        "Value": "P0D"
+                      }
+                    }
+                  }
+                },
+                "DisplayConfig": {
+                  "Graph": {
+                    "cost": {
+                      "VisualType": "BAR"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "bcm-dashboards.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        }
+      }
+    },
+    "X": {
+      "Type": "AWS::BCM::ScheduledReport",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "1"
+            ]
+          ]
+        },
+        "DashboardArn": {
+          "Fn::GetAtt": [
+            "Dash",
+            "Arn"
+          ]
+        },
+        "ScheduledReportExecutionRoleArn": {
+          "Fn::GetAtt": [
+            "Role",
+            "Arn"
+          ]
+        },
+        "ScheduleConfig": {
+          "ScheduleExpression": "cron(0 8 ? * MON)",
+          "ScheduleExpressionTimeZone": "UTC",
+          "State": "DISABLED"
+        }
+      }
+    }
+  }
+}

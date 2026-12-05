@@ -1,0 +1,12 @@
+id: pf-redshift-snapshot-retention-not-zero
+service: redshift
+benchRegion: us-east-1
+resourceTypes: [AWS::Redshift::Snapshot]
+severity: ERROR
+title: "A Redshift snapshot's ManualSnapshotRetentionPeriod is -1 or 1 to 3653, never 0"
+constraintSource: https://docs.aws.amazon.com/redshift/latest/APIReference/API_CreateClusterSnapshot.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING real-deploy gate"
+addedOn: 2026-12-05

@@ -1,0 +1,12 @@
+id: pf-bcm-scheduled-report-cron-fields-zpass
+service: bcm
+benchRegion: us-east-1
+resourceTypes: [AWS::BCM::ScheduledReport]
+severity: ERROR
+title: "A scheduled report's ScheduleExpression is a six-field cron expression"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-bcm-scheduledreport-scheduleconfig.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING real-deploy gate"
+addedOn: 2026-12-05

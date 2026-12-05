@@ -1,0 +1,12 @@
+id: pf-mediatailor-function-http-timeout-zpass
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Function]
+severity: ERROR
+title: "A MediaTailor HTTP_REQUEST function's RequestTimeoutMilliseconds is at most 2000"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-function.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING real-deploy gate"
+addedOn: 2026-12-05
