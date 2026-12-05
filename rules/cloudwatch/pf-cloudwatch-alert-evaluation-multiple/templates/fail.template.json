@@ -4,16 +4,34 @@
       "Type": "AWS::CloudWatch::Domain",
       "Properties": {
         "Name": {
-          "Fn::Select": [
-            2,
-            {
-              "Fn::Split": [
-                "/",
-                {
-                  "Ref": "AWS::StackId"
-                }
-              ]
-            }
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           ]
         },
         "IdentityProviders": [
@@ -54,16 +72,34 @@
       "Type": "AWS::CloudWatch::Space",
       "Properties": {
         "Name": {
-          "Fn::Select": [
-            2,
-            {
-              "Fn::Split": [
-                "/",
-                {
-                  "Ref": "AWS::StackId"
-                }
-              ]
-            }
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           ]
         },
         "DomainId": {
