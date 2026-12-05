@@ -202,6 +202,14 @@ const branchSweep = project.addTask('branch-sweep', {
 });
 branchSweep.spawn(bundleRules);
 branchSweep.exec('ts-node --project test/tsconfig.json scripts/branch-sweep.ts --check');
+// 変種スイープ（scripts/variant-sweep.ts）。fail テンプレートの種類の値（ProtocolType など）を兄弟に替えても
+// 鳴り続ける＝測っていない変種まで主張しているルールを、base から変わったルールについて落とす。
+// 凍結は rules/_variant-baseline.txt、意図した主張は meta.yaml の variants。スキーマは CI の手順で取ってくる。
+const variantSweep = project.addTask('variant-sweep', {
+  description: 'Fail when a rule changed since CDKPF_VARIANT_BASE still fires on a sibling kind its fail template never measured',
+});
+variantSweep.spawn(bundleRules);
+variantSweep.exec('ts-node --project test/tsconfig.json scripts/variant-sweep.ts ${CDKPF_SCHEMA_DIR:-/tmp/cfn-schema} --check --since ${CDKPF_VARIANT_BASE:-origin/main}');
 project.github!.tryFindWorkflow('build')!.addJob('corpus', {
   runsOn: ['ubuntu-latest'],
   permissions: { contents: github.workflows.JobPermission.READ },
@@ -221,6 +229,16 @@ project.github!.tryFindWorkflow('build')!.addJob('corpus', {
     { name: 'Rules over the integ snapshots', run: 'npx projen corpus' },
     { name: 'Rules over references in place of literals', run: 'npx projen reference-sweep' },
     { name: 'Branches the fail template never reaches', run: 'npx projen branch-sweep' },
+    {
+      name: 'Kinds the fail template never measured',
+      run: [
+        'curl -sSfL -o /tmp/cfn-schema.zip https://schema.cloudformation.us-east-1.amazonaws.com/CloudformationSchema.zip',
+        'unzip -q -d /tmp/cfn-schema /tmp/cfn-schema.zip',
+        'git fetch -q --depth=1 "https://github.com/${GITHUB_REPOSITORY}" main',
+        'npx projen variant-sweep',
+      ].join('\n'),
+      env: { CDKPF_SCHEMA_DIR: '/tmp/cfn-schema', CDKPF_VARIANT_BASE: 'FETCH_HEAD' },
+    },
   ],
 });
 
