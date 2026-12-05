@@ -1,0 +1,296 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Topic": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {}
+    },
+    "TopicPolicy": {
+      "Type": "AWS::SNS::TopicPolicy",
+      "Properties": {
+        "Topics": [
+          {
+            "Ref": "Topic"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "Backup",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "backup.amazonaws.com"
+              },
+              "Action": "sns:Publish",
+              "Resource": {
+                "Ref": "Topic"
+              }
+            },
+            {
+              "Sid": "Owner",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+                }
+              },
+              "Action": [
+                "sns:Publish",
+                "sns:Subscribe",
+                "sns:GetTopicAttributes"
+              ],
+              "Resource": {
+                "Ref": "Topic"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Queue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true
+      }
+    },
+    "QueuePolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "Queue"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "sns.amazonaws.com"
+              },
+              "Action": "sqs:SendMessage",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "Queue",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "ArnEquals": {
+                  "aws:SourceArn": {
+                    "Ref": "Topic"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Sub": {
+      "Type": "AWS::SNS::Subscription",
+      "Properties": {
+        "Protocol": "sqs",
+        "RawMessageDelivery": true,
+        "TopicArn": {
+          "Ref": "Topic"
+        },
+        "Endpoint": {
+          "Fn::GetAtt": [
+            "Queue",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "Vault": {
+      "Type": "AWS::Backup::BackupVault",
+      "DependsOn": [
+        "TopicPolicy"
+      ],
+      "Properties": {
+        "BackupVaultName": {
+          "Fn::Sub": "cdkpf-${AWS::StackName}"
+        },
+        "Notifications": {
+          "SNSTopicArn": {
+            "Ref": "Topic"
+          },
+          "BackupVaultEvents": [
+            "BACKUP_JOB_STARTED",
+            "BACKUP_JOB_COMPLETED"
+          ]
+        }
+      }
+    },
+    "Table": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "pk",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "pk",
+            "KeyType": "HASH"
+          }
+        ]
+      }
+    },
+    "BackupRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "backup.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup"
+          }
+        ]
+      }
+    },
+    "ProbeRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "probe",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "backup:StartBackupJob",
+                    "backup:ListBackupJobs",
+                    "backup:ListRecoveryPointsByBackupVault",
+                    "backup:DeleteRecoveryPoint"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "iam:PassRole",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "BackupRole",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:DeleteBackup",
+                    "dynamodb:DescribeBackup"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "sqs:ReceiveMessage",
+                    "sqs:DeleteMessage"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Queue",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ProbeFn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Timeout": 280,
+        "Role": {
+          "Fn::GetAtt": [
+            "ProbeRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import json, time, urllib.request, boto3\ndef handler(event, context):\n    reason = None\n    try:\n        if event['RequestType'] == 'Create':\n            try:\n                reason = check(event['ResourceProperties'])\n            except Exception as e:\n                reason = 'cdkpf probe could not run: %r' % e\n        else:\n            try:\n                cleanup(event['ResourceProperties'])\n            except Exception:\n                pass\n    finally:\n        body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n                'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n                'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n        urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\ndef purge(p, wait):\n    b = boto3.client('backup')\n    deadline = time.time() + wait\n    while True:\n        jobs = b.list_backup_jobs(ByBackupVaultName=p['Vault'])['BackupJobs']\n        busy = [j for j in jobs if j['State'] in ('CREATED', 'PENDING', 'RUNNING')]\n        for rp in b.list_recovery_points_by_backup_vault(BackupVaultName=p['Vault'])['RecoveryPoints']:\n            if rp.get('Status') == 'COMPLETED':\n                try:\n                    b.delete_recovery_point(BackupVaultName=p['Vault'], RecoveryPointArn=rp['RecoveryPointArn'])\n                except Exception:\n                    pass\n        if not busy or time.time() > deadline:\n            return [j['State'] for j in jobs]\n        time.sleep(10)\ndef cleanup(p):\n    purge(p, 600)\ndef check(p):\n    sqs = boto3.client('sqs')\n    job = boto3.client('backup').start_backup_job(BackupVaultName=p['Vault'], ResourceArn=p['Table'], IamRoleArn=p['Role'])\n    got, deadline = [], time.time() + 150\n    while time.time() < deadline and not got:\n        for m in sqs.receive_message(QueueUrl=p['QueueUrl'], WaitTimeSeconds=10, MaxNumberOfMessages=10).get('Messages', []):\n            got.append(m['Body'][:100])\n    states = purge(p, 90)\n    if got:\n        return None\n    return 'Backup vault notification was not delivered within 150 s (backup job %s)' % ','.join(states)\n"
+        }
+      }
+    },
+    "Probe": {
+      "Type": "Custom::CdkpfProbe",
+      "DependsOn": [
+        "Vault",
+        "Sub",
+        "QueuePolicy",
+        "Table",
+        "BackupRole"
+      ],
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "ProbeFn",
+            "Arn"
+          ]
+        },
+        "ServiceTimeout": "300",
+        "Vault": {
+          "Ref": "Vault"
+        },
+        "Table": {
+          "Fn::GetAtt": [
+            "Table",
+            "Arn"
+          ]
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "BackupRole",
+            "Arn"
+          ]
+        },
+        "QueueUrl": {
+          "Ref": "Queue"
+        }
+      }
+    }
+  }
+}

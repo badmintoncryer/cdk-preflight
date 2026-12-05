@@ -1,0 +1,291 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Destination": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "VersioningConfiguration": {
+          "Status": "Enabled"
+        }
+      }
+    },
+    "Queue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true
+      }
+    },
+    "QueuePolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "Queue"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "s3.amazonaws.com"
+              },
+              "Action": "sqs:SendMessage",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "Queue",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceAccount": {
+                    "Ref": "AWS::AccountId"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ReplicationRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "s3.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "replication",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetReplicationConfiguration",
+                    "s3:ListBucket"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetObjectVersionForReplication",
+                    "s3:GetObjectVersionAcl",
+                    "s3:GetObjectVersionTagging"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::*/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:ReplicateObject",
+                    "s3:ReplicateDelete",
+                    "s3:ReplicateTags"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "${Destination.Arn}/*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Source": {
+      "Type": "AWS::S3::Bucket",
+      "DependsOn": [
+        "QueuePolicy"
+      ],
+      "Properties": {
+        "VersioningConfiguration": {
+          "Status": "Enabled"
+        },
+        "NotificationConfiguration": {
+          "QueueConfigurations": [
+            {
+              "Event": "s3:Replication:*",
+              "Queue": {
+                "Fn::GetAtt": [
+                  "Queue",
+                  "Arn"
+                ]
+              }
+            }
+          ]
+        },
+        "ReplicationConfiguration": {
+          "Role": {
+            "Fn::GetAtt": [
+              "ReplicationRole",
+              "Arn"
+            ]
+          },
+          "Rules": [
+            {
+              "Id": "all",
+              "Status": "Enabled",
+              "Priority": 1,
+              "Filter": {
+                "Prefix": ""
+              },
+              "DeleteMarkerReplication": {
+                "Status": "Disabled"
+              },
+              "Destination": {
+                "Bucket": {
+                  "Fn::GetAtt": [
+                    "Destination",
+                    "Arn"
+                  ]
+                },
+                "Metrics": {
+                  "Status": "Enabled",
+                  "EventThreshold": {
+                    "Minutes": 15
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ProbeRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "probe",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject",
+                    "s3:GetObject",
+                    "s3:ListBucket",
+                    "s3:ListBucketVersions",
+                    "s3:DeleteObject",
+                    "s3:DeleteObjectVersion"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "Source",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::Sub": "${Source.Arn}/*"
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "Destination",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::Sub": "${Destination.Arn}/*"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "sqs:ReceiveMessage",
+                    "sqs:DeleteMessage"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Queue",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ProbeFn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Timeout": 240,
+        "Role": {
+          "Fn::GetAtt": [
+            "ProbeRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import json, time, urllib.request, boto3\ndef handler(event, context):\n    reason = None\n    try:\n        if event['RequestType'] == 'Create':\n            try:\n                reason = check(event['ResourceProperties'])\n            except Exception as e:\n                reason = 'cdkpf probe could not run: %r' % e\n        else:\n            try:\n                cleanup(event['ResourceProperties'])\n            except Exception:\n                pass\n    finally:\n        body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n                'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n                'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n        urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\ndef empty(b):\n    s3 = boto3.client('s3')\n    for page in s3.get_paginator('list_object_versions').paginate(Bucket=b):\n        objs = [{'Key': v['Key'], 'VersionId': v['VersionId']} for v in page.get('Versions', []) + page.get('DeleteMarkers', [])]\n        if objs:\n            s3.delete_objects(Bucket=b, Delete={'Objects': objs})\ndef cleanup(p):\n    for b in (p['Source'], p['Destination']):\n        empty(b)\ndef check(p):\n    s3, sqs = boto3.client('s3'), boto3.client('sqs')\n    s3.put_object(Bucket=p['Source'], Key='cdkpf-probe.txt', Body=b'cdkpf')\n    status, failure, deadline = None, None, time.time() + 180\n    while time.time() < deadline:\n        status = s3.head_object(Bucket=p['Source'], Key='cdkpf-probe.txt').get('ReplicationStatus')\n        for m in sqs.receive_message(QueueUrl=p['QueueUrl'], WaitTimeSeconds=10, MaxNumberOfMessages=10).get('Messages', []):\n            for r in json.loads(m['Body']).get('Records', []):\n                if 'OperationFailedReplication' in r.get('eventName', ''):\n                    failure = r.get('replicationEventData', {}).get('failureReason') or r['eventName']\n        if failure or status in ('COMPLETED', 'COMPLETE', 'FAILED'):\n            break\n    try:\n        cleanup(p)\n    except Exception:\n        pass\n    if failure:\n        return 'Replication failed with %s (object ReplicationStatus %s)' % (failure, status)\n    if status in ('COMPLETED', 'COMPLETE'):\n        return None\n    return 'object ReplicationStatus %s after 180 s' % status\n"
+        }
+      }
+    },
+    "Probe": {
+      "Type": "Custom::CdkpfProbe",
+      "DependsOn": [
+        "Source",
+        "ReplicationRole",
+        "Destination"
+      ],
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "ProbeFn",
+            "Arn"
+          ]
+        },
+        "ServiceTimeout": "300",
+        "Source": {
+          "Ref": "Source"
+        },
+        "Destination": {
+          "Ref": "Destination"
+        },
+        "QueueUrl": {
+          "Ref": "Queue"
+        }
+      }
+    }
+  }
+}

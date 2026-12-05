@@ -1,0 +1,357 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "TargetRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "hits",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sqs:SendMessage",
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "Hits",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "InlineHits",
+                        "Arn"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Target": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Timeout": 10,
+        "Role": {
+          "Fn::GetAtt": [
+            "TargetRole",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "HITS": {
+              "Ref": "Hits"
+            }
+          }
+        },
+        "Code": {
+          "ZipFile": "import os, json, boto3\ndef handler(event, context):\n    boto3.client('sqs').send_message(QueueUrl=os.environ['HITS'], MessageBody=json.dumps(event)[:1000])\n    return {'statusCode': 200, 'body': 'ok'}\n"
+        }
+      }
+    },
+    "Hits": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true
+      }
+    },
+    "InlineHits": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true
+      }
+    },
+    "InlineTarget": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Timeout": 10,
+        "Role": {
+          "Fn::GetAtt": [
+            "TargetRole",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "HITS": {
+              "Ref": "InlineHits"
+            }
+          }
+        },
+        "Code": {
+          "ZipFile": "import os, json, boto3\ndef handler(event, context):\n    boto3.client('sqs').send_message(QueueUrl=os.environ['HITS'], MessageBody=json.dumps(event)[:1000])\n    return {'statusCode': 200, 'body': 'ok'}\n"
+        }
+      }
+    },
+    "Topic": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {}
+    },
+    "Dlq": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true
+      }
+    },
+    "DlqPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "Dlq"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "sns.amazonaws.com"
+              },
+              "Action": "sqs:SendMessage",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "Dlq",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "ArnEquals": {
+                  "aws:SourceArn": {
+                    "Ref": "Topic"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Sub": {
+      "Type": "AWS::SNS::Subscription",
+      "DependsOn": [
+        "DlqPolicy"
+      ],
+      "Properties": {
+        "Protocol": "lambda",
+        "TopicArn": {
+          "Ref": "Topic"
+        },
+        "Endpoint": {
+          "Fn::GetAtt": [
+            "Target",
+            "Arn"
+          ]
+        },
+        "RedrivePolicy": {
+          "deadLetterTargetArn": {
+            "Fn::GetAtt": [
+              "Dlq",
+              "Arn"
+            ]
+          }
+        }
+      }
+    },
+    "InlineTopic": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "Subscription": [
+          {
+            "Protocol": "lambda",
+            "Endpoint": {
+              "Fn::GetAtt": [
+                "InlineTarget",
+                "Arn"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Permission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "Target",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "sns.amazonaws.com",
+        "SourceArn": {
+          "Ref": "Topic"
+        }
+      }
+    },
+    "InlinePermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "InlineTarget",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "sns.amazonaws.com",
+        "SourceArn": {
+          "Ref": "InlineTopic"
+        }
+      }
+    },
+    "ProbeRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "probe",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sns:Publish",
+                  "Resource": [
+                    {
+                      "Ref": "Topic"
+                    },
+                    {
+                      "Ref": "InlineTopic"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "sqs:ReceiveMessage",
+                    "sqs:DeleteMessage"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "Hits",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "InlineHits",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "Dlq",
+                        "Arn"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ProbeFn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Timeout": 240,
+        "Role": {
+          "Fn::GetAtt": [
+            "ProbeRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import json, time, urllib.request, boto3\ndef handler(event, context):\n    reason = None\n    try:\n        if event['RequestType'] == 'Create':\n            try:\n                reason = check(event['ResourceProperties'])\n            except Exception as e:\n                reason = 'cdkpf probe could not run: %r' % e\n        else:\n            try:\n                cleanup(event['ResourceProperties'])\n            except Exception:\n                pass\n    finally:\n        body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n                'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n                'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n        urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\ndef cleanup(p):\n    pass\ndef wait(p, label, secs=120):\n    sqs = boto3.client('sqs')\n    deadline = time.time() + secs\n    while time.time() < deadline:\n        for q, kind in ((p['Hits'], 'hit'), (p.get('Dlq'), 'dead')):\n            if not q:\n                continue\n            for m in sqs.receive_message(QueueUrl=q, WaitTimeSeconds=5, MaxNumberOfMessages=10, MessageAttributeNames=['All']).get('Messages', []):\n                if kind == 'hit':\n                    return None\n                attrs = {k: v.get('StringValue') for k, v in m.get('MessageAttributes', {}).items()}\n                return '%s could not invoke the function: %s' % (label, json.dumps(attrs)[:600])\n    return '%s did not invoke the function within %d s' % (label, secs)\ndef check(p):\n    bad = []\n    sns = boto3.client('sns')\n    sns.publish(TopicArn=p['Topic'], Message='cdkpf-sub')\n    r = wait(dict(p, Hits=p['Hits']), 'SNS (AWS::SNS::Subscription)')\n    if r:\n        bad.append(r)\n    sns.publish(TopicArn=p['InlineTopic'], Message='cdkpf-inline')\n    r = wait(dict(p, Hits=p['InlineHits'], Dlq=None), 'SNS (AWS::SNS::Topic Subscription)', 60)\n    if r:\n        bad.append(r)\n    return '; '.join(bad)\n"
+        }
+      }
+    },
+    "Probe": {
+      "Type": "Custom::CdkpfProbe",
+      "DependsOn": [
+        "Sub",
+        "InlineTopic",
+        "Target",
+        "InlineTarget",
+        "Permission",
+        "InlinePermission"
+      ],
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "ProbeFn",
+            "Arn"
+          ]
+        },
+        "ServiceTimeout": "300",
+        "Topic": {
+          "Ref": "Topic"
+        },
+        "InlineTopic": {
+          "Ref": "InlineTopic"
+        },
+        "Hits": {
+          "Ref": "Hits"
+        },
+        "InlineHits": {
+          "Ref": "InlineHits"
+        },
+        "Dlq": {
+          "Ref": "Dlq"
+        }
+      }
+    }
+  }
+}
