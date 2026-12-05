@@ -38,7 +38,7 @@
         "Code": {
           "ZipFile": "def handler(event, context):\n    return {'statusCode': 200, 'body': 'ok'}\n"
         },
-        "ReservedConcurrentExecutions": 1
+        "ReservedConcurrentExecutions": 0
       }
     },
     "ProbeRole": {

@@ -95,25 +95,6 @@
         "GenerateSecret": false
       }
     },
-    "Permission": {
-      "Type": "AWS::Lambda::Permission",
-      "Properties": {
-        "FunctionName": {
-          "Fn::GetAtt": [
-            "Target",
-            "Arn"
-          ]
-        },
-        "Action": "lambda:InvokeFunction",
-        "Principal": "cognito-idp.amazonaws.com",
-        "SourceArn": {
-          "Fn::GetAtt": [
-            "Pool",
-            "Arn"
-          ]
-        }
-      }
-    },
     "ProbeRole": {
       "Type": "AWS::IAM::Role",
       "Properties": {
@@ -181,8 +162,7 @@
       "DependsOn": [
         "Pool",
         "Client",
-        "Target",
-        "Permission"
+        "Target"
       ],
       "Properties": {
         "ServiceToken": {
