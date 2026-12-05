@@ -65,6 +65,10 @@ def section(title, items, fmt):
 
 section('BROKEN — fail template deployed clean (constraint may have drifted)', broken,
         lambda r: f"- **{r['rule']}** ({r['service']}, {r['region']}): {r['detail']}")
+if broken:
+    print("Each BROKEN rule is a false positive until it is handled: within seven days, land a PR that either moves the rule to "
+          "the new boundary (or deletes it) or demotes it to WARN until it is re-measured (AGENTS.md \"Rule lifecycle\", "
+          "\"Staleness has a seven-day deadline\").\n")
 section('INCONCLUSIVE — could not judge (after retry)', inconc,
         lambda r: f"- **{r['rule']}** ({r['service']}, {r['region']}): {r['detail']}")
 section('LEFTOVER — resources not fully reclaimed', leftover, lambda l: f"- {l}")

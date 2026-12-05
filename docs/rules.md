@@ -1740,7 +1740,7 @@
 | `pf-elasticbeanstalk-opt-secrets-arn-service` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Environment secrets point at Secrets Manager or SSM ARNs | ERROR | none |
 | `pf-elasticbeanstalk-opt-traffic-splitting-alb` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | TrafficSplitting deployments need an Application Load Balancer | ERROR | none |
 | `pf-elasticbeanstalk-opt-trigger-range` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Auto Scaling trigger period, evaluation periods and thresholds are within range | ERROR | none |
-| `pf-elasticbeanstalk-platform-arn-region` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | An AWS platform ARN must be from the deploy region | ERROR | none |
+| `pf-elasticbeanstalk-platform-arn-region` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | An AWS platform ARN must be from the deploy region | WARN | none |
 | `pf-elasticbeanstalk-tmpl-platform-stack-exclusive` | AWS::ElasticBeanstalk::ConfigurationTemplate | PlatformArn and SolutionStackName are mutually exclusive | ERROR | none |
 | `pf-elasticbeanstalk-tmpl-source-required` | AWS::ElasticBeanstalk::ConfigurationTemplate | A ConfigurationTemplate needs a platform, a source template or an environment to start from | ERROR | none |
 | `pf-elbv2-action-cognito-userpool-region` | AWS::ElasticLoadBalancingV2::Listener<br>AWS::ElasticLoadBalancingV2::ListenerRule | The Cognito user pool sits in the load balancer region | ERROR | none |
@@ -2040,7 +2040,7 @@
 | `pf-glue-crawler-non-catalog-target-database-name` | AWS::Glue::Crawler | A crawler with non-catalog targets needs a DatabaseName | ERROR | none |
 | `pf-glue-crawler-recrawl-behavior-s3-only` | AWS::Glue::Crawler | CRAWL_EVENT_MODE and CRAWL_NEW_FOLDERS_ONLY apply to S3 targets only | ERROR | none |
 | `pf-glue-crawler-s3-target-path` | AWS::Glue::Crawler | An S3 crawl target path cannot start with a slash | ERROR | none |
-| `pf-glue-crawler-schedule-cron-only` | AWS::Glue::Crawler | A crawler schedule is a cron() expression | ERROR | pending-engine |
+| `pf-glue-crawler-schedule-cron-only` | AWS::Glue::Crawler | A crawler schedule is a cron() expression | WARN | pending-engine |
 | `pf-glue-crawler-schedule-day-of-month-or-week` | AWS::Glue::Crawler | A crawler cron needs ? in exactly one of day-of-month and day-of-week | ERROR | none |
 | `pf-glue-crawler-target-connection-name` | AWS::Glue::Crawler | JDBC and MongoDB crawl targets need a connection name | ERROR | none |
 | `pf-glue-custom-entity-type-regex-string-required` | AWS::Glue::CustomEntityType | A custom entity type needs a RegexString | ERROR | pending-engine |
@@ -2708,7 +2708,7 @@
 | `pf-rds-proxy-target-group-name` | AWS::RDS::DBProxyTargetGroup | DBProxyTargetGroup TargetGroupName must be "default" | ERROR | none |
 | `pf-rds-scaling-configuration-serverless-v1-only` | AWS::RDS::DBCluster | ScalingConfiguration only applies to Aurora Serverless v1 clusters | ERROR | none |
 | `pf-rds-serverless-v2-auto-pause` | AWS::RDS::DBCluster | SecondsUntilAutoPause requires MinCapacity 0 | ERROR | none |
-| `pf-rds-serverless-v2-capacity` | AWS::RDS::DBCluster | Serverless v2 MinCapacity must not exceed MaxCapacity, and MaxCapacity is at most 256 | ERROR | none |
+| `pf-rds-serverless-v2-capacity` | AWS::RDS::DBCluster | Serverless v2 MinCapacity must not exceed MaxCapacity, and MaxCapacity is at most 384 | ERROR | none |
 | `pf-rds-serverless-v2-capacity-step` | AWS::RDS::DBCluster | Serverless v2 capacity must be a multiple of 0.5 ACU | ERROR | none |
 | `pf-rds-shard-group-acu` | AWS::RDS::DBShardGroup | DBShardGroup MaxACU must be at least MinACU | WARN | none |
 | `pf-rds-sqlserver-dbname-null` | AWS::RDS::DBInstance | DBName is not accepted by SQL Server engines | ERROR | none |
@@ -3182,7 +3182,7 @@
 | `pf-ssm-parameter-allowed-pattern` | AWS::SSM::Parameter | Value (each item of a StringList) must match AllowedPattern | ERROR | none |
 | `pf-ssm-parameter-name` | AWS::SSM::Parameter | Parameter Name must not start with aws or ssm (case-insensitive), must not end with / or contain empty segments, uses only [A-Za-z0-9_.-] per segment, and with the ARN prefix must stay within 1011 characters | ERROR | none |
 | `pf-ssm-parameter-policies` | AWS::SSM::Parameter | Policies is a JSON array of at most 10 {Type, Version "1.0", Attributes} entries: one Expiration with an ISO-8601 Timestamp, ExpirationNotification (Before + Unit) only alongside it, NoChangeNotification (After + Unit), Unit Days or Hours | ERROR | none |
-| `pf-ssm-parameter-tier` | AWS::SSM::Parameter | Standard-tier parameters (Tier omitted uses the account default, normally Standard) hold at most 4096 characters and no Policies; Advanced and Intelligent-Tiering hold at most 8192 | ERROR | none |
+| `pf-ssm-parameter-tier` | AWS::SSM::Parameter | Standard-tier parameters hold at most 4096 characters and no Policies, every tier at most 8192; with Tier omitted the account default decides, so that case only warns | ERROR | none |
 | `pf-ssm-parameter-value` | AWS::SSM::Parameter | Value must be non-empty and must not contain {{ }}; DataType is text, aws:ec2:image or aws:ssm:integration (lowercase), and aws:ec2:image needs Type String with an ami-... value | ERROR | none |
 | `pf-sfn-asl-branch-shape` | AWS::StepFunctions::StateMachine | Parallel Branches is a non-empty array and every branch / Map ItemProcessor / Iterator carries both StartAt and States | ERROR | none |
 | `pf-sfn-asl-choice-rules` | AWS::StepFunctions::StateMachine | Choice rules: Choices is non-empty, each top-level rule has Next and exactly one selector (Variable / And / Or / Not / Condition), a Variable rule has exactly one comparator, and Next never sits inside And/Or/Not | ERROR | none |

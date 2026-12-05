@@ -1,0 +1,34 @@
+# scripts/lint-rules.ts の absent-clause のラチェット。「プロパティが無ければこの値」を返す関数節で、
+# 2026-12-04 時点にあったもの（#461 の横断調査で、同じ書き方の 2 件が誤検知だった: EC2 の Tenancy、
+# SSM パラメータの Tier）。ここに残っているのは、出典付きの既定値（ドキュメントに default と書いてある）
+# か、表示・数え上げ用の値で、#461 の調査で誤検知の形は見つからなかったもの。
+# 減らすだけ: rules/_defaults.yaml に出典付きで移して _pf_default で引くか、ルールを直したら行を消す。
+# 新しい行は足さない。
+# 書式: <rules/ からのファイル> <関数名> <リテラル>
+_lib/autoscaling.rego _pf_aslib_ptype "SimpleScaling"
+_lib/autoscaling.rego _pf_aslib_step_lo -1000000000
+_lib/autoscaling.rego _pf_aslib_step_hi 1000000000
+_lib/batch.rego _pf_batch_qtype "ECS"
+_lib/cassandra.rego _pf_cass_mode "ON_DEMAND"
+_lib/codedeploy.rego _pf_codedeploylib_platform "Server"
+_lib/eks.rego _pf_ekslib_auth_mode "CONFIG_MAP"
+_lib/networkfirewall.rego _pf_nfwlib_policy_rule_order "DEFAULT_ACTION_ORDER"
+_lib/networkfirewall.rego _pf_nfwlib_group_rule_order "DEFAULT_ACTION_ORDER"
+autoscaling/pf-asg-predictive-buffer-forbidden-with-honormax/rule.rego _pf_asgpbh_behavior "HonorMaxCapacity"
+codedeploy/pf-codedeploy-dg-deployment-ready-stop-requires-wait-time/rule.rego _pf_cdstop_wait 0
+cognito/pf-cognito-log-delivery-user-auth-events-tier/rule.rego _pf_cglduaet_tier "ESSENTIALS"
+ec2/pf-ec2-flow-log-destination-config/rule.rego _pf_ec2fld_type "cloud-watch-logs"
+efs/pf-efs-lifecycle-policy/rule.rego _pf_efslc_mode "bursting"
+efs/pf-efs-mount-target-ip-address/rule.rego _pf_efsmtip_type "IPV4_ONLY"
+efs/pf-efs-throughput-mode/rule.rego _pf_efstm_mode "bursting"
+eks/pf-eks-accessentry-requires-api-auth-mode/rule.rego _pf_aeauth_mode "CONFIG_MAP"
+kms/pf-kms-key-rotation/rule.rego _pf_kmsrot_spec "SYMMETRIC_DEFAULT"
+kms/pf-kms-key-spec-usage/rule.rego _pf_kmsksu_spec "SYMMETRIC_DEFAULT"
+sns/pf-sns-topic-policy-statement-sid-unique/rule.rego _pf_snssid_sid ""
+sqs/pf-sqs-high-throughput-pairing/rule.rego _pf_sqsht_show "absent"
+sqs/pf-sqs-redrive-allow-policy/rule.rego _pf_sqsrap_count 0
+ssm/pf-ssm-association-document/rule.rego _pf_ssmad_doctype "Command"
+ssm/pf-ssm-document-content/rule.rego _pf_ssmdc_type "Command"
+ssm/pf-ssm-document-content/rule.rego _pf_ssmdc_format "JSON"
+ssm/pf-ssm-document-schema/rule.rego _pf_ssmds_type "Command"
+ssm/pf-ssm-document-schema/rule.rego _pf_ssmds_format "JSON"

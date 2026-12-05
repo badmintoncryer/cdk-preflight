@@ -4,6 +4,18 @@
     "PATH": "$(npx -c \"node --print process.env.PATH\")"
   },
   "tasks": {
+    "branch-sweep": {
+      "name": "branch-sweep",
+      "description": "Count the violation blocks the fail template never reaches and compare with rules/_branch-baseline.txt",
+      "steps": [
+        {
+          "spawn": "bundle-rules"
+        },
+        {
+          "exec": "ts-node --project test/tsconfig.json scripts/branch-sweep.ts --check"
+        }
+      ]
+    },
     "build": {
       "name": "build",
       "description": "Full release build",

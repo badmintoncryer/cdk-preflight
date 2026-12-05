@@ -10,12 +10,18 @@
  * リソースで鳴り続ければ、それは「その変種でもデプロイが落ちる」という主張。fail テンプレートが測ったのは
  * 元の値だけなので、主張の根拠は無い。
  *
+ * enum の無い文字列（CodeBuild の Artifacts.Type など、スキーマが説明文でしか値を挙げないもの）は
+ * 兄弟の値が分からない。#456 はこの形で、enum だけを見る版には見えなかった。そこで、ルールの rego に
+ * 書かれた文字列リテラルのどれかに替えると黙り、どれでもない値（PfOtherValue）に替えると鳴り続ける
+ * プロパティを出す。「書いた値以外は全部落ちる」という否定の条件（t != "S3"）で、測った値の外まで
+ * 一般化している印。to には "*" を書く。
+ *
  * 主張の多くは無害（制約がその値に関係しない）なので、まずは一覧を出すだけ（ゲートにしない）。
  *
  *   curl -o /tmp/schema.zip https://schema.cloudformation.us-east-1.amazonaws.com/CloudformationSchema.zip && unzip -d /tmp/schema /tmp/schema.zip
  *   npx ts-node --transpile-only --project test/tsconfig.json scripts/variant-sweep.ts <schema-dir> [rule-id|service ...] > variants.tsv
  *
- * 出力: <rule-id> <type> <path> <fail の値> <替えた値>（ルールが鳴り続けた組だけ）
+ * 出力: <rule-id> <type> <path> <fail の値> <替えた値>（ルールが鳴り続けた組だけ。enum の無い否定の条件は "*"）
  */
 import * as fs from 'fs';
 import * as os from 'os';
@@ -104,9 +110,18 @@ export function variantClaims(schemaDir: string, filters: string[] = [], log: (s
   const file = path.join(tmp, 't.json');
   const fires = (tpl: unknown, rule: string, logicalId: string, region: string): boolean => {
     fs.writeFileSync(file, JSON.stringify(tpl));
-    const ds: any[] = validateTemplate(engineFor(region), new engine.TemplateFile(file), {
-      disableBuiltinRules: true, pseudoParameterOverrides: { accountId: '123456789012', region },
-    }).diagnostics ?? [];
+    let ds: any[];
+    try {
+      ds = validateTemplate(engineFor(region), new engine.TemplateFile(file), {
+        disableBuiltinRules: true, pseudoParameterOverrides: { accountId: '123456789012', region },
+      }).diagnostics ?? [];
+    } catch (e) {
+      // 評価エラーはパック全体を止めるので、それ自体を報告して続ける（落ちたエンジンは作り直す）
+      log(`eval error on a variant of ${rule}: ${String(e).replace(/\s+/g, ' ').slice(0, 300)}\n${JSON.stringify(tpl)}`);
+      for (const x of engines.values()) x.free?.();
+      engines.clear();
+      return false;
+    }
     return ds.some((d) => d.source === 'CUSTOM' && d.ruleId === rule && d.entity?.logicalId === logicalId);
   };
   const rules = BUNDLED_RULES.filter((r) => !r.supersededBy
@@ -116,6 +131,8 @@ export function variantClaims(schemaDir: string, filters: string[] = [], log: (s
     if (i % 200 === 0) log(`${i}/${rules.length}`);
     const region = rule.fixtureRegion ?? 'us-east-1';
     const tpl = JSON.parse(fs.readFileSync(path.join(ROOT, 'rules', rule.service, rule.id, 'templates', 'fail.template.json'), 'utf8'));
+    const named = [...new Set([...fs.readFileSync(path.join(ROOT, 'rules', rule.service, rule.id, 'rule.rego'), 'utf8')
+      .matchAll(/"([A-Za-z0-9_.:-]+)"/g)].map((m) => m[1]).filter((v) => !v.startsWith('__')))];
     for (const [logicalId, res] of Object.entries<any>(tpl.Resources ?? {})) {
       if (!rule.resourceTypes.includes(res?.Type)) continue;
       const schema = schemas.get(res.Type);
@@ -125,7 +142,16 @@ export function variantClaims(schemaDir: string, filters: string[] = [], log: (s
         const from = getAt(res.Properties, p);
         if (typeof from !== 'string') continue;
         const values = enumAt(schema, p);
-        if (!values || !values.includes(from)) continue;
+        if (!values) {
+          // enum の無い文字列: ルールが名前で挙げた値のどれかで黙り、それ以外の値で鳴り続けるか
+          const at = `Resources.${logicalId}.Properties.${p}`;
+          if (!fires(setAt(tpl, at, 'PfOtherValue'), rule.id, logicalId, region)) continue;
+          if (named.some((v) => v !== from && !fires(setAt(tpl, at, v), rule.id, logicalId, region))) {
+            out.push({ rule: rule.id, type: res.Type, path: p, from, to: '*' });
+          }
+          continue;
+        }
+        if (!values.includes(from)) continue;
         for (const to of values) {
           if (to === from) continue;
           const mutant = setAt(tpl, `Resources.${logicalId}.Properties.${p}`, to);
