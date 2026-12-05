@@ -5,7 +5,7 @@
       "Properties": {
         "FunctionId": {
           "Fn::Join": [
-            "-",
+            "_",
             [
               "cdkpf",
               {
@@ -40,6 +40,9 @@
           "MethodType": "GET",
           "RequestTimeoutMilliseconds": 2000,
           "Url": "https://example.com/ads",
+          "Output": {
+            "temp.cdkpf": "{% 'cdkpf' %}"
+          },
           "Cache": {
             "TtlMinimumSeconds": 60,
             "TtlMaximumSeconds": 60

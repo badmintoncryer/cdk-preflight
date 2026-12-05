@@ -5,7 +5,7 @@
       "Properties": {
         "FunctionId": {
           "Fn::Join": [
-            "-",
+            "_",
             [
               "cdkpf",
               {
@@ -39,7 +39,10 @@
           "Runtime": "JSONATA",
           "MethodType": "GET",
           "RequestTimeoutMilliseconds": 2001,
-          "Url": "https://example.com/ads"
+          "Url": "https://example.com/ads",
+          "Output": {
+            "temp.cdkpf": "{% 'cdkpf' %}"
+          }
         }
       }
     }

@@ -1,0 +1,153 @@
+{
+  "Resources": {
+    "ExecRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ]
+      }
+    },
+    "Fn": {
+      "Type": "AWS::Lambda::WebFunction",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Join": [
+            "",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "Rev1": {
+      "Type": "AWS::Lambda::WebFunctionRevision",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "Fn"
+        },
+        "Description": "r1",
+        "BuildConfig": {
+          "RuntimeConfig": {
+            "Runtime": "nodejs24.x"
+          },
+          "CodeConfig": {
+            "S3Object": {
+              "Bucket": {
+                "Fn::Sub": "cdkpf-fixtures-${AWS::AccountId}"
+              },
+              "Key": "cdkpf-code.zip"
+            }
+          }
+        },
+        "ServiceConfig": {
+          "ExecutionRoleArn": {
+            "Fn::GetAtt": [
+              "ExecRole",
+              "Arn"
+            ]
+          }
+        }
+      }
+    },
+    "Rev2": {
+      "Type": "AWS::Lambda::WebFunctionRevision",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "Fn"
+        },
+        "Description": "r2",
+        "BuildConfig": {
+          "RuntimeConfig": {
+            "Runtime": "nodejs24.x"
+          },
+          "CodeConfig": {
+            "S3Object": {
+              "Bucket": {
+                "Fn::Sub": "cdkpf-fixtures-${AWS::AccountId}"
+              },
+              "Key": "cdkpf-code.zip"
+            }
+          }
+        },
+        "ServiceConfig": {
+          "ExecutionRoleArn": {
+            "Fn::GetAtt": [
+              "ExecRole",
+              "Arn"
+            ]
+          }
+        }
+      }
+    },
+    "X": {
+      "Type": "AWS::Lambda::WebFunctionEndpoint",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "Fn"
+        },
+        "EndpointName": "e1",
+        "EndpointType": "HomeRegion",
+        "AuthType": "IamAuth",
+        "RevisionWeights": [
+          {
+            "RevisionId": {
+              "Fn::GetAtt": [
+                "Rev1",
+                "RevisionId"
+              ]
+            },
+            "Weight": 50
+          },
+          {
+            "RevisionId": {
+              "Fn::GetAtt": [
+                "Rev1",
+                "RevisionId"
+              ]
+            },
+            "Weight": 50
+          }
+        ]
+      }
+    }
+  }
+}

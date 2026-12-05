@@ -70,8 +70,8 @@
         "GlueVersion": "3.0",
         "WorkerType": "G.1X",
         "NumberOfWorkers": 2,
-        "Timeout": 1,
-        "IdleTimeout": 1
+        "Timeout": 15,
+        "IdleTimeout": 15
       }
     }
   }
