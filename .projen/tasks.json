@@ -465,7 +465,7 @@
           "spawn": "bundle-rules"
         },
         {
-          "exec": "ts-node --project test/tsconfig.json scripts/variant-sweep.ts ${CDKPF_SCHEMA_DIR:-/tmp/cfn-schema} --check --since ${CDKPF_VARIANT_BASE:-origin/main}"
+          "exec": "ts-node --project test/tsconfig.json scripts/variant-sweep.ts --check --changed"
         }
       ]
     },

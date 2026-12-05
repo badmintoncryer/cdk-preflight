@@ -242,8 +242,12 @@ export function changedRules(ref: string): string[] {
 if (require.main === module) {
   const args = process.argv.slice(2);
   const flag = (f: string) => args.includes(f);
-  const since = args.includes('--since') ? args[args.indexOf('--since') + 1] : undefined;
-  const [schemaDir, ...rest] = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--since');
+  // --changed は CI 用: base は CDKPF_VARIANT_BASE（既定 origin/main）、スキーマは CDKPF_SCHEMA_DIR。
+  // projen の exec は ${VAR:-default} を展開しないので、環境変数はここで読む。
+  const since = args.includes('--since') ? args[args.indexOf('--since') + 1]
+    : flag('--changed') ? (process.env.CDKPF_VARIANT_BASE ?? 'origin/main') : undefined;
+  const positional = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--since');
+  const [schemaDir, ...rest] = positional.length ? positional : [process.env.CDKPF_SCHEMA_DIR ?? '/tmp/cfn-schema'];
   if (!schemaDir) throw new Error('usage: variant-sweep.ts <schema-dir> [--check [--since <ref>] | --write-baseline] [rule-id|service ...]');
   let filters = rest;
   if (since) {

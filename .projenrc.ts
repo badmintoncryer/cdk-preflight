@@ -209,7 +209,7 @@ const variantSweep = project.addTask('variant-sweep', {
   description: 'Fail when a rule changed since CDKPF_VARIANT_BASE still fires on a sibling kind its fail template never measured',
 });
 variantSweep.spawn(bundleRules);
-variantSweep.exec('ts-node --project test/tsconfig.json scripts/variant-sweep.ts ${CDKPF_SCHEMA_DIR:-/tmp/cfn-schema} --check --since ${CDKPF_VARIANT_BASE:-origin/main}');
+variantSweep.exec('ts-node --project test/tsconfig.json scripts/variant-sweep.ts --check --changed');
 project.github!.tryFindWorkflow('build')!.addJob('corpus', {
   runsOn: ['ubuntu-latest'],
   permissions: { contents: github.workflows.JobPermission.READ },
