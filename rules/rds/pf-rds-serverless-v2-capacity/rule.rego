@@ -15,23 +15,17 @@ violation contains make_diag_full("pf-rds-serverless-v2-capacity", "ERROR", name
 	mn > mx
 }
 
+# 384 ACUs is the ceiling of both Serverless v2 engines: Aurora MySQL since
+# 2026-11-23 and Aurora PostgreSQL since 2026-10-27 (#461; the PostgreSQL raise
+# was missed when #450 lifted MySQL alone, so PostgreSQL clusters at 257-384
+# fired). Only supported engine versions take more than 256, and the version is
+# left to the engine, as for MySQL.
 violation contains make_diag_full("pf-rds-serverless-v2-capacity", "ERROR", name,
 	"Properties.ServerlessV2ScalingConfiguration.MaxCapacity",
-	sprintf("MaxCapacity %v is above %v ACUs (\"The valid scaling range for this cluster is 0.0 to %v.0.\")", [mx, cap, cap]),
-	sprintf("Use at most %v ACUs", [cap]),
+	sprintf("MaxCapacity %v is above 384 ACUs (\"The valid scaling range for this cluster is 0.0 to 384.0.\")", [mx]),
+	"Use at most 384 ACUs",
 	_pf_rdssv2_url) if {
 	some name in resources_of_type("AWS::RDS::DBCluster")
 	mx := _pf_num(name, "Properties.ServerlessV2ScalingConfiguration.MaxCapacity")
-	cap := _pf_rdssv2_cap(name)
-	mx > cap
+	mx > 384
 }
-
-# Aurora MySQL raised the ceiling to 384 ACUs on 2026-11-23 (supported engine
-# versions only, so 257-384 on an older MySQL version is left unflagged).
-# 256 applies only when the engine is a known literal other than aurora-mysql;
-# an engine behind Ref / Fn::If gets the looser 384 so it is never a false positive.
-_pf_rdssv2_cap(name) := 256 if {
-	eng := resolve(name, "Properties.Engine")
-	is_string(eng)
-	lower(eng) != "aurora-mysql"
-} else := 384

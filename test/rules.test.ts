@@ -4565,3 +4565,27 @@ describe('false positives found on deployed apps (2026-11-25)', () => {
     expect(fired(tpl('arn:aws:lambda:us-east-1:111122223333:layer:Private:1'), 'pf-lambda-layer-cross-account-needs-permission', 'us-east-1')).toHaveLength(1);
   });
 });
+
+describe('pf-ssm-parameter-tier does not read an omitted Tier as Standard (#461)', () => {
+  // PutParameter without Tier uses the account's default tier, which can be Advanced or Intelligent-Tiering.
+  const param = (props: Record<string, unknown>) => ({ Resources: { P: { Type: 'AWS::SSM::Parameter', Properties: { Type: 'String', ...props } } } });
+  const found = (tpl: unknown) => diagnoseTemplate(tpl).filter((d) => d.source === 'CUSTOM' && d.ruleId === 'pf-ssm-parameter-tier').map((d) => d.severity);
+  test('an omitted Tier over 4096 characters only warns', () => {
+    expect(found(param({ Value: 'x'.repeat(4097) }))).toEqual(['WARN']);
+  });
+  test('an omitted Tier with Policies only warns', () => {
+    expect(found(param({ Value: 'x', Policies: '[{"Type":"Expiration","Version":"1.0","Attributes":{"Timestamp":"2030-01-01T00:00:00.000Z"}}]' }))).toEqual(['WARN']);
+  });
+  test('an omitted Tier over 8192 characters is an error on every tier', () => {
+    expect(found(param({ Value: 'x'.repeat(8193) })).sort()).toEqual(['ERROR', 'WARN']);
+  });
+  test('an omitted Tier at 4096 characters is clean', () => {
+    expect(found(param({ Value: 'x'.repeat(4096) }))).toEqual([]);
+  });
+  test('an explicit Standard over 4096 characters is still an error', () => {
+    expect(found(param({ Tier: 'Standard', Value: 'x'.repeat(4097) }))).toEqual(['ERROR']);
+  });
+  test('Intelligent-Tiering over 4096 characters is clean', () => {
+    expect(found(param({ Tier: 'Intelligent-Tiering', Value: 'x'.repeat(8192) }))).toEqual([]);
+  });
+});
