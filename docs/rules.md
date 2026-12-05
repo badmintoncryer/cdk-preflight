@@ -1740,7 +1740,7 @@
 | `pf-elasticbeanstalk-opt-secrets-arn-service` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Environment secrets point at Secrets Manager or SSM ARNs | ERROR | none |
 | `pf-elasticbeanstalk-opt-traffic-splitting-alb` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | TrafficSplitting deployments need an Application Load Balancer | ERROR | none |
 | `pf-elasticbeanstalk-opt-trigger-range` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Auto Scaling trigger period, evaluation periods and thresholds are within range | ERROR | none |
-| `pf-elasticbeanstalk-platform-arn-region` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | An AWS platform ARN must be from the deploy region | ERROR | none |
+| `pf-elasticbeanstalk-platform-arn-region` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | An AWS platform ARN must be from the deploy region | WARN | none |
 | `pf-elasticbeanstalk-tmpl-platform-stack-exclusive` | AWS::ElasticBeanstalk::ConfigurationTemplate | PlatformArn and SolutionStackName are mutually exclusive | ERROR | none |
 | `pf-elasticbeanstalk-tmpl-source-required` | AWS::ElasticBeanstalk::ConfigurationTemplate | A ConfigurationTemplate needs a platform, a source template or an environment to start from | ERROR | none |
 | `pf-elbv2-action-cognito-userpool-region` | AWS::ElasticLoadBalancingV2::Listener<br>AWS::ElasticLoadBalancingV2::ListenerRule | The Cognito user pool sits in the load balancer region | ERROR | none |
@@ -2040,7 +2040,7 @@
 | `pf-glue-crawler-non-catalog-target-database-name` | AWS::Glue::Crawler | A crawler with non-catalog targets needs a DatabaseName | ERROR | none |
 | `pf-glue-crawler-recrawl-behavior-s3-only` | AWS::Glue::Crawler | CRAWL_EVENT_MODE and CRAWL_NEW_FOLDERS_ONLY apply to S3 targets only | ERROR | none |
 | `pf-glue-crawler-s3-target-path` | AWS::Glue::Crawler | An S3 crawl target path cannot start with a slash | ERROR | none |
-| `pf-glue-crawler-schedule-cron-only` | AWS::Glue::Crawler | A crawler schedule is a cron() expression | ERROR | pending-engine |
+| `pf-glue-crawler-schedule-cron-only` | AWS::Glue::Crawler | A crawler schedule is a cron() expression | WARN | pending-engine |
 | `pf-glue-crawler-schedule-day-of-month-or-week` | AWS::Glue::Crawler | A crawler cron needs ? in exactly one of day-of-month and day-of-week | ERROR | none |
 | `pf-glue-crawler-target-connection-name` | AWS::Glue::Crawler | JDBC and MongoDB crawl targets need a connection name | ERROR | none |
 | `pf-glue-custom-entity-type-regex-string-required` | AWS::Glue::CustomEntityType | A custom entity type needs a RegexString | ERROR | pending-engine |
