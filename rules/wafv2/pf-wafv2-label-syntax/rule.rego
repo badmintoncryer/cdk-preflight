@@ -4,7 +4,7 @@ import rego.v1
 
 _pf_waflab_url := "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-label-requirements.html"
 
-_pf_waflab_fix := "Use colon-separated components without aws / awswaf / waf / managed / rulegroup / webacl / regexpatternset / ipset, no leading, trailing or doubled colons, at most 8 components of up to 128 characters, no duplicates, and no RuleLabels on managed rule group / rule group reference rules; a NAMESPACE match key ends with a colon and a LABEL key does not"
+_pf_waflab_fix := "Use colon-separated components without aws / awswaf / waf / managed / rulegroup / webacl / regexpatternset / ipset, no leading, trailing or doubled colons, at most 8 components, no duplicates, and no RuleLabels on managed rule group / rule group reference rules; a NAMESPACE match key ends with a colon and a LABEL key does not"
 
 _pf_waflab_reserved := {"aws", "awswaf", "waf", "managed", "rulegroup", "webacl", "regexpatternset", "ipset"}
 
@@ -40,16 +40,6 @@ violation contains make_diag_full("pf-wafv2-label-syntax", "ERROR", name, _pf_wa
 	_pf_waflab_fix, _pf_waflab_url) if {
 	some [name, i, k, lbl, comps] in _pf_waflab
 	count(comps) > 8
-}
-
-# WARN since the 2026-12 monthly run (#463): a 129-character component deployed clean. Back to ERROR only
-# with a new real-deploy evidence line that shows it failing again.
-violation contains make_diag_full("pf-wafv2-label-syntax", "WARN", name, _pf_waflab_path(i, k),
-	sprintf("label component '%s' is %d characters; each component is limited to 128 (the create call fails with \"The parameter value is out of bounds.\")", [c, count(c)]),
-	_pf_waflab_fix, _pf_waflab_url) if {
-	some [name, i, k, lbl, comps] in _pf_waflab
-	some c in comps
-	count(c) > 128
 }
 
 violation contains make_diag_full("pf-wafv2-label-syntax", "ERROR", name, _pf_waflab_path(i, m),
