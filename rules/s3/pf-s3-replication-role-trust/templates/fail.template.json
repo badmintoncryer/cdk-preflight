@@ -59,7 +59,7 @@
             {
               "Effect": "Allow",
               "Principal": {
-                "Service": "s3.amazonaws.com"
+                "Service": "lambda.amazonaws.com"
               },
               "Action": "sts:AssumeRole"
             }

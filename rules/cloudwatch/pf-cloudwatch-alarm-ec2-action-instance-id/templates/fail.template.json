@@ -1,14 +1,24 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Resources": {
-    "Instance": {
-      "Type": "AWS::EC2::Instance",
+    "NoDimensions": {
+      "Type": "AWS::CloudWatch::Alarm",
       "Properties": {
-        "ImageId": "{{resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64}}",
-        "InstanceType": "t4g.nano"
+        "Namespace": "AWS/EC2",
+        "MetricName": "CPUUtilization",
+        "Statistic": "Average",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1000,
+        "ComparisonOperator": "GreaterThanThreshold",
+        "AlarmActions": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:automate:${AWS::Region}:ec2:stop"
+          }
+        ]
       }
     },
-    "WithInstance": {
+    "OtherDimension": {
       "Type": "AWS::CloudWatch::Alarm",
       "Properties": {
         "Namespace": "AWS/EC2",
@@ -25,10 +35,8 @@
         ],
         "Dimensions": [
           {
-            "Name": "InstanceId",
-            "Value": {
-              "Ref": "Instance"
-            }
+            "Name": "ImageId",
+            "Value": "ami-0123456789abcdef0"
           }
         ]
       }

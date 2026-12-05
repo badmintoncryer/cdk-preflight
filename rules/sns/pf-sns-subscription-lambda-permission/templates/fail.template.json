@@ -198,38 +198,6 @@
         ]
       }
     },
-    "Permission": {
-      "Type": "AWS::Lambda::Permission",
-      "Properties": {
-        "FunctionName": {
-          "Fn::GetAtt": [
-            "Target",
-            "Arn"
-          ]
-        },
-        "Action": "lambda:InvokeFunction",
-        "Principal": "sns.amazonaws.com",
-        "SourceArn": {
-          "Ref": "Topic"
-        }
-      }
-    },
-    "InlinePermission": {
-      "Type": "AWS::Lambda::Permission",
-      "Properties": {
-        "FunctionName": {
-          "Fn::GetAtt": [
-            "InlineTarget",
-            "Arn"
-          ]
-        },
-        "Action": "lambda:InvokeFunction",
-        "Principal": "sns.amazonaws.com",
-        "SourceArn": {
-          "Ref": "InlineTopic"
-        }
-      }
-    },
     "ProbeRole": {
       "Type": "AWS::IAM::Role",
       "Properties": {
@@ -324,9 +292,7 @@
         "Sub",
         "InlineTopic",
         "Target",
-        "InlineTarget",
-        "Permission",
-        "InlinePermission"
+        "InlineTarget"
       ],
       "Properties": {
         "ServiceToken": {
