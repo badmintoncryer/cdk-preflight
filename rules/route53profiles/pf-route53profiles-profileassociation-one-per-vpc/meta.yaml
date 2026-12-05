@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-10 us-east-1: fail template -> VPC [vpc-0189a223fc09f3817] exceeded its maximum profile association limit. (ROLLBACK_COMPLETE); monthly 2026-12-04 us-east-1 (#463): the same fail template -> [RSLVR-05308] Priority is required when associating additional profiles to a VPC. VPC already has an active profile association (the one-Profile limit is gone; rule narrowed to associations without Priority)"
   expect: "Priority is required when associating additional profiles to a VPC"
 addedOn: 2026-09-10
+omissionFails:
+  - "AWS::Route53Profiles::ProfileAssociation.Priority"
