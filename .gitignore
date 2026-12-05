@@ -58,5 +58,6 @@ junit.xml
 /src/rules.generated.ts
 /bench/out/
 /.corpus/
+/.suspects/
 !/.github/workflows/monthly-verify.yml
 !/.projenrc.ts

@@ -593,6 +593,15 @@ describe('rule lint (scripts/lint-rules.ts)', () => {
     expect(lintRego(path.join('_lib', 'value.rego'), rego)).toEqual([]);
   });
 
+  test('a sprintf pattern that puts %s inside [...] is flagged', () => {
+    // pf-sfn-express-unsupported: "[%s](:2)?$" read function:translate as .waitForTaskToken
+    expect(lintRego('f', 'x if regex.match(sprintf("[%s](:2)?$", [pat]), res)').map((f) => f.check)).toEqual(['regex-class-interpolation']);
+    expect(lintRego('f', 'x if regex.match(sprintf("[^%v]", [c]), res)')).toHaveLength(1);
+    expect(lintRego('f', 'x if regex.match(sprintf("^%s:[0-9]+$", [p]), res)')).toEqual([]);
+    // メッセージの [%s] は正規表現ではない
+    expect(lintRego('f', 'm := sprintf("value [%s] is invalid", [v])')).toEqual([]);
+  });
+
   test('object.get defaults that read an omitted value as a service value are flagged', () => {
     const flagged = ['"V1"', '0', '-1', 'false', 'true', '""', '"GENEVE"'];
     const safe = ['null', '"__pf_absent"', '"__pf_other"', '[]', '{}', '"<unnamed>"', '"(unset)"', 'v.index'];
