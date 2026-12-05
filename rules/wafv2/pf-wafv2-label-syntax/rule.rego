@@ -42,7 +42,9 @@ violation contains make_diag_full("pf-wafv2-label-syntax", "ERROR", name, _pf_wa
 	count(comps) > 8
 }
 
-violation contains make_diag_full("pf-wafv2-label-syntax", "ERROR", name, _pf_waflab_path(i, k),
+# WARN since the 2026-12 monthly run (#463): a 129-character component deployed clean. Back to ERROR only
+# with a new real-deploy evidence line that shows it failing again.
+violation contains make_diag_full("pf-wafv2-label-syntax", "WARN", name, _pf_waflab_path(i, k),
 	sprintf("label component '%s' is %d characters; each component is limited to 128 (the create call fails with \"The parameter value is out of bounds.\")", [c, count(c)]),
 	_pf_waflab_fix, _pf_waflab_url) if {
 	some [name, i, k, lbl, comps] in _pf_waflab
