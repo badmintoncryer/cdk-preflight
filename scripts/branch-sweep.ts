@@ -10,7 +10,8 @@
  * 付け替えた変異体にし、ライブラリと一緒にエンジンに載せて fail テンプレートを評価する。ルールが鳴らなければ
  * ブロック k は測られていない。
  *
- * テンプレートの中の `test/rules.test.ts` の個別ケースは数えない。実機に出るのは fail テンプレートだけだから。
+ * 分岐ごとの fail テンプレート（templates/fail.<name>.template.json）も数える。どれか 1 枚で鳴ればそのブロックは測られている。
+ * `test/rules.test.ts` の個別ケースは数えない。実機に出るのは fail テンプレートだけだから。
  * WARN のブロックは数えない。synth を止めないので、AWS 側が緩めても利用者の CI は落ちない。
  *
  *   npx ts-node --transpile-only --project test/tsconfig.json scripts/branch-sweep.ts [rule-id|service ...]  （全行を出す）
@@ -22,6 +23,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { deployEnvironmentModule, loadEngine, mergeRuleModules, validateTemplate } from '../src/private/enforce';
+import { failVariants } from './bundle-rules';
 import { BUNDLED_LIBS, BUNDLED_RULES } from '../src/rules.generated';
 
 const ROOT = path.join(__dirname, '..');
@@ -58,7 +60,6 @@ export function branchResults(filters: string[] = [], log: (s: string) => void =
   const engine = loadEngine();
   const libs = BUNDLED_LIBS.map((l) => ({ name: l.name, content: l.rego }));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdkpf-branch-'));
-  const file = path.join(tmp, 't.json');
   const rules = BUNDLED_RULES.filter((r) => !r.supersededBy && blockCount(r.rego) > 1
     && (filters.length === 0 || filters.some((f) => r.id === f || r.service === f)));
   const out: BranchResult[] = [];
@@ -66,7 +67,12 @@ export function branchResults(filters: string[] = [], log: (s: string) => void =
   rules.forEach((rule, n) => {
     if (n % 50 === 0) log(`${n}/${rules.length}`);
     const region = rule.fixtureRegion ?? 'us-east-1';
-    fs.copyFileSync(path.join(ROOT, 'rules', rule.service, rule.id, 'templates', 'fail.template.json'), file);
+    const tdir = path.join(ROOT, 'rules', rule.service, rule.id, 'templates');
+    const files = ['fail.template.json', ...failVariants(fs.readdirSync(tdir)).map((n) => `fail.${n}.template.json`)].map((f, j) => {
+      const dst = path.join(tmp, `t${j}.json`);
+      fs.copyFileSync(path.join(tdir, f), dst);
+      return dst;
+    });
     const blocks = blockCount(rule.rego);
     const warn = warnBlocks(rule.rego);
     const unmeasured: number[] = [];
@@ -80,10 +86,13 @@ export function branchResults(filters: string[] = [], log: (s: string) => void =
         customRules: [...libs, ...mergeRuleModules(service), deployEnvironmentModule(region, ACCOUNT)],
       });
       prev = e;
-      const ds: any[] = validateTemplate(e, new engine.TemplateFile(file), {
-        disableBuiltinRules: true, pseudoParameterOverrides: { accountId: ACCOUNT, region },
-      }).diagnostics ?? [];
-      if (!ds.some((d) => d.source === 'CUSTOM' && d.ruleId === rule.id)) unmeasured.push(k + 1);
+      const fires = files.some((file) => {
+        const ds: any[] = validateTemplate(e, new engine.TemplateFile(file), {
+          disableBuiltinRules: true, pseudoParameterOverrides: { accountId: ACCOUNT, region },
+        }).diagnostics ?? [];
+        return ds.some((d) => d.source === 'CUSTOM' && d.ruleId === rule.id);
+      });
+      if (!fires) unmeasured.push(k + 1);
     }
     out.push({ rule: rule.id, blocks, unmeasured });
   });

@@ -404,4 +404,25 @@ grep -q "create-stack" "$tmp/calls" && { echo "FAIL: created a stack on a retire
 got=$(run "AWS::Batch::ComputeEnvironment" "Compute Environment must be created in ENABLED state.")
 grep -q "describe-vpcs" "$tmp/calls" && { echo "FAIL: looked up a default VPC for a template that names none"; exit 1; }
 
-echo "ok: verify-rule.sh default-VPC localization + scaffolding guard + create-stack rejection + unreadable status/events + leftover noise + reason must name the constraint + early-validation detail + Elastic Beanstalk platform version"
+# 分岐ごとの fail テンプレート: CDKPF_FAIL_VARIANT=<name> は fail.<name>.template.json を別のスタックで出し、
+# repro.expect ではなく repro.expect-<name> と照合する
+mkdir -p "$tmp/rules/t/pf-t-variant/templates"
+sed 's/pf-t-expect/pf-t-variant/' "$tmp/rules/t/pf-t-expect/meta.yaml" > "$tmp/rules/t/pf-t-variant/meta.yaml"
+echo '  expect-pg: "maxvCpus must be at most 256"' >> "$tmp/rules/t/pf-t-variant/meta.yaml"
+echo '{"Resources": {}}' > "$tmp/rules/t/pf-t-variant/templates/fail.template.json"
+echo '{"Resources": {"V": {"Type": "AWS::Batch::ComputeEnvironment"}}}' > "$tmp/rules/t/pf-t-variant/templates/fail.pg.template.json"
+RULE=pf-t-variant
+export CDKPF_FAIL_VARIANT=pg
+got=$(run "AWS::Batch::ComputeEnvironment" "maxvCpus must be at most 256")
+expect 0 "$got" "a branch template verifies against its own expect-<name>"
+grep -q -- "--stack-name cdkpf-pf-t-variant-fail-pg" "$tmp/calls" \
+  || { echo "FAIL: the branch template did not get a stack of its own"; cat "$tmp/calls"; exit 1; }
+got=$(run "AWS::Batch::ComputeEnvironment" "Compute Environment must be created in ENABLED state." "")
+expect 4 "$got" "a branch template that falls for the main template's reason is INCONCLUSIVE"
+grep -q -- "-pass" "$tmp/calls" && { echo "FAIL: a branch run deployed the pass template"; exit 1; }
+CDKPF_FAIL_VARIANT=nope CDKPF_RULES_DIR="$tmp/rules" bash bench/verify-rule.sh pf-t-variant > "$tmp/out" 2>&1; got=$?
+[ "$got" = 1 ] || { echo "FAIL: a missing branch template must stop before any AWS call"; cat "$tmp/out"; exit 1; }
+unset CDKPF_FAIL_VARIANT
+RULE=pf-t-plain
+
+echo "ok: verify-rule.sh default-VPC localization + scaffolding guard + create-stack rejection + unreadable status/events + leftover noise + reason must name the constraint + early-validation detail + Elastic Beanstalk platform version + branch fail templates"

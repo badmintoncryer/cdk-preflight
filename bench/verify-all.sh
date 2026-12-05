@@ -47,23 +47,29 @@ for d in rules/"$SVC"/*/; do
   region=$(grep -E '^benchRegion:' "$d/meta.yaml" | awk '{print $2}')
   region="${region:-ap-northeast-1}"
 
-  CDKPF_REGION="$region" bash bench/verify-rule.sh "$rule" --fail-only
-  rc=$?
-  left=""
-  if [ "$rc" -eq 4 ]; then # 判定不能は 1 回だけリトライ（throttle 等の一過性を吸収）
-    # リトライはログを空にして書き直すので、1 回目に残したリソースの行をここで拾っておく
-    left=$(grep -E '^LEFTOVER:' "bench/logs/$rule.log" | tr '\n' ' ')
-    echo "retrying $rule after INCONCLUSIVE"
-    CDKPF_REGION="$region" bash bench/verify-rule.sh "$rule" --fail-only
+  # 本体の fail テンプレートと、分岐ごとの fail.<name>.template.json（AGENTS.md "Branch sweep"）。
+  # 分岐は 1 行ずつ <rule-id>:fail.<name> として出す。どれか 1 つが BROKEN ならその分岐の制約が動いた。
+  for variant in "" $(ls "$d/templates" | sed -nE 's/^fail\.([a-z][a-z0-9-]*)\.template\.json$/\1/p'); do
+    id="$rule${variant:+:fail.$variant}"
+    log="bench/logs/$rule${variant:+-$variant}.log"
+    CDKPF_FAIL_VARIANT="$variant" CDKPF_REGION="$region" bash bench/verify-rule.sh "$rule" --fail-only
     rc=$?
-  fi
+    left=""
+    if [ "$rc" -eq 4 ]; then # 判定不能は 1 回だけリトライ（throttle 等の一過性を吸収）
+      # リトライはログを空にして書き直すので、1 回目に残したリソースの行をここで拾っておく
+      left=$(grep -E '^LEFTOVER:' "$log" | tr '\n' ' ')
+      echo "retrying $id after INCONCLUSIVE"
+      CDKPF_FAIL_VARIANT="$variant" CDKPF_REGION="$region" bash bench/verify-rule.sh "$rule" --fail-only
+      rc=$?
+    fi
 
-  detail="$left$(grep -E '^(fail: reason=|!!|LEFTOVER:)' "bench/logs/$rule.log" | tail -3 | tr '\n' ' ')"
-  case "$rc" in
-    0) emit "$rule" OK "$region" "$detail" ;;
-    2) emit "$rule" BROKEN "$region" "$detail"; overall=2 ;;
-    *) emit "$rule" INCONCLUSIVE "$region" "$detail"; [ "$overall" -eq 0 ] && overall=4 ;;
-  esac
+    detail="$left$(grep -E '^(fail: reason=|!!|LEFTOVER:)' "$log" | tail -3 | tr '\n' ' ')"
+    case "$rc" in
+      0) emit "$id" OK "$region" "$detail" ;;
+      2) emit "$id" BROKEN "$region" "$detail"; overall=2 ;;
+      *) emit "$id" INCONCLUSIVE "$region" "$detail"; [ "$overall" -eq 0 ] && overall=4 ;;
+    esac
+  done
 done
 
 echo "=== $SPEC summary ==="

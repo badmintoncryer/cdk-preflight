@@ -9,7 +9,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as YAML from 'yaml';
-import { boundaryProblem, crossFieldProblem, collectLibs, collectRules, defaultsProblems, DEFAULTS_MODULE, docOnlyProblem, evidenceProblem, EXPECT_REQUIRED_FROM, expectProblem, headerProblem, nameCollisions, readDefaults, regressionProblem, renderDocs, renderGenerated, renderSupported, severityProblem, supersededProblem, topLevelNames, uncoveredFindings } from '../scripts/bundle-rules';
+import { boundaryProblem, crossFieldProblem, collectLibs, collectRules, defaultsProblems, DEFAULTS_MODULE, docOnlyProblem, evidenceProblem, EXPECT_REQUIRED_FROM, expectProblem, headerProblem, nameCollisions, readDefaults, regressionProblem, variantProblem, renderDocs, renderGenerated, renderSupported, severityProblem, supersededProblem, topLevelNames, uncoveredFindings } from '../scripts/bundle-rules';
 import { confidenceProblems, listRegistryProblems, literalLists, readLists, violationBlocks } from '../scripts/confidence';
 import { lintProblems, lintRego, lintRules, readAbsentBaseline } from '../scripts/lint-rules';
 import { BUNDLED_LIBS, BUNDLED_RULES } from '../src/rules.generated';
@@ -245,6 +245,26 @@ test('supersededBy and upstream: retired go together, with versions and engine r
   expect(supersededProblem('retired', { ...s, engine: '1.8' })).toMatch(/engine must be a version/);
   expect(supersededProblem('retired', { ...s, cdk: 'latest' })).toMatch(/cdk must be a version/);
   expect(supersededProblem('retired', { ...s, engineRules: [] })).toMatch(/engineRules/);
+});
+
+test('templates/fail.<name>.template.json and meta.repro.expect-<name> match one to one', () => {
+  const base = ['fail.template.json', 'pass.template.json'];
+  const ev = 'bench 2026-12-05 us-east-1: Aurora PostgreSQL max 384 ACUs';
+  const raw = (ex: string) => `repro:\n  method: real-deploy\n  evidence: "${ev}"\n  expect-pg: "${ex}"\n`;
+  const rd = (extra: Record<string, unknown> = {}) => ({ method: 'real-deploy', evidence: ev, ...extra });
+  expect(variantProblem(rd(), base, '')).toBeUndefined();
+  expect(variantProblem(rd({ 'expect-pg': 'max 384 ACUs' }), [...base, 'fail.pg.template.json'], raw('max 384 ACUs'))).toBeUndefined();
+  // a branch template with nothing to match its rejection against
+  expect(variantProblem(rd(), [...base, 'fail.pg.template.json'], '')).toMatch(/needs meta.repro.expect-pg/);
+  // an expect for a template that is not there
+  expect(variantProblem(rd({ 'expect-pg': 'max 384 ACUs' }), base, raw('max 384 ACUs'))).toMatch(/has no templates\/fail.pg/);
+  // the fragment must be what was observed
+  expect(variantProblem(rd({ 'expect-pg': 'max 512 ACUs' }), [...base, 'fail.pg.template.json'], raw('max 512 ACUs'))).toMatch(/verbatim/);
+  // names that would never be picked up, or read as pass.<issue>
+  expect(variantProblem(rd(), [...base, 'fail.461.template.json'], '')).toMatch(/is named fail.<name>/);
+  expect(variantProblem(rd(), [...base, 'fail.Pg.template.json'], '')).toMatch(/is named fail.<name>/);
+  // doc-only rules may carry branch templates without expects (nothing deploys them)
+  expect(variantProblem({ method: 'doc-only', evidence: 'x' }, [...base, 'fail.pg.template.json'], '')).toBeUndefined();
 });
 
 test('meta.regressions and templates/pass.<issue>.template.json match one to one', () => {

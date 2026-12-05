@@ -2,6 +2,8 @@
 # 実機再現ゲート: ルールの fail テンプレートが実際にデプロイ失敗し、
 # pass テンプレートがデプロイ成功することを AWS 実環境で確認する。
 # 使い方: bash bench/verify-rule.sh <rule-id> [--fail-only]
+# 分岐ごとの fail テンプレート: CDKPF_FAIL_VARIANT=<name> で templates/fail.<name>.template.json を
+# meta.yaml の repro.expect-<name> と照合する（pass は出さない。本体の実行が測る）。
 # リージョン: CDKPF_REGION > meta.yaml の benchRegion > ap-northeast-1
 # exit: 0=verified / 2=BROKEN(fail が通った=制約ドリフト疑い)
 #       3=pass 不成立（デプロイはされたが CREATE_COMPLETE 以外で終わった）/ 4=INCONCLUSIVE(判定不能)
@@ -22,8 +24,19 @@ REGION="${CDKPF_REGION:-${META_REGION:-ap-northeast-1}}"
 # repro.expect: fail の拒否文が逐語で含むべき断片（#264）。bundle-rules が 1 行のダブルクォート
 # 文字列（" と \ を含まない）に縛っているので、YAML パーサの無い月次ランナーでも sed で読める。
 EXPECT=$(sed -nE 's/^[[:space:]]+expect:[[:space:]]*"(.*)"[[:space:]]*$/\1/p' "$DIR/meta.yaml" | head -1)
+VARIANT="${CDKPF_FAIL_VARIANT:-}"
+FAIL_TPL="$DIR/templates/fail.template.json"
+FSUFFIX=
+if [ -n "$VARIANT" ]; then
+  [[ "$VARIANT" =~ ^[a-z][a-z0-9-]*$ ]] || { echo "bad fail variant: $VARIANT"; exit 1; }
+  FAIL_TPL="$DIR/templates/fail.$VARIANT.template.json"
+  [ -f "$FAIL_TPL" ] || { echo "no fail variant: $FAIL_TPL"; exit 1; }
+  EXPECT=$(sed -nE "s/^[[:space:]]+expect-$VARIANT:[[:space:]]*\"(.*)\"[[:space:]]*\$/\\1/p" "$DIR/meta.yaml" | head -1)
+  FSUFFIX="-$VARIANT"
+  FAIL_ONLY=--fail-only
+fi
 mkdir -p bench/logs
-LOG="bench/logs/$RULE.log"
+LOG="bench/logs/$RULE$FSUFFIX.log"
 : > "$LOG"
 ERRF=$(mktemp)
 LOCAL_TPL=$(mktemp)
@@ -324,10 +337,10 @@ create_stack() { # <stack> <template> <fail|pass> — API レベルで弾かれ�
   exit 4
 }
 
-echo "=== $RULE: fail template ($REGION) ===" | tee -a "$LOG"
-FSTACK="cdkpf-$RULE-fail"
+echo "=== $RULE: fail$FSUFFIX template ($REGION) ===" | tee -a "$LOG"
+FSTACK="cdkpf-$RULE-fail$FSUFFIX"
 API_REJECTED=
-create_stack "$FSTACK" "$DIR/templates/fail.template.json" fail
+create_stack "$FSTACK" "$FAIL_TPL" fail
 READ_FAILED=0
 if [ -n "$API_REJECTED" ]; then
   FSTATUS=API_REJECTED REASON=$API_REJECTED FTYPE=None
@@ -410,4 +423,4 @@ if [ "$FAIL_ONLY" != "--fail-only" ]; then
   fi
 fi
 
-echo "OK: $RULE verified (fail=$FSTATUS)" | tee -a "$LOG"
+echo "OK: $RULE$FSUFFIX verified (fail=$FSTATUS)" | tee -a "$LOG"

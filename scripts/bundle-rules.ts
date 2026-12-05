@@ -87,6 +87,47 @@ export interface Regression {
 
 const REGION_ID = /^[a-z]{2}(?:-gov|-iso[a-z]?)?-[a-z]+-\d$/;
 
+/**
+ * 分岐ごとの fail テンプレート `templates/fail.<name>.template.json`（AGENTS.md "Branch sweep"）。
+ * CloudFormation は最初の失敗でロールバックするので、1 枚の fail テンプレートで実機に測れるのは
+ * 実質 1 つの分岐だけ。分岐ごとに 1 枚置き、実機ゲートと月次はそれぞれを別のスタックで出す。
+ * 名前は小文字・数字・ハイフン（数字だけの名前は pass.<issue> と紛れるので取らない）。
+ */
+export const FAIL_VARIANT = /^fail\.([a-z][a-z0-9-]{0,39})\.template\.json$/;
+export function failVariants(files: readonly string[]): string[] {
+  return files.map((f) => FAIL_VARIANT.exec(f)?.[1]).filter((n): n is string => n !== undefined).sort();
+}
+
+/**
+ * 分岐の fail テンプレートと meta.repro の `expect-<name>` との 1 対 1。real-deploy のルールでは、
+ * 分岐ごとの拒否文を repro.expect と同じ書式（1 行、" と \ なし、evidence に逐語）で持つ。
+ * 名前の形に合わない fail.*.template.json は、どのテストにも実機にも乗らないので落とす。
+ */
+export function variantProblem(
+  repro: { method: string; evidence?: string } & Record<string, unknown>,
+  files: readonly string[],
+  raw: string,
+): string | undefined {
+  const stray = files.find((f) => /^fail\..+\.template\.json$/.test(f) && f !== 'fail.template.json' && !FAIL_VARIANT.test(f));
+  if (stray) return `templates/${stray}: a branch fail template is named fail.<name>.template.json, <name> lower-case letters, digits and hyphens, starting with a letter`;
+  const names = failVariants(files);
+  const keys = Object.keys(repro).filter((k) => k.startsWith('expect-')).map((k) => k.slice('expect-'.length));
+  const orphan = keys.find((k) => !names.includes(k));
+  if (orphan) return `meta.repro.expect-${orphan} has no templates/fail.${orphan}.template.json`;
+  if (repro.method !== 'real-deploy') return undefined;
+  for (const n of names) {
+    const ex = repro[`expect-${n}`];
+    if (ex === undefined) return `templates/fail.${n}.template.json needs meta.repro.expect-${n}: the part of its observed rejection that names the constraint`;
+    const line = raw.match(new RegExp(`^\\s+expect-${n}:\\s*"(.*)"\\s*$`, 'm'))?.[1];
+    if (typeof ex !== 'string' || /["\\\n]/.test(ex) || line !== ex) {
+      return `meta.repro.expect-${n} must be written on one line as expect-${n}: "<fragment>" with no " or \\ inside (bench/verify-rule.sh reads it with sed)`;
+    }
+    if (ex.trim().length < 8) return `meta.repro.expect-${n} is too short to tell the constraint apart from any other failure`;
+    if (!repro.evidence?.includes(ex)) return `meta.repro.expect-${n} must appear verbatim in meta.repro.evidence`;
+  }
+  return undefined;
+}
+
 /** pass.<n>.template.json の名前。 */
 export function regressionFile(issue: number): string {
   return `pass.${issue}.template.json`;
@@ -631,6 +672,11 @@ export function collectRules(root: string): BundledRule[] {
       if (evProblem) throw new Error(`${id}: ${evProblem}`);
       const exProblem = expectProblem(meta.repro, meta.addedOn, metaRaw);
       if (exProblem) throw new Error(`${id}: ${exProblem}`);
+      const vaProblem = variantProblem(meta.repro as any, tplFiles, metaRaw);
+      if (vaProblem) throw new Error(`${id}: ${vaProblem}`);
+      for (const n of failVariants(tplFiles)) {
+        JSON.parse(fs.readFileSync(path.join(rdir, 'templates', `fail.${n}.template.json`), 'utf8')); // must be valid JSON
+      }
       if (!meta.constraintSource) throw new Error(`${id}: meta.constraintSource (doc URL) is required`);
       if (!Array.isArray(meta.resourceTypes) || meta.resourceTypes.length === 0) {
         throw new Error(`${id}: meta.resourceTypes must be a non-empty list`);
