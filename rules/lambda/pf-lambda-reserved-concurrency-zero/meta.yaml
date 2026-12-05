@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/lambda/latest/dg/configuration-con
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-05 ap-northeast-1: PENDING TooManyRequestsException from Invoke -> ROLLBACK_COMPLETE"
-  expect: "TooManyRequestsException from Invoke"
+  evidence: "bench 2026-12-05 ap-northeast-1 (monthly-verify runs 47569395671, 47573980340): ReservedConcurrentExecutions 0 reached CREATE_COMPLETE; Invoke -> TooManyRequestsException from Invoke: Rate Exceeded. -> probe FAILED, ROLLBACK_COMPLETE; pass, ReservedConcurrentExecutions 1 -> Invoke succeeded, CREATE_COMPLETE. WARN: 0 is also the documented way to switch a function off"
+  expect: "TooManyRequestsException from Invoke: Rate Exceeded."
 addedOn: 2026-12-05

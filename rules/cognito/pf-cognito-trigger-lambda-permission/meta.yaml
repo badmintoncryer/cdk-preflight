@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/cognito/latest/developerguide/cogn
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-05 ap-northeast-1: PENDING from SignUp -> ROLLBACK_COMPLETE"
-  expect: "from SignUp"
+  evidence: "bench 2026-12-05 ap-northeast-1 (monthly-verify runs 47569395671, 47573980340): a user pool whose PreSignUp trigger is a function with no AWS::Lambda::Permission reached CREATE_COMPLETE; SignUp through an app client -> UnexpectedLambdaException from SignUp: PreSignUp invocation failed due to error AccessDeniedException. -> probe FAILED, ROLLBACK_COMPLETE; pass, the same template with a permission for cognito-idp.amazonaws.com -> SignUp succeeded, CREATE_COMPLETE. WARN: the permission can be added outside the template"
+  expect: "PreSignUp invocation failed due to error AccessDeniedException"
 addedOn: 2026-12-05

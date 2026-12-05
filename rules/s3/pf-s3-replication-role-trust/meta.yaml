@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/AmazonS3/latest/userguide/setting-
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-05 ap-northeast-1: PENDING Replication failed with AssumeRoleNotPermitted -> ROLLBACK_COMPLETE"
-  expect: "AssumeRoleNotPermitted"
+  evidence: "bench 2026-12-05 ap-northeast-1 (monthly-verify run 47573980340): a versioned bucket whose ReplicationConfiguration.Role trusts only lambda.amazonaws.com reached CREATE_COMPLETE; PutObject -> s3:Replication:OperationFailedReplication with failureReason AssumeRoleNotPermitted (Replication failed with AssumeRoleNotPermitted (object ReplicationStatus PENDING)) -> probe FAILED, ROLLBACK_COMPLETE; PASS_PENDING"
+  expect: "Replication failed with AssumeRoleNotPermitted"
 addedOn: 2026-12-05
