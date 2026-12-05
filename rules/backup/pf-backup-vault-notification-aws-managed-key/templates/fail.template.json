@@ -114,7 +114,25 @@
       ],
       "Properties": {
         "BackupVaultName": {
-          "Fn::Sub": "cdkpf-${AWS::StackName}"
+          "Fn::Join": [
+            "",
+            [
+              "cdkpf-",
+              {
+                "Fn::Select": [
+                  2,
+                  {
+                    "Fn::Split": [
+                      "/",
+                      {
+                        "Ref": "AWS::StackId"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
         },
         "Notifications": {
           "SNSTopicArn": {

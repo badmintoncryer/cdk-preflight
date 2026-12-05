@@ -3,10 +3,11 @@ package cdk_preflight
 import rego.v1
 
 # An EC2 action (arn:aws:automate:<region>:ec2:stop|terminate|reboot|recover) acts
-# on the instance named by the alarm metric's InstanceId dimension. An alarm on a
-# single metric without that dimension is accepted by PutMetricAlarm; every time it
-# goes into ALARM the action fails because there is no instance to act on. Judged
-# only for the single-metric form, when Dimensions is absent or a literal list of
+# on the instance named by the alarm metric's InstanceId dimension. PutMetricAlarm
+# rejects an alarm on a single metric without that dimension ("Invalid use of EC2
+# action. An EC2 action can only be used if the alarm is monitoring an EC2
+# instance."), but CloudFormation only reports it as a GeneralServiceException
+# after the stack has started. Judged only for the single-metric form, when Dimensions is absent or a literal list of
 # literal names none of which is InstanceId.
 _pf_cwec2id_has_ec2_action(name) if {
 	some key in _pf_cwlib_action_keys
@@ -32,7 +33,7 @@ _pf_cwec2id_no_instance_dim(props) if {
 
 violation contains make_diag_full("pf-cloudwatch-alarm-ec2-action-instance-id", "ERROR", name,
 	"Properties.Dimensions",
-	"The alarm has an EC2 action but its metric has no InstanceId dimension; every time the alarm fires the action fails because there is no instance to act on",
+	"The alarm has an EC2 action but its metric has no InstanceId dimension; PutMetricAlarm rejects it (An EC2 action can only be used if the alarm is monitoring an EC2 instance)",
 	"Alarm on a metric with the InstanceId dimension of the instance to stop, terminate, reboot or recover",
 	"https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/UsingAlarmActions.html") if {
 	some name in resources_of_type("AWS::CloudWatch::Alarm")
