@@ -3287,7 +3287,7 @@ describe('wafv2 rules', () => {
     fires(lbl('a::b'), LB);
     fires(lbl('a:b:c:d:e:f:g:h:name'), LB);
     silent(lbl('a:b:c:d:e:f:g:name'), LB);
-    fires(lbl('x'.repeat(129)), LB);
+    silent(lbl('x'.repeat(129)), LB); // a 129-character component deployed clean on 2026-12-05 (#463)
     fires(lbl('dup', 'dup'), LB);
     silent(lbl('header:encoding:utf8', 'header:user_agent:firefox'), LB);
     fires(acl([mrule('r', 1, mrg(), { RuleLabels: [{ Name: 'foo' }] })]), LB);
