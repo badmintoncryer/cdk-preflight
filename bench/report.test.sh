@@ -26,6 +26,13 @@ PATH="$tmp/bin:$PATH" CDKPF_PLAN='["t.1of2","t.2of2"]' bash "$tmp/bench/report.s
 grep -q 'pf-t-a: LEFTOVER: bucket cdkpf-x' "$tmp/out" || fail "a LEFTOVER line in an OK row must be reported"
 grep -q 'gh issue create' "$tmp/gh.calls" 2>/dev/null || fail "a LEFTOVER must file the issue"
 
+# BROKEN には7日以内の対応（直すか WARN に下げる）の期限を添える
+rm -f "$tmp/gh.calls"
+echo '{"rule":"pf-t-a","service":"t","status":"BROKEN","region":"us-east-1","detail":"fail deployed"}' > "$tmp/bench/out/t.1of2.jsonl"
+echo '{"rule":"pf-t-b","service":"t","status":"OK","region":"us-east-1","detail":""}' > "$tmp/bench/out/t.2of2.jsonl"
+PATH="$tmp/bin:$PATH" CDKPF_PLAN='["t.1of2","t.2of2"]' bash "$tmp/bench/report.sh" > "$tmp/out" 2>&1
+grep -q 'within seven days' "$tmp/out" || fail "a BROKEN rule must come with the seven-day deadline"
+
 # 全部そろって何も無ければ issue は立てない
 rm -f "$tmp/gh.calls"
 echo '{"rule":"pf-t-a","service":"t","status":"OK","region":"us-east-1","detail":""}' > "$tmp/bench/out/t.1of2.jsonl"

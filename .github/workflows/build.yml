@@ -246,3 +246,6 @@ jobs:
       - name: Rules over references in place of literals
         id: rules_over_references_in_place_of_literals
         run: npx projen reference-sweep
+      - name: Branches the fail template never reaches
+        id: branches_the_fail_template_never_reaches
+        run: npx projen branch-sweep

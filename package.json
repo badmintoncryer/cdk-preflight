@@ -10,6 +10,7 @@
     "cdkpf": "lib/cli.js"
   },
   "scripts": {
+    "branch-sweep": "projen branch-sweep",
     "build": "projen build",
     "bump": "projen bump",
     "bump:releasable-commits": "projen bump:releasable-commits",
