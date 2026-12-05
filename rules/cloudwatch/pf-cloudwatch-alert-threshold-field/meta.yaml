@@ -1,0 +1,14 @@
+id: pf-cloudwatch-alert-threshold-field
+service: cloudwatch
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudWatch::Alert]
+severity: ERROR
+title: "A FIELD_VALUE alert condition needs ThresholdField"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudwatch-alert.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING real-deploy gate"
+addedOn: 2026-12-05
+omissionFails:
+  - "AWS::CloudWatch::Alert.Rule.TelemetryRule.Condition.ThresholdField"

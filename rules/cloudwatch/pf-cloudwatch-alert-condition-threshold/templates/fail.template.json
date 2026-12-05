@@ -1,0 +1,129 @@
+{
+  "Resources": {
+    "Domain": {
+      "Type": "AWS::CloudWatch::Domain",
+      "Properties": {
+        "Name": {
+          "Fn::Select": [
+            2,
+            {
+              "Fn::Split": [
+                "/",
+                {
+                  "Ref": "AWS::StackId"
+                }
+              ]
+            }
+          ]
+        },
+        "IdentityProviders": [
+          "IAM"
+        ]
+      }
+    },
+    "SpaceRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "cloudwatch.amazonaws.com"
+              },
+              "Action": [
+                "sts:AssumeRole",
+                "sts:TagSession",
+                "sts:SetSourceIdentity",
+                "sts:SetContext"
+              ],
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceAccount": {
+                    "Ref": "AWS::AccountId"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Space": {
+      "Type": "AWS::CloudWatch::Space",
+      "Properties": {
+        "Name": {
+          "Fn::Select": [
+            2,
+            {
+              "Fn::Split": [
+                "/",
+                {
+                  "Ref": "AWS::StackId"
+                }
+              ]
+            }
+          ]
+        },
+        "DomainId": {
+          "Fn::GetAtt": [
+            "Domain",
+            "DomainId"
+          ]
+        },
+        "DataAccessRoleArn": {
+          "Fn::GetAtt": [
+            "SpaceRole",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "Profile": {
+      "Type": "AWS::CloudWatch::AccessProfile",
+      "Properties": {
+        "SpaceId": {
+          "Fn::GetAtt": [
+            "Space",
+            "SpaceId"
+          ]
+        },
+        "Name": "cdkpf"
+      }
+    },
+    "X": {
+      "Type": "AWS::CloudWatch::Alert",
+      "Properties": {
+        "SpaceId": {
+          "Fn::GetAtt": [
+            "Space",
+            "SpaceId"
+          ]
+        },
+        "ProfileId": {
+          "Fn::GetAtt": [
+            "Profile",
+            "ProfileId"
+          ]
+        },
+        "Name": "cdkpf",
+        "NotificationsEnabled": false,
+        "Rule": {
+          "TelemetryRule": {
+            "Query": {
+              "Language": "PROMQL",
+              "Expression": "vector(1)"
+            },
+            "Condition": {
+              "Comparator": "GT"
+            },
+            "Evaluation": {
+              "IntervalSeconds": 60
+            }
+          }
+        }
+      }
+    }
+  }
+}

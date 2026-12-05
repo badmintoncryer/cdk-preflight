@@ -1,0 +1,10 @@
+{
+  "Resources": {
+    "X": {
+      "Type": "AWS::EC2::InstanceEventWindow",
+      "Properties": {
+        "Name": "cdkpf"
+      }
+    }
+  }
+}
