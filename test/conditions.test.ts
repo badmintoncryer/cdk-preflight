@@ -134,6 +134,8 @@ describe('specializeTemplate', () => {
     // cfn-lint's good fixture exclusive.yaml: CidrIp: !Ref AWS::NoValue next to SourceSecurityGroupId
     // made pf-ec2-sg-source-exclusive count two sources.
     const out = specializeTemplate({
+      ...params,
+      Conditions: conditions,
       Resources: {
         Ingress: {
           Type: 'AWS::EC2::SecurityGroupIngress',
@@ -143,6 +145,8 @@ describe('specializeTemplate', () => {
             SourceSecurityGroupId: 'sg-abc12345',
             CidrIp: { Ref: 'AWS::NoValue' },
             Tags: [{ Ref: 'AWS::NoValue' }, { Key: 'k', Value: 'v' }],
+            // an undecided Fn::If keeps its AWS::NoValue branch
+            Description: { 'Fn::If': ['Maybe', 'd', { Ref: 'AWS::NoValue' }] },
           },
         },
       },
@@ -152,6 +156,7 @@ describe('specializeTemplate', () => {
       IpProtocol: '-1',
       SourceSecurityGroupId: 'sg-abc12345',
       Tags: [{ Key: 'k', Value: 'v' }],
+      Description: { 'Fn::If': ['Maybe', 'd', { Ref: 'AWS::NoValue' }] },
     });
   });
 

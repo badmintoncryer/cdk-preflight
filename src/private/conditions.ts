@@ -269,6 +269,14 @@ export function specializeTemplate(template: unknown, pseudo: PseudoValues = {})
         if (taken && typeof taken === 'object' && !Array.isArray(taken) && Object.keys(taken).length === 1 && taken.Ref === 'AWS::NoValue') return NO_VALUE;
         return walk(taken);
       }
+      // Undecided: the branches stay, an AWS::NoValue branch included (it is the Fn::If's own
+      // argument, which forceConditionalBranches and the engine still need).
+      const [cond, a, b] = node['Fn::If'];
+      const branch = (x: unknown) => {
+        const v = walk(x);
+        return v === NO_VALUE ? x : v;
+      };
+      return { 'Fn::If': [cond, branch(a), branch(b)] };
     }
     const out: Record<string, unknown> = {};
     for (const k of keys) {
