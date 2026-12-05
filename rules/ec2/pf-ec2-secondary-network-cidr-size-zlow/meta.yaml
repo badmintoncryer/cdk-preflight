@@ -1,0 +1,12 @@
+id: pf-ec2-secondary-network-cidr-size-zlow
+service: ec2
+benchRegion: us-east-1
+resourceTypes: [AWS::EC2::SecondaryNetwork]
+severity: ERROR
+title: "A secondary network's Ipv4CidrBlock is between /12 and /28"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-secondarynetwork.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING real-deploy gate"
+addedOn: 2026-12-05

@@ -3,7 +3,7 @@ service: ec2
 benchRegion: us-east-1
 resourceTypes: [AWS::EC2::InstanceEventWindow]
 severity: ERROR
-title: "An instance event window takes TimeRanges or CronExpression, not both"
+title: "An instance event window takes exactly one of TimeRanges and CronExpression"
 constraintSource: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateInstanceEventWindow.html
 upstream: none
 repro:

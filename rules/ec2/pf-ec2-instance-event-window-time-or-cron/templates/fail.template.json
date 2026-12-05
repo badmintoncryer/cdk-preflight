@@ -8,10 +8,16 @@
             "StartWeekDay": "monday",
             "StartHour": 2,
             "EndWeekDay": "monday",
-            "EndHour": 4
+            "EndHour": 6
           }
         ],
         "CronExpression": "* 21-23 * * 2,3"
+      }
+    },
+    "X2": {
+      "Type": "AWS::EC2::InstanceEventWindow",
+      "Properties": {
+        "Name": "cdkpf"
       }
     }
   }

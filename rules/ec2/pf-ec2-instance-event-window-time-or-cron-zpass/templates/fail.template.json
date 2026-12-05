@@ -14,7 +14,7 @@
             "StartWeekDay": "monday",
             "StartHour": 2,
             "EndWeekDay": "monday",
-            "EndHour": 4
+            "EndHour": 6
           }
         ]
       }

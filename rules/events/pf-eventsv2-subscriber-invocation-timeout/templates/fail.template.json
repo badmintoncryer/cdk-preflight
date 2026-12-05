@@ -76,6 +76,10 @@
             },
             "InvocationTimeoutSeconds": "31"
           }
+        },
+        "BatchConfiguration": {
+          "MaxBatchSize": 1,
+          "MaxBatchWindowInSeconds": 0
         }
       }
     },
@@ -107,6 +111,10 @@
             },
             "InvocationTimeoutSeconds": "0"
           }
+        },
+        "BatchConfiguration": {
+          "MaxBatchSize": 1,
+          "MaxBatchWindowInSeconds": 0
         }
       }
     }
