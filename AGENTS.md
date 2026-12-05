@@ -80,6 +80,13 @@ The ordering is by **how easily the L2 guard is bypassed in normal use**, not by
 
 The two failure modes are watched separately: **staleness** (the constraint disappeared at AWS — the fail template now deploys clean) is caught by the monthly real-deploy run and reported as BROKEN; **obsolescence** (the engine caught up — the rule is now a duplicate) is caught by the duplication guard and the redundancy scan and reported as REDUNDANT. Both land in the monthly issue.
 
+**Staleness has a seven-day deadline.** A rule listed under BROKEN is a false positive from the day the run saw its fail template deploy: every user whose template has that shape now gets a synth failure for a deploy that would succeed. Within seven days of the monthly issue, one of two PRs lands for each BROKEN rule:
+
+- *Fix*: the constraint moved (a limit was raised, a value became allowed). Move the rule and both fixtures to the new boundary, measure it with `bench/verify-rule.sh`, and record the new evidence. If the constraint is gone altogether, delete the rule.
+- *Demote*: the cause is not known yet, or the measurement has to wait. Set `meta.severity: WARN` and every `make_diag_full` of the rule to `"WARN"`, and append to `repro.evidence` the line `BROKEN <run date> (#<issue>): fail template deployed clean; WARN until re-measured`. A demoted rule goes back to `ERROR` only with a new real-deploy evidence line that shows the fail template failing again.
+
+Re-running the one rule first (`monthly-verify` with `rules: <id>`) is allowed and often settles it — a BROKEN that fails again on the re-run was a flaky fixture, and the PR then records that run instead. What is not allowed is leaving it: an untouched BROKEN keeps failing users' synths until the next monthly run lists it again.
+
 **Adding.** Two gates, both mechanical, and nothing else can reject a candidate: the duplication guard (`test/rules.shard*.test.ts`) and the real-deploy gate (`bench/verify-rule.sh`). The real-deploy gate is the one thing that did *not* get looser with the widened scope, and deliberately so — `enforce` is the default mode, so a false positive is a hard synth failure in someone's CI. The CloudFront survey is the standing evidence: 3 of 9 documented constraints deployed clean (see "A doc sentence is a hypothesis" above). Volume comes from running the bench over more services, never from lowering that bar.
 
 **Retiring.** The trigger is the bundled engine starting to block the constraint — never CloudFormation's server-side validation (see the layer table: it blocks the deploy but names no property), never an L2 construct, never cfn-lint. "Block" means the engine reports ERROR/FATAL **at every location the rule reports** on its fail template (same logical id, same or nested property path). An engine error elsewhere in the template does not count: a fail template that lists several cases can have one of them caught by an unrelated engine rule (it happened: E9002 caught the FromPort > ToPort case of `pf-ec2-sg-port-range` and none of its out-of-range cases). You do not have to watch for it; two mechanisms report it:
@@ -120,6 +127,12 @@ A reported false positive (the `false-positive` issue template, label `false-pos
    ```
 
 3. Fix the rule. `test/rule-table.ts` then checks, for every entry, that the rule stays silent on that template in that Region. Only the rule itself is held to it: the reported shape is kept as it was, so another rule's correct finding on it is not a failure.
+
+4. Name the shape. Every false positive fixed so far is one of four: **an omission read as a value** (#392–#405, #454), **a reference read as a literal** (#453, #268, #280), **a rule applied beyond what it measured** (a sibling kind, a branch or a value no fixture reached: #456, #238, #401, the Aurora PostgreSQL ceiling in #461), or **AWS changed** (a raised limit, a newly allowed value: #450, monthly BROKEN). Write the shape in the PR body. One that fits none of them gets a name of its own and is added to this list in the same PR.
+5. Search the whole pack for the same shape before closing the report, and fix what turns up in the same PR or a follow-up issue. #461 is the model: it took the three fixes of #455 and #459, scanned every rule for their shapes mechanically, read the 186 candidates, and fixed the four that were real.
+6. Make the shape mechanical. Add the check that would have stopped this report before it shipped (a `lint-rules` pattern, a sweep mode, a fixture requirement), with today's exceptions frozen in a baseline that may only shrink. If no check can see the shape, say why in the rule's rego comment and make the rule `WARN` (principle 8).
+
+A report is closed when all six steps are done, not when the rule stops firing on the reported template.
 
 `bundle-rules` fails when a declared issue has no file or a `pass.<n>.template.json` is not declared, so a fixture cannot sit in the directory untested. When one report hits several rules (#394 hit the service and the cluster strategy rules), each rule gets its own copy shaped for its resource type. The first six entries (#238, #392–#395) were back-filled on 2026-12-03 and each was checked to fire on the rule as it was before its fix.
 
