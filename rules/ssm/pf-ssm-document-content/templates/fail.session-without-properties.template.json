@@ -1,0 +1,15 @@
+{
+  "Resources": {
+    "D": {
+      "Type": "AWS::SSM::Document",
+      "Properties": {
+        "Content": {
+          "schemaVersion": "1.0",
+          "description": "d",
+          "sessionType": "InteractiveCommands"
+        },
+        "DocumentType": "Session"
+      }
+    }
+  }
+}

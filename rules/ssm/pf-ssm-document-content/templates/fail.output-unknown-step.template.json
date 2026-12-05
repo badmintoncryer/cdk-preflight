@@ -1,0 +1,26 @@
+{
+  "Resources": {
+    "D": {
+      "Type": "AWS::SSM::Document",
+      "Properties": {
+        "Content": {
+          "schemaVersion": "0.3",
+          "description": "d",
+          "mainSteps": [
+            {
+              "name": "s1",
+              "action": "aws:sleep",
+              "inputs": {
+                "Duration": "PT1S"
+              }
+            }
+          ],
+          "outputs": [
+            "nope.Output"
+          ]
+        },
+        "DocumentType": "Automation"
+      }
+    }
+  }
+}

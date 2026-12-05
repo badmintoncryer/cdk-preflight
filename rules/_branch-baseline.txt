@@ -242,16 +242,7 @@ pf-sqs-redrive-allow-policy 3
 pf-sqs-redrive-arn-region 1
 pf-sqs-redrive-policy 2
 pf-ssm-association-automation-single-target 1
-pf-ssm-association-document 7
-pf-ssm-association-schedule 8
-pf-ssm-association-targets 3
-pf-ssm-document-content 17
-pf-ssm-document-schema 4
-pf-ssm-maintenance-window-schedule 12
-pf-ssm-maintenance-window-target 3
-pf-ssm-maintenance-window-task 5
-pf-ssm-parameter-policies 9
-pf-ssm-parameter-value 4
+pf-ssm-parameter-value 1
 pf-sfn-asl-branch-shape 2
 pf-sfn-asl-choice-rules 5
 pf-sfn-asl-credentials 1
@@ -270,7 +261,6 @@ pf-sfn-asl-wait-timing 1
 pf-sfn-encryption-config 1
 pf-sfn-express-unsupported 2
 pf-sfn-logging-destination 3
-pf-wafv2-association-resource-arn 2
 pf-wafv2-association-webacl-arn 2
 pf-wafv2-capacity 3
 pf-wafv2-challenge-immunity-time 1
@@ -278,7 +268,6 @@ pf-wafv2-cloudfront-only-features 2
 pf-wafv2-custom-request-handling 1
 pf-wafv2-custom-response 1
 pf-wafv2-data-protection 2
-pf-wafv2-ipset-addresses 5
 pf-wafv2-label-syntax 7
 pf-wafv2-logging-destination 2
 pf-wafv2-managed-rule-group 2

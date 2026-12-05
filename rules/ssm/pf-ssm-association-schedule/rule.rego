@@ -104,8 +104,12 @@ violation contains make_diag_full("pf-ssm-association-schedule", "ERROR", name,
 _pf_ssmas_fields(s) := f if {
 	endswith(s, ")")
 	f := [x | some x in split(substring(s, 5, count(s) - 6), " "); x != ""]
-	count(f) >= 6
+	count(f) >= 5
 }
+
+# The year field is optional: cron(0 0 * * ?) and cron(0 0 ? * MON) created associations in the
+# 2026-12 branch run (#474).
+_pf_ssmas_six(f) := array.concat(f, ["*"]) if count(f) == 5
 
 _pf_ssmas_six(f) := f if count(f) == 6
 
@@ -217,7 +221,7 @@ violation contains make_diag_full("pf-ssm-association-schedule", "ERROR", name,
 
 violation contains make_diag_full("pf-ssm-association-schedule", "ERROR", name,
 	"Properties.ScheduleExpression",
-	sprintf("'%s' has fewer than the 6 cron fields; CreateAssociation fails with \"is not a valid cron expression.\"", [s]),
+	sprintf("'%s' has fewer than the 5 cron fields (min hour day-of-month month day-of-week, then an optional year); CreateAssociation fails with \"is not a valid cron expression.\"", [s]),
 	_pf_ssmas_fix, _pf_ssmas_url) if {
 	some name in resources_of_type("AWS::SSM::Association")
 	s := _pf_ssmas_expr(name)

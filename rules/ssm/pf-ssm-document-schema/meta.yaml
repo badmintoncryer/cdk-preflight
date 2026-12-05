@@ -7,8 +7,12 @@ constraintSource: https://docs.aws.amazon.com/systems-manager/latest/userguide/d
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid request provided: 2.2 is not a valid schema version for Automation document type\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::SSM::Document.DocumentType -> ROLLBACK_COMPLETE with \"Invalid request provided: 0.3 is not a valid schema version for Command document type\""
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid request provided: 2.2 is not a valid schema version for Automation document type\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::SSM::Document.DocumentType -> ROLLBACK_COMPLETE with \"Invalid request provided: 0.3 is not a valid schema version for Command document type\"; branch fail templates 2026-12-05 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: schema-2-2-without-type (schemaVersion 2.2 Content without DocumentType) -> Invalid request provided: Document type is required for schema version 2.2; change-calendar-json (ChangeCalendar document with JSON Content) -> Invalid request provided: Document format 'JSON' is not supported.; text-format-for-command (Command document with DocumentFormat TEXT) -> Invalid request provided: Invalid document format: TEXT; app-config-without-requires (ApplicationConfiguration document with Content {schemaVersion 1.0, key v} and no Requires) -> Invalid request provided: DocumentRequires cannot be empty when creating a document of type ApplicationConfiguration"
   expect: "2.2 is not a valid schema version for Automation document type"
+  expect-schema-2-2-without-type: "Invalid request provided: Document type is required for schema version 2.2"
+  expect-change-calendar-json: "Invalid request provided: Document format 'JSON' is not supported."
+  expect-text-format-for-command: "Invalid request provided: Invalid document format: TEXT"
+  expect-app-config-without-requires: "Invalid request provided: DocumentRequires cannot be empty when creating a document of type ApplicationConfiguration"
 addedOn: 2026-09-05
 omissionFails:
   - "AWS::SSM::Document.DocumentType"

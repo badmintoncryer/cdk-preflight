@@ -1,0 +1,23 @@
+{
+  "Resources": {
+    "A": {
+      "Type": "AWS::SSM::Association",
+      "Properties": {
+        "Name": "AWS-RunShellScript",
+        "Parameters": {
+          "commands": [
+            "echo hi"
+          ]
+        },
+        "Targets": [
+          {
+            "Key": "InstanceIds",
+            "Values": [
+              "inst-1"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

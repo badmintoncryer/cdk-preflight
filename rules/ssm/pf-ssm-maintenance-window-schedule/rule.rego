@@ -67,19 +67,22 @@ _pf_ssmms_fields(s) := f if {
 	f := [x | some x in split(substring(s, 5, count(s) - 6), " "); x != ""]
 }
 
-# ponytail: only the documented 6- and 7-field forms are checked (the service also tolerates extra trailing fields)
+# ponytail: only the 5-, 6- and 7-field forms are checked (the service also tolerates extra trailing fields)
+# The year field is optional: cron(0 4 * * ?) deployed clean in the 2026-12 branch run (#474).
+_pf_ssmms_six(f) := array.concat(f, ["*"]) if count(f) == 5
+
 _pf_ssmms_six(f) := f if count(f) == 6
 
 _pf_ssmms_six(f) := array.slice(f, 1, 7) if count(f) == 7
 
 violation contains make_diag_full("pf-ssm-maintenance-window-schedule", "ERROR", name,
 	"Properties.Schedule",
-	sprintf("'%s' has fewer than the 6 cron fields (min hour day-of-month month day-of-week year); CreateMaintenanceWindow fails with \"Invalid CRON expression\"", [s]),
+	sprintf("'%s' has fewer than the 5 cron fields (min hour day-of-month month day-of-week, then an optional year); CreateMaintenanceWindow fails with \"Invalid CRON expression: ... Unexpected end of expression.\"", [s]),
 	_pf_ssmms_fix, _pf_ssmms_url) if {
 	some name in resources_of_type("AWS::SSM::MaintenanceWindow")
 	s := _pf_ssmms_sched(name)
 	_pf_ssmms_kind(s) == "cron"
-	count(_pf_ssmms_fields(s)) < 6
+	count(_pf_ssmms_fields(s)) < 5
 }
 
 # numbers inside a field (before any '/' step) must stay in range; '#n' must be 1..5

@@ -1,0 +1,37 @@
+{
+  "Resources": {
+    "W": {
+      "Type": "AWS::SSM::MaintenanceWindow",
+      "Properties": {
+        "Name": "cdkpf-probe",
+        "AllowUnassociatedTargets": false,
+        "Schedule": "cron(0 4 ? * SUN *)",
+        "Duration": 4,
+        "Cutoff": 1
+      }
+    },
+    "G": {
+      "Type": "AWS::SSM::MaintenanceWindowTarget",
+      "Properties": {
+        "WindowId": {
+          "Ref": "W"
+        },
+        "ResourceType": "INSTANCE",
+        "Targets": [
+          {
+            "Key": "InstanceIds",
+            "Values": [
+              "i-0123456789abcdef0"
+            ]
+          },
+          {
+            "Key": "tag:Name",
+            "Values": [
+              "x"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
