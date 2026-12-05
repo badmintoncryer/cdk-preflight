@@ -148,6 +148,25 @@
         ]
       }
     },
+    "Permission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "Target",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "Rule",
+            "Arn"
+          ]
+        }
+      }
+    },
     "ProbeRole": {
       "Type": "AWS::IAM::Role",
       "Properties": {
@@ -230,7 +249,8 @@
       "DependsOn": [
         "Rule",
         "DlqPolicy",
-        "Target"
+        "Target",
+        "Permission"
       ],
       "Properties": {
         "ServiceToken": {
