@@ -11,6 +11,7 @@
  * ブロック k は測られていない。
  *
  * テンプレートの中の `test/rules.test.ts` の個別ケースは数えない。実機に出るのは fail テンプレートだけだから。
+ * WARN のブロックは数えない。synth を止めないので、AWS 側が緩めても利用者の CI は落ちない。
  *
  *   npx ts-node --transpile-only --project test/tsconfig.json scripts/branch-sweep.ts [rule-id|service ...]  （全行を出す）
  *   ... scripts/branch-sweep.ts --check   （CI: rules/_branch-baseline.txt と突き合わせる）
@@ -48,6 +49,11 @@ export function blockCount(rego: string): number {
   return (rego.match(HEAD) ?? []).length;
 }
 
+/** 各ブロックが WARN か（頭の make_diag_full の第 2 引数）。WARN は synth を止めないので、測っていなくても誤検知にならない。 */
+export function warnBlocks(rego: string): boolean[] {
+  return rego.split(HEAD).slice(1).map((b) => /^make_diag_full\(\s*"[^"]*",\s*"WARN"/.test(b));
+}
+
 export function branchResults(filters: string[] = [], log: (s: string) => void = () => {}): BranchResult[] {
   const engine = loadEngine();
   const libs = BUNDLED_LIBS.map((l) => ({ name: l.name, content: l.rego }));
@@ -62,8 +68,10 @@ export function branchResults(filters: string[] = [], log: (s: string) => void =
     const region = rule.fixtureRegion ?? 'us-east-1';
     fs.copyFileSync(path.join(ROOT, 'rules', rule.service, rule.id, 'templates', 'fail.template.json'), file);
     const blocks = blockCount(rule.rego);
+    const warn = warnBlocks(rule.rego);
     const unmeasured: number[] = [];
     for (let k = 0; k < blocks; k++) {
+      if (warn[k]) continue;
       prev?.free?.();
       // 同じサービスのルールは 1 つのモジュールとして読まれる（ほかのルールの補助を使うルールがある）。対象だけ変異体に替える。
       const service = BUNDLED_RULES.filter((r) => r.service === rule.service && !r.supersededBy)

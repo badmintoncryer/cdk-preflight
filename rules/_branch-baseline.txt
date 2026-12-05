@@ -4,7 +4,7 @@
 #
 # 数はルールごとに増やせない。ここに無いルール（新しいルールを含む）は 0 でなければならない。
 # 減らし方: fail テンプレートにその分岐に届くリソースを足し、実機で測って evidence に書き、数を下げる。
-# 測れない分岐は、分岐ごと WARN に下げるか消す。2026-12-05 に凍結（387 本中 295 本、553 分岐）。
+# 測れない分岐は、分岐ごと WARN に下げるか消す。2026-12-05 に凍結（387 本中 287 本、538 分岐）。WARN のブロックは数えない（synth を止めないので）。
 #
 # 書式: <rule-id> <測っていないブロック数>
 pf-aps-rp-policy-resource-workspace 1
@@ -95,7 +95,6 @@ pf-elasticache-kms-key 1
 pf-elasticache-replication-group-clusters 2
 pf-elasticache-snapshot-retention 1
 pf-elasticache-snapshot-window 1
-pf-elasticache-user-access-string 2
 pf-elasticache-user-authentication 1
 pf-elasticache-user-group-default-user 1
 pf-elasticbeanstalk-opt-deploy-range 2
@@ -144,7 +143,6 @@ pf-mediaconvert-pkg-trickplay-divisibility 1
 pf-mediaconvert-prep-hdr10-metadata 1
 pf-mediaconvert-rc-interlace-optimize 1
 pf-mediaconvert-rc-slowpal-framerate 1
-pf-mediaconvert-sj-enum-value 1
 pf-memorydb-snapshot-window 1
 pf-memorydb-user-password 1
 pf-pipes-filter-pattern 2
@@ -177,14 +175,11 @@ pf-route53-failover-requires-health-check 1
 pf-route53-geolocation-continent-code-enum 1
 pf-route53-geolocation-country-code-iso 1
 pf-route53-geolocation-subdivision-code-value 1
-pf-route53-geolocation-subdivision-requires-us 1
 pf-route53-geolocation-unsupported-country 1
-pf-route53-geoproximity-awsregion-value 1
 pf-route53-geoproximity-localzonegroup-format 1
 pf-route53-hostedzone-nameservers-private 1
 pf-route53-https-field-format 1
 pf-route53-https-svcpriority-range 1
-pf-route53-latency-region-enum 1
 pf-route53-naptr-field-count 1
 pf-route53-naptr-flags-quotes 1
 pf-route53-naptr-order-range 1
@@ -199,7 +194,6 @@ pf-route53-record-name-label-length 1
 pf-route53-record-name-punycode 1
 pf-route53-record-name-total-length 1
 pf-route53-record-name-wildcard-ns 1
-pf-route53-record-type-enum 1
 pf-route53-record-type-routing-policy 2
 pf-route53-record-value-source 1
 pf-route53-resourcerecords-max-400 1
@@ -210,7 +204,6 @@ pf-route53-sshfp-field-count 1
 pf-route53-sshfp-fingerprint-hex 1
 pf-route53-sshfp-hash-type-enum 1
 pf-route53-svcb-svcpriority-range 1
-pf-route53-svcparams-key-enum 3
 pf-route53-svcparams-key-value-format 3
 pf-route53-svcparams-no-default-alpn-requires-alpn 3
 pf-route53-tlsa-certificate-usage-enum 1
@@ -229,7 +222,7 @@ pf-scheduler-schedule-expression 6
 pf-scheduler-target-parameters 3
 pf-scheduler-universal-target 2
 pf-secretsmanager-generate-secret-string 4
-pf-secretsmanager-hosted-rotation 4
+pf-secretsmanager-hosted-rotation 3
 pf-secretsmanager-kms-key 1
 pf-secretsmanager-replica-regions 1
 pf-secretsmanager-rotation-lambda 3
@@ -238,7 +231,6 @@ pf-secretsmanager-target-attachment 2
 pf-sns-delivery-policy 4
 pf-sns-fifo-topic-name 1
 pf-sns-filter-policy 5
-pf-sns-subscription-endpoint 1
 pf-sns-subscription-redrive 2
 pf-sns-subscription-region 1
 pf-sns-topic-attribute-values 2
@@ -253,7 +245,7 @@ pf-ssm-association-automation-single-target 1
 pf-ssm-association-document 7
 pf-ssm-association-schedule 8
 pf-ssm-association-targets 3
-pf-ssm-document-content 18
+pf-ssm-document-content 17
 pf-ssm-document-schema 4
 pf-ssm-maintenance-window-schedule 12
 pf-ssm-maintenance-window-target 3
@@ -278,7 +270,7 @@ pf-sfn-asl-wait-timing 1
 pf-sfn-encryption-config 1
 pf-sfn-express-unsupported 2
 pf-sfn-logging-destination 3
-pf-wafv2-association-resource-arn 6
+pf-wafv2-association-resource-arn 4
 pf-wafv2-association-webacl-arn 2
 pf-wafv2-byte-match 4
 pf-wafv2-capacity 3
