@@ -128,8 +128,82 @@
         "Name": "cdkpf"
       }
     },
+    "AlertAssume": {
+      "Type": "AWS::CloudWatch::AccessGrant",
+      "Properties": {
+        "DomainId": {
+          "Fn::GetAtt": [
+            "Domain",
+            "DomainId"
+          ]
+        },
+        "SpaceId": {
+          "Fn::GetAtt": [
+            "Space",
+            "SpaceId"
+          ]
+        },
+        "Name": "cdkpf-alert-assume",
+        "Principal": {
+          "PrincipalType": "ALERT"
+        },
+        "Permission": "CUSTOM",
+        "ScopedActions": [
+          {
+            "Actions": [
+              "cloudwatch:AssumeAccessProfile"
+            ],
+            "Resources": [
+              {
+                "ResourceType": "AccessProfile",
+                "ResourceArns": [
+                  {
+                    "Fn::GetAtt": [
+                      "Profile",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ProfileRead": {
+      "Type": "AWS::CloudWatch::AccessGrant",
+      "Properties": {
+        "DomainId": {
+          "Fn::GetAtt": [
+            "Domain",
+            "DomainId"
+          ]
+        },
+        "SpaceId": {
+          "Fn::GetAtt": [
+            "Space",
+            "SpaceId"
+          ]
+        },
+        "Name": "cdkpf-profile-read",
+        "Principal": {
+          "PrincipalType": "ACCESS_PROFILE",
+          "PrincipalId": {
+            "Fn::GetAtt": [
+              "Profile",
+              "ProfileId"
+            ]
+          }
+        },
+        "Permission": "READ"
+      }
+    },
     "X": {
       "Type": "AWS::CloudWatch::Alert",
+      "DependsOn": [
+        "AlertAssume",
+        "ProfileRead"
+      ],
       "Properties": {
         "SpaceId": {
           "Fn::GetAtt": [
@@ -165,6 +239,10 @@
     },
     "X2": {
       "Type": "AWS::CloudWatch::Alert",
+      "DependsOn": [
+        "AlertAssume",
+        "ProfileRead"
+      ],
       "Properties": {
         "SpaceId": {
           "Fn::GetAtt": [
