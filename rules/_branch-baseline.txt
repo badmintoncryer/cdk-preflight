@@ -282,7 +282,7 @@ pf-wafv2-data-protection 2
 pf-wafv2-ipset-addresses 5
 pf-wafv2-label-syntax 7
 pf-wafv2-logging-destination 2
-pf-wafv2-managed-rule-group 9
+pf-wafv2-managed-rule-group 2
 pf-wafv2-metric-name-reserved 1
 pf-wafv2-rate-based-statement 8
 pf-wafv2-reference-arn 5
