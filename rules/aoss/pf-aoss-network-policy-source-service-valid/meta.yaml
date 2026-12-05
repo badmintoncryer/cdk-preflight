@@ -2,12 +2,12 @@ id: pf-aoss-network-policy-source-service-valid
 service: aoss
 benchRegion: us-east-1
 resourceTypes: [AWS::OpenSearchServerless::SecurityPolicy]
-severity: ERROR
-title: "bedrock.amazonaws.com is the only SourceServices value"
+severity: WARN
+title: "SourceServices names a service principal the docs list"
 constraintSource: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-network.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-25 us-east-1: fail (SourceServices lambda.amazonaws.com) -> \"Invalid SourceServices: [lambda.amazonaws.com]\" (ROLLBACK_COMPLETE). pass not deployed (--fail-only: the policy resources are free, but the run is kept to the fail side; api 2026-09-25 us-east-1 deployed the matching control through CreateAccessPolicy/CreateSecurityPolicy/CreateLifecyclePolicy and it was ACCEPTED)"
+  evidence: "bench 2026-09-25 us-east-1: fail (SourceServices lambda.amazonaws.com) -> \"Invalid SourceServices: [lambda.amazonaws.com]\" (ROLLBACK_COMPLETE). pass not deployed (--fail-only: the policy resources are free, but the run is kept to the fail side; api 2026-09-25 us-east-1 deployed the matching control through CreateAccessPolicy/CreateSecurityPolicy/CreateLifecyclePolicy and it was ACCEPTED). WARN since 2026-12-05: the set is read from the docs and grows; aoss.amazonaws.com (automatic semantic enrichment, https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-semantic-enrichment.html) was reported as an error on the policy those docs prescribe (suspect corpus, serverless-patterns apigw-lambda-opensearch-serverless-nextgen)"
   expect: "Invalid SourceServices"
 addedOn: 2026-09-25

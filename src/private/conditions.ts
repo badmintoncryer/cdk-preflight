@@ -228,8 +228,8 @@ const NO_VALUE = Symbol('no-value');
  *
  *   - resources (and outputs) whose `Condition` is proven false are removed, and so are
  *     `DependsOn` entries that point at a removed resource;
- *   - an `Fn::If` whose condition is proven is replaced by the branch that is taken, and a taken
- *     `{"Ref": "AWS::NoValue"}` removes the property (or list element) altogether;
+ *   - an `Fn::If` whose condition is proven is replaced by the branch that is taken, and a
+ *     `{"Ref": "AWS::NoValue"}`, taken or written bare, removes the property (or list element) altogether;
  *   - a parameter of an SSM type loses its `Default` (the parameter name, not its value).
  *
  * The engine walks both branches of an `Fn::If` (a value in the branch that is never taken still
@@ -255,6 +255,11 @@ export function specializeTemplate(template: unknown, pseudo: PseudoValues = {})
     }
     if (!node || typeof node !== 'object') return node;
     const keys = Object.keys(node);
+    // CloudFormation removes a property whose value is AWS::NoValue, inside an Fn::If or written bare.
+    if (keys.length === 1 && node.Ref === 'AWS::NoValue') {
+      changed = true;
+      return NO_VALUE;
+    }
     if (keys.length === 1 && keys[0] === 'Fn::If' && Array.isArray(node['Fn::If']) && node['Fn::If'].length === 3
       && typeof node['Fn::If'][0] === 'string') {
       const c = ev.condition(node['Fn::If'][0]);

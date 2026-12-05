@@ -19,6 +19,11 @@
  *                   2 件が誤検知だった（Tenancy の省略は default ではない、Tier の省略はアカウントの
  *                   既定 Tier）。新しく書くなら rules/_defaults.yaml に出典付きで書いて _pf_default で引く。
  *                   2026-12-04 時点の既存分は rules/_absent-clause-baseline.txt に凍結（減らすだけ）。
+ *   regex-class-interpolation
+ *                   regex.* に直接渡す sprintf の [%s] / [%v]。差し込んだ文字列が 1 文字の集合になる。
+ *                   pf-sfn-express-unsupported は "[%s](:2)?$" に ".waitForTaskToken" を差し込み、末尾が
+ *                   e や k の Lambda ARN（function:translate）を .waitForTaskToken と読んでいた（2026-12-05、
+ *                   疑い用コーパス）。接尾辞なら endswith、集合が本当に要るなら文字を直接書く。例外なし。
  *
  * 使い方: npx ts-node --transpile-only --project test/tsconfig.json scripts/lint-rules.ts
  *         （test/structure.test.ts からも同じ関数を呼ぶ）
@@ -26,7 +31,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-export type LintCheck = 'raw-to-number' | 'inline-default' | 'absent-clause';
+export type LintCheck = 'raw-to-number' | 'inline-default' | 'absent-clause' | 'regex-class-interpolation';
 
 export interface LintFinding {
   readonly check: LintCheck;
@@ -155,6 +160,11 @@ export function lintRego(file: string, rego: string): LintFinding[] {
     const line = lineOf(src, m.index!);
     out.push({ check: 'inline-default', file, line, text: lines[line - 1].trim() });
   }
+  for (const m of src.matchAll(/regex\.[a-z_]+\(\s*sprintf\(\s*("(?:[^"\\]|\\.)*"|`[^`]*`)/g)) {
+    if (!/\[\^?%[sv]\]/.test(m[1])) continue;
+    const line = lineOf(src, m.index!);
+    out.push({ check: 'regex-class-interpolation', file, line, text: lines[line - 1].trim() });
+  }
   out.push(...absentClauses(file, src, lines));
   return out;
 }
@@ -228,6 +238,9 @@ export function lintProblems(findings: LintFinding[], absentBaseline: Set<string
     ? `${f.file}:${f.line}: ${f.text.split(' ')[0]} returns ${f.text.split(' ').slice(1).join(' ')} when the property is omitted. `
       + 'That reads "the user left it out" as "the user chose this" (#454, #461). Declare the service default with its source in '
       + 'rules/_defaults.yaml and return _pf_default("<owner>", "<key>"), or leave the omission undefined.'
+    : f.check === 'regex-class-interpolation'
+    ? `${f.file}:${f.line}: a pattern built with sprintf puts %s / %v inside [...], which makes the inserted string a set of single characters `
+      + `(${f.text}). Match a suffix with endswith, or write the character class out.`
     : f.check === 'raw-to-number'
     ? `${f.file}:${f.line}: to_number is not allowed in rules; use _pf_tonum(v) or _pf_onum(obj, key) from rules/_lib/value.rego (${f.text})`
     : `${f.file}:${f.line}: inline object.get default (${f.text}). An omitted property stays undefined, so the rule does not judge it. `
