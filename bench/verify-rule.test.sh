@@ -68,6 +68,9 @@ case "$args" in
       *"contains(ResourceStatusReason"*".ResourceType"*) eval "ans=\${CDKPF_STUB_${w}TYPE2:-None}" ;;
       *"contains(ResourceStatusReason"*) eval "ans=\${CDKPF_STUB_${w}REASON2:-None}" ;;
       *ROLLBACK_IN_PROGRESS*) ans=$sreason ;; # スタック自身のロールバック開始の行
+      # cleanup: retain する前の「そのリソースは作られたか」
+      *"length(StackEvents"*"CREATE_COMPLETE"*) eval "ans=\${CDKPF_STUB_${w}CREATED:-0}" ;;
+      *"ResourceStatus=='CREATE_FAILED']|[0].ResourceStatusReason"*) ans=$reason ;;
       *"LogicalResourceId=="*) ans=None ;;    # スタック自身の CREATE_FAILED
       *".ResourceType"*) ans=$ftype ;;
       *) ans=$reason ;;                       # リソースの CREATE_FAILED
@@ -78,14 +81,23 @@ case "$args" in
       *"--output json"*) if [ "$ans" = None ]; then echo null; else printf '%s' "$ans" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))'; fi ;;
       *) echo "$ans"; i=1; while [ "$i" -lt "$pages" ]; do echo None; i=$((i + 1)); done ;;
     esac ;;
-  *"describe-stack-resources"*) echo "" ;;
+  *"describe-stack-resources"*)
+    eval "delf=\${CDKPF_STUB_${w}DELETE_FAILED:-}"
+    case "$args" in *LogicalResourceId*) echo "$delf" ;; *) echo "" ;; esac ;;
   # 早期検証の中身（DescribeEvents）。未設定なら検証エラーの無い操作として答える
   *"describe-events"*)
     eval "verr=\${CDKPF_STUB_${w}VALIDATION_ERR:-}"
     [ -z "$verr" ] || { echo "$verr" >&2; exit 255; }
     eval "vjson=\${CDKPF_STUB_${w}VALIDATION:-}"
     echo "${vjson:-{\"OperationEvents\": []\}}" ;;
-  *"wait"*"stack-delete-complete"*) [ -z "$wfail" ] || exit 255 ;;
+  *"wait"*"stack-delete-complete"*)
+    # CDKPF_STUB_<w>WAIT_FAILS=N: 最初の N 回だけ落ちる（retain 削除のあとの wait は通す）
+    eval "wfails=\${CDKPF_STUB_${w}WAIT_FAILS:-}"
+    if [ -n "$wfails" ]; then
+      k=$(cat "$CDKPF_STUB_CALLS.w$w" 2>/dev/null || echo 0); k=$((k + 1)); echo "$k" > "$CDKPF_STUB_CALLS.w$w"
+      [ "$k" -le "$wfails" ] && exit 255
+    fi
+    [ -z "$wfail" ] || exit 255 ;;
   *"create-stack"*)
     tb=${args#*file://}; cp "${tb%% *}" "$CDKPF_STUB_CALLS.tpl" 2>/dev/null # 実際に作ろうとしたテンプレート
     [ -z "$cerr" ] || { echo "$cerr" >&2; exit 254; } ;;
@@ -113,7 +125,7 @@ chmod +x "$tmp/sleep"
 export PATH="$tmp:$PATH" CDKPF_STUB_CALLS="$tmp/calls"
 
 run() { # run <failed type> <reason> [--fail-only 以外を渡すと pass 側も回す] -> exit code
-  rm -f "$tmp/calls" "$tmp/calls.F" "$tmp/calls.P" "$tmp/calls.tpl"; : > "$tmp/calls"
+  rm -f "$tmp/calls" "$tmp/calls.F" "$tmp/calls.P" "$tmp/calls.tpl" "$tmp/calls.wF" "$tmp/calls.wP"; : > "$tmp/calls"
   # 予算は保険。リトライの打ち切りが壊れたら 1 時間ではなく 1 分で落ちるように
   CDKPF_STUB_FTYPE="$1" CDKPF_STUB_FREASON="$2" CDKPF_RULES_DIR="$tmp/rules" CDKPF_REGION=us-east-1 CDKPF_POLL_BUDGET=60 \
     bash bench/verify-rule.sh "$RULE" "${3---fail-only}" > "$tmp/out" 2>&1
@@ -283,6 +295,19 @@ got=$(CDKPF_STUB_FWAIT_FAIL=1 CDKPF_STUB_FDESCRIBE_ERR="$GONE_ERR" \
 expect 0 "$got" "a failed wait on an already-deleted stack still verifies"
 grep -q "LEFTOVER" "$tmp/out" \
   && { echo "FAIL: a stack that is actually gone was logged as a leftover"; cat "$tmp/out"; exit 1; }
+
+# retain 削除: 作られなかったリソース（CREATE_COMPLETE が無く、作成が 4xx で倒れた）は LEFTOVER と言わない。
+# 2026-12 の月次の LEFTOVER 49 件のほとんどがこれで、実物は 1 つも残っていなかった
+INVALID='Resource handler returned message: "Job definition name should match a valid pattern. (Service: Batch, Status Code: 400, Request ID: r1)" (RequestToken: t1, HandlerErrorCode: InvalidRequest)'
+got=$(CDKPF_STUB_FWAIT_FAILS=1 CDKPF_STUB_FDELETE_FAILED=Jd CDKPF_RECLAIM_BACKOFF= \
+      run "AWS::Batch::ComputeEnvironment" "$INVALID")
+grep -q "LEFTOVER" "$tmp/out" && { echo "FAIL: a resource that was never created was reported as a leftover"; cat "$tmp/out"; exit 1; }
+grep -q "never created: Jd" bench/logs/pf-t-plain.log || { echo "FAIL: the never-created resource was not noted in the log"; cat bench/logs/pf-t-plain.log; exit 1; }
+# 作られたリソースは今までどおり LEFTOVER
+got=$(CDKPF_STUB_FWAIT_FAILS=1 CDKPF_STUB_FDELETE_FAILED=Jd CDKPF_STUB_FCREATED=1 CDKPF_RECLAIM_BACKOFF= \
+      run "AWS::Batch::ComputeEnvironment" "$INVALID")
+grep -q "LEFTOVER: .*deleted with retained resources: Jd" "$tmp/out" \
+  || { echo "FAIL: a resource that was created must stay a leftover"; cat "$tmp/out"; exit 1; }
 
 # --- 倒れた理由が制約を名指ししているか（#264）---
 # 倒れたことだけでは証拠にならない。理由が読めない、または巻き添えの文しか無いのに OK を

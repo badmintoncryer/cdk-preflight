@@ -224,9 +224,26 @@ cleanup() { # 無人運用前提: DELETE_FAILED で固着したら retain 削除
     echo "LEFTOVER: $stack ($REGION) stuck with hourly-billed resources, not retained: $billed" | tee -a "$LOG"
     return 0
   fi
+  # 作られなかったリソース（CREATE_COMPLETE も物理 ID も一度も無い）は、retain しても何も残らない。
+  # ロールバックで消そうとして NotFound になり DELETE_FAILED になるだけなので、LEFTOVER と言わない
+  # （2026-12 の月次で LEFTOVER 49 件のほとんどがこれで、実物は 1 つも残っていなかった）。
+  local id n r real="" ghost=""
+  for id in $ids; do
+    # 作られなかった = CREATE_COMPLETE が無く、作成がサービスの 4xx（入力の拒否）で倒れた。物理 ID は
+    # テンプレートの名前がそのまま載ることがあるので見ない。安定化待ちで倒れた（実物が残りうる）ものは数えない
+    n=$(events_query "$stack" "length(StackEvents[?LogicalResourceId=='$id' && ResourceStatus=='CREATE_COMPLETE'])") || n=1
+    r=$(events_query "$stack" "StackEvents[?LogicalResourceId=='$id' && ResourceStatus=='CREATE_FAILED']|[0].ResourceStatusReason") || r=None
+    if [ "$n" = 0 ] && grep -qE 'Status Code: 4[0-9][0-9]|HandlerErrorCode: (InvalidRequest|AlreadyExists)' <<<"$r"; then
+      ghost="$ghost $id"
+    else
+      real="$real $id"
+    fi
+  done
   aws cloudformation delete-stack --stack-name "$stack" --region "$REGION" --retain-resources $ids >>"$LOG" 2>&1
   if aws cloudformation wait stack-delete-complete --stack-name "$stack" --region "$REGION" >>"$LOG" 2>&1; then
-    echo "LEFTOVER: $stack ($REGION) deleted with retained resources: $ids" | tee -a "$LOG"
+    [ -n "$ghost" ] && echo "cleanup: $stack ($REGION) retained resources that were never created:$ghost" >> "$LOG"
+    [ -n "$real" ] && echo "LEFTOVER: $stack ($REGION) deleted with retained resources:$real" | tee -a "$LOG"
+    return 0
   else
     echo "LEFTOVER: $stack ($REGION) still stuck after retain-delete: $ids" | tee -a "$LOG"
   fi
