@@ -1,0 +1,17 @@
+{
+  "Resources": {
+    "Pg": {
+      "Type": "AWS::RDS::DBCluster",
+      "Properties": {
+        "Engine": "aurora-postgresql",
+        "EngineVersion": "17.10",
+        "MasterUsername": "benchuser",
+        "ManageMasterUserPassword": true,
+        "ServerlessV2ScalingConfiguration": {
+          "MinCapacity": 0,
+          "MaxCapacity": 384
+        }
+      }
+    }
+  }
+}

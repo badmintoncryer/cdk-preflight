@@ -9,7 +9,9 @@ _pf_ec2hrg_tenancy(name) := t if {
 	is_string(t)
 }
 
-_pf_ec2hrg_tenancy(name) := "default" if _pf_ec2lib_absent(name, "Tenancy")
+# An omitted Tenancy is not "default" here: the EC2 Placement reference says
+# "if you specify this parameter, either omit the Tenancy parameter or set it to
+# host", so only an explicit non-host tenancy is judged (#461).
 
 violation contains make_diag_full("pf-ec2-host-resource-group-tenancy", "ERROR", name,
 	"Properties.Tenancy",

@@ -14,6 +14,11 @@
  *                   読んでいた。例外なし。サービスが本当に既定値を埋めるなら、出典付きで
  *                   rules/_defaults.yaml に書き、`_pf_default("<owner>", "<key>")` で引く。
  *                   書かなければ省略は未定義のままで、ルールはその判定から降りる。
+ *   absent-clause   「プロパティが無ければこの値」を返す関数節（`f(n) := "default" if absent(n, "Tenancy")`）。
+ *                   object.get を通らないので inline-default をすり抜けるが、主張は同じ。#461 で
+ *                   2 件が誤検知だった（Tenancy の省略は default ではない、Tier の省略はアカウントの
+ *                   既定 Tier）。新しく書くなら rules/_defaults.yaml に出典付きで書いて _pf_default で引く。
+ *                   2026-12-04 時点の既存分は rules/_absent-clause-baseline.txt に凍結（減らすだけ）。
  *
  * 使い方: npx ts-node --transpile-only --project test/tsconfig.json scripts/lint-rules.ts
  *         （test/structure.test.ts からも同じ関数を呼ぶ）
@@ -21,7 +26,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-export type LintCheck = 'raw-to-number' | 'inline-default';
+export type LintCheck = 'raw-to-number' | 'inline-default' | 'absent-clause';
 
 export interface LintFinding {
   readonly check: LintCheck;
@@ -150,8 +155,45 @@ export function lintRego(file: string, rego: string): LintFinding[] {
     const line = lineOf(src, m.index!);
     out.push({ check: 'inline-default', file, line, text: lines[line - 1].trim() });
   }
+  out.push(...absentClauses(file, src, lines));
   return out;
 }
+
+/** 省略を調べる書き方（_absent / "__pf_absent" との比較 / == null / not _has）。 */
+const ABSENCE = /_absent\w*\(|"__pf_absent"\)\s*==|==\s*null\b|\bnot\s+_pf_\w*has\(/;
+
+/**
+ * absent-clause: 省略を条件にリテラルを返す関数節。リテラルがプロパティのパス（"Properties.X"）や
+ * 表示用の名前（"<...>" / "(...)"）なら値の主張ではないので除く。text は「関数名 リテラル」。
+ */
+function absentClauses(file: string, src: string, lines: string[]): LintFinding[] {
+  const out: LintFinding[] = [];
+  const srcLines = src.split('\n');
+  srcLines.forEach((l, i) => {
+    const m = /^([A-Za-z_][A-Za-z0-9_]*)(\([^)]*\))?\s*:=\s*("(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?|true|false)\s+if\b(.*)$/.exec(l);
+    if (!m) return;
+    const lit = m[3];
+    if (/^"(Properties\.|<|\()/.test(lit)) return;
+    let body = m[4];
+    if (body.trim().endsWith('{')) {
+      const b: string[] = [];
+      for (let j = i + 1; j < srcLines.length && !srcLines[j].startsWith('}'); j++) b.push(srcLines[j]);
+      body = b.join('\n');
+    }
+    if (!ABSENCE.test(body)) return;
+    out.push({ check: 'absent-clause', file, line: i + 1, text: `${m[1]} ${lit}` });
+  });
+  void lines;
+  return out;
+}
+
+/** rules/ の _absent-clause-baseline.txt: "<file> <関数名> <リテラル>" の集合。 */
+export function readAbsentBaseline(file: string): Set<string> {
+  if (!fs.existsSync(file)) return new Set();
+  return new Set(fs.readFileSync(file, 'utf8').split('\n').map((l) => l.replace(/#.*$/, '').trim()).filter(Boolean));
+}
+
+const absentKey = (f: LintFinding) => `${f.file} ${f.text}`;
 
 /** rules/ 以下の全 .rego を検査する。 */
 export function lintRules(rulesDir: string): LintFinding[] {
@@ -173,20 +215,31 @@ export function countByFile(findings: LintFinding[]): Map<string, number> {
   return out;
 }
 
-/** 見つかったものはすべて違反（ベースラインは無い）。 */
-export function lintProblems(findings: LintFinding[]): string[] {
-  return findings.map((f) => f.check === 'raw-to-number'
+/**
+ * raw-to-number と inline-default は見つかったものすべてが違反。absent-clause はベースライン
+ * （既存分の凍結）に無いものと、もう無いのにベースラインに残っている行が違反。
+ */
+export function lintProblems(findings: LintFinding[], absentBaseline: Set<string> = new Set()): string[] {
+  const absent = findings.filter((f) => f.check === 'absent-clause');
+  const seen = new Set(absent.map(absentKey));
+  const stale = [...absentBaseline].filter((k) => !seen.has(k))
+    .map((k) => `rules/_absent-clause-baseline.txt: "${k}" no longer exists; delete the line`);
+  return findings.filter((f) => f.check !== 'absent-clause' || !absentBaseline.has(absentKey(f))).map((f) => f.check === 'absent-clause'
+    ? `${f.file}:${f.line}: ${f.text.split(' ')[0]} returns ${f.text.split(' ').slice(1).join(' ')} when the property is omitted. `
+      + 'That reads "the user left it out" as "the user chose this" (#454, #461). Declare the service default with its source in '
+      + 'rules/_defaults.yaml and return _pf_default("<owner>", "<key>"), or leave the omission undefined.'
+    : f.check === 'raw-to-number'
     ? `${f.file}:${f.line}: to_number is not allowed in rules; use _pf_tonum(v) or _pf_onum(obj, key) from rules/_lib/value.rego (${f.text})`
     : `${f.file}:${f.line}: inline object.get default (${f.text}). An omitted property stays undefined, so the rule does not judge it. `
       + 'If the service really fills in a value, declare it with its source in rules/_defaults.yaml and read it with '
       + '_pf_default("<owner>", "<key>"); for a comparison that is false on omission use _pf_oval(obj, key); '
-      + 'for an absence marker use a "__pf..." sentinel.');
+      + 'for an absence marker use a "__pf..." sentinel.').concat(stale);
 }
 
 if (require.main === module) {
   const root = path.join(__dirname, '..', 'rules');
   const findings = lintRules(root);
-  const problems = lintProblems(findings);
+  const problems = lintProblems(findings, readAbsentBaseline(path.join(root, '_absent-clause-baseline.txt')));
   for (const p of problems) console.log(p);
   const byCheck = countByFile(findings);
   const totals = new Map<string, number>();
