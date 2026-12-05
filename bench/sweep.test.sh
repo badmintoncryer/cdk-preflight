@@ -9,7 +9,7 @@ cat > "$tmp/aws" <<'STUB'
 #!/bin/bash
 echo "$*" >> "$CDKPF_STUB_CALLS"
 case "$1 $2" in
-  "cloudformation list-stacks") echo "" ;;
+  "cloudformation list-stacks") printf '%b\n' "${CDKPF_STUB_STACKS:-}" ;;
   "cloudformation list-stack-sets") echo "${CDKPF_STUB_SS:-}" ;;
   # 1 回目だけ中身を返して空にする（delete-stack-instances 後に空になる非同期を模す）
   "cloudformation list-stack-instances")
@@ -312,5 +312,16 @@ grep -q 'reclaimed directory bucket cdkpf-s3xlnaf-b0--use1-az4--x-s3 (us-east-1)
   fail "an orphaned directory bucket was not reclaimed" "$out"
 called 'delete-bucket --bucket cdkpf-s3xlnaf-b0--use1-az4--x-s3 --region us-east-1' ||
   fail "the directory bucket was not deleted in its region" "$out"
+
+# 別のところで測定中のスタックは消さない（並行した月次の sweep がローカルのベンチを GONE にした、2026-12-05）
+young=$(date -u +%Y-%m-%dT%H:%M:%S.000000+00:00)
+export CDKPF_STUB_STACKS="cdkpf-pf-old-fail\tROLLBACK_COMPLETE\t2020-01-01T00:00:00.000000+00:00\ncdkpf-pf-young-fail\tROLLBACK_COMPLETE\t$young\ncdkpf-pf-busy-fail\tCREATE_IN_PROGRESS\t2020-01-01T00:00:00.000000+00:00\ncdkpf-pf-stuck-fail\tDELETE_FAILED\t$young"
+out=$(run "$tmp/none")
+unset CDKPF_STUB_STACKS
+called 'delete-stack --stack-name cdkpf-pf-old-fail' || fail "an old ROLLBACK_COMPLETE stack was not swept" "$out"
+called 'delete-stack --stack-name cdkpf-pf-stuck-fail' || fail "a DELETE_FAILED stack must be swept whatever its age" "$out"
+called 'delete-stack --stack-name cdkpf-pf-young-fail' && fail "a stack created moments ago belongs to a bench still running" "$out"
+called 'delete-stack --stack-name cdkpf-pf-busy-fail' && fail "a stack in progress belongs to a bench still running" "$out"
+grep -q 'sweep: skipping cdkpf-pf-young-fail' <<<"$out" || fail "the skipped stack is not named" "$out"
 
 echo "sweep.test.sh: OK"
