@@ -193,6 +193,13 @@ const referenceSweep = project.addTask('reference-sweep', {
 });
 referenceSweep.spawn(bundleRules);
 referenceSweep.exec('ts-node --project test/tsconfig.json scripts/reference-sweep.ts --check');
+// 分岐スイープ（scripts/branch-sweep.ts）。violation ブロックを 1 つずつ残した変異体を fail テンプレートに掛け、
+// 実機ゲートで一度も測られない分岐を数える。rules/_branch-baseline.txt より増えたら落とす（新しいルールは 0）。
+const branchSweep = project.addTask('branch-sweep', {
+  description: 'Count the violation blocks the fail template never reaches and compare with rules/_branch-baseline.txt',
+});
+branchSweep.spawn(bundleRules);
+branchSweep.exec('ts-node --project test/tsconfig.json scripts/branch-sweep.ts --check');
 project.github!.tryFindWorkflow('build')!.addJob('corpus', {
   runsOn: ['ubuntu-latest'],
   permissions: { contents: github.workflows.JobPermission.READ },
@@ -211,6 +218,7 @@ project.github!.tryFindWorkflow('build')!.addJob('corpus', {
     { name: 'Install dependencies', run: 'yarn install --check-files --frozen-lockfile' },
     { name: 'Rules over the integ snapshots', run: 'npx projen corpus' },
     { name: 'Rules over references in place of literals', run: 'npx projen reference-sweep' },
+    { name: 'Branches the fail template never reaches', run: 'npx projen branch-sweep' },
   ],
 });
 
