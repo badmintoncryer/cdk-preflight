@@ -8,6 +8,8 @@ constraintSource: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/se
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE (When specifying the CODE_DEPLOY deployment controller type, the service requires an Application Load Balancer or Network Load Balancer.), pass template -> CREATE_COMPLETE. Log: bench/logs/pf-ecs-svc-circuit-breaker-with-code-deploy.log"
-  expect: "When specifying the CODE_DEPLOY deployment controller type, the service requires an Application Load Balancer or Network Load Balancer"
+  evidence: "bench 2026-12-05 us-east-1 (#461): the earlier evidence failed on the load balancer CODE_DEPLOY needs, not on the breaker. Rebuilt fail template (EXTERNAL controller, DeploymentCircuitBreaker Enable true) -> \"Deployment circuit breaker feature is only supported with ECS (rolling update) deployment controller.\" (ROLLBACK_COMPLETE); pass (ECS controller with the breaker) -> CREATE_COMPLETE; templates/pass.461.template.json (EXTERNAL, Enable false) -> CREATE_COMPLETE. api same day: CODE_DEPLOY with a real ALB target group and the breaker enabled -> the same error; enable false -> ACTIVE. The rule fires on an enabled breaker only."
+  expect: "Deployment circuit breaker feature is only supported with ECS (rolling update) deployment controller"
 addedOn: 2026-09-08
+regressions:
+  - issue: 461
