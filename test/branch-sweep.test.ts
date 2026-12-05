@@ -1,4 +1,4 @@
-import { blockCount, checkAgainst, keepOnly } from '../scripts/branch-sweep';
+import { blockCount, checkAgainst, keepOnly, warnBlocks } from '../scripts/branch-sweep';
 
 const rego = `package cdk_preflight
 
@@ -18,6 +18,10 @@ describe('branch sweep', () => {
     expect(blockCount(second)).toBe(1);
     expect(second).toContain('_pf_branchsweep_off_0 contains make_diag_full("pf-x", "ERROR", name, "A"');
     expect(second).toContain('violation contains make_diag_full("pf-x", "ERROR", name, "B"');
+  });
+
+  test('warnBlocks marks the blocks that emit WARN', () => {
+    expect(warnBlocks(rego.replace('"B", "b"', '"B", "b"').replace('"pf-x", "ERROR", name, "B"', '"pf-x", "WARN", name, "B"'))).toEqual([false, true]);
   });
 
   test('a rule outside the baseline must have every block measured, and a baseline only shrinks', () => {
