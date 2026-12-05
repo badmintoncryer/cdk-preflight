@@ -4,7 +4,7 @@
 # 理由を付けてここに足す。もう鳴らない行は消す（ラチェット）。
 #
 # 書式: <rule-id> <template（コーパスの根からの相対パス: aws-cdk は packages/、aws-solutions-constructs は
-#       source/patterns/）> <logicalId>  # 理由
+#       source/patterns/、他のコンストラクトライブラリは constructs/）> <logicalId>  # 理由
 
 pf-appsync-domain-cert-region @aws-cdk-testing/framework-integ/test/aws-route53-targets/test/integ.appsync-target.js.snapshot/aws-cdk-appsync-alias-integ.template.json apiDomainNameBBFE36A4  # placeholder region test-region in a test that is not deployed
 pf-events-target-role-required @aws-cdk-testing/framework-integ/test/aws-events/test/integ.cross-account-rule.js.snapshot/FromCrossAccountRuleStack.template.json MyRuleA44AB831  # placeholder region/account (test-region, 12345678) in a cross-account test that is not deployed
@@ -22,6 +22,7 @@ pf-iam-trust-policy-aws-principal-format @aws-cdk-testing/framework-integ/test/a
 pf-iam-trust-policy-aws-principal-format @aws-cdk-testing/framework-integ/test/aws-kinesis/test/integ.cross-account-stream-consumption.js.snapshot/StreamResourcesStack.template.json Role1ABCC5F0  # placeholder account 12345678 in a cross-account test that is not deployed
 pf-iam-trust-policy-aws-principal-format @aws-cdk-testing/framework-integ/test/pipelines/test/integ.cross-account-pipeline-action.js.snapshot/CrossAccountSourceStack.template.json CdkPipelineInvestigationStackPipeline029CB441SourceS3SourceActionRole7C8DE2D3  # placeholder account 12345678 in a cross-account test that is not deployed
 pf-iam-trust-policy-aws-principal-format @aws-cdk/aws-ec2-alpha/test/integ.peering-cross-account.js.snapshot/acceptor-stack.template.json acceptorVpcVpcPeeringRoleF389E47A  # placeholder account 12345678 in a cross-account test that is not deployed
+pf-iam-trust-policy-aws-principal-format cdk-stacksets/test/integ.stack-set.ts.snapshot/integ-stack-set-support.template.json CfnExecutionRole87CC388E  # placeholder account 12345678 and region test-region in a snapshot that was not deployed as written
 pf-lambda-perm-principal-service-domain @aws-cdk-testing/framework-integ/test/aws-events/test/integ.eventbus-cross-account-grants.js.snapshot/testingStack.template.json MyFunctionInvokeoMZJGgicWEGdSWEljXOINke04MVnf5CWCOLLWenzHkB67A8F85  # placeholder account 12345678 in a cross-account test that is not deployed
 pf-lambda-zipfile-handler-missing @aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.lambda-api-nonproxy.js.snapshot/LambdaApiIntegrationOptionsNonProxyIntegrationStack.template.json myfn8C66D016  # dummy inline code ("foo"): deploys, every invocation fails, which is what the rule says
 pf-lambda-zipfile-handler-missing @aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.lambda-api.latebound-deploymentstage.js.snapshot/LateBoundDeploymentStageStack.template.json myfn8C66D016  # dummy inline code ("foo"): deploys, every invocation fails, which is what the rule says
@@ -155,3 +156,5 @@ pf-synthetics-canary-runtime-deprecated @aws-cdk-testing/framework-integ/test/aw
 pf-synthetics-canary-runtime-deprecated @aws-cdk-testing/framework-integ/test/aws-synthetics/test/integ.canary.js.snapshot/canary-one.template.json ZipAssetA028C65F  # runtime deprecated after the snapshot was deployed
 pf-synthetics-canary-runtime-deprecated @aws-cdk-testing/framework-integ/test/aws-synthetics/test/integ.group.js.snapshot/synthetics-group.template.json TestCanary193D30EFE  # runtime deprecated after the snapshot was deployed
 pf-synthetics-canary-runtime-deprecated @aws-cdk-testing/framework-integ/test/aws-synthetics/test/integ.group.js.snapshot/synthetics-group.template.json TestCanary247DDF172  # runtime deprecated after the snapshot was deployed
+pf-synthetics-canary-runtime-deprecated cdk-ecs-codedeploy/test/api-canary.integ.snapshot/TestStack.template.json SyntheticTest0482D4B2  # runtime deprecated after the snapshot was deployed
+pf-synthetics-canary-runtime-deprecated cdk-ecs-codedeploy/test/application-load-balanced-codedeployed-fargate-service.integ.snapshot/cdk-ecs-codedeploy-service.template.json ServiceCanaryA9914D46  # runtime deprecated after the snapshot was deployed
