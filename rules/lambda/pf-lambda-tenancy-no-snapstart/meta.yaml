@@ -11,3 +11,4 @@ repro:
   evidence: 'CreateFunction (us-east-1, 2026-09-07): "SnapStart is not supported for functions enabled with tenancy configuration."'
   expect: "SnapStart is not supported for functions enabled with tenancy configuration"
 addedOn: 2026-09-07
+monthlySkip: "the monthly account has no Lambda tenancy (Tenancy configuration is not supported for this account in the us-east-1 Region, #429); re-measure in bench"

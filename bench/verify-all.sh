@@ -44,6 +44,9 @@ for d in rules/"$SVC"/*/; do
     real-deploy|research-case) ;;
     *) emit "$rule" SKIPPED - "repro.method=$method"; continue ;;
   esac
+  # meta.monthlySkip: 月次アカウントに無い機能が要るルール（#429）。理由つきで SKIPPED にする
+  skip=$(sed -nE 's/^monthlySkip:[[:space:]]*"(.*)"[[:space:]]*$/\1/p' "$d/meta.yaml")
+  if [ -n "$skip" ]; then emit "$rule" SKIPPED - "monthlySkip: $skip"; continue; fi
   region=$(grep -E '^benchRegion:' "$d/meta.yaml" | awk '{print $2}')
   region="${region:-ap-northeast-1}"
 

@@ -9,7 +9,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as YAML from 'yaml';
-import { boundaryProblem, crossFieldProblem, collectLibs, collectRules, defaultsProblems, DEFAULTS_MODULE, docOnlyProblem, evidenceProblem, EXPECT_REQUIRED_FROM, expectProblem, headerProblem, nameCollisions, readDefaults, regressionProblem, variantProblem, renderDocs, renderGenerated, renderSupported, severityProblem, supersededProblem, topLevelNames, uncoveredFindings } from '../scripts/bundle-rules';
+import { boundaryProblem, crossFieldProblem, collectLibs, collectRules, defaultsProblems, DEFAULTS_MODULE, docOnlyProblem, evidenceProblem, EXPECT_REQUIRED_FROM, expectProblem, headerProblem, nameCollisions, readDefaults, regressionProblem, variantProblem, monthlySkipProblem, renderDocs, renderGenerated, renderSupported, severityProblem, supersededProblem, topLevelNames, uncoveredFindings } from '../scripts/bundle-rules';
 import { confidenceProblems, listRegistryProblems, literalLists, readLists, violationBlocks } from '../scripts/confidence';
 import { lintProblems, lintRego, lintRules, readAbsentBaseline } from '../scripts/lint-rules';
 import { BUNDLED_LIBS, BUNDLED_RULES } from '../src/rules.generated';
@@ -245,6 +245,14 @@ test('supersededBy and upstream: retired go together, with versions and engine r
   expect(supersededProblem('retired', { ...s, engine: '1.8' })).toMatch(/engine must be a version/);
   expect(supersededProblem('retired', { ...s, cdk: 'latest' })).toMatch(/cdk must be a version/);
   expect(supersededProblem('retired', { ...s, engineRules: [] })).toMatch(/engineRules/);
+});
+
+test('meta.monthlySkip is one sed-readable line that names its issue', () => {
+  expect(monthlySkipProblem(undefined, '')).toBeUndefined();
+  const ok = 'no Lambda tenancy in the monthly account (#429)';
+  expect(monthlySkipProblem(ok, `monthlySkip: "${ok}"\n`)).toBeUndefined();
+  expect(monthlySkipProblem('no Lambda tenancy', 'monthlySkip: "no Lambda tenancy"\n')).toMatch(/#<n>/);
+  expect(monthlySkipProblem(ok, `monthlySkip: ${ok}\n`)).toMatch(/one line/);
 });
 
 test('templates/fail.<name>.template.json and meta.repro.expect-<name> match one to one', () => {

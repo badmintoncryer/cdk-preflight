@@ -23,6 +23,8 @@ interface Meta {
   supersededBy?: SupersededBy;
   /** Reported false positives, each pinned by templates/pass.<issue>.template.json (AGENTS.md "Fixing a false positive"). */
   regressions?: unknown;
+  /** Why the monthly account cannot deploy this rule's fixtures (an account-level feature it lacks); the monthly run reports it SKIPPED. */
+  monthlySkip?: unknown;
 }
 
 export interface SupersededBy {
@@ -125,6 +127,21 @@ export function variantProblem(
     if (ex.trim().length < 8) return `meta.repro.expect-${n} is too short to tell the constraint apart from any other failure`;
     if (!repro.evidence?.includes(ex)) return `meta.repro.expect-${n} must appear verbatim in meta.repro.evidence`;
   }
+  return undefined;
+}
+
+/**
+ * meta.monthlySkip: 月次の検証アカウントではアカウント単位の機能が無く、fixture が制約に届かない
+ * ルール（#429: Lambda の tenancy）。月次は SKIPPED として行を出し、毎月同じ INCONCLUSIVE を
+ * 積まない。理由は issue 番号つきで書き、bench/verify-all.sh が sed で読むので 1 行の
+ * ダブルクォート文字列に縛る。測れるアカウント（bench）での再測定は手で行う。
+ */
+export function monthlySkipProblem(raw: unknown, metaRaw: string): string | undefined {
+  if (raw === undefined) return undefined;
+  if (typeof raw !== 'string' || /["\\\n]/.test(raw) || metaRaw.match(/^monthlySkip:\s*"(.*)"\s*$/m)?.[1] !== raw) {
+    return 'meta.monthlySkip must be written on one line as monthlySkip: "<reason>" with no " or \\ inside (bench/verify-all.sh reads it with sed)';
+  }
+  if (!/#\d+/.test(raw)) return 'meta.monthlySkip must name the issue that tracks why the monthly account cannot run it (#<n>)';
   return undefined;
 }
 
@@ -672,6 +689,8 @@ export function collectRules(root: string): BundledRule[] {
       if (evProblem) throw new Error(`${id}: ${evProblem}`);
       const exProblem = expectProblem(meta.repro, meta.addedOn, metaRaw);
       if (exProblem) throw new Error(`${id}: ${exProblem}`);
+      const msProblem = monthlySkipProblem(meta.monthlySkip, metaRaw);
+      if (msProblem) throw new Error(`${id}: ${msProblem}`);
       const vaProblem = variantProblem(meta.repro as any, tplFiles, metaRaw);
       if (vaProblem) throw new Error(`${id}: ${vaProblem}`);
       for (const n of failVariants(tplFiles)) {
