@@ -30,7 +30,7 @@
 | `pf-aoss-network-policy-private-source-required` | AWS::OpenSearchServerless::SecurityPolicy | A private network policy block needs a source | ERROR | none |
 | `pf-aoss-network-policy-public-source-exclusive` | AWS::OpenSearchServerless::SecurityPolicy | A network policy block cannot combine AllowFromPublic with a private source | ERROR | none |
 | `pf-aoss-network-policy-resource-type` | AWS::OpenSearchServerless::SecurityPolicy | A network policy rule covers collection or dashboard, and always collection/<name> | ERROR | none |
-| `pf-aoss-network-policy-source-service-valid` | AWS::OpenSearchServerless::SecurityPolicy | bedrock.amazonaws.com is the only SourceServices value | ERROR | none |
+| `pf-aoss-network-policy-source-service-valid` | AWS::OpenSearchServerless::SecurityPolicy | SourceServices names a service principal the docs list | WARN | none |
 | `pf-aoss-network-policy-vpce-id-format` | AWS::OpenSearchServerless::SecurityPolicy | SourceVPCEs holds VPC endpoint ids | ERROR | none |
 | `pf-aoss-policy-document-size` | AWS::OpenSearchServerless::SecurityPolicy<br>AWS::OpenSearchServerless::AccessPolicy<br>AWS::OpenSearchServerless::LifecyclePolicy | A policy document must not exceed 10,240 bytes once minified | ERROR | none |
 | `pf-aoss-security-config-name-required` | AWS::OpenSearchServerless::SecurityConfig | A security config must name itself | ERROR | none |
@@ -2118,7 +2118,7 @@
 | `pf-iam-policy-effect-case` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy | Effect is case-sensitive Allow or Deny | ERROR | retired: engine E3510 covers it from aws-cdk-lib 2.268.0 |
 | `pf-iam-policy-effect-required` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy<br>AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::RolePolicy<br>AWS::IAM::UserPolicy<br>AWS::IAM::GroupPolicy | Every statement needs an Effect | ERROR | retired: engine E3510 covers it from aws-cdk-lib 2.268.0 |
 | `pf-iam-policy-exclusive-fields` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy | Action/NotAction and Resource/NotResource are exclusive pairs | ERROR | retired: engine E3510 covers it from aws-cdk-lib 2.268.0 |
-| `pf-iam-policy-resource-arn-segments` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy<br>AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::RolePolicy<br>AWS::IAM::UserPolicy<br>AWS::IAM::GroupPolicy | A resource ARN carries six colon-separated segments | ERROR | none |
+| `pf-iam-policy-resource-arn-segments` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy<br>AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::RolePolicy<br>AWS::IAM::UserPolicy<br>AWS::IAM::GroupPolicy | An S3 resource ARN carries six colon-separated segments | ERROR | none |
 | `pf-iam-policy-resource-format` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy | Resources must be ARNs or * | ERROR | retired: engine E3510 covers it from aws-cdk-lib 2.268.0 |
 | `pf-iam-policy-resource-global-service-arn` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy<br>AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::RolePolicy<br>AWS::IAM::UserPolicy<br>AWS::IAM::GroupPolicy | S3, IAM and Route 53 ARNs carry no region | ERROR | none |
 | `pf-iam-policy-resource-partition` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy<br>AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::RolePolicy<br>AWS::IAM::UserPolicy<br>AWS::IAM::GroupPolicy | Resource ARNs live in the deploy partition | ERROR | none |
