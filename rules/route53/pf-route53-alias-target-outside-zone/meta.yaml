@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/reso
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> [Tried to create an alias that targets other.example.net., type A in zone Z05721166C54H3K0WCKA, but the alias target name does not lie within the target zone, Tried to create an alias that targets other.example.net., type A in zone Z05721166C54H3K0WCKA, but the alias target name does not lie within the target zone] (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> [Tried to create an alias that targets other.example.net., type A in zone Z05721166C54H3K0WCKA, but the alias target name does not lie within the target zone, Tried to create an alias that targets other.example.net., type A in zone Z05721166C54H3K0WCKA, but the alias target name does not lie within the target zone] (ROLLBACK_COMPLETE); branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: record-set-group (record set group) -> [Tried to create an alias that targets other.example.net., type A in zone Z0287276TFOYDL40D8FF, but the alias target name does not lie within the target zone]"
   expect: "but the alias target name does not lie within the target zone, Tried to create an alias that targets other.example.net., type A in zone"
+  expect-record-set-group: "but the alias target name does not lie within the target zone"
 addedOn: 2026-09-10

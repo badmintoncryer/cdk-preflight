@@ -1,0 +1,50 @@
+{
+  "Resources": {
+    "Zone": {
+      "Type": "AWS::Route53::HostedZone",
+      "Properties": {
+        "Name": "cdkpf-example.com."
+      }
+    },
+    "Target": {
+      "Type": "AWS::Route53::RecordSetGroup",
+      "Properties": {
+        "HostedZoneId": {
+          "Ref": "Zone"
+        },
+        "RecordSets": [
+          {
+            "Name": "b.cdkpf-example.com",
+            "Type": "CNAME",
+            "TTL": "60",
+            "ResourceRecords": [
+              "t.example.com."
+            ]
+          }
+        ]
+      }
+    },
+    "Rec": {
+      "Type": "AWS::Route53::RecordSetGroup",
+      "Properties": {
+        "HostedZoneId": {
+          "Ref": "Zone"
+        },
+        "RecordSets": [
+          {
+            "Name": "cdkpf-example.com",
+            "Type": "A",
+            "AliasTarget": {
+              "DNSName": "b.cdkpf-example.com",
+              "HostedZoneId": {
+                "Ref": "Zone"
+              },
+              "EvaluateTargetHealth": false
+            }
+          }
+        ]
+      },
+      "DependsOn": "Target"
+    }
+  }
+}

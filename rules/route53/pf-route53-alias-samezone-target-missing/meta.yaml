@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/reso
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> [type='A'] but it was not found, Tried to create an alias that targets b.cdkpf-example.com., type A in zone Z080035512CJOT9DQA8SR, but that target was not found] (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> [type='A'] but it was not found, Tried to create an alias that targets b.cdkpf-example.com., type A in zone Z080035512CJOT9DQA8SR, but that target was not found] (ROLLBACK_COMPLETE); branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: record-set-group (record set group) -> [Tried to create an alias that targets b.cdkpf-example.com., type A in zone Z05134241VNFA5CNYVH47, but that target was not found]"
   expect: "type='A'] but it was not found, Tried to create an alias that targets"
+  expect-record-set-group: "but that target was not found"
 addedOn: 2026-09-10

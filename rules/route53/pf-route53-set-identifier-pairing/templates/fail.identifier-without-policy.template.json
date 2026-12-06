@@ -1,0 +1,25 @@
+{
+  "Resources": {
+    "Rec": {
+      "Type": "AWS::Route53::RecordSet",
+      "Properties": {
+        "HostedZoneId": {
+          "Ref": "Zone"
+        },
+        "Name": "www.pf-set-identifier-pairing.cdkpf-verify.com.",
+        "Type": "A",
+        "ResourceRecords": [
+          "192.0.2.1"
+        ],
+        "TTL": "300",
+        "SetIdentifier": "a"
+      }
+    },
+    "Zone": {
+      "Type": "AWS::Route53::HostedZone",
+      "Properties": {
+        "Name": "pf-set-identifier-pairing.cdkpf-verify.com."
+      }
+    }
+  }
+}

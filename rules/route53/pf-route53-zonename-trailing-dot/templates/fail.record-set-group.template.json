@@ -1,0 +1,27 @@
+{
+  "Resources": {
+    "Rec": {
+      "Type": "AWS::Route53::RecordSetGroup",
+      "Properties": {
+        "HostedZoneName": "pf-zonename-trailing-dot.cdkpf-verify.com",
+        "RecordSets": [
+          {
+            "Name": "www.pf-zonename-trailing-dot.cdkpf-verify.com.",
+            "Type": "A",
+            "ResourceRecords": [
+              "192.0.2.1"
+            ],
+            "TTL": "300"
+          }
+        ]
+      },
+      "DependsOn": "Zone"
+    },
+    "Zone": {
+      "Type": "AWS::Route53::HostedZone",
+      "Properties": {
+        "Name": "pf-zonename-trailing-dot.cdkpf-verify.com."
+      }
+    }
+  }
+}

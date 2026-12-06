@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/general/latest/gr/r53.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> [type='A'] but it was not found, Cannot have more than 400 records in a RRSet.] (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> [type='A'] but it was not found, Cannot have more than 400 records in a RRSet.] (ROLLBACK_COMPLETE); branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: record-set-group (record set group) -> [Cannot have more than 400 records in a RRSet.]"
   expect: "type='A'] but it was not found, Cannot have more than 400 records in a RRSet"
+  expect-record-set-group: "[Cannot have more than 400 records in a RRSet.]"
 addedOn: 2026-09-10
