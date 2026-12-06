@@ -11,3 +11,6 @@ repro:
   expect: "Invalid parameter at 'encryptionConfiguration' failed to satisfy constraint: 'Invalid encryption configuration: Encryption key should not be set for AES256 encryption"
   expect-key-in-other-region: "The Amazon ECR action failed due to a KMS exception: Invalid arn eu-west-1"
 addedOn: 2026-09-06
+variants:
+  - { path: "EncryptionConfiguration.EncryptionType", to: "KMS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-ecr-repository-encryptionconfiguration.html: the rejection does not depend on EncryptionType being 'AES256'; with 'KMS' the same template is still rejected" }
+  - { path: "EncryptionConfiguration.EncryptionType", to: "KMS_DSSE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-ecr-repository-encryptionconfiguration.html: the rejection does not depend on EncryptionType being 'AES256'; with 'KMS_DSSE' the same template is still rejected" }

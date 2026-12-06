@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c4/verify.sh): fail SINGLE with ResourceConfigurationGroupId of an in-stack GROUP -> ROLLBACK_COMPLETE (Unexpected attribute resourceConfigurationGroupIdentifier for type SINGLE); pass SINGLE without it -> CREATE_COMPLETE. Variant GROUP with ResourceConfigurationGroupId -> ROLLBACK_COMPLETE (Unexpected attribute resourceConfigurationGroupIdentifier for type GROUP). Variant ARN with the property (ArnResource a missing RDS instance) -> ROLLBACK_COMPLETE (Unexpected attribute resourceConfigurationGroupIdentifier for type ARN)."
   expect: "Unexpected attribute resourceConfigurationGroupIdentifier for type"
 addedOn: 2026-10-18
+variants:
+  - { path: "ResourceConfigurationType", to: "ARN", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateResourceConfiguration.html: the rejection does not depend on ResourceConfigurationType being 'SINGLE'; with 'ARN' the same template is still rejected" }
+  - { path: "ResourceConfigurationType", to: "GROUP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateResourceConfiguration.html: the rejection does not depend on ResourceConfigurationType being 'SINGLE'; with 'GROUP' the same template is still rejected" }

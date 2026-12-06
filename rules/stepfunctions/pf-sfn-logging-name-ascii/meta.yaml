@@ -10,3 +10,6 @@ repro:
   evidence: "bench 2026-09-05 ap-northeast-1: fail template (StateMachineName cdkpf-テスト + Level ALL, real log group, role with logs permissions) -> ROLLBACK_COMPLETE with \"Invalid Logging Configuration: 1 validation error detected: Value 'arn:aws:states:ap-northeast-1:...:stateMachine:cdkpf-テスト' at 'resourceId' failed to satisfy constraint: Member must satisfy regular expression pattern: ^[0-9A-Za-z.\\/\\-_:]+$\"; pass template (cdkpf-logging-name-ok, same logging) -> CREATE_COMPLETE. Without logging the same non-ASCII name creates fine (CreateStateMachine API, same day)."
   expect: "at 'resourceId' failed to satisfy constraint: Member must satisfy regular expression pattern: ^[0-9A-Za-z"
 addedOn: 2026-09-05
+variants:
+  - { path: "LoggingConfiguration.Level", to: "ERROR", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/step-functions/latest/apireference/API_CreateStateMachine.html: the rejection does not depend on Level being 'ALL'; with 'ERROR' the same template is still rejected" }
+  - { path: "LoggingConfiguration.Level", to: "FATAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/step-functions/latest/apireference/API_CreateStateMachine.html: the rejection does not depend on Level being 'ALL'; with 'FATAL' the same template is still rejected" }

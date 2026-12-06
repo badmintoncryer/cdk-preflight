@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c2/verify.sh): fail HTTPS listener forwarding to a TCP TG -> ROLLBACK_COMPLETE (Incompatible target group protocol TCP with listener protocol HTTPS.); pass forwarding to an HTTP TG -> CREATE_COMPLETE. Variant an HTTP listener forwarding to the TCP TG -> ROLLBACK_FAILED (Incompatible target group protocol TCP with listener protocol HTTP.)."
   expect: "Incompatible target group protocol TCP with listener protocol"
 addedOn: 2026-10-18
+variants:
+  - { path: "Protocol", to: "HTTP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/tls-listeners.html: the rejection does not depend on Protocol being 'HTTPS'; with 'HTTP' the same template is still rejected" }

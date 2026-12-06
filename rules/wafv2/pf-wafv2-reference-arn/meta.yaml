@@ -16,3 +16,5 @@ repro:
   expect-getatt-wrong-type: "Error reason: The ARN isn't valid. A valid ARN begins with arn: and includes other information separated by colons or slashes., field: RESOURCE_ARN, parameter"
   expect-getatt-other-scope: "Error reason: The ARN isn't valid. A valid ARN begins with arn: and includes other information separated by colons or slashes., field: RESOURCE_ARN, parameter"
 addedOn: 2026-09-05
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/developerguide/waf-ip-set-managing.html: the rejection does not depend on Scope being 'REGIONAL'; with 'CLOUDFRONT' the same template is still rejected" }

@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-07 us-east-1: fail template -> ROLLBACK_COMPLETE \"ReplicaKmsKeyID must be specified if SseKmsEncryptedObjects tag is present.\"; pass template -> CREATE_COMPLETE; monthly 2026-12-04 us-east-1 (#463): the same fail template -> ReplicaKmsKeyID or UseSourceMultiRegionKey must be specified in EncryptionConfiguration when SseKmsEncryptedObjects is enabled. (CloudFormation has no UseSourceMultiRegionKey, so ReplicaKmsKeyID stays the only way)"
   expect: "ReplicaKmsKeyID or UseSourceMultiRegionKey must be specified in EncryptionConfiguration when SseKmsEncryptedObjects is enabled"
 addedOn: 2026-09-06
+variants:
+  - { path: "ReplicationConfiguration.Rules.0.Status", to: "Disabled", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketReplication.html: the rejection does not depend on Status being 'Enabled'; with 'Disabled' the same template is still rejected" }
+  - { path: "VersioningConfiguration.Status", to: "Suspended", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketReplication.html: the rejection does not depend on Status being 'Enabled'; with 'Suspended' the same template is still rejected" }

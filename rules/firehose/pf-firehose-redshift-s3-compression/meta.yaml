@@ -10,3 +10,6 @@ repro:
   evidence: "bench 2026-09-10 ap-northeast-1: Only the following compression formats are allowed when using Redshift: [UNCOMPRESSED, GZIP] -> ROLLBACK_COMPLETE. api 2026-09-10 us-east-1 CreateDeliveryStream: RedshiftDestinationConfiguration.S3Configuration.CompressionFormat ZIP -> InvalidArgumentException \"Only the following compression formats are allowed when using Redshift: [UNCOMPRESSED, GZIP]\"."
   expect: "Only the following compression formats are allowed when using Redshift"
 addedOn: 2026-09-10
+variants:
+  - { path: "RedshiftDestinationConfiguration.S3Configuration.CompressionFormat", to: "HADOOP_SNAPPY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_RedshiftDestinationConfiguration.html: the rejection does not depend on CompressionFormat being 'ZIP'; with 'HADOOP_SNAPPY' the same template is still rejected" }
+  - { path: "RedshiftDestinationConfiguration.S3Configuration.CompressionFormat", to: "Snappy", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_RedshiftDestinationConfiguration.html: the rejection does not depend on CompressionFormat being 'ZIP'; with 'Snappy' the same template is still rejected" }

@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-10-18
 omissionFails:
   - "AWS::VpcLattice::ServiceNetworkVpcAssociation.DnsOptions.PrivateDnsSpecifiedDomains"
+variants:
+  - { path: "DnsOptions.PrivateDnsPreference", to: "VERIFIED_DOMAINS_AND_SPECIFIED_DOMAINS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_DnsOptions.html: the rejection does not depend on PrivateDnsPreference being 'SPECIFIED_DOMAINS_ONLY'; with 'VERIFIED_DOMAINS_AND_SPECIFIED_DOMAINS' the same template is still rejected" }

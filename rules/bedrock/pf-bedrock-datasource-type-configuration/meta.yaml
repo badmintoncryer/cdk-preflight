@@ -13,3 +13,8 @@ repro:
 addedOn: 2026-09-06
 omissionFails:
   - "AWS::Bedrock::DataSource.DataSourceConfiguration.S3Configuration"
+variants:
+  - { path: "DataSourceConfiguration.Type", to: "CONFLUENCE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_CreateDataSource.html: the rejection does not depend on Type being 'S3'; with 'CONFLUENCE' the same template is still rejected" }
+  - { path: "DataSourceConfiguration.Type", to: "SALESFORCE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_CreateDataSource.html: the rejection does not depend on Type being 'S3'; with 'SALESFORCE' the same template is still rejected" }
+  - { path: "DataSourceConfiguration.Type", to: "SHAREPOINT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_CreateDataSource.html: the rejection does not depend on Type being 'S3'; with 'SHAREPOINT' the same template is still rejected" }
+  - { path: "DataSourceConfiguration.Type", to: "WEB", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_CreateDataSource.html: the rejection does not depend on Type being 'S3'; with 'WEB' the same template is still rejected" }

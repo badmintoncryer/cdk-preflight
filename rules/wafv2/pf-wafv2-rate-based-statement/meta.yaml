@@ -18,3 +18,5 @@ repro:
   expect-duplicate-key: "Error reason: You have duplicated some of the information in the parameter., field: null, parameter: RateBasedStatementCustomKey"
   expect-label-namespace-colon: "labelNamespace.namespace' failed to satisfy constraint: Member must satisfy regular expression pattern"
 addedOn: 2026-09-05
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/APIReference/API_RateBasedStatement.html: the rejection does not depend on Scope being 'REGIONAL'; with 'CLOUDFRONT' the same template is still rejected" }

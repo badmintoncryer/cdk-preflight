@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-08 ap-northeast-1: fail -> ROLLBACK_COMPLETE with \"Invalid request provided: AWS::Logs::AccountPolicy\"; the pass side is not benched: it needs a real destination or would create an account-wide policy. api probe 2026-09-08 us-east-1: PutAccountPolicy FIELD_INDEX_POLICY with SelectionCriteria 'LogGroupName NOT IN [\"x\"]' -> \"Invalid selection criteria provided.\"; the LogGroupNamePrefix form was accepted. Bare engine clean."
   expect: "Invalid request provided: AWS::Logs::AccountPolicy"
 addedOn: 2026-09-08
+variants:
+  - { path: "PolicyType", to: "TRANSFORMER_POLICY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutAccountPolicy.html: the rejection does not depend on PolicyType being 'FIELD_INDEX_POLICY'; with 'TRANSFORMER_POLICY' the same template is still rejected" }

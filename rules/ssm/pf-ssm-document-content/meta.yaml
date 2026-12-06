@@ -35,4 +35,8 @@ omissionFails:
   - "AWS::SSM::Document.Content.parameters"
   - "AWS::SSM::Document.Content.parameters.msg"
 variants:
+  - { path: "DocumentType", to: "Automation", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-schemas-features.html: the rejection does not depend on DocumentType being 'Command'; with 'Automation' the same template is still rejected" }
+  - { path: "DocumentType", to: "Automation.ChangeTemplate", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-schemas-features.html: the rejection does not depend on DocumentType being 'Command'; with 'Automation.ChangeTemplate' the same template is still rejected" }
+  - { path: "DocumentType", to: "Policy", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-schemas-features.html: the rejection does not depend on DocumentType being 'Command'; with 'Policy' the same template is still rejected" }
+  - { path: "DocumentType", to: "Session", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-schemas-features.html: the rejection does not depend on DocumentType being 'Command'; with 'Session' the same template is still rejected" }
   - { path: "Content.mainSteps.0.action", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-schemas-features.html: PfOtherValue is not a value action accepts, so the deploy is rejected as it is for the measured 'aws:doesNotExist'" }

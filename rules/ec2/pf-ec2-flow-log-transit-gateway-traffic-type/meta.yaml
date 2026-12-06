@@ -10,3 +10,7 @@ repro:
   evidence: "bench 2026-09-08 ap-northeast-1: FlowLog with ResourceType TransitGateway + TrafficType ALL -> ROLLBACK_COMPLETE \"traffic-type is not supported when the resource-type is TransitGateway or TransitGatewayAttachment\"; the same template without TrafficType -> CREATE_COMPLETE. The API probe could not decide this one (CreateFlowLogs looks the Transit Gateway up first), so the real-deploy gate settled it."
   expect: "traffic-type is not supported when the resource-type is TransitGateway or TransitGatewayAttachment"
 addedOn: 2026-09-08
+variants:
+  - { path: "ResourceType", to: "TransitGatewayAttachment", why: "reviewed 2026-12-06 against the service documentation: the rejection does not depend on ResourceType being 'TransitGateway'; with 'TransitGatewayAttachment' the same template is still rejected" }
+  - { path: "TrafficType", to: "ACCEPT", why: "reviewed 2026-12-06 against the service documentation: the rejection does not depend on TrafficType being 'ALL'; with 'ACCEPT' the same template is still rejected" }
+  - { path: "TrafficType", to: "REJECT", why: "reviewed 2026-12-06 against the service documentation: the rejection does not depend on TrafficType being 'ALL'; with 'REJECT' the same template is still rejected" }

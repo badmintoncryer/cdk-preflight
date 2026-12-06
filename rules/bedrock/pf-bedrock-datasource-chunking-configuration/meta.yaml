@@ -13,3 +13,6 @@ repro:
 addedOn: 2026-09-06
 omissionFails:
   - "AWS::Bedrock::DataSource.VectorIngestionConfiguration.ChunkingConfiguration.FixedSizeChunkingConfiguration"
+variants:
+  - { path: "VectorIngestionConfiguration.ChunkingConfiguration.ChunkingStrategy", to: "HIERARCHICAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_ChunkingConfiguration.html: the rejection does not depend on ChunkingStrategy being 'FIXED_SIZE'; with 'HIERARCHICAL' the same template is still rejected" }
+  - { path: "VectorIngestionConfiguration.ChunkingConfiguration.ChunkingStrategy", to: "SEMANTIC", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_ChunkingConfiguration.html: the rejection does not depend on ChunkingStrategy being 'FIXED_SIZE'; with 'SEMANTIC' the same template is still rejected" }

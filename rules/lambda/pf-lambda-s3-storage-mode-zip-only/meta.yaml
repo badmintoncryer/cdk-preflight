@@ -11,3 +11,5 @@ repro:
   evidence: 'CreateFunction (us-east-1, 2026-09-07): "Do not include S3ObjectStorageMode when the function PackageType is Image."'
   expect: "when the function PackageType is Image"
 addedOn: 2026-09-07
+variants:
+  - { path: "Code.S3ObjectStorageMode", to: "COPY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/lambda/latest/dg/configuration-self-managed-storage.html: the rejection does not depend on S3ObjectStorageMode being 'REFERENCE'; with 'COPY' the same template is still rejected" }

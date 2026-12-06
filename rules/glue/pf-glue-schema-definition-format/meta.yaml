@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: fail template (AVRO schema with SchemaDefinition {\"type\":\"record\" and a second AVRO schema with {\"type\":\"record\"}) -> \"Schema definition of AVRO data format is invalid: Unexpected end-of-input: expected close marker for Object\" (ROLLBACK_COMPLETE; the stack reports the first failing resource); pass template (a named AVRO record) -> CREATE_COMPLETE. CreateSchema the same day answers the no-name half with \"Schema definition of AVRO data format is invalid: No name in schema: {\\\"type\\\":\\\"record\\\"}\", and a JSON-format schema with broken JSON with \"Schema definition of JSON data format is invalid\"."
   expect: "Schema definition of AVRO data format is invalid: Unexpected end-of-input: expected close marker for Object"
 addedOn: 2026-09-14
+variants:
+  - { path: "DataFormat", to: "JSON", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/glue/latest/dg/schema-registry.html: the rejection does not depend on DataFormat being 'AVRO'; with 'JSON' the same template is still rejected" }

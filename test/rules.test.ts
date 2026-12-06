@@ -4638,6 +4638,12 @@ describe('variant review 2026-12-06: values the API accepts that the rules used 
     fires(v({ VolumeType: 'gp3', MultiAttachEnabled: true }), 'pf-ec2-volume-multi-attach-type');
   });
 
+  test('Glue Flex on the Graviton variants of G.1X / G.2X is left to the service', () => {
+    const job = (wt: string) => one('AWS::Glue::Job', { Role: 'arn:aws:iam::123456789012:role/r', Command: { Name: 'glueetl', ScriptLocation: 's3://b/s.py' }, GlueVersion: '5.0', ExecutionClass: 'FLEX', WorkerType: wt, NumberOfWorkers: 2 });
+    for (const wt of ['G.1X.GRAVITON', 'G.2X.GRAVITON', 'G.1X']) silent(job(wt), 'pf-glue-job-flex-worker-type');
+    fires(job('G.4X'), 'pf-glue-job-flex-worker-type');
+  });
+
   test('API Gateway mutual TLS with an enhanced security policy', () => {
     const dn = (p: Record<string, unknown>) => one('AWS::ApiGateway::DomainName', { DomainName: 'a.example.com', RegionalCertificateArn: 'arn:aws:acm:us-east-1:123456789012:certificate/x', EndpointConfiguration: { Types: ['REGIONAL'] }, MutualTlsAuthentication: { TruststoreUri: 's3://b/ca.pem' }, ...p });
     silent(dn({ SecurityPolicy: 'SecurityPolicy_TLS13_1_3_2025_09', EndpointAccessMode: 'STRICT' }), 'pf-apigw-mutual-tls-security-policy');

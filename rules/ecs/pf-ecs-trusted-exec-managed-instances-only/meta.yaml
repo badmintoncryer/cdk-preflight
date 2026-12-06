@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-11-23 us-east-1: task definition with RequiresCompatibilities FARGATE and IsolationMode ISOLATED_SANDBOX -> Invalid request provided: Create TaskDefinition: trustedExecutionConfiguration with isolationMode ISOLATED_SANDBOX requires the requiresCompatibilities field to contain only MANAGED_INSTANCES, but found: [FARGATE]. (Service: AmazonECS; Status Code: 400; Error Code: ClientException) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE); pass MANAGED_INSTANCES -> CREATE_COMPLETE"
   expect: "requires the requiresCompatibilities field to contain only MANAGED_INSTANCES"
 addedOn: 2026-11-23
+variants:
+  - { path: "TrustedExecutionConfiguration.IsolationMode", to: "CONFIDENTIAL_SANDBOX", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-ecs-taskdefinition-trustedexecutionconfiguration.html: the rejection does not depend on IsolationMode being 'ISOLATED_SANDBOX'; with 'CONFIDENTIAL_SANDBOX' the same template is still rejected" }

@@ -17,4 +17,8 @@ addedOn: 2026-09-05
 omissionFails:
   - "AWS::SSM::Document.DocumentType"
 variants:
+  - { path: "DocumentType", to: "ApplicationConfiguration", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-schemas-features.html: the rejection does not depend on DocumentType being 'Automation'; with 'ApplicationConfiguration' the same template is still rejected" }
+  - { path: "DocumentType", to: "Automation.ChangeTemplate", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-schemas-features.html: the rejection does not depend on DocumentType being 'Automation'; with 'Automation.ChangeTemplate' the same template is still rejected" }
+  - { path: "DocumentType", to: "ChangeCalendar", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-schemas-features.html: the rejection does not depend on DocumentType being 'Automation'; with 'ChangeCalendar' the same template is still rejected" }
+  - { path: "DocumentType", to: "Session", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-schemas-features.html: the rejection does not depend on DocumentType being 'Automation'; with 'Session' the same template is still rejected" }
   - { path: "Content.schemaVersion", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-schemas-features.html: PfOtherValue is not a value schemaVersion accepts, so the deploy is rejected as it is for the measured '2.2'" }

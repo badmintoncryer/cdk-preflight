@@ -11,3 +11,7 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail fixture -> \"The client password auth type POSTGRES_SCRAM_SHA_256 that you specified isn't valid. The engine family MYSQL supports only the following types: [MYSQL_CACHING_SHA2_PASSWORD, MYSQL_NATIVE_PASSWORD]\" ROLLBACK_COMPLETE"
   expect: "The client password auth type POSTGRES_SCRAM_SHA_256 that you specified isn't valid. The engine family MYSQL supports only the following types"
 addedOn: 2026-09-08
+variants:
+  - { path: "Auth.0.ClientPasswordAuthType", to: "POSTGRES_MD5", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-rds-dbproxy.html: the rejection does not depend on ClientPasswordAuthType being 'POSTGRES_SCRAM_SHA_256'; with 'POSTGRES_MD5' the same template is still rejected" }
+  - { path: "Auth.0.ClientPasswordAuthType", to: "SQL_SERVER_AUTHENTICATION", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-rds-dbproxy.html: the rejection does not depend on ClientPasswordAuthType being 'POSTGRES_SCRAM_SHA_256'; with 'SQL_SERVER_AUTHENTICATION' the same template is still rejected" }
+  - { path: "EngineFamily", to: "SQLSERVER", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-rds-dbproxy.html: the rejection does not depend on EngineFamily being 'MYSQL'; with 'SQLSERVER' the same template is still rejected" }

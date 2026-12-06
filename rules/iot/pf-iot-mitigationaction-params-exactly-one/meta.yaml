@@ -13,3 +13,6 @@ repro:
 addedOn: 2026-09-25
 omissionFails:
   - "AWS::IoT::MitigationAction.ActionParams.UpdateDeviceCertificateParams"
+variants:
+  - { path: "ActionParams.UpdateCACertificateParams.Action", to: "UNSET_VALUE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/iot/latest/apireference/API_MitigationActionParams.html: the rejection does not depend on Action being 'DEACTIVATE'; with 'UNSET_VALUE' the same template is still rejected" }
+  - { path: "ActionParams.UpdateDeviceCertificateParams.Action", to: "UNSET_VALUE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/iot/latest/apireference/API_MitigationActionParams.html: the rejection does not depend on Action being 'DEACTIVATE'; with 'UNSET_VALUE' the same template is still rejected" }

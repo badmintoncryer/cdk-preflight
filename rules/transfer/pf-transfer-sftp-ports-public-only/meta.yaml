@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-11-16 us-east-1: VPC endpoint SFTP server with SftpPort 2222 -> SFTP custom ports unsupported for EndpointType: VPC (Service: Transfer, Status Code: 400, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass PUBLIC with SftpPort 2222 -> CREATE_COMPLETE"
   expect: "SFTP custom ports unsupported for EndpointType"
 addedOn: 2026-11-23
+variants:
+  - { path: "EndpointType", to: "VPC_ENDPOINT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/transfer/latest/APIReference/API_ProtocolDetails.html: the rejection does not depend on EndpointType being 'VPC'; with 'VPC_ENDPOINT' the same template is still rejected" }

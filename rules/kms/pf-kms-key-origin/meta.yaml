@@ -11,3 +11,6 @@ repro:
   expect: "KeySpec ML_DSA_44 is not supported for Origin EXTERNAL"
   expect-cloudhsm: "Model validation failed (#/Origin: #: only 1 subschema matches out of 2)"
 addedOn: 2026-09-05
+variants:
+  - { path: "KeySpec", to: "ML_DSA_65", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-kms-key.html: the rejection does not depend on KeySpec being 'ML_DSA_44'; with 'ML_DSA_65' the same template is still rejected" }
+  - { path: "KeySpec", to: "ML_DSA_87", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-kms-key.html: the rejection does not depend on KeySpec being 'ML_DSA_44'; with 'ML_DSA_87' the same template is still rejected" }

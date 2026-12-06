@@ -15,3 +15,7 @@ omissionFails:
   - "AWS::Bedrock::Blueprint.Schema.class"
   - "AWS::Bedrock::Blueprint.Schema.description"
   - "AWS::Bedrock::Blueprint.Schema.properties"
+variants:
+  - { path: "Type", to: "AUDIO", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/userguide/bda-blueprint-info.html: the rejection does not depend on Type being 'DOCUMENT'; with 'AUDIO' the same template is still rejected" }
+  - { path: "Type", to: "IMAGE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/userguide/bda-blueprint-info.html: the rejection does not depend on Type being 'DOCUMENT'; with 'IMAGE' the same template is still rejected" }
+  - { path: "Type", to: "VIDEO", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/userguide/bda-blueprint-info.html: the rejection does not depend on Type being 'DOCUMENT'; with 'VIDEO' the same template is still rejected" }

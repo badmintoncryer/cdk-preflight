@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-09-08
 regressions:
   - issue: 461
+variants:
+  - { path: "DeploymentController.Type", to: "CODE_DEPLOY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service_definition_parameters.html: the rejection does not depend on Type being 'EXTERNAL'; with 'CODE_DEPLOY' the same template is still rejected" }

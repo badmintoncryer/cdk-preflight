@@ -22,3 +22,5 @@ repro:
   expect-before-zero: "Error occurred during operation 'PutParameter'"
   expect-unit-minutes: "Error occurred during operation 'PutParameter'"
 addedOn: 2026-09-05
+variants:
+  - { path: "Type", to: "StringList", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-policies.html: the rejection does not depend on Type being 'String'; with 'StringList' the same template is still rejected" }

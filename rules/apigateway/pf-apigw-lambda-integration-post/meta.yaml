@@ -11,4 +11,5 @@ repro:
   expect: "Endpoint response body before transformations: <AccessDeniedException>"
 addedOn: 2026-10-16
 variants:
+  - { path: "Integration.Type", to: "AWS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-apigateway-method-integration.html#cfn-apigateway-method-integration-integrationhttpmethod: the rejection does not depend on Type being 'AWS_PROXY'; with 'AWS' the same template is still rejected" }
   - { path: "Integration.IntegrationHttpMethod", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-apigateway-method-integration.html#cfn-apigateway-method-integration-integrationhttpmethod: PfOtherValue is not a value IntegrationHttpMethod accepts, so the deploy is rejected as it is for the measured 'GET'" }
