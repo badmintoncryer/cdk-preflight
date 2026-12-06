@@ -1,0 +1,21 @@
+{
+  "Resources": {
+    "R": {
+      "Type": "AWS::CloudFront::ResponseHeadersPolicy",
+      "Properties": {
+        "ResponseHeadersPolicyConfig": {
+          "Name": "cdkpf-rhp-custom-xedge",
+          "CustomHeadersConfig": {
+            "Items": [
+              {
+                "Header": "X-Edge-Cdkpf",
+                "Value": "v",
+                "Override": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
