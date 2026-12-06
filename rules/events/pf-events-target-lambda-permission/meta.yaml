@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-us
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-05 ap-northeast-1 (monthly-verify runs 47569395671, 47573980340): a rule whose target is a function with no AWS::Lambda::Permission reached CREATE_COMPLETE; PutEvents -> the target dead-lettered with ERROR_CODE NO_PERMISSIONS, User: events.amazonaws.com is not authorized to perform: lambda:InvokeFunction on resource: <the function> because no resource-based policy allows the lambda:InvokeFunction action -> probe FAILED, ROLLBACK_COMPLETE; PASS_PENDING. WARN: the permission can be added outside the template"
+  evidence: "bench 2026-12-05 ap-northeast-1 (monthly-verify runs 47569395671, 47573980340): a rule whose target is a function with no AWS::Lambda::Permission reached CREATE_COMPLETE; PutEvents -> the target dead-lettered with ERROR_CODE NO_PERMISSIONS, User: events.amazonaws.com is not authorized to perform: lambda:InvokeFunction on resource: <the function> because no resource-based policy allows the lambda:InvokeFunction action -> probe FAILED, ROLLBACK_COMPLETE; pass, the same template with an AWS::Lambda::Permission for events.amazonaws.com and SourceArn the rule -> the function ran, CREATE_COMPLETE (run 47580033810). WARN: the permission can be added outside the template"
   expect: "events.amazonaws.com is not authorized to perform: lambda:InvokeFunction"
 addedOn: 2026-12-05

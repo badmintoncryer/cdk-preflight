@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-05 ap-northeast-1 (monthly-verify run 47573980340): a vault whose Notifications topic (BACKUP_JOB_STARTED, BACKUP_JOB_COMPLETED) is encrypted with alias/aws/sns, with a topic policy allowing backup.amazonaws.com, reached CREATE_COMPLETE; an on-demand backup of a DynamoDB table ran to COMPLETED and no notification reached the subscribed queue in 150 s (Backup vault notification was not delivered within 150 s (backup job COMPLETED)) -> probe FAILED, ROLLBACK_COMPLETE; PASS_PENDING"
+  evidence: "bench 2026-12-05 ap-northeast-1 (monthly-verify run 47573980340): a vault whose Notifications topic (BACKUP_JOB_STARTED, BACKUP_JOB_COMPLETED) is encrypted with alias/aws/sns, with a topic policy allowing backup.amazonaws.com, reached CREATE_COMPLETE; an on-demand backup of a DynamoDB table ran to COMPLETED and no notification reached the subscribed queue in 150 s (Backup vault notification was not delivered within 150 s (backup job COMPLETED)) -> probe FAILED, ROLLBACK_COMPLETE; pass, the same template with the topic unencrypted -> the notification arrived, CREATE_COMPLETE (run 47580033810)"
   expect: "Backup vault notification was not delivered within 150 s"
 addedOn: 2026-12-05
