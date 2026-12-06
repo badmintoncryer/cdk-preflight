@@ -3,11 +3,13 @@ service: route53profiles
 benchRegion: us-east-1
 resourceTypes: [AWS::Route53Profiles::ProfileAssociation]
 severity: ERROR
-title: "A VPC can only be associated with one Route 53 Profile"
-constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_route53profiles_AssociateProfile.html
+title: "Every Route 53 Profile association of a VPC after the first needs a Priority"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-route53profiles-profileassociation.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> VPC [vpc-0189a223fc09f3817] exceeded its maximum profile association limit. (ROLLBACK_COMPLETE)"
-  expect: "exceeded its maximum profile association limit"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> VPC [vpc-0189a223fc09f3817] exceeded its maximum profile association limit. (ROLLBACK_COMPLETE); monthly 2026-12-04 us-east-1 (#463): the same fail template -> [RSLVR-05308] Priority is required when associating additional profiles to a VPC. VPC already has an active profile association (the one-Profile limit is gone; rule narrowed to associations without Priority)"
+  expect: "Priority is required when associating additional profiles to a VPC"
 addedOn: 2026-09-10
+omissionFails:
+  - "AWS::Route53Profiles::ProfileAssociation.Priority"

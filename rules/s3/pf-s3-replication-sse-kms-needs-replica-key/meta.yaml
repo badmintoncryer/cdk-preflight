@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-07 us-east-1: fail template -> ROLLBACK_COMPLETE \"ReplicaKmsKeyID must be specified if SseKmsEncryptedObjects tag is present.\"; pass template -> CREATE_COMPLETE"
-  expect: "ReplicaKmsKeyID must be specified if SseKmsEncryptedObjects tag is present"
+  evidence: "bench 2026-09-07 us-east-1: fail template -> ROLLBACK_COMPLETE \"ReplicaKmsKeyID must be specified if SseKmsEncryptedObjects tag is present.\"; pass template -> CREATE_COMPLETE; monthly 2026-12-04 us-east-1 (#463): the same fail template -> ReplicaKmsKeyID or UseSourceMultiRegionKey must be specified in EncryptionConfiguration when SseKmsEncryptedObjects is enabled. (CloudFormation has no UseSourceMultiRegionKey, so ReplicaKmsKeyID stays the only way)"
+  expect: "ReplicaKmsKeyID or UseSourceMultiRegionKey must be specified in EncryptionConfiguration when SseKmsEncryptedObjects is enabled"
 addedOn: 2026-09-06
