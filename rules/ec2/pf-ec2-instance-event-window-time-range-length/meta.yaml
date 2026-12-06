@@ -1,0 +1,13 @@
+id: pf-ec2-instance-event-window-time-range-length
+service: ec2
+benchRegion: us-east-1
+resourceTypes: [AWS::EC2::InstanceEventWindow]
+severity: ERROR
+title: "Each time range of an instance event window lasts at least 4 hours"
+constraintSource: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateInstanceEventWindow.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47571374155): monday 02 to monday 05 (3 hours) -> \"Time Ranges should have at-least 4 hours difference. (Service: EC2; Operation: CreateInstanceEventWindow; Error Code: InvalidInstanceEventWindowTimeRange)\" (ROLLBACK_COMPLETE); a 2-hour range was rejected with the same message in run 47567350332; pass monday 02 to monday 06 (4 hours) -> CREATE_COMPLETE (run 47571374155, the pass template deployed as a probe)"
+  expect: "Time Ranges should have at-least 4 hours difference"
+addedOn: 2026-12-05

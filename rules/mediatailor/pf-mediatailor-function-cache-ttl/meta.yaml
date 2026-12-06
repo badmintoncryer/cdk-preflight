@@ -1,0 +1,15 @@
+id: pf-mediatailor-function-cache-ttl
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Function]
+severity: ERROR
+title: "A MediaTailor function's cache TtlMaximumSeconds is at least TtlMinimumSeconds"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-function.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47578378383): HTTP_REQUEST function with Cache TtlMinimumSeconds 61 / TtlMaximumSeconds 60 -> \"httpRequestConfiguration.cache.ttlMaximumSeconds must be greater than or equal to ttlMinimumSeconds (61s), got 60s (Service: MediaTailor, Status Code: 400)\" (ROLLBACK_COMPLETE); pass 60 / 60 -> CREATE_COMPLETE (run 47578378383, the pass template deployed as a probe)"
+  expect: "ttlMaximumSeconds must be greater than or equal to ttlMinimumSeconds"
+addedOn: 2026-12-05
+variants:
+  - { path: HttpRequestConfiguration.MethodType, to: "POST", why: "the schema states TtlMaximumSeconds >= TtlMinimumSeconds for the cache configuration with no condition on MethodType" }
