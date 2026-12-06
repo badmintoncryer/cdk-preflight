@@ -8,7 +8,8 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING real-deploy gate"
+  evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47571374155): a universal-target subscriber (arn:aws:events:::aws-sdk:sqs:sendMessage) without BatchConfiguration -> \"BatchConfiguration must be provided with valid MaxBatchSize and MaxBatchWindow values for USI targets (Service: EventBridgeV2, Status Code: 400)\" (ROLLBACK_COMPLETE; also seen twice in run 47567350332); pass with MaxBatchSize 1 and MaxBatchWindowInSeconds 0 -> CREATE_COMPLETE (run 47578378383, the pass template deployed as a probe); omission: the fail template is the pass template without BatchConfiguration"
+  expect: "BatchConfiguration must be provided with valid MaxBatchSize and MaxBatchWindow values for USI targets"
 addedOn: 2026-12-05
 omissionFails:
   - "AWS::EventsV2::Subscriber.BatchConfiguration"

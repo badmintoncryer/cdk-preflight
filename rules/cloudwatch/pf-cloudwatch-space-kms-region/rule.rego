@@ -21,6 +21,7 @@ violation contains make_diag_full("pf-cloudwatch-space-kms-region", "ERROR", nam
 	"Use a customer managed key in the Region the space deploys into",
 	"https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudwatch-space-encryptionconfiguration.html") if {
 	some name in resources_of_type("AWS::CloudWatch::Space")
+	_pf_lit(name, "Properties.EncryptionConfiguration.EncryptionStrategy") == "CUSTOMER_MANAGED"
 	reg := data.cdk_preflight.deploy_region
 	is_string(reg)
 	not _pf_ll_conditional(object.get(input.resources[name].properties, ["EncryptionConfiguration", "KmsKeyArn"], null))

@@ -8,5 +8,6 @@ constraintSource: https://docs.aws.amazon.com/redshift/latest/APIReference/API_C
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING real-deploy gate"
+  evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47571374155): ManualSnapshotRetentionPeriod 0 on a snapshot of a single-node ra3.xlplus cluster -> \"Retention period cannot be 0 or less than -1. (Service: Redshift; Operation: CreateClusterSnapshot; Error Code: InvalidRetentionPeriodFault)\" (ROLLBACK_COMPLETE); pass 1 -> CREATE_COMPLETE (run 47571374155, the pass template deployed as a probe)"
+  expect: "Retention period cannot be 0 or less than -1"
 addedOn: 2026-12-05

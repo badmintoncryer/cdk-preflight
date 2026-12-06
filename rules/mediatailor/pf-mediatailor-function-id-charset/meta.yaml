@@ -8,5 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING real-deploy gate"
+  evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47578378383): FunctionId cdkpf-fn -> \"functionId can only be alphanumeric characters and underscores only (Service: MediaTailor, Status Code: 400)\" (ROLLBACK_COMPLETE); pass FunctionId cdkpf_<id> -> CREATE_COMPLETE (run 47578378383, the pass template deployed as a probe)"
+  expect: "functionId can only be alphanumeric characters and underscores only"
 addedOn: 2026-12-05

@@ -8,5 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING real-deploy gate"
+  evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47578378383): CUSTOMER_MANAGED space with a KmsKeyArn in eu-west-1 -> \"KMS key must be in the same region as the space (Service: CloudWatchOmni; Operation: CreateSpace; Error Code: ValidationException)\" (ROLLBACK_COMPLETE; the same in run 47571374155); pass, a key created in the same stack and Region, with a key policy statement for cloudwatch.amazonaws.com -> CREATE_COMPLETE (run 47578378383, the pass template deployed as a probe)"
+  expect: "KMS key must be in the same region as the space"
 addedOn: 2026-12-05

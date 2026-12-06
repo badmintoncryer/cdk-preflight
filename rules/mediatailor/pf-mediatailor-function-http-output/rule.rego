@@ -27,6 +27,7 @@ violation contains make_diag_full("pf-mediatailor-function-http-output", "ERROR"
 	"Add Output with the session., temp., avail. or scte. keys the function sets",
 	"https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-function.html") if {
 	some name in resources_of_type("AWS::MediaTailor::Function")
+	_pf_lit(name, "Properties.FunctionType") == "HTTP_REQUEST"
 	o := _pf_mtfho_raw(name, ["HttpRequestConfiguration"])
 	_pf_mtfho_absent(o, "Output")
 }
