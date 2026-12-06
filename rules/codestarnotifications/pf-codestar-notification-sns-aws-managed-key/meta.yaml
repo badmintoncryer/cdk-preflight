@@ -1,0 +1,14 @@
+id: pf-codestar-notification-sns-aws-managed-key
+service: codestarnotifications
+resourceTypes: [AWS::CodeStarNotifications::NotificationRule, AWS::SNS::Topic]
+severity: ERROR
+title: "AWS CodeStar Notifications cannot publish to a topic encrypted with the AWS managed key alias/aws/sns"
+constraintSource: https://docs.aws.amazon.com/dtconsole/latest/userguide/set-up-sns.html
+upstream: none
+variants:
+  - { path: DetailType, to: FULL, why: "DetailType only changes the message body; publishing to the topic needs the same key access either way (runs 47650720038, 47652486090 measured BASIC)" }
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-06 ap-northeast-1 (monthly-verify runs 47650720038, 47652486090): a notification rule for codebuild-project-build-state-succeeded whose SNS target is encrypted with alias/aws/sns reached CREATE_COMPLETE (the first attempt of run 47650720038 failed with a bare Invalid request provided: AWS::CodeStarNotifications::NotificationRule and the retry deployed); a build ran to SUCCEEDED and nothing reached the subscribed queue in 240 s (CodeStar notification was not delivered within 240 s (build SUCCEEDED)) -> probe FAILED, ROLLBACK_COMPLETE; re-measured in run 47659022852 after the probe was changed to wait for the build to succeed before judging delivery (same reason, build SUCCEEDED); pass, the same template with the topic unencrypted -> the notification arrived, CREATE_COMPLETE (runs 47654149329 and, with the changed probe, 47661168515)"
+  expect: "CodeStar notification was not delivered"
+addedOn: 2026-12-06

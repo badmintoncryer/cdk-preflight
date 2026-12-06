@@ -1,0 +1,12 @@
+id: pf-dms-event-subscription-aws-managed-key
+service: dms
+resourceTypes: [AWS::DMS::EventSubscription, AWS::SNS::Topic]
+severity: ERROR
+title: "DMS cannot publish events to a topic encrypted with the AWS managed key alias/aws/sns"
+constraintSource: https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Events.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-06 ap-northeast-1 (monthly-verify run 47650720038): an event subscription to a topic encrypted with alias/aws/sns -> The request to create event subscription for SNS topic <the topic> has failed because the ciphertext references a key that doesn't exist or DMS account doesn't have an access to (HandlerErrorCode: AccessDenied), ROLLBACK_COMPLETE; no replication instance was needed; pass, the same template with the topic unencrypted -> CREATE_COMPLETE (run 47652486090)"
+  expect: "has failed because the ciphertext references a key that doesn"
+addedOn: 2026-12-06
