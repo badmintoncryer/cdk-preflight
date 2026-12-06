@@ -108,6 +108,22 @@
         "StageName": "probe"
       }
     },
+    "Permission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "Target",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*"
+        }
+      }
+    },
     "ProbeRole": {
       "Type": "AWS::IAM::Role",
       "Properties": {
@@ -168,7 +184,8 @@
       "Type": "Custom::CdkpfProbe",
       "DependsOn": [
         "Deployment",
-        "Get"
+        "Get",
+        "Permission"
       ],
       "Properties": {
         "ServiceToken": {
