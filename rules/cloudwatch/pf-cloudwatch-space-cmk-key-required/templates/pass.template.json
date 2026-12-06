@@ -153,59 +153,7 @@
           ]
         },
         "EncryptionConfiguration": {
-          "EncryptionStrategy": "CUSTOMER_MANAGED"
-        }
-      }
-    },
-    "X2": {
-      "Type": "AWS::CloudWatch::Space",
-      "Properties": {
-        "Name": {
-          "Fn::Join": [
-            "-",
-            [
-              "cdkpf",
-              {
-                "Fn::Select": [
-                  0,
-                  {
-                    "Fn::Split": [
-                      "-",
-                      {
-                        "Fn::Select": [
-                          2,
-                          {
-                            "Fn::Split": [
-                              "/",
-                              {
-                                "Ref": "AWS::StackId"
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              "2"
-            ]
-          ]
-        },
-        "DomainId": {
-          "Fn::GetAtt": [
-            "Domain",
-            "DomainId"
-          ]
-        },
-        "DataAccessRoleArn": {
-          "Fn::GetAtt": [
-            "SpaceRole",
-            "Arn"
-          ]
-        },
-        "EncryptionConfiguration": {
-          "EncryptionStrategy": "AWS_OWNED",
+          "EncryptionStrategy": "CUSTOMER_MANAGED",
           "KmsKeyArn": {
             "Fn::GetAtt": [
               "Key",

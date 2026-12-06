@@ -1,9 +1,9 @@
-id: pf-cloudwatch-space-kms-strategy
+id: pf-cloudwatch-space-cmk-key-required
 service: cloudwatch
 benchRegion: us-east-1
 resourceTypes: [AWS::CloudWatch::Space]
 severity: ERROR
-title: "A space's KmsKeyArn is required with CUSTOMER_MANAGED and not allowed with AWS_OWNED"
+title: "A CUSTOMER_MANAGED space needs KmsKeyArn"
 constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudwatch-space-encryptionconfiguration.html
 upstream: none
 repro:

@@ -145,7 +145,8 @@
         },
         "Name": "cdkpf-alert-assume",
         "Principal": {
-          "PrincipalType": "ALERT"
+          "PrincipalType": "ALERT",
+          "PrincipalId": "ALL"
         },
         "Permission": "CUSTOM",
         "ScopedActions": [
