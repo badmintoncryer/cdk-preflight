@@ -12,7 +12,3 @@ repro:
   expect: "USERNAME_PASSWORD auth type must provide usernamePasswordSecretArn"
   expect-iam-with-secret: "KnowledgeBase type SQL with query engine type REDSHIFT, SERVERLESS query engine configuration and IAM auth type must provide no additional properties"
 addedOn: 2026-09-06
-variants:
-  - { path: "KnowledgeBaseConfiguration.Type", to: "KENDRA", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_RedshiftServerlessAuthConfiguration.html: the rejection does not depend on Type being 'SQL'; with 'KENDRA' the same template is still rejected" }
-  - { path: "KnowledgeBaseConfiguration.Type", to: "MANAGED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_RedshiftServerlessAuthConfiguration.html: the rejection does not depend on Type being 'SQL'; with 'MANAGED' the same template is still rejected" }
-  - { path: "KnowledgeBaseConfiguration.Type", to: "VECTOR", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_RedshiftServerlessAuthConfiguration.html: the rejection does not depend on Type being 'SQL'; with 'VECTOR' the same template is still rejected" }

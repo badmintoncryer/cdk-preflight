@@ -12,4 +12,4 @@ repro:
   expect: "must be set to 'on', before"
 addedOn: 2026-09-08
 variants:
-  - { path: "SubnetMappings.0.SourceNatIpv6Prefix", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_CreateLoadBalancer.html: PfOtherValue is not a value SourceNatIpv6Prefix accepts, so the deploy is rejected as it is for the measured '2600:1f13:1::/64'" }
+  - { path: "SubnetMappings.0.SourceNatIpv6Prefix", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_CreateLoadBalancer.html: SourceNatIpv6Prefix takes an IPv6 CIDR or auto_assigned, and PfOtherValue is neither; the bench run failed on the EnablePrefixForIpv6SourceNat check first, so it does not show the prefix validation itself" }

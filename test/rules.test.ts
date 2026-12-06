@@ -4627,6 +4627,25 @@ describe('variant review 2026-12-06: values the API accepts that the rules used 
     fires(d('PriceClass_300'), 'pf-cloudfront-price-class-enum');
   });
 
+  test('review 2: values the bot found the rules still rejected', () => {
+    const brand = (cat: string) => one('AWS::Cognito::ManagedLoginBranding', { UserPoolId: 'p', Assets: [{ Category: cat, ColorMode: 'LIGHT', Extension: 'ICO', Bytes: 'AA==' }] });
+    silent(brand('IDP_BUTTON_ICON'), 'pf-cognito-managed-login-branding-asset-extension');
+    fires(brand('FORM_LOGO'), 'pf-cognito-managed-login-branding-asset-extension');
+    const ca = (r: string) => one('AWS::CloudWatch::CompositeAlarm', { AlarmName: 'a', AlarmRule: r });
+    for (const r of ['TRUE OR ALARM(x)', 'FALSE AND OK(y)', 'TRUE']) silent(ca(r), 'pf-cloudwatch-composite-alarm-rule-syntax');
+    fires(ca('TRUEISH(x)'), 'pf-cloudwatch-composite-alarm-rule-syntax');
+    const ls = (key: string, value: string) => one('AWS::ElasticLoadBalancingV2::Listener', { LoadBalancerArn: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/a/1', Port: 80, Protocol: 'HTTP', DefaultActions: [{ Type: 'fixed-response', FixedResponseConfig: { StatusCode: '200' } }], ListenerAttributes: [{ Key: key, Value: value }] });
+    silent(ls('routing.http.response.x_content_type_options.header_value', ''), 'pf-elbv2-listener-attr-x-content-type-options-value');
+    silent(ls('routing.http.response.x_frame_options.header_value', ''), 'pf-elbv2-listener-attr-x-frame-options-value');
+    fires(ls('routing.http.response.x_content_type_options.header_value', 'sniff'), 'pf-elbv2-listener-attr-x-content-type-options-value');
+    const rts = (t: string) => one('AWS::Backup::RestoreTestingSelection', { RestoreTestingPlanName: 'p', RestoreTestingSelectionName: 's', IamRoleArn: 'arn:aws:iam::123456789012:role/r', ProtectedResourceType: t, ProtectedResourceArns: ['*'] });
+    silent(rts('REDSHIFT'), 'pf-backup-restore-testing-selection-protected-resource-type');
+    fires(rts('LAMBDA'), 'pf-backup-restore-testing-selection-protected-resource-type');
+    const inst = (it: string, path: string) => one('AWS::EC2::Instance', { InstanceType: it, ImageId: `{{resolve:ssm:${path}}}` });
+    silent(inst('p6e-gb200.36xlarge', '/aws/service/al2023/arm64'), 'pf-ec2-instance-ami-arch');
+    fires(inst('p6e-gb200.36xlarge', '/aws/service/al2023/x86_64'), 'pf-ec2-instance-ami-arch');
+  });
+
   test('EBS gp3a / io2a are left to the service', () => {
     const v = (p: Record<string, unknown>) => one('AWS::EC2::Volume', { AvailabilityZone: 'us-east-1a', Size: 100, ...p });
     for (const t of ['gp3a', 'io2a']) {
