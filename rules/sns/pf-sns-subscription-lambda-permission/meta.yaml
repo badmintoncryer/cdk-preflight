@@ -1,0 +1,13 @@
+id: pf-sns-subscription-lambda-permission
+service: sns
+resourceTypes: [AWS::SNS::Subscription, AWS::SNS::Topic, AWS::Lambda::Function, AWS::Lambda::Permission]
+severity: WARN
+assumes: [outside-template]
+title: "A lambda subscription needs a permission that lets sns.amazonaws.com invoke the function"
+constraintSource: https://docs.aws.amazon.com/sns/latest/dg/sns-lambda-as-subscriber.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-05 ap-northeast-1 (monthly-verify runs 47569395671, 47573980340): an AWS::SNS::Subscription and an inline AWS::SNS::Topic Subscription, both protocol lambda to functions with no AWS::Lambda::Permission, reached CREATE_COMPLETE; Publish -> the subscription message went to its redrive dead-letter queue (SNS (AWS::SNS::Subscription) could not invoke the function) and the inline subscription never invoked its function in 60 s (SNS (AWS::SNS::Topic Subscription) did not invoke the function within 60 s) -> probe FAILED, ROLLBACK_COMPLETE; pass, the same template with a permission for sns.amazonaws.com per topic -> both functions ran, CREATE_COMPLETE (run 47580033810). WARN: the permission can be added outside the template"
+  expect: "could not invoke the function"
+addedOn: 2026-12-05
