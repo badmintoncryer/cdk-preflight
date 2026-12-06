@@ -62,3 +62,19 @@ _pf_lamperm_missing(fn, svc) if {
 	not _pf_lamperm_unreadable
 	not _pf_lamperm_grants(fn, svc)
 }
+
+# The function in an API Gateway Lambda invocation URI
+# (arn:...:apigateway:<region>:lambda:path/2015-03-31/functions/<function ARN>/invocations),
+# written as Fn::Sub with ${Fn.Arn} or Fn::Join with Fn::GetAtt Fn.Arn; the engine
+# keeps both as a __dynamic string. An alias or version suffix, or a Sub variable
+# map, leaves it undefined.
+_pf_lamperm_uri_fn(v) := fn if {
+	is_object(v)
+	t := object.get(v, "__dynamic", null)
+	is_string(t)
+	m := regex.find_all_string_submatch_n(`:lambda:path/2015-03-31/functions/(?:\$\{([A-Za-z0-9]+)\.Arn\}|\{ref:([A-Za-z0-9]+)\})/invocations$`, t, 1)
+	count(m) == 1
+	some id in array.slice(m[0], 1, 3)
+	id != ""
+	fn := _pf_lamperm_fn(id)
+}

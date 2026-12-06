@@ -60,6 +60,7 @@
 | `pf-apigw-integration-request-parameter-value` | AWS::ApiGateway::Method | Static integration request parameters must be single-quoted | ERROR | none |
 | `pf-apigw-integration-response-selection-pattern` | AWS::ApiGateway::Method | SelectionPattern must be a valid regular expression | ERROR | none |
 | `pf-apigw-integration-vpc-link-connection-id` | AWS::ApiGateway::Method | A VPC_LINK integration needs a ConnectionId | ERROR | none |
+| `pf-apigw-lambda-integration-permission` | AWS::ApiGateway::Method<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | A REST API Lambda integration needs a permission that lets apigateway.amazonaws.com invoke the function | WARN | none |
 | `pf-apigw-lambda-integration-post` | AWS::ApiGateway::Method | A Lambda integration's IntegrationHttpMethod must be POST | ERROR | none |
 | `pf-apigw-method-authorization-scopes-cognito` | AWS::ApiGateway::Method | AuthorizationScopes needs COGNITO_USER_POOLS or JWT authorization | ERROR | none |
 | `pf-apigw-method-authorizer-id` | AWS::ApiGateway::Method | CUSTOM and COGNITO_USER_POOLS authorization need AuthorizerId | ERROR | none |
@@ -117,6 +118,7 @@
 | `pf-apigwv2-jwt-audience-required` | AWS::ApiGatewayV2::Authorizer | A JWT authorizer needs at least one audience | ERROR | none |
 | `pf-apigwv2-jwt-authorizer-config` | AWS::ApiGatewayV2::Authorizer | JWT authorizers need JwtConfiguration | ERROR | none |
 | `pf-apigwv2-jwt-issuer-https` | AWS::ApiGatewayV2::Authorizer | A JWT issuer is an https URL | ERROR | none |
+| `pf-apigwv2-lambda-integration-permission` | AWS::ApiGatewayV2::Integration<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | An HTTP API Lambda integration needs a permission that lets apigateway.amazonaws.com invoke the function | WARN | none |
 | `pf-apigwv2-model-name-alphanumeric` | AWS::ApiGatewayV2::Model | Model names are alphanumeric | ERROR | none |
 | `pf-apigwv2-model-websocket-only` | AWS::ApiGatewayV2::Model | Models exist on WebSocket APIs only | ERROR | none |
 | `pf-apigwv2-request-authorizer-payload-version` | AWS::ApiGatewayV2::Authorizer | REQUEST authorizers on HTTP APIs need AuthorizerPayloadFormatVersion | ERROR | none |
@@ -670,6 +672,7 @@
 | `pf-batch-sp-weight-factor-range` | AWS::Batch::SchedulingPolicy | WeightFactor must be between 0.0001 and 999.9999 | ERROR | none |
 | `pf-batch-timeout-minimum` | AWS::Batch::JobDefinition | Timeout.AttemptDurationSeconds must be at least 60 | ERROR | none |
 | `pf-batch-unmanaged-fargate` | AWS::Batch::ComputeEnvironment | UNMANAGED compute environments cannot be Fargate | ERROR | none |
+| `pf-bcm-scheduled-report-cron-fields` | AWS::BCM::ScheduledReport | A scheduled report's ScheduleExpression is a six-field cron expression | ERROR | none |
 | `pf-bedrock-automated-reasoning-policy-names-unique` | AWS::Bedrock::AutomatedReasoningPolicy | Names and ids inside a policy definition must be unique | ERROR | none |
 | `pf-bedrock-automated-reasoning-policy-variable-type` | AWS::Bedrock::AutomatedReasoningPolicy | Policy variables must use a type declared in PolicyDefinition.Types | ERROR | none |
 | `pf-bedrock-automated-reasoning-policy-version` | AWS::Bedrock::AutomatedReasoningPolicy | PolicyDefinition.Version must be 1.0 | ERROR | none |
@@ -979,6 +982,7 @@
 | `pf-cloudfront-vpc-origin-port-range` | AWS::CloudFront::VpcOrigin | VPC origin ports must be 80, 443 or 1024-65535 | ERROR | none |
 | `pf-cloudfront-wafv2-webacl-scope` | AWS::CloudFront::Distribution | A WAFv2 web ACL attached to CloudFront must be globally scoped | ERROR | none |
 | `pf-cloudtrail-eds-context-key-requires-large-event-size` | AWS::CloudTrail::EventDataStore | Context key selectors require MaxEventSize Large | ERROR | none |
+| `pf-cloudtrail-sns-aws-managed-key` | AWS::CloudTrail::Trail<br>AWS::SNS::Topic | CloudTrail cannot publish log file notifications to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
 | `pf-cloudtrail-trail-aes-conditions-max` | AWS::CloudTrail::Trail | A trail holds at most 500 advanced event selector condition values | ERROR | none |
 | `pf-cloudtrail-trail-aes-data-requires-resources-type` | AWS::CloudTrail::Trail | A Data event selector needs a resources.type field | ERROR | none |
 | `pf-cloudtrail-trail-aes-error-code-value` | AWS::CloudTrail::Trail | VpceAccessDenied is the only errorCode a selector can filter on | ERROR | none |
@@ -1058,6 +1062,7 @@
 | `pf-cloudwatch-metric-stream-include-metrics` | AWS::CloudWatch::MetricStream | A statistics configuration needs at least one IncludeMetrics entry | ERROR | none |
 | `pf-cloudwatch-metric-stream-role-account` | AWS::CloudWatch::MetricStream | RoleArn must be in the stack's own account | ERROR | none |
 | `pf-cloudwatch-metricstat-stat-syntax` | AWS::CloudWatch::Alarm | MetricStat.Stat must be a CloudWatch statistic | ERROR | none |
+| `pf-cloudwatch-space-kms-region` | AWS::CloudWatch::Space | A space's KmsKeyArn names the deploy Region | ERROR | none |
 | `pf-cloudwatch-threshold-metric-id` | AWS::CloudWatch::Alarm | ThresholdMetricId must match a metric query that returns data | ERROR | none |
 | `pf-codebuild-artifacts-encryption-disabled-s3-only` | AWS::CodeBuild::Project | Artifacts.EncryptionDisabled cannot be set on NO_ARTIFACTS | ERROR | none |
 | `pf-codebuild-artifacts-no-artifacts-no-location` | AWS::CodeBuild::Project | NO_ARTIFACTS carries no Location | ERROR | none |
@@ -1420,6 +1425,8 @@
 | `pf-ec2-host-resource-group-tenancy` | AWS::EC2::Instance | HostResourceGroupArn requires Tenancy host | ERROR | none |
 | `pf-ec2-instance-ami-arch` | AWS::EC2::Instance | Instance type architecture must match the SSM public-parameter AMI architecture | ERROR | none |
 | `pf-ec2-instance-eni-exclusive` | AWS::EC2::Instance | An instance cannot mix NetworkInterfaces with instance-level security groups | ERROR | none |
+| `pf-ec2-instance-event-window-time-or-cron` | AWS::EC2::InstanceEventWindow | An instance event window takes exactly one of TimeRanges and CronExpression | ERROR | none |
+| `pf-ec2-instance-event-window-time-range-length` | AWS::EC2::InstanceEventWindow | Each time range of an instance event window lasts at least 4 hours | ERROR | none |
 | `pf-ec2-instance-ipv6-exclusive` | AWS::EC2::Instance | Ipv6AddressCount and Ipv6Addresses are mutually exclusive | ERROR | none |
 | `pf-ec2-instance-requirements-exclusive` | AWS::EC2::LaunchTemplate | A launch template takes either InstanceType or InstanceRequirements | ERROR | none |
 | `pf-ec2-key-pair-name-whitespace` | AWS::EC2::KeyPair | A key pair name cannot have leading or trailing whitespace | ERROR | none |
@@ -1434,6 +1441,7 @@
 | `pf-ec2-prefix-list-max-entries` | AWS::EC2::PrefixList | A managed prefix list cannot hold more entries than MaxEntries | ERROR | none |
 | `pf-ec2-prefix-list-name-reserved` | AWS::EC2::PrefixList | A managed prefix list name cannot use an AWS-reserved prefix | ERROR | none |
 | `pf-ec2-route-target-exactly-one` | AWS::EC2::Route | A route must name exactly one target | ERROR | none |
+| `pf-ec2-secondary-network-cidr-size` | AWS::EC2::SecondaryNetwork | A secondary network's Ipv4CidrBlock is between /12 and /28 | ERROR | none |
 | `pf-ec2-sg-cidr-valid` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | Security group rule CidrIp must be a well-formed IPv4 CIDR | ERROR | none |
 | `pf-ec2-sg-group-name` | AWS::EC2::SecurityGroup | Security group names may not start with sg- | ERROR | none |
 | `pf-ec2-sg-group-name-default` | AWS::EC2::SecurityGroup | A security group cannot be named default | ERROR | none |
@@ -1941,8 +1949,10 @@
 | `pf-events-target-role-required` | AWS::Events::Rule | Targets other than Lambda, SNS, SQS and CloudWatch Logs require RoleArn | ERROR | none |
 | `pf-events-target-role-trust` | AWS::Events::Rule<br>AWS::IAM::Role | A target's RoleArn must be a role that trusts events.amazonaws.com | ERROR | none |
 | `pf-eventsv2-subscriber-batch-size-target` | AWS::EventsV2::Subscriber | An EventsV2 subscriber's MaxBatchSize is capped by its target's service | ERROR | none |
+| `pf-eventsv2-subscriber-invocation-timeout` | AWS::EventsV2::Subscriber | A universal target's InvocationTimeoutSeconds is 1 to 30 | ERROR | none |
 | `pf-eventsv2-subscriber-jsonata-config` | AWS::EventsV2::Subscriber | An EventsV2 subscriber's JSONATA transformer needs JsonataConfiguration | ERROR | none |
 | `pf-eventsv2-subscriber-pit-timestamp-starting-point` | AWS::EventsV2::Subscriber | An EventsV2 subscriber starting at a TIMESTAMP needs StartingPoint | ERROR | none |
+| `pf-eventsv2-subscriber-usi-batch-config` | AWS::EventsV2::Subscriber | An EventsV2 subscriber with a universal service integration target needs BatchConfiguration | ERROR | none |
 | `pf-eventschemas-discoverer-source` | AWS::EventSchemas::Discoverer | A discoverer source must be an event bus in the discoverer's Region | ERROR | none |
 | `pf-eventschemas-registry-name-reserved` | AWS::EventSchemas::Registry | A registry name may not use the reserved aws. prefix | ERROR | none |
 | `pf-eventschemas-registry-policy` | AWS::EventSchemas::RegistryPolicy | A registry policy must declare a Version | ERROR | none |
@@ -2072,6 +2082,7 @@
 | `pf-glue-schema-definition-format` | AWS::Glue::Schema | SchemaDefinition must parse as the declared DataFormat | ERROR | none |
 | `pf-glue-schema-name-charset` | AWS::Glue::Schema | A schema name is limited to letters, digits and - _ $ | ERROR | pending-engine |
 | `pf-glue-security-configuration-kms-key` | AWS::Glue::SecurityConfiguration | KMS encryption modes need a KmsKeyArn | ERROR | none |
+| `pf-glue-session-version` | AWS::Glue::Session | A Glue interactive session needs GlueVersion above 2.0 | ERROR | none |
 | `pf-glue-table-iceberg-metadata-operation` | AWS::Glue::Table | An Iceberg table needs MetadataOperation in IcebergInput | ERROR | pending-engine |
 | `pf-glue-trigger-action-job-or-crawler` | AWS::Glue::Trigger | A trigger action names either a job or a crawler, not both | ERROR | none |
 | `pf-glue-trigger-condition-crawl-state` | AWS::Glue::Trigger | A crawler condition can only watch SUCCEEDED, FAILED or CANCELLED | ERROR | pending-engine |
@@ -2164,6 +2175,7 @@
 | `pf-iot-provisioningtemplate-hook-region` | AWS::IoT::ProvisioningTemplate | A pre-provisioning hook's Lambda must live in the template's region | ERROR | none |
 | `pf-iot-provisioningtemplate-policy-exclusive` | AWS::IoT::ProvisioningTemplate | A policy inside TemplateBody takes PolicyName or PolicyDocument, not both | ERROR | none |
 | `pf-iot-rolealias-name-charset` | AWS::IoT::RoleAlias | RoleAlias accepts only [A-Za-z0-9_=,@-] | ERROR | none |
+| `pf-iot-rule-lambda-permission` | AWS::IoT::TopicRule<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | An IoT rule's Lambda action needs a permission that lets iot.amazonaws.com invoke the function | WARN | none |
 | `pf-iot-scheduledaudit-frequency-day` | AWS::IoT::ScheduledAudit | Frequency decides which day property is required | ERROR | none |
 | `pf-iot-sql-from-topic-filter` | AWS::IoT::TopicRule | A rule's FROM topic filter must use # only as the last level and + alone in its level | ERROR | none |
 | `pf-iot-sql-version-functions` | AWS::IoT::TopicRule | encode() needs AwsIotSqlVersion 2016-03-23 | ERROR | none |
@@ -2364,6 +2376,8 @@
 | `pf-lambda-vpc-no-dedicated-tenancy` | AWS::Lambda::Function | A VPC function cannot sit in a dedicated-tenancy VPC | ERROR | none |
 | `pf-lambda-vpc-non-empty` | AWS::Lambda::Function | VpcConfig needs at least one subnet and one security group | ERROR | none |
 | `pf-lambda-vpc-same-vpc` | AWS::Lambda::Function | Subnets and security groups belong to one VPC | ERROR | none |
+| `pf-lambda-webfunction-endpoint-revision-unique` | AWS::Lambda::WebFunctionEndpoint | A web function endpoint lists each revision once in RevisionWeights | ERROR | none |
+| `pf-lambda-webfunction-endpoint-weights` | AWS::Lambda::WebFunctionEndpoint | A web function endpoint's revision weights add up to 100 | ERROR | none |
 | `pf-lambda-zip-no-imageuri` | AWS::Lambda::Function | A .zip function cannot carry Code.ImageUri | ERROR | none |
 | `pf-lambda-zipfile-handler-missing` | AWS::Lambda::Function | An inline (Code.ZipFile) function's Handler must name a function the inline code defines | ERROR | none |
 | `pf-lambda-zipfile-handler-module` | AWS::Lambda::Function | An inline (Code.ZipFile) function's Handler must load the module index | ERROR | none |
@@ -2445,6 +2459,10 @@
 | `pf-mediaconvert-rc-slowpal-framerate` | AWS::MediaConvert::Preset | SlowPal needs a specified 25 fps framerate | ERROR | none |
 | `pf-mediaconvert-sj-enum-value` | AWS::MediaConvert::Preset | The video codec and the container must be values the service lists | WARN | none |
 | `pf-mediaconvert-sj-string-format` | AWS::MediaConvert::JobTemplate | An HLS output group Destination must be an s3:// URL | ERROR | none |
+| `pf-mediatailor-function-cache-ttl` | AWS::MediaTailor::Function | A MediaTailor function's cache TtlMaximumSeconds is at least TtlMinimumSeconds | ERROR | none |
+| `pf-mediatailor-function-http-output` | AWS::MediaTailor::Function | A MediaTailor HTTP_REQUEST function needs HttpRequestConfiguration.Output | ERROR | none |
+| `pf-mediatailor-function-http-timeout` | AWS::MediaTailor::Function | A MediaTailor HTTP_REQUEST function's RequestTimeoutMilliseconds is at most 2000 | ERROR | none |
+| `pf-mediatailor-function-id-charset` | AWS::MediaTailor::Function | A MediaTailor function's FunctionId has only letters, digits and underscores | ERROR | none |
 | `pf-memorydb-data-tiering-node-type` | AWS::MemoryDB::Cluster | DataTiering only works on r6gd node types | ERROR | none |
 | `pf-memorydb-engine` | AWS::MemoryDB::Cluster | MemoryDB runs Valkey or Redis, not Memcached | ERROR | none |
 | `pf-memorydb-kms-key-region` | AWS::MemoryDB::Cluster | KmsKeyId must name a key in the deploy region | ERROR | none |
@@ -2731,6 +2749,7 @@
 | `pf-redshift-defer-maintenance-duration-endtime` | AWS::Redshift::Cluster | DeferMaintenanceDuration and DeferMaintenanceEndTime are mutually exclusive | ERROR | none |
 | `pf-redshift-defer-maintenance-duration-max` | AWS::Redshift::Cluster | DeferMaintenanceDuration must be at most 60 days | ERROR | none |
 | `pf-redshift-elastic-ip-publicly-accessible` | AWS::Redshift::Cluster | ElasticIp requires PubliclyAccessible true | ERROR | none |
+| `pf-redshift-event-subscription-aws-managed-key` | AWS::Redshift::EventSubscription<br>AWS::SNS::Topic | Redshift cannot publish events to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
 | `pf-redshift-eventsub-sourceids-need-sourcetype` | AWS::Redshift::EventSubscription | EventSubscription SourceIds requires SourceType | ERROR | none |
 | `pf-redshift-hsm-identifier-pair` | AWS::Redshift::Cluster | HsmClientCertificateIdentifier and HsmConfigurationIdentifier must be set together | ERROR | none |
 | `pf-redshift-manage-master-password-exclusive` | AWS::Redshift::Cluster | ManageMasterPassword and MasterUserPassword are mutually exclusive | ERROR | none |
@@ -2747,6 +2766,9 @@
 | `pf-redshift-scheduled-action-schedule-format` | AWS::Redshift::ScheduledAction | ScheduledAction Schedule must be an at(...) or cron(...) expression | ERROR | none |
 | `pf-redshift-scheduled-action-start-before-end` | AWS::Redshift::ScheduledAction | ScheduledAction StartTime must be earlier than EndTime | ERROR | none |
 | `pf-redshift-single-node-node-count` | AWS::Redshift::Cluster | single-node clusters must not declare more than one node | ERROR | none |
+| `pf-redshift-snapshot-retention-not-zero` | AWS::Redshift::Snapshot | A Redshift snapshot's ManualSnapshotRetentionPeriod is -1 or 1 to 3653, never 0 | ERROR | none |
+| `pf-redshift-usage-limit-amount` | AWS::Redshift::UsageLimit | A Redshift usage limit's Amount is positive | ERROR | none |
+| `pf-redshift-usage-limit-feature-limit-type` | AWS::Redshift::UsageLimit | A Redshift usage limit's LimitType matches its FeatureType | ERROR | none |
 | `pf-redshiftserverless-admin-password-exclusive` | AWS::RedshiftServerless::Namespace | ManageAdminPassword cannot be combined with AdminUserPassword | ERROR | none |
 | `pf-redshiftserverless-admin-secret-kms-requires-manage` | AWS::RedshiftServerless::Namespace | AdminPasswordSecretKmsKeyId requires ManageAdminPassword | ERROR | none |
 | `pf-redshiftserverless-base-capacity-floor` | AWS::RedshiftServerless::Workgroup | Workgroup BaseCapacity must be at least 4 RPUs | ERROR | none |
