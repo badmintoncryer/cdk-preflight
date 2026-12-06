@@ -8,6 +8,7 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-07 us-east-1: ArrayProperties.Size 1 -> ROLLBACK_COMPLETE \"Parameter ArrayProperties is not valid. Reason: Size must be in between 2 and 10000.\" Measured the same day via events:PutTargets: RetryStrategy.Attempts outside 1-10 gives \"Attempts must be in between 1 and 10\"."
+  evidence: "bench 2026-09-07 us-east-1: ArrayProperties.Size 1 -> ROLLBACK_COMPLETE \"Parameter ArrayProperties is not valid. Reason: Size must be in between 2 and 10000.\" Measured the same day via events:PutTargets: RetryStrategy.Attempts outside 1-10 gives \"Attempts must be in between 1 and 10\".; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: retry-attempts-above-ten (retry attempts above ten) -> Parameter RetryStrategy is not valid. Reason: Attempts must be in between 1 and 10."
   expect: "Parameter ArrayProperties is not valid. Reason: Size must be in between 2 and 10000"
+  expect-retry-attempts-above-ten: "Parameter RetryStrategy is not valid. Reason: Attempts must be in between 1 and 10"
 addedOn: 2026-09-07

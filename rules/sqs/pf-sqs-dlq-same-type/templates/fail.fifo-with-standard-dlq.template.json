@@ -1,0 +1,23 @@
+{
+  "Resources": {
+    "DLQ": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "QueueName": "cdkpf-dlq-type-standard"
+      }
+    },
+    "Q": {
+      "Type": "AWS::SQS::Queue",
+      "DependsOn": "DLQ",
+      "Properties": {
+        "FifoQueue": true,
+        "RedrivePolicy": {
+          "deadLetterTargetArn": {
+            "Fn::Sub": "arn:${AWS::Partition}:sqs:${AWS::Region}:${AWS::AccountId}:cdkpf-dlq-type-standard"
+          },
+          "maxReceiveCount": 5
+        }
+      }
+    }
+  }
+}

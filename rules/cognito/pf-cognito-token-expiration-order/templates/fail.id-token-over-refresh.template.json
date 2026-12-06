@@ -1,0 +1,25 @@
+{
+  "Resources": {
+    "UP": {
+      "Type": "AWS::Cognito::UserPool",
+      "Properties": {
+        "UserPoolName": "p"
+      }
+    },
+    "C": {
+      "Type": "AWS::Cognito::UserPoolClient",
+      "Properties": {
+        "UserPoolId": {
+          "Ref": "UP"
+        },
+        "ClientName": "c",
+        "TokenValidityUnits": {
+          "IdToken": "hours",
+          "RefreshToken": "hours"
+        },
+        "RefreshTokenValidity": 2,
+        "IdTokenValidity": 12
+      }
+    }
+  }
+}

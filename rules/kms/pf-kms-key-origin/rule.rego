@@ -8,7 +8,7 @@ _pf_kmsorg_fix := "Use Origin AWS_KMS or EXTERNAL (and a non-ML-DSA KeySpec with
 
 violation contains make_diag_full("pf-kms-key-origin", "ERROR", name,
 	"Properties.Origin",
-	sprintf("Origin %s is not supported by AWS::KMS::Key (custom key stores need CustomKeyStoreId, which the resource cannot pass); the handler fails with \"Model validation failed ... #/Origin: failed validation constraint for keyword [enum]\"", [o]),
+	sprintf("Origin %s is not supported by AWS::KMS::Key (custom key stores need CustomKeyStoreId, which the resource cannot pass); the handler fails with \"Model validation failed (#/Origin: #: only 1 subschema matches out of 2)\"", [o]),
 	_pf_kmsorg_fix, _pf_kmsorg_url) if {
 	some name in resources_of_type("AWS::KMS::Key")
 	o := resolve(name, "Properties.Origin")

@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-08 us-east-1: fail -> ROLLBACK_COMPLETE, \"One or more parameter values were invalid: SSEType can not be specified if Enabled is false\"; pass -> CREATE_COMPLETE. The fixture exercises the SSEEnabled:false half, which the engine misses entirely; the SSEType enum half is W3030/WARN there."
+  evidence: "bench 2026-09-08 us-east-1: fail -> ROLLBACK_COMPLETE, \"One or more parameter values were invalid: SSEType can not be specified if Enabled is false\"; pass -> CREATE_COMPLETE. The fixture exercises the SSEEnabled:false half, which the engine misses entirely; the SSEType enum half is W3030/WARN there.; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: aes256 (aes256) -> One or more parameter values were invalid: SSEType AES256 is not supported"
   expect: "One or more parameter values were invalid: SSEType can not be specified if Enabled is false"
+  expect-aes256: "One or more parameter values were invalid: SSEType AES256 is not supported"
 addedOn: 2026-09-08

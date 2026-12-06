@@ -8,6 +8,7 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-07 us-east-1: a Kinesis stream source with no SourceParameters -> ROLLBACK_COMPLETE \"SourceParameters.KinesisStreamParameters Missing required parameter.\" A DynamoDB stream source behaves the same. A block that does not match the source ARN gives \"Invalid source parameter provided for source\". Measured the same day via pipes:CreatePipe, where each of KinesisStream/DynamoDBStream/SqsQueue/ActiveMQBroker/ManagedStreamingKafka parameters was accepted on its own matching source."
+  evidence: "bench 2026-09-07 us-east-1: a Kinesis stream source with no SourceParameters -> ROLLBACK_COMPLETE \"SourceParameters.KinesisStreamParameters Missing required parameter.\" A DynamoDB stream source behaves the same. A block that does not match the source ARN gives \"Invalid source parameter provided for source\". Measured the same day via pipes:CreatePipe, where each of KinesisStream/DynamoDBStream/SqsQueue/ActiveMQBroker/ManagedStreamingKafka parameters was accepted on its own matching source.; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: kinesis-block-on-sqs (kinesis block on sqs) -> {\"ValidationErrorFields\":[{\"Name\":\"KinesisStreamParameters\",\"Message\":\"Invalid source parameter provided for source sqs.\"}]}"
   expect: "Missing required parameter."
+  expect-kinesis-block-on-sqs: "Invalid source parameter provided for source sqs"
 addedOn: 2026-09-07

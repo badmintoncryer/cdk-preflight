@@ -7,8 +7,13 @@ constraintSource: https://docs.aws.amazon.com/sns/latest/dg/sns-subscription-fil
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid parameter: Attributes Reason: FilterPolicy: Filter policy can not have more than 5 keys\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-25 ap-northeast-1: pass template without AWS::SNS::Subscription.FilterPolicyScope -> ROLLBACK_COMPLETE with \"Invalid parameter: Attributes Reason: Filter policy scope MessageAttributes does not support nested filter policy\""
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid parameter: Attributes Reason: FilterPolicy: Filter policy can not have more than 5 keys\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-25 ap-northeast-1: pass template without AWS::SNS::Subscription.FilterPolicyScope -> ROLLBACK_COMPLETE with \"Invalid parameter: Attributes Reason: Filter policy scope MessageAttributes does not support nested filter policy\"; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: empty-array (empty array) -> Resource handler returned message: \"Invalid parameter: Attributes Reason: FilterPolicy: Empty arrays are not allowed; nested-array (nested array) -> Resource handler returned message: \"Invalid parameter: Attributes Reason: FilterPolicy: Match value must be String, number, true, false, or null; nested-object-on-attributes (nested object on attributes) -> Invalid parameter: Attributes Reason: Filter policy scope MessageAttributes does not support nested filter policy; scalar-value (scalar value) -> Resource handler returned message: \"Invalid parameter: Attributes Reason: FilterPolicy: \"a\" must be an object or an array; scope-unknown (scope unknown) -> Invalid parameter: Attributes Reason: FilterPolicyScope: Invalid value [MessageHeaders]. Please use either MessageBody or MessageAttributes"
   expect: "Invalid parameter: Attributes Reason: FilterPolicy: Filter policy can not have more than 5 keys"
+  expect-empty-array: "Invalid parameter: Attributes Reason: FilterPolicy: Empty arrays are not allowed"
+  expect-nested-array: "Invalid parameter: Attributes Reason: FilterPolicy: Match value must be String, number, true, false, or null"
+  expect-nested-object-on-attributes: "Invalid parameter: Attributes Reason: Filter policy scope MessageAttributes does not support nested filter policy"
+  expect-scalar-value: "Invalid parameter: Attributes Reason: FilterPolicy"
+  expect-scope-unknown: "Invalid parameter: Attributes Reason: FilterPolicyScope: Invalid value [MessageHeaders]. Please use either MessageBody or MessageAttributes"
 addedOn: 2026-09-05
 omissionFails:
   - "AWS::SNS::Subscription.FilterPolicyScope"

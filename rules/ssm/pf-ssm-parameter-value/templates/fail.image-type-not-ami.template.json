@@ -1,0 +1,13 @@
+{
+  "Resources": {
+    "P": {
+      "Type": "AWS::SSM::Parameter",
+      "Properties": {
+        "Type": "String",
+        "DataType": "aws:ec2:image",
+        "Value": "not-an-ami",
+        "Name": "/cdkpf/value-fail-ami"
+      }
+    }
+  }
+}

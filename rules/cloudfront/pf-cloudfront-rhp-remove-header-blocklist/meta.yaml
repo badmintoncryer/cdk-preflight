@@ -7,7 +7,8 @@ constraintSource: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperG
 upstream: none
 repro:
   method: real-deploy
-  evidence: 'bench 2026-09-09 us-east-1: Resource handler returned message: "Invalid request provided: AWS::CloudFront::ResponseHeadersPolicy: The parameter RemoveHeaders contains Content-Encoding that is not allowed. (Service: CloudFront, Status Code: 400, Request ID: e8e7838f-4264-4eba-8dde-bae2548246b4) (SDK Attempt Count: 1)" (RequestToken: 3507c4fd-0b64-b80c-3e63-5a53d8815c60, HandlerErrorCode: InvalidRequest)'
+  evidence: 'bench 2026-09-09 us-east-1: Resource handler returned message: "Invalid request provided: AWS::CloudFront::ResponseHeadersPolicy: The parameter RemoveHeaders contains Content-Encoding that is not allowed. (Service: CloudFront, Status Code: 400, Request ID: e8e7838f-4264-4eba-8dde-bae2548246b4) (SDK Attempt Count: 1)" (RequestToken: 3507c4fd-0b64-b80c-3e63-5a53d8815c60, HandlerErrorCode: InvalidRequest); branch fail template 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account): x-amz-cf-prefix (removing X-Amz-Cf-Pop) -> ROLLBACK_COMPLETE with "Invalid request provided: AWS::CloudFront::ResponseHeadersPolicy: The parameter RemoveHeaders contains X-Amz-Cf-Pop that is not allowed."'
   expect: "AWS::CloudFront::ResponseHeadersPolicy: The parameter RemoveHeaders contains Content-Encoding that is not allowed"
+  expect-x-amz-cf-prefix: "The parameter RemoveHeaders contains X-Amz-Cf-Pop that is not allowed"
 addedOn: 2026-09-08
 benchRegion: us-east-1

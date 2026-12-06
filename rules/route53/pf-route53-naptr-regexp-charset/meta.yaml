@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Reso
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> [type='NAPTR'] but it was not found, Invalid Resource Record: 'FATAL problem: UnsupportedCharacter (Value contains unsupported characters) encountered with '?''] (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> [type='NAPTR'] but it was not found, Invalid Resource Record: 'FATAL problem: UnsupportedCharacter (Value contains unsupported characters) encountered with '?''] (ROLLBACK_COMPLETE); branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: record-set-group (record set group) -> [Invalid Resource Record: 'FATAL problem: UnsupportedCharacter (Value contains unsupported characters) encountered with '?'']"
   expect: "type='NAPTR'] but it was not found, Invalid Resource Record: 'FATAL problem: UnsupportedCharacter (Value contains unsupported characters) encountered with '?"
+  expect-record-set-group: "UnsupportedCharacter (Value contains unsupported characters)"
 addedOn: 2026-09-10

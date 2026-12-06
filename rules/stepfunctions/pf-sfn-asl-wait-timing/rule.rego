@@ -20,12 +20,15 @@ violation contains make_diag_full("pf-sfn-asl-wait-timing", "ERROR", name,
 
 violation contains make_diag_full("pf-sfn-asl-wait-timing", "ERROR", name,
 	sprintf("%s.Timestamp", [_pf_sfnlib_path(name, p, sname)]),
-	sprintf("Wait state '%s' Timestamp '%s' is not an RFC3339 timestamp with an uppercase T separator and Z suffix; CreateStateMachine fails with \"SCHEMA_VALIDATION_FAILED: String does not match RFC3339 timestamp\"", [sname, ts]),
+	sprintf("Wait state '%s' Timestamp '%s' is not an RFC3339 timestamp (date, T, time, then Z or a +hh:mm offset); CreateStateMachine fails with \"SCHEMA_VALIDATION_FAILED: String does not match RFC3339 timestamp\"", [sname, ts]),
 	_pf_sfnwait_fix, _pf_sfnwait_url) if {
 	some [name, p, s, sname, st] in _pf_sfnlib_states
 	object.get(st, "Type", null) == "Wait"
 	ts := object.get(st, "Timestamp", null)
 	is_string(ts)
 	not startswith(ts, "{%")
-	not regex.match("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?Z$", ts)
+	# CreateStateMachine takes a lower-case t or z, a +hh:mm offset and a time without seconds
+	# (2026-12-06 ap-northeast-1, ValidateStateMachineDefinition and pass.474). Only the shape is checked;
+	# an out-of-range month or hour is rejected too but is left to the service.
+	not regex.match("^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}(:[0-9]{2}([.][0-9]+)?)?([Zz]|[+-][0-9]{2}:[0-9]{2})$", ts)
 }

@@ -7,6 +7,8 @@ constraintSource: https://docs.aws.amazon.com/kms/latest/APIReference/API_Create
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid arn eu-west-1\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid arn eu-west-1\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: key-in-other-account (key in other account) -> Access denied for operation 'CreateAlias'.; target-is-alias (target is alias) -> Aliases must refer to keys. Not aliases"
   expect: "Invalid arn eu-west-1"
+  expect-key-in-other-account: "Access denied for operation 'CreateAlias'"
+  expect-target-is-alias: "Aliases must refer to keys. Not aliases"
 addedOn: 2026-09-05

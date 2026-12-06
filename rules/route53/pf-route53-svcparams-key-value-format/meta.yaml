@@ -8,6 +8,9 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Reso
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> [type='HTTPS'] but it was not found, Invalid Resource Record: 'FATAL problem: SVCBInvalidFieldValue (Invalid value for field \"SVC Params\") encountered with 'SVCParam Key alpn must have non-empty value: ''] (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> [type='HTTPS'] but it was not found, Invalid Resource Record: 'FATAL problem: SVCBInvalidFieldValue (Invalid value for field \"SVC Params\") encountered with 'SVCParam Key alpn must have non-empty value: ''] (ROLLBACK_COMPLETE); branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: record-set-group (record set group) -> [Invalid Resource Record: 'FATAL problem: SVCBInvalidFieldValue (Invalid value for field \"SVC Params\") encountered with 'SVCParam Key alpn must have non-empty value: '']; svcb (svcb) -> [Tried to delete resource record set [name='www.cdkpf-example.com.', type='SVCB'] but it was not found, Invalid Resource Record: 'FATAL problem: SVCBInvalidFieldValue (Invalid value for field \"SVC Params\") encountered with 'SVCParam Key alpn must have non-empty value: '']; svcb-record-set-group (svcb record set group) -> [Invalid Resource Record: 'FATAL problem: SVCBInvalidFieldValue (Invalid value for field \"SVC Params\") encountered with 'SVCParam Key alpn must have non-empty value: '']"
   expect: "type='HTTPS'] but it was not found, Invalid Resource Record: 'FATAL problem: SVCBInvalidFieldValue (Invalid value for field"
+  expect-record-set-group: "[Invalid Resource Record: 'FATAL problem: SVCBInvalidFieldValue (Invalid value for field"
+  expect-svcb: "[Invalid Resource Record: 'FATAL problem: SVCBInvalidFieldValue (Invalid value for field"
+  expect-svcb-record-set-group: "[Invalid Resource Record: 'FATAL problem: SVCBInvalidFieldValue (Invalid value for field"
 addedOn: 2026-09-10

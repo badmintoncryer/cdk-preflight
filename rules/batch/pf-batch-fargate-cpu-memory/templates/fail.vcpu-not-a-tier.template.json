@@ -1,0 +1,29 @@
+{
+  "Resources": {
+    "J": {
+      "Type": "AWS::Batch::JobDefinition",
+      "Properties": {
+        "Type": "container",
+        "ContainerProperties": {
+          "Image": "public.ecr.aws/amazonlinux/amazonlinux:latest",
+          "ResourceRequirements": [
+            {
+              "Type": "VCPU",
+              "Value": "3"
+            },
+            {
+              "Type": "MEMORY",
+              "Value": "8192"
+            }
+          ],
+          "ExecutionRoleArn": {
+            "Fn::Sub": "arn:aws:iam::${AWS::AccountId}:role/cdkpf-ecs-probe"
+          }
+        },
+        "PlatformCapabilities": [
+          "FARGATE"
+        ]
+      }
+    }
+  }
+}

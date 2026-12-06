@@ -1,0 +1,17 @@
+{
+  "Resources": {
+    "Q": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "RedriveAllowPolicy": {
+          "redrivePermission": "allowAll",
+          "sourceQueueArns": [
+            {
+              "Fn::Sub": "arn:${AWS::Partition}:sqs:${AWS::Region}:${AWS::AccountId}:cdkpf-src-0"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

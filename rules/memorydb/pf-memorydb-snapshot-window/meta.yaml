@@ -7,6 +7,9 @@ constraintSource: https://docs.aws.amazon.com/memorydb/latest/APIReference/API_C
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"The snapshot window and maintenance window must not overlap.\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"The snapshot window and maintenance window must not overlap.\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: not-a-range (not a range) -> Invalid backup window format. Should be specified as a range hh24:mi-hh24:mi (24H Clock UTC). Example: 03:15-08:15; bench 2026-12-06 ap-northeast-1: pass.474 (SnapshotWindow 1:00-2:00, one-digit hours) -> CREATE_COMPLETE, so the window parser now accepts H:MM as well as HH:MM (#474)"
   expect: "The snapshot window and maintenance window must not overlap"
+  expect-not-a-range: "Invalid backup window format. Should be specified as a range hh24:mi-hh24:mi (24H Clock UTC). Example: 03:15-08:15"
 addedOn: 2026-09-06
+regressions:
+  - issue: 474

@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/managed-flink/latest/apiv2/API_Cod
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"You have provided ZIPFILE code content type, but have provided other code contents. Please specify either ZipFileContent or S3ContentLocation.\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"You have provided ZIPFILE code content type, but have provided other code contents. Please specify either ZipFileContent or S3ContentLocation.\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: empty-content (empty content) -> You have provided an empty CodeContent. Please provide a valid CodeContent."
   expect: "You have provided ZIPFILE code content type, but have provided other code contents. Please specify either ZipFileContent or"
+  expect-empty-content: "You have provided an empty CodeContent. Please provide a valid CodeContent"
 addedOn: 2026-09-06

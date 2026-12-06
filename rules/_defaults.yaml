@@ -81,6 +81,12 @@ pf-ec2-vpce-gateway-service:
     basis: docs
     source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-vpcendpoint.html: VpcEndpointType \"Default: Gateway\""
 
+pf-ecr-lifecycle-rule-priority:
+  "storageClass":
+    value: "standard"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AmazonECR/latest/userguide/lifecycle_policy_parameters.html: storageClass \"If you omit this, the value of standard will be used.\""
+
 pf-eks-cluster-encryption-kms-key-region:
   "Provider.KeyArn":
     value: ""

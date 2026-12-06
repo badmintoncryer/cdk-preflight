@@ -1,0 +1,15 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "D": {
+      "Type": "AWS::Events::ApiDestination",
+      "Properties": {
+        "ConnectionArn": {
+          "Fn::Sub": "arn:aws:events:us-west-2:${AWS::AccountId}:connection/cdkpf-conn/11111111-2222-3333-4444-555555555555"
+        },
+        "HttpMethod": "POST",
+        "InvocationEndpoint": "https://example.com/x"
+      }
+    }
+  }
+}

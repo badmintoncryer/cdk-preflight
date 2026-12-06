@@ -8,8 +8,9 @@ benchRegion: us-east-1
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-03 ap-northeast-1: private + AllocationId (e07) -> \"AllocationId cannot be specified for a NAT Gateway with Connectivity Type private.\"; default (public) without AllocationId (e07b) -> \"The request must include the AllocationId parameter.\" Both ROLLBACK_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::EC2::NatGateway.ConnectivityType -> ROLLBACK_COMPLETE with \"The request must include the AllocationId parameter. Add the required parameter and retry the request.\""
+  evidence: "bench 2026-09-03 ap-northeast-1: private + AllocationId (e07) -> \"AllocationId cannot be specified for a NAT Gateway with Connectivity Type private.\"; default (public) without AllocationId (e07b) -> \"The request must include the AllocationId parameter.\" Both ROLLBACK_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::EC2::NatGateway.ConnectivityType -> ROLLBACK_COMPLETE with \"The request must include the AllocationId parameter. Add the required parameter and retry the request.\"; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: public-without-allocation (public without allocation) -> AllocationId is required for a NAT Gateway with Connectivity Type public. Please provide the AllocationId and retry the request."
   expect: "AllocationId cannot be specified for a NAT Gateway with Connectivity Type private"
+  expect-public-without-allocation: "AllocationId is required for a NAT Gateway with Connectivity Type public. Please provide the AllocationId and retry the request"
 addedOn: 2026-09-03
 omissionFails:
   - "AWS::EC2::NatGateway.ConnectivityType"

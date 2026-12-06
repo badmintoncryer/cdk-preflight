@@ -1,0 +1,24 @@
+{
+  "Resources": {
+    "S": {
+      "Type": "AWS::SNS::Subscription",
+      "Properties": {
+        "TopicArn": {
+          "Fn::Sub": "arn:aws:sns:us-east-1:${AWS::AccountId}:cdkpf-topic"
+        },
+        "Protocol": "sqs",
+        "Endpoint": {
+          "Fn::GetAtt": [
+            "Q",
+            "Arn"
+          ]
+        },
+        "Region": "us-west-2"
+      }
+    },
+    "Q": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {}
+    }
+  }
+}

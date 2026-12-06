@@ -8,6 +8,7 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-07 us-east-1: SourceArn pointing at an SQS queue -> ROLLBACK_COMPLETE \"Source ARN must be a valid event bus ARN.\" Measured the same day via schemas:CreateDiscoverer: a us-west-2 event bus gives \"Cross region Event Bus sourcing is not supported.\" while the same-Region default bus is accepted."
+  evidence: "bench 2026-09-07 us-east-1: SourceArn pointing at an SQS queue -> ROLLBACK_COMPLETE \"Source ARN must be a valid event bus ARN.\" Measured the same day via schemas:CreateDiscoverer: a us-west-2 event bus gives \"Cross region Event Bus sourcing is not supported.\" while the same-Region default bus is accepted.; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: bus-in-other-region (bus in other region) -> Cross region Event Bus sourcing is not supported."
   expect: "Source ARN must be a valid event bus ARN"
+  expect-bus-in-other-region: "Cross region Event Bus sourcing is not supported"
 addedOn: 2026-09-07

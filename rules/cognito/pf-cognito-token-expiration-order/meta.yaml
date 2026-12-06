@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-03 ap-northeast-1: AccessTokenValidity 12 hours with RefreshTokenValidity 2 hours (c04) -> \"Access and Id Token expiration times must be less than or equal to refresh token expiration times.\" ROLLBACK_COMPLETE."
+  evidence: "bench 2026-09-03 ap-northeast-1: AccessTokenValidity 12 hours with RefreshTokenValidity 2 hours (c04) -> \"Access and Id Token expiration times must be less than or equal to refresh token expiration times.\" ROLLBACK_COMPLETE.; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: id-token-over-refresh (id token over refresh) -> Access and Id Token expiration times must be less than or equal to refresh token expiration times."
   expect: "Access and Id Token expiration times must be less than or equal to refresh token expiration times."
+  expect-id-token-over-refresh: "Access and Id Token expiration times must be less than or equal to refresh token expiration times"
 addedOn: 2026-09-03

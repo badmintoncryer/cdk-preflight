@@ -2,11 +2,16 @@ id: pf-secretsmanager-hosted-rotation
 service: secretsmanager
 resourceTypes: [AWS::SecretsManager::RotationSchedule]
 severity: ERROR
-title: "HostedRotationLambda needs the AWS::SecretsManager transform, a known RotationType, MasterSecretArn/SuperuserSecretArn only for *MultiUser types (never both), and no Runtime with the 2024-09-16 transform"
+title: "HostedRotationLambda needs the AWS::SecretsManager transform, a known RotationType, MasterSecretArn/SuperuserSecretArn only for *MultiUser types (never both)"
 constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-secretsmanager-rotationschedule-hostedrotationlambda.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"To use the HostedRotationLambda property, you must use the AWS::SecretsManager transform\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"To use the HostedRotationLambda property, you must use the AWS::SecretsManager transform\"; pass template -> CREATE_COMPLETE; bench 2026-12-06 ap-northeast-1: Runtime python3.9 with Transform AWS::SecretsManager-2024-09-16 -> CREATE_COMPLETE, so Runtime is allowed with the transform and that branch was removed (#474); branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: master-and-superuser (master and superuser) -> Embedded stack arn:aws:cloudformation:ap-northeast-1:502761806921:stack/cdkpf-pf-secretsmanager-hosted-rotation-fail-master-and-superuse-RHostedRotationLambda-1PHA8WGAGGB8/d38e6960-f11c-11f1-960f-0effc35b5af9 was not successfully created: Parameter validation failed: assertion error: AWS Secrets Manager is replacing the term \"master secret\" with \"superuser secret\". You can't specify both masterSecretArn and superuserSecretArn in the same Lambda rotation function.; master-secret-on-single-user (master secret on single user) -> Parameters: [masterSecretArn] do not exist in the template; unknown-rotation-type (unknown rotation type) -> Transform AWS::SecretsManager-2024-09-16 failed with: MySQLSingle is not a supported rotation engine type. Rollback requested by user."
   expect: "To use the HostedRotationLambda property, you must use the AWS::SecretsManager transform"
+  expect-master-and-superuser: "You can't specify both masterSecretArn and superuserSecretArn in the same Lambda rotation function."
+  expect-master-secret-on-single-user: "Parameters: [masterSecretArn] do not exist in the template"
+  expect-unknown-rotation-type: "Transform AWS::SecretsManager-2024-09-16 failed with: MySQLSingle is not a supported rotation engine type. Rollback requested by user"
 addedOn: 2026-09-05
+regressions:
+  - issue: 474

@@ -1,0 +1,23 @@
+{
+  "Resources": {
+    "Repl": {
+      "Type": "AWS::ECR::ReplicationConfiguration",
+      "Properties": {
+        "ReplicationConfiguration": {
+          "Rules": [
+            {
+              "Destinations": [
+                {
+                  "Region": "cn-north-1",
+                  "RegistryId": {
+                    "Ref": "AWS::AccountId"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

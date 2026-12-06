@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Doma
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> [Changing wildcard NS record sets are not supported. No changes made., Tried to delete resource record set [name='\\052.cdkpf-example.com.', type='NS'] but it was not found] (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> [Changing wildcard NS record sets are not supported. No changes made., Tried to delete resource record set [name='\\052.cdkpf-example.com.', type='NS'] but it was not found] (ROLLBACK_COMPLETE); branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: record-set-group (record set group) -> [Changing wildcard NS record sets are not supported.  No changes made.]"
   expect: "No changes made., Tried to delete resource record set"
+  expect-record-set-group: "[Changing wildcard NS record sets are not supported.  No changes made.]"
 addedOn: 2026-09-10

@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/reso
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: the apex alias points at a name this template creates as a CNAME -> \"Tried to create an alias that targets b.cdkpf-example.com., type A in zone Z08045372MCWOQTLGHJY8, but that target was not found\" (ROLLBACK_COMPLETE). An alias needs a record of its own type at the target name, and a CNAME there does not satisfy it."
+  evidence: "bench 2026-09-10 us-east-1: the apex alias points at a name this template creates as a CNAME -> \"Tried to create an alias that targets b.cdkpf-example.com., type A in zone Z08045372MCWOQTLGHJY8, but that target was not found\" (ROLLBACK_COMPLETE). An alias needs a record of its own type at the target name, and a CNAME there does not satisfy it.; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: record-set-group (record set group) -> [Tried to create an alias that targets b.cdkpf-example.com., type A in zone Z07411233CUWE5Q110RLF, but that target was not found]"
   expect: "Tried to create an alias that targets"
+  expect-record-set-group: "Tried to create an alias that targets b.cdkpf-example.com., type A in zone"
 addedOn: 2026-09-10

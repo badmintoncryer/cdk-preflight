@@ -28,7 +28,8 @@ violation contains make_diag_full("pf-wafv2-cloudfront-only-features", "ERROR", 
 	rules[i].Action.Monetize
 }
 
-violation contains make_diag_full("pf-wafv2-cloudfront-only-features", "ERROR", name, sprintf("Properties.Rules[%d].Action.Monetize", [i]),
+# WARN: reaching this branch alone needs a CLOUDFRONT-scoped web ACL (only creatable in us-east-1), and this rule is benched in ap-northeast-1, where Monetize stops at the regional check first (branch sweep, 2026-12-06)
+violation contains make_diag_full("pf-wafv2-cloudfront-only-features", "WARN", name, sprintf("Properties.Rules[%d].Action.Monetize", [i]),
 	"a Monetize rule needs MonetizationConfig on the web ACL; CreateWebACL fails with \"MonetizeAction requires MonetizationConfig to be configured on the WebACL.\"",
 	_pf_wafcf_fix, _pf_wafcf_url) if {
 	some name in resources_of_type("AWS::WAFv2::WebACL")

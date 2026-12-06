@@ -1,0 +1,92 @@
+{
+  "Resources": {
+    "FS": {
+      "Type": "AWS::EFS::FileSystem",
+      "Properties": {
+        "FileSystemTags": [
+          {
+            "Key": "cdkpf",
+            "Value": "bench"
+          }
+        ]
+      }
+    },
+    "VPC": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.0.0.0/16"
+      }
+    },
+    "SubA": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "VPC"
+        },
+        "CidrBlock": "10.0.1.0/24",
+        "AvailabilityZone": {
+          "Fn::Sub": "${AWS::Region}a"
+        },
+        "Ipv6CidrBlock": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::Cidr": [
+                {
+                  "Fn::Select": [
+                    0,
+                    {
+                      "Fn::GetAtt": [
+                        "VPC",
+                        "Ipv6CidrBlocks"
+                      ]
+                    }
+                  ]
+                },
+                1,
+                64
+              ]
+            }
+          ]
+        }
+      },
+      "DependsOn": "V6"
+    },
+    "SG": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "cdk-preflight bench",
+        "VpcId": {
+          "Ref": "VPC"
+        }
+      }
+    },
+    "MT1": {
+      "Type": "AWS::EFS::MountTarget",
+      "Properties": {
+        "FileSystemId": {
+          "Ref": "FS"
+        },
+        "SubnetId": {
+          "Ref": "SubA"
+        },
+        "SecurityGroups": [
+          {
+            "Ref": "SG"
+          }
+        ],
+        "IpAddress": "10.0.1.5",
+        "IpAddressType": "IPV6_ONLY"
+      }
+    },
+    "V6": {
+      "Type": "AWS::EC2::VPCCidrBlock",
+      "Properties": {
+        "VpcId": {
+          "Ref": "VPC"
+        },
+        "AmazonProvidedIpv6CidrBlock": true
+      }
+    }
+  }
+}

@@ -7,8 +7,11 @@ constraintSource: https://docs.aws.amazon.com/efs/latest/APIReference/API_PutLif
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"One or more LifecyclePolicy objects specified are malformed.\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::EFS::FileSystem.ThroughputMode -> ROLLBACK_COMPLETE with \"The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or remove the Transition...\""
+  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"One or more LifecyclePolicy objects specified are malformed.\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::EFS::FileSystem.ThroughputMode -> ROLLBACK_COMPLETE with \"The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or remove the Transition...\"; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: archive-not-after-ia (archive not after ia) -> One or more LifecyclePolicy objects specified are malformed.; archive-on-bursting (archive on bursting) -> The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or remove the TransitionToArchive parameter.; duplicate-transition (duplicate transition) -> Duplicate LifecyclePolicy transition types are not allowed."
   expect: "One or more LifecyclePolicy objects specified are malformed"
+  expect-archive-not-after-ia: "One or more LifecyclePolicy objects specified are malformed"
+  expect-archive-on-bursting: "The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or remove the TransitionToArchive parameter"
+  expect-duplicate-transition: "Duplicate LifecyclePolicy transition types are not allowed"
 addedOn: 2026-09-06
 omissionFails:
   - "AWS::EFS::FileSystem.ThroughputMode"

@@ -1,0 +1,19 @@
+{
+  "Resources": {
+    "RG": {
+      "Type": "AWS::ElastiCache::ReplicationGroup",
+      "Properties": {
+        "ReplicationGroupId": "cdkpf-kmskey-region",
+        "ReplicationGroupDescription": "cdk-preflight bench",
+        "CacheNodeType": "cache.t4g.micro",
+        "Engine": "redis",
+        "NumCacheClusters": 1,
+        "AutomaticFailoverEnabled": false,
+        "AtRestEncryptionEnabled": true,
+        "KmsKeyId": {
+          "Fn::Sub": "arn:aws:kms:us-west-2:${AWS::AccountId}:key/11111111-2222-3333-4444-555555555555"
+        }
+      }
+    }
+  }
+}

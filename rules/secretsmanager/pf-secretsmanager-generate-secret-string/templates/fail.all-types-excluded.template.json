@@ -1,0 +1,15 @@
+{
+  "Resources": {
+    "S": {
+      "Type": "AWS::SecretsManager::Secret",
+      "Properties": {
+        "GenerateSecretString": {
+          "ExcludeLowercase": true,
+          "ExcludeUppercase": true,
+          "ExcludeNumbers": true,
+          "ExcludePunctuation": true
+        }
+      }
+    }
+  }
+}

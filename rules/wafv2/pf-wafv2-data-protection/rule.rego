@@ -4,7 +4,7 @@ import rego.v1
 
 _pf_wafdp_url := "https://docs.aws.amazon.com/waf/latest/APIReference/API_FieldToProtect.html"
 
-_pf_wafdp_fix := "Name the headers / cookies / query arguments in FieldKeys for SINGLE_* field types, omit FieldKeys for QUERY_STRING and BODY, and list each field type once"
+_pf_wafdp_fix := "Name the headers / cookies / query arguments in FieldKeys for SINGLE_* field types, omit FieldKeys for QUERY_STRING and BODY, and list each whole-component field type (QUERY_STRING, BODY) once"
 
 _pf_wafdp contains [name, k, d] if {
 	some name in resources_of_type("AWS::WAFv2::WebACL")
@@ -47,4 +47,8 @@ violation contains make_diag_full("pf-wafv2-data-protection", "ERROR", name, _pf
 	k < m
 	ft := d.Field.FieldType
 	d2.Field.FieldType == ft
+	# two SINGLE_HEADER entries with different FieldKeys deploy (bench 2026-12-06, #474),
+	# so only entries that protect the whole component (no FieldKeys) collide
+	_pf_wafdp_nkeys(d) == 0
+	_pf_wafdp_nkeys(d2) == 0
 }

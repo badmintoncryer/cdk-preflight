@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/bedrock/latest/APIReference/API_da
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 us-east-1 (API/CFN probe): BlueprintStage DEVELOPMENT for a blueprint created by CloudFormation (always LIVE) -> CreateDataAutomationProject 400 ValidationException: Incorrect Blueprint Arn or Version provided in the custom configuration; BlueprintStage + BlueprintVersion together -> same message; verify-rule.sh 2026-09-06 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-bedrock-bda-project-blueprint-stage.log"
+  evidence: "bench 2026-09-06 us-east-1 (API/CFN probe): BlueprintStage DEVELOPMENT for a blueprint created by CloudFormation (always LIVE) -> CreateDataAutomationProject 400 ValidationException: Incorrect Blueprint Arn or Version provided in the custom configuration; BlueprintStage + BlueprintVersion together -> same message; verify-rule.sh 2026-09-06 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-bedrock-bda-project-blueprint-stage.log; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: stage-and-version (stage and version) -> Incorrect Blueprint Arn or Version provided in the custom configuration."
   expect: "Incorrect Blueprint Arn or Version provided in the custom configuration"
+  expect-stage-and-version: "Incorrect Blueprint Arn or Version provided in the custom configuration"
 addedOn: 2026-09-06

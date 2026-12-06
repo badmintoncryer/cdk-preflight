@@ -19,7 +19,8 @@ violation contains make_diag_full("pf-wafv2-association-webacl-arn", "ERROR", na
 }
 
 # Needs the deploy environment (enforce mode only).
-violation contains make_diag_full("pf-wafv2-association-webacl-arn", "ERROR", name, "Properties.WebACLArn",
+# WARN: the web ACL in another region must already exist; a made-up ARN only measures WAFNonexistentItemException (branch sweep, 2026-12-06)
+violation contains make_diag_full("pf-wafv2-association-webacl-arn", "WARN", name, "Properties.WebACLArn",
 	sprintf("web ACL ARN is in region '%s' but the association deploys to '%s' (a CLOUDFRONT-scoped web ACL lives in us-east-1 and cannot be associated through WebACLAssociation elsewhere); %s", [parts[3], region, _pf_wafawa_msg]),
 	_pf_wafawa_fix, _pf_wafawa_url) if {
 	region := data.cdk_preflight.deploy_region
