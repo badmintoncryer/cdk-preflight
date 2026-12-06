@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/dtconsole/latest/userguide/set-up-
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-06 ap-northeast-1: PENDING CodeStar notification was not delivered -> ROLLBACK_COMPLETE"
+  evidence: "bench 2026-12-06 ap-northeast-1 (monthly-verify runs 47650720038, 47652486090): a notification rule for codebuild-project-build-state-succeeded whose SNS target is encrypted with alias/aws/sns reached CREATE_COMPLETE (the first attempt of run 47650720038 failed with a bare Invalid request provided: AWS::CodeStarNotifications::NotificationRule and the retry deployed); a build ran to SUCCEEDED and nothing reached the subscribed queue in 240 s (CodeStar notification was not delivered within 240 s (build SUCCEEDED)) -> probe FAILED, ROLLBACK_COMPLETE; PASS_PENDING"
   expect: "CodeStar notification was not delivered"
 addedOn: 2026-12-06
