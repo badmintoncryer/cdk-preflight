@@ -26,6 +26,22 @@
               "Resource": {
                 "Ref": "Topic"
               }
+            },
+            {
+              "Sid": "Owner",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+                }
+              },
+              "Action": [
+                "sns:Subscribe",
+                "sns:GetTopicAttributes"
+              ],
+              "Resource": {
+                "Ref": "Topic"
+              }
             }
           ]
         }
@@ -45,7 +61,27 @@
               "Action": "sts:AssumeRole"
             }
           ]
-        }
+        },
+        "ManagedPolicyArns": [],
+        "Policies": [
+          {
+            "PolicyName": "logs",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogGroup",
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     "Project": {
@@ -116,6 +152,161 @@
             }
           }
         ]
+      }
+    },
+    "Queue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true
+      }
+    },
+    "QueuePolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "Queue"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "sns.amazonaws.com"
+              },
+              "Action": "sqs:SendMessage",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "Queue",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "ArnEquals": {
+                  "aws:SourceArn": {
+                    "Ref": "Topic"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Sub": {
+      "Type": "AWS::SNS::Subscription",
+      "Properties": {
+        "Protocol": "sqs",
+        "RawMessageDelivery": true,
+        "TopicArn": {
+          "Ref": "Topic"
+        },
+        "Endpoint": {
+          "Fn::GetAtt": [
+            "Queue",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "ProbeRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "probe",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "codebuild:StartBuild",
+                    "codebuild:BatchGetBuilds"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Project",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "sqs:ReceiveMessage",
+                    "sqs:DeleteMessage"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Queue",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ProbeFn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Timeout": 280,
+        "Role": {
+          "Fn::GetAtt": [
+            "ProbeRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import json, time, urllib.request, boto3\ndef handler(event, context):\n    reason = None\n    try:\n        if event['RequestType'] == 'Create':\n            try:\n                reason = check(event['ResourceProperties'])\n            except Exception as e:\n                reason = 'cdkpf probe could not run: %r' % e\n        else:\n            try:\n                cleanup(event['ResourceProperties'])\n            except Exception:\n                pass\n    finally:\n        body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n                'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n                'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n        urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\ndef cleanup(p):\n    pass\ndef check(p):\n    cb, sqs = boto3.client('codebuild'), boto3.client('sqs')\n    bid = cb.start_build(projectName=p['Project'])['build']['id']\n    deadline, status = time.time() + 240, None\n    while time.time() < deadline:\n        status = cb.batch_get_builds(ids=[bid])['builds'][0]['buildStatus']\n        if sqs.receive_message(QueueUrl=p['QueueUrl'], WaitTimeSeconds=10, MaxNumberOfMessages=10).get('Messages'):\n            return None\n    return 'CodeStar notification was not delivered within 240 s (build %s)' % status\n"
+        }
+      }
+    },
+    "Probe": {
+      "Type": "Custom::CdkpfProbe",
+      "DependsOn": [
+        "Notify",
+        "Sub",
+        "QueuePolicy"
+      ],
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "ProbeFn",
+            "Arn"
+          ]
+        },
+        "ServiceTimeout": "300",
+        "Project": {
+          "Ref": "Project"
+        },
+        "QueueUrl": {
+          "Ref": "Queue"
+        }
       }
     }
   }
