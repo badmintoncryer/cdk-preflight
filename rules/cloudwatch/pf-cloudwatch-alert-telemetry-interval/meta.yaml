@@ -1,0 +1,13 @@
+id: pf-cloudwatch-alert-telemetry-interval
+service: cloudwatch
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudWatch::Alert]
+severity: ERROR
+title: "A telemetry alert's IntervalSeconds is one of 30, 60, 120, 300, 600, 900, 1800 or 3600"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudwatch-alert.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 2026-12-06 on a PR branch us-east-1 (runs 47594600918 and 47644126560, same message): IntervalSeconds 90 -> \"rule.telemetryRule.evaluation.intervalSeconds must be one of [30, 60, 120, 300, 600, 900, 1800, 3600] (Service: CloudWatchOmni; Operation: CreateAlert; Status Code: 400; Error Code: ValidationException)\" (ROLLBACK_COMPLETE); pass, IntervalSeconds 120 -> CREATE_COMPLETE (run 47644126560, the pass template deployed as a probe)"
+  expect: "intervalSeconds must be one of [30, 60, 120, 300, 600, 900, 1800, 3600]"
+addedOn: 2026-12-05
