@@ -1,0 +1,31 @@
+{
+  "Resources": {
+    "V": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.0.0.0/16"
+      }
+    },
+    "G": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "bench",
+        "VpcId": {
+          "Ref": "V"
+        }
+      }
+    },
+    "I": {
+      "Type": "AWS::EC2::SecurityGroupIngress",
+      "Properties": {
+        "GroupId": {
+          "Ref": "G"
+        },
+        "IpProtocol": "tcp",
+        "FromPort": 81,
+        "ToPort": 81,
+        "CidrIp": "10.0.0.256/24"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "Resources": {
+    "P": {
+      "Type": "AWS::EC2::VPCEndpoint",
+      "Properties": {
+        "VpcId": "vpc-11112222",
+        "ServiceName": {
+          "Fn::Sub": "com.amazonaws.${AWS::Region}.sqs"
+        },
+        "VpcEndpointType": "Interface",
+        "RouteTableIds": [
+          "rtb-11112222"
+        ]
+      }
+    }
+  }
+}

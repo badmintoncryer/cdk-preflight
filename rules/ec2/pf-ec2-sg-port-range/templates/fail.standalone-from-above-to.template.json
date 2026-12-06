@@ -1,0 +1,31 @@
+{
+  "Resources": {
+    "Vpc": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.0.0.0/16"
+      }
+    },
+    "SG": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "cdk-preflight port range fixture",
+        "VpcId": {
+          "Ref": "Vpc"
+        }
+      }
+    },
+    "In": {
+      "Type": "AWS::EC2::SecurityGroupIngress",
+      "Properties": {
+        "GroupId": {
+          "Ref": "SG"
+        },
+        "IpProtocol": "tcp",
+        "FromPort": 90,
+        "ToPort": 80,
+        "CidrIp": "10.10.0.0/16"
+      }
+    }
+  }
+}

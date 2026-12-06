@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-03 ap-northeast-1: Gateway + SubnetIds (e10) -> \"Subnet IDs are only supported for Interface and GatewayLoadBalancer type VPC Endpoints.\"; Interface + RouteTableIds (e10b) -> \"Route table IDs are only supported for Gateway type VPC Endpoint.\" Both ROLLBACK_COMPLETE."
+  evidence: "bench 2026-09-03 ap-northeast-1: Gateway + SubnetIds (e10) -> \"Subnet IDs are only supported for Interface and GatewayLoadBalancer type VPC Endpoints.\"; Interface + RouteTableIds (e10b) -> \"Route table IDs are only supported for Gateway type VPC Endpoint.\" Both ROLLBACK_COMPLETE.; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: interface-with-route-tables (interface with route tables) -> Route table IDs are only supported for Gateway type VPC Endpoint."
   expect: "Subnet IDs are only supported for Interface and GatewayLoadBalancer type VPC Endpoints."
+  expect-interface-with-route-tables: "Route table IDs are only supported for Gateway type VPC Endpoint"
 addedOn: 2026-09-03
