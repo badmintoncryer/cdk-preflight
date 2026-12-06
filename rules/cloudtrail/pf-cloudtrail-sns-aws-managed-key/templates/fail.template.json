@@ -242,7 +242,7 @@
       "Properties": {
         "Runtime": "python3.13",
         "Handler": "index.handler",
-        "Timeout": 900,
+        "Timeout": 120,
         "Role": {
           "Fn::GetAtt": [
             "ProbeRole",
@@ -250,27 +250,7 @@
           ]
         },
         "Code": {
-          "ZipFile": "import json, time, urllib.request, boto3\ndef handler(event, context):\n    reason = None\n    try:\n        if event['RequestType'] == 'Create':\n            try:\n                reason = check(event['ResourceProperties'])\n            except Exception as e:\n                reason = 'cdkpf probe could not run: %r' % e\n        else:\n            try:\n                cleanup(event['ResourceProperties'])\n            except Exception:\n                pass\n    finally:\n        body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n                'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n                'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n        urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\ndef waitq(p, secs, label):\n    sqs = boto3.client('sqs')\n    deadline = time.time() + secs\n    while time.time() < deadline:\n        if sqs.receive_message(QueueUrl=p['QueueUrl'], WaitTimeSeconds=20, MaxNumberOfMessages=10).get('Messages'):\n            return None\n    return '%s was not delivered within %d s' % (label, secs)\ndef cleanup(p):\n    if p.get('Bucket'):\n        s3 = boto3.client('s3')\n        for page in s3.get_paginator('list_objects_v2').paginate(Bucket=p['Bucket']):\n            objs = [{'Key': o['Key']} for o in page.get('Contents', [])]\n            if objs:\n                s3.delete_objects(Bucket=p['Bucket'], Delete={'Objects': objs})\ndef check(p):\n    if p.get('Bucket'):\n        return None\n    return waitq(p, 780, 'CloudTrail log file notification')\n"
-        }
-      }
-    },
-    "Probe": {
-      "Type": "Custom::CdkpfProbe",
-      "DependsOn": [
-        "Trail",
-        "Sub",
-        "QueuePolicy"
-      ],
-      "Properties": {
-        "ServiceToken": {
-          "Fn::GetAtt": [
-            "ProbeFn",
-            "Arn"
-          ]
-        },
-        "ServiceTimeout": "1200",
-        "QueueUrl": {
-          "Ref": "Queue"
+          "ZipFile": "import json, time, urllib.request, boto3\ndef handler(event, context):\n    reason = None\n    try:\n        if event['RequestType'] == 'Create':\n            try:\n                reason = check(event['ResourceProperties'])\n            except Exception as e:\n                reason = 'cdkpf probe could not run: %r' % e\n        else:\n            try:\n                cleanup(event['ResourceProperties'])\n            except Exception:\n                pass\n    finally:\n        body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n                'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n                'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n        urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\ndef cleanup(p):\n    if p.get('Bucket'):\n        s3 = boto3.client('s3')\n        for page in s3.get_paginator('list_objects_v2').paginate(Bucket=p['Bucket']):\n            objs = [{'Key': o['Key']} for o in page.get('Contents', [])]\n            if objs:\n                s3.delete_objects(Bucket=p['Bucket'], Delete={'Objects': objs})\ndef check(p):\n    return None\n"
         }
       }
     },

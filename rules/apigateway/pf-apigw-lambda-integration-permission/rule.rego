@@ -2,7 +2,7 @@ package cdk_preflight
 
 import rego.v1
 
-# A REST API calls a Lambda integration through the function's resource-based
+# A REST API calls a Lambda proxy integration (AWS_PROXY, the kind measured) through the function's resource-based
 # policy unless the integration names Credentials, and PutIntegration does not
 # check that the policy lets apigateway.amazonaws.com in. A Lambda integration of a
 # function in this template, with no AWS::Lambda::Permission here for that
@@ -20,7 +20,7 @@ violation contains make_diag_full("pf-apigw-lambda-integration-permission", "WAR
 	is_object(props)
 	integ := object.get(props, "Integration", null)
 	is_object(integ)
-	object.get(integ, "Type", null) in {"AWS", "AWS_PROXY"}
+	object.get(integ, "Type", null) == "AWS_PROXY"
 	object.get(integ, "Credentials", "__pf_absent") == "__pf_absent"
 	fn := _pf_lamperm_uri_fn(object.get(integ, "Uri", null))
 	_pf_lamperm_missing(fn, "apigateway.amazonaws.com")
