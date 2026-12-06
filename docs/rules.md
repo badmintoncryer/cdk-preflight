@@ -1924,7 +1924,7 @@
 | `pf-events-endpoint-replication-role` | AWS::Events::Endpoint | Endpoint replication needs a RoleArn | ERROR | none |
 | `pf-events-input-path-jsonpath` | AWS::Events::Rule | Input paths must start at $ and avoid quoted bracket notation | ERROR | none |
 | `pf-events-input-transformer-json-var` | AWS::Events::Rule | <aws.events.event.json> needs a JSON object InputTemplate | ERROR | none |
-| `pf-events-input-transformer-limits` | AWS::Events::Rule | InputPathsMap is capped at 100 entries and may not use reserved variable names | ERROR | none |
+| `pf-events-input-transformer-limits` | AWS::Events::Rule | InputPathsMap is capped at 100 entries and its keys must match [A-Za-z0-9_-]+ | ERROR | none |
 | `pf-events-input-transformer-placeholders` | AWS::Events::Rule | InputTemplate placeholders must be declared in InputPathsMap | ERROR | none |
 | `pf-events-pattern-empty` | AWS::Events::Rule | An empty EventPattern counts as no pattern at all | ERROR | retired: engine E9014 covers it from aws-cdk-lib 2.276.0 |
 | `pf-events-pattern-empty-array` | AWS::Events::Rule<br>AWS::Events::Archive | An event pattern may not hold an empty array | ERROR | retired: engine E9014 covers it from aws-cdk-lib 2.276.0 |
@@ -3095,7 +3095,7 @@
 | `pf-scheduler-target-role-trust` | AWS::Scheduler::Schedule<br>AWS::IAM::Role | A schedule's Target.RoleArn must be a role that trusts scheduler.amazonaws.com | ERROR | none |
 | `pf-scheduler-universal-target` | AWS::Scheduler::Schedule | Universal targets need the bare ARN shape, an Input, and an API that changes state | ERROR | none |
 | `pf-secretsmanager-generate-secret-string` | AWS::SecretsManager::Secret | GenerateSecretString must leave at least one character type, a PasswordLength (1..4096) that fits every required type, ExcludeCharacters under 4096 chars that does not wipe out a required type, and SecretStringTemplate (a JSON object) together with GenerateStringKey | ERROR | none |
-| `pf-secretsmanager-hosted-rotation` | AWS::SecretsManager::RotationSchedule | HostedRotationLambda needs the AWS::SecretsManager transform, a known RotationType, MasterSecretArn/SuperuserSecretArn only for *MultiUser types (never both), and no Runtime with the 2024-09-16 transform | ERROR | none |
+| `pf-secretsmanager-hosted-rotation` | AWS::SecretsManager::RotationSchedule | HostedRotationLambda needs the AWS::SecretsManager transform, a known RotationType, MasterSecretArn/SuperuserSecretArn only for *MultiUser types (never both) | ERROR | none |
 | `pf-secretsmanager-kms-key` | AWS::SecretsManager::Secret | KmsKeyId must be a key in the deploy region, and AWS managed keys of other services (alias/aws/<service>) cannot encrypt a secret | ERROR | none |
 | `pf-secretsmanager-replica-regions` | AWS::SecretsManager::Secret | ReplicaRegions must name other regions than the one the secret deploys to | ERROR | none |
 | `pf-secretsmanager-rotation-lambda` | AWS::SecretsManager::RotationSchedule | A RotationSchedule needs exactly one of RotationLambdaARN (a Lambda ARN in the deploy region) or HostedRotationLambda | ERROR | none |
