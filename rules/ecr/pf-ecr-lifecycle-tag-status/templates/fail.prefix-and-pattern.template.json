@@ -1,0 +1,13 @@
+{
+  "Resources": {
+    "Repo": {
+      "Type": "AWS::ECR::Repository",
+      "Properties": {
+        "EmptyOnDelete": true,
+        "LifecyclePolicy": {
+          "LifecyclePolicyText": "{\"rules\":[{\"rulePriority\":1,\"selection\":{\"tagStatus\":\"tagged\",\"countType\":\"sinceImagePushed\",\"countUnit\":\"days\",\"countNumber\":30,\"tagPrefixList\":[\"v\"],\"tagPatternList\":[\"v*\"]},\"action\":{\"type\":\"expire\"}}]}"
+        }
+      }
+    }
+  }
+}

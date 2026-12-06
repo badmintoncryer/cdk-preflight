@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "Repo": {
+      "Type": "AWS::ECR::Repository",
+      "Properties": {
+        "EmptyOnDelete": true,
+        "ImageTagMutability": "MUTABLE_WITH_EXCLUSION"
+      }
+    }
+  }
+}

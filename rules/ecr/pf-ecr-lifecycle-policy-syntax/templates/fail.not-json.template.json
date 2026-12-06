@@ -1,0 +1,13 @@
+{
+  "Resources": {
+    "Repo": {
+      "Type": "AWS::ECR::Repository",
+      "Properties": {
+        "EmptyOnDelete": true,
+        "LifecyclePolicy": {
+          "LifecyclePolicyText": "this lifecycle policy is plain text and not a JSON document, so ECR cannot map it into a LifecyclePolicy"
+        }
+      }
+    }
+  }
+}
