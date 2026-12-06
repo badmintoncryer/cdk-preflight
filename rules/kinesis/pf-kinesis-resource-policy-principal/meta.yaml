@@ -7,8 +7,9 @@ constraintSource: https://docs.aws.amazon.com/kinesis/latest/APIReference/API_Pu
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Policy validation error: Missing required field Principal\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::Kinesis::ResourcePolicy.ResourcePolicy.Statement.*.Principal -> ROLLBACK_COMPLETE with \"Policy validation error: Missing required field Principal\""
+  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Policy validation error: Missing required field Principal\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::Kinesis::ResourcePolicy.ResourcePolicy.Statement.*.Principal -> ROLLBACK_COMPLETE with \"Policy validation error: Missing required field Principal\"; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: not-principal (not principal) -> Policy validation error: Has prohibited field NotPrincipal"
   expect: "Policy validation error: Missing required field Principal"
+  expect-not-principal: "Policy validation error: Has prohibited field NotPrincipal"
 addedOn: 2026-09-06
 omissionFails:
   - "AWS::Kinesis::ResourcePolicy.ResourcePolicy.Statement.*.Principal"
