@@ -9,18 +9,24 @@ import rego.v1
 
 # to_number("03") is undefined in the engine's Rego build, so digits go
 # through a lookup table (same trick as pf-rds-window-overlap).
-_pf_cachelib_digit := {"0": 0, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9}
 
 _pf_cachelib_days := {"sun": 0, "mon": 1, "tue": 2, "wed": 3, "thu": 4, "fri": 5, "sat": 6}
 
 # "HH:MM" -> minutes of day; undefined for anything else.
+# The hour may be one digit: MemoryDB took "5:00-9:00" as a window and went on to
+# reject it only for overlapping the maintenance window (bench 2026-12-06, #474).
+_pf_cachelib_digit := {"0": 0, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9}
+
 _pf_cachelib_min(t) := m if {
 	is_string(t)
-	regex.match(`^([01][0-9]|2[0-3]):[0-5][0-9]$`, t)
-	h := (_pf_cachelib_digit[substring(t, 0, 1)] * 10) + _pf_cachelib_digit[substring(t, 1, 1)]
-	mi := (_pf_cachelib_digit[substring(t, 3, 1)] * 10) + _pf_cachelib_digit[substring(t, 4, 1)]
-	m := (h * 60) + mi
+	regex.match(`^([01]?[0-9]|2[0-3]):[0-5][0-9]$`, t)
+	hm := split(t, ":")
+	m := (_pf_cachelib_num2(hm[0]) * 60) + _pf_cachelib_num2(hm[1])
 }
+
+_pf_cachelib_num2(d) := _pf_cachelib_digit[d] if count(d) == 1
+
+_pf_cachelib_num2(d) := (_pf_cachelib_digit[substring(d, 0, 1)] * 10) + _pf_cachelib_digit[substring(d, 1, 1)] if count(d) == 2
 
 # "ddd:hh24:mi-ddd:hh24:mi" -> [start day, start minutes, end day, end minutes].
 _pf_cachelib_window(w) := [d1, m1, d2, m2] if {
