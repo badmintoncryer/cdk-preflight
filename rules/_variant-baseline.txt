@@ -5,5 +5,5 @@
 # 行は増やせない（減らす一方）。ここに無い主張は CI（corpus ジョブの variant-sweep）で落ちる。新しいルールは 0 本。
 # 本当にその変種でも落ちるなら meta.yaml の variants に { path, to, why } で書く。
 # 2026-12-05 に凍結（3,319 本中 926 本、2,785 件）。
-# 2026-12-06 に全件を見直した。誤検知だった 14 ルールを直し、残りは meta.yaml の variants に理由付きで宣言した（残りは別作業中の 1 件）。
+# 2026-12-06 に全件を見直した。誤検知だった 15 ルールを直し、残りは meta.yaml の variants に理由付きで宣言した（残りは別作業中の 1 件）。
 pf-wafv2-label-syntax	Scope	REGIONAL	CLOUDFRONT
