@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/apigateway/latest/developerguide/h
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-06 ap-northeast-1: PENDING HTTP 500 from the HTTP API -> ROLLBACK_COMPLETE"
+  evidence: "bench 2026-12-06 ap-northeast-1 (monthly-verify runs 47598295826, 47619513760): an HTTP API AWS_PROXY integration with IntegrationUri Fn::GetAtt <function>.Arn and no AWS::Lambda::Permission reached CREATE_COMPLETE; GET on the $default stage -> HTTP 500 from the HTTP API: {\"message\":\"Internal Server Error\"} -> probe FAILED, ROLLBACK_COMPLETE; pass, the same template with a permission for apigateway.amazonaws.com -> HTTP 200, CREATE_COMPLETE. WARN: the permission can be added outside the template"
   expect: "HTTP 500 from the HTTP API"
 addedOn: 2026-12-06
