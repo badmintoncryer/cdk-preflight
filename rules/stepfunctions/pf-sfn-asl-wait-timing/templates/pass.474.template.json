@@ -1,0 +1,33 @@
+{
+  "Resources": {
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "states.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        }
+      }
+    },
+    "SM": {
+      "Type": "AWS::StepFunctions::StateMachine",
+      "Properties": {
+        "RoleArn": {
+          "Fn::GetAtt": [
+            "Role",
+            "Arn"
+          ]
+        },
+        "DefinitionString": "{\"StartAt\":\"W1\",\"States\":{\"W1\":{\"Type\":\"Wait\",\"Timestamp\":\"2026-01-01t00:00:00z\",\"Next\":\"W2\"},\"W2\":{\"Type\":\"Wait\",\"Timestamp\":\"2026-01-01T00:00:00.5+09:00\",\"Next\":\"W3\"},\"W3\":{\"Type\":\"Wait\",\"Timestamp\":\"2026-01-01T00:00Z\",\"End\":true}}}"
+      }
+    }
+  }
+}

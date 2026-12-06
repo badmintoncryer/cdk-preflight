@@ -27,7 +27,7 @@ violation contains make_diag_full("pf-sfn-logging-destination", "ERROR", name,
 
 violation contains make_diag_full("pf-sfn-logging-destination", "ERROR", name,
 	sprintf("Properties.LoggingConfiguration.Destinations.%d", [d.index]),
-	"a Destinations entry has no CloudWatchLogsLogGroup; CreateStateMachine fails with \"InvalidLoggingConfiguration: Must set valid CloudWatch Log Group ARN.\"",
+	"a Destinations entry has no CloudWatchLogsLogGroup; the state machine create fails with a bare \"null\" from the handler (measured 2026-12-06)",
 	_pf_sfnlog_fix, _pf_sfnlog_url) if {
 	some name in resources_of_type("AWS::StepFunctions::StateMachine")
 	_pf_sfnlog_on(name)
