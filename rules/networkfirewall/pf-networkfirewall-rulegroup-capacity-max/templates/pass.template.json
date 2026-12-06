@@ -3,7 +3,7 @@
     "R": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-capmax-p",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-capmax-p", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 30000,
         "RuleGroup": {

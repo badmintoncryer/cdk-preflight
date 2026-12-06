@@ -3,13 +3,13 @@
     "NS1": {
       "Type": "AWS::RedshiftServerless::Namespace",
       "Properties": {
-        "NamespaceName": "pfrss-port-p1"
+        "NamespaceName": {"Fn::Join": ["-", ["pfrss-port-p1", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]}
       }
     },
     "WG1": {
       "Type": "AWS::RedshiftServerless::Workgroup",
       "Properties": {
-        "WorkgroupName": "pfrss-port-p1",
+        "WorkgroupName": {"Fn::Join": ["-", ["pfrss-port-p1", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "NamespaceName": {
           "Ref": "NS1"
         },
@@ -20,14 +20,14 @@
     "NS2": {
       "Type": "AWS::RedshiftServerless::Namespace",
       "Properties": {
-        "NamespaceName": "pfrss-port-p2"
+        "NamespaceName": {"Fn::Join": ["-", ["pfrss-port-p2", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]}
       },
       "DependsOn": "WG1"
     },
     "WG2": {
       "Type": "AWS::RedshiftServerless::Workgroup",
       "Properties": {
-        "WorkgroupName": "pfrss-port-p2",
+        "WorkgroupName": {"Fn::Join": ["-", ["pfrss-port-p2", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "NamespaceName": {
           "Ref": "NS2"
         },
@@ -38,14 +38,14 @@
     "NS3": {
       "Type": "AWS::RedshiftServerless::Namespace",
       "Properties": {
-        "NamespaceName": "pfrss-port-p3"
+        "NamespaceName": {"Fn::Join": ["-", ["pfrss-port-p3", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]}
       },
       "DependsOn": "WG2"
     },
     "WG3": {
       "Type": "AWS::RedshiftServerless::Workgroup",
       "Properties": {
-        "WorkgroupName": "pfrss-port-p3",
+        "WorkgroupName": {"Fn::Join": ["-", ["pfrss-port-p3", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "NamespaceName": {
           "Ref": "NS3"
         },
@@ -56,14 +56,14 @@
     "NS4": {
       "Type": "AWS::RedshiftServerless::Namespace",
       "Properties": {
-        "NamespaceName": "pfrss-port-p4"
+        "NamespaceName": {"Fn::Join": ["-", ["pfrss-port-p4", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]}
       },
       "DependsOn": "WG3"
     },
     "WG4": {
       "Type": "AWS::RedshiftServerless::Workgroup",
       "Properties": {
-        "WorkgroupName": "pfrss-port-p4",
+        "WorkgroupName": {"Fn::Join": ["-", ["pfrss-port-p4", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "NamespaceName": {
           "Ref": "NS4"
         },

@@ -3,7 +3,7 @@
     "NS": {
       "Type": "AWS::RedshiftServerless::Namespace",
       "Properties": {
-        "NamespaceName": "pfrss-adminpw-p",
+        "NamespaceName": {"Fn::Join": ["-", ["pfrss-adminpw-p", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "AdminUsername": "benchadmin",
         "ManageAdminPassword": true
       }

@@ -17,7 +17,7 @@
     "R": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-ipsetref-p",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-ipsetref-p", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 100,
         "RuleGroup": {

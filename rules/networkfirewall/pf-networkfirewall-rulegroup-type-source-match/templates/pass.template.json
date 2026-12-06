@@ -3,7 +3,7 @@
     "A": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-tsmatch-pa",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-tsmatch-pa", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATELESS",
         "Capacity": 100,
         "RuleGroup": {
@@ -37,7 +37,7 @@
     "B": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-tsmatch-pb",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-tsmatch-pb", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 100,
         "RuleGroup": {

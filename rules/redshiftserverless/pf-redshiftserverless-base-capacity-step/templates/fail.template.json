@@ -3,13 +3,13 @@
     "NS": {
       "Type": "AWS::RedshiftServerless::Namespace",
       "Properties": {
-        "NamespaceName": "pfrss-bcstep-f"
+        "NamespaceName": {"Fn::Join": ["-", ["pfrss-bcstep-f", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]}
       }
     },
     "WG": {
       "Type": "AWS::RedshiftServerless::Workgroup",
       "Properties": {
-        "WorkgroupName": "pfrss-bcstep-f",
+        "WorkgroupName": {"Fn::Join": ["-", ["pfrss-bcstep-f", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "NamespaceName": {
           "Ref": "NS"
         },

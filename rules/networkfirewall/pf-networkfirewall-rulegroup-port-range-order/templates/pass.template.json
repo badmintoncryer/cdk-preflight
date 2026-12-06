@@ -3,7 +3,7 @@
     "R": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-rgport-p",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-rgport-p", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATELESS",
         "Capacity": 100,
         "RuleGroup": {

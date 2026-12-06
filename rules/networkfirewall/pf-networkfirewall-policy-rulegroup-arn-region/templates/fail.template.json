@@ -3,7 +3,7 @@
     "P": {
       "Type": "AWS::NetworkFirewall::FirewallPolicy",
       "Properties": {
-        "FirewallPolicyName": "cdkpf280-parg-f",
+        "FirewallPolicyName": {"Fn::Join": ["-", ["cdkpf280-parg-f", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "FirewallPolicy": {
           "StatelessDefaultActions": [
             "aws:forward_to_sfe"
