@@ -4667,10 +4667,12 @@ describe('variant review 2026-12-06: values the API accepts that the rules used 
     const cg = (g: string) => one('AWS::OpenSearchServerless::CollectionGroup', { Name: 'g', Generation: g, StandbyReplicas: 'ENABLED', CapacityLimits: { MaxIndexingCapacityInOcu: 3 } });
     fires(cg('NEXTGEN'), 'pf-aoss-collection-group-capacity-ocu-step');
     silent(cg('CLASSIC'), 'pf-aoss-collection-group-capacity-ocu-step');
-    const ks = (et: string) => ({ Resources: {
-      K: { Type: 'AWS::KMS::Key', Properties: { KeySpec: 'RSA_2048', KeyUsage: 'ENCRYPT_DECRYPT', KeyPolicy: {} } },
-      T: { Type: 'AWS::Cassandra::Table', Properties: { KeyspaceName: 'k', PartitionKeyColumns: [{ ColumnName: 'id', ColumnType: 'text' }], EncryptionSpecification: { EncryptionType: et, KmsKeyIdentifier: { Ref: 'K' } } } },
-    } });
+    const ks = (et: string) => ({
+      Resources: {
+        K: { Type: 'AWS::KMS::Key', Properties: { KeySpec: 'RSA_2048', KeyUsage: 'ENCRYPT_DECRYPT', KeyPolicy: {} } },
+        T: { Type: 'AWS::Cassandra::Table', Properties: { KeyspaceName: 'k', PartitionKeyColumns: [{ ColumnName: 'id', ColumnType: 'text' }], EncryptionSpecification: { EncryptionType: et, KmsKeyIdentifier: { Ref: 'K' } } } },
+      },
+    });
     fires(ks('CUSTOMER_MANAGED_KMS_KEY'), 'pf-cassandra-encryption-kms-key-symmetric');
     silent(ks('AWS_OWNED_KMS_KEY'), 'pf-cassandra-encryption-kms-key-symmetric');
     const cd = (t: string) => one('AWS::CloudFront::ContinuousDeploymentPolicy', { ContinuousDeploymentPolicyConfig: { Enabled: true, StagingDistributionDnsNames: ['d.cloudfront.net'], TrafficConfig: { Type: t, SingleHeaderConfig: { Header: 'x-my-header', Value: 'a' }, SingleWeightConfig: { Weight: 0.5 } } } });
