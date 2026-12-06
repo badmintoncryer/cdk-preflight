@@ -1,0 +1,49 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "S1": {
+      "Type": "AWS::Scheduler::Schedule",
+      "Properties": {
+        "FlexibleTimeWindow": {
+          "Mode": "OFF"
+        },
+        "ScheduleExpression": "rate(5 minutes)",
+        "State": "DISABLED",
+        "Target": {
+          "Arn": {
+            "Fn::Sub": "arn:aws:ecs:us-east-1:${AWS::AccountId}:cluster/cdkpf"
+          },
+          "RoleArn": {
+            "Fn::GetAtt": [
+              "Role",
+              "Arn"
+            ]
+          },
+          "EcsParameters": {
+            "TaskDefinitionArn": {
+              "Fn::Sub": "arn:aws:ecs:us-east-1:${AWS::AccountId}:task-definition/cdkpf:1"
+            },
+            "LaunchType": "FARGATE"
+          }
+        }
+      }
+    },
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "scheduler.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
