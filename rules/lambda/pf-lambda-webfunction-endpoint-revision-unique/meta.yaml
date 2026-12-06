@@ -1,0 +1,17 @@
+id: pf-lambda-webfunction-endpoint-revision-unique
+service: lambda
+benchRegion: us-east-1
+resourceTypes: [AWS::Lambda::WebFunctionEndpoint]
+severity: ERROR
+title: "A web function endpoint lists each revision once in RevisionWeights"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-lambda-webfunctionendpoint.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47578378383): one endpoint whose two RevisionWeights entries both point at the same revision, 50 + 50 -> \"The revisionWeights must contain unique revisionIds, and the weights must total exactly 100. (Service: Lambda Web; Operation: CreateWebFunctionEndpoint; Error Code: ValidationException)\" (ROLLBACK_COMPLETE); pass, the same endpoint over two revisions at 50 + 50 -> CREATE_COMPLETE (run 47567350332, deployed as part of the weights rule's pass template). The service answers duplicates and a wrong total with one sentence; the fail here totals 100, so only the duplicate is left to reject"
+  expect: "The revisionWeights must contain unique revisionIds"
+addedOn: 2026-12-05
+variants:
+  - { path: EndpointType, to: "MultiRegion", why: "the rejection (run 47578378383) is CreateWebFunctionEndpoint's validation of the RevisionWeights list, the same sentence as the weights total, which the schema states for every endpoint regardless of EndpointType or AuthType" }
+  - { path: EndpointType, to: "PerRegion", why: "the rejection (run 47578378383) is CreateWebFunctionEndpoint's validation of the RevisionWeights list, the same sentence as the weights total, which the schema states for every endpoint regardless of EndpointType or AuthType" }
+  - { path: AuthType, to: "ApplicationManaged", why: "the rejection (run 47578378383) is CreateWebFunctionEndpoint's validation of the RevisionWeights list, the same sentence as the weights total, which the schema states for every endpoint regardless of EndpointType or AuthType" }

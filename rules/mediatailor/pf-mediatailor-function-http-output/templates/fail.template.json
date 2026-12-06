@@ -1,0 +1,47 @@
+{
+  "Resources": {
+    "X": {
+      "Type": "AWS::MediaTailor::Function",
+      "Properties": {
+        "FunctionId": {
+          "Fn::Join": [
+            "_",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "FunctionType": "HTTP_REQUEST",
+        "HttpRequestConfiguration": {
+          "Runtime": "JSONATA",
+          "MethodType": "GET",
+          "RequestTimeoutMilliseconds": 2000,
+          "Url": "https://example.com/ads"
+        }
+      }
+    }
+  }
+}

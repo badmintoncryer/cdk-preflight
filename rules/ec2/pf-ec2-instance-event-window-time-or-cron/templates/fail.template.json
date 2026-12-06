@@ -1,0 +1,24 @@
+{
+  "Resources": {
+    "X": {
+      "Type": "AWS::EC2::InstanceEventWindow",
+      "Properties": {
+        "TimeRanges": [
+          {
+            "StartWeekDay": "monday",
+            "StartHour": 2,
+            "EndWeekDay": "monday",
+            "EndHour": 6
+          }
+        ],
+        "CronExpression": "* 21-23 * * 2,3"
+      }
+    },
+    "X2": {
+      "Type": "AWS::EC2::InstanceEventWindow",
+      "Properties": {
+        "Name": "cdkpf"
+      }
+    }
+  }
+}

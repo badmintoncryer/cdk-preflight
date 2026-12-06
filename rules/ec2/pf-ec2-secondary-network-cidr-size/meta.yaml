@@ -1,0 +1,13 @@
+id: pf-ec2-secondary-network-cidr-size
+service: ec2
+benchRegion: us-east-1
+resourceTypes: [AWS::EC2::SecondaryNetwork]
+severity: ERROR
+title: "A secondary network's Ipv4CidrBlock is between /12 and /28"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-secondarynetwork.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47567350332): two secondary networks, 10.0.0.0/11 and 10.64.0.0/29 -> \"The CIDR block '10.64.0.0/29' is invalid. Secondary network CIDR blocks must be between /12 and /28. (Service: EC2; Operation: CreateSecondaryNetwork; Error Code: InvalidSecondaryNetwork.Range)\" (ROLLBACK_COMPLETE); run 47571374155: 10.0.0.0/11 alone -> \"The CIDR block '10.0.0.0/11' is invalid. Secondary network CIDR blocks must be between /12 and /28.\" (ROLLBACK_COMPLETE); pass 10.0.0.0/12 and 10.64.0.0/28 -> CREATE_COMPLETE (run 47567350332, the pass template deployed as a probe)"
+  expect: "Secondary network CIDR blocks must be between /12 and /28"
+addedOn: 2026-12-05

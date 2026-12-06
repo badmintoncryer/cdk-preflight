@@ -1,0 +1,17 @@
+id: pf-lambda-webfunction-endpoint-weights
+service: lambda
+benchRegion: us-east-1
+resourceTypes: [AWS::Lambda::WebFunctionEndpoint]
+severity: ERROR
+title: "A web function endpoint's revision weights add up to 100"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-lambda-webfunctionendpoint.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 2026-12-05 on a PR branch (run 47567350332) us-east-1: two endpoints, one with a single revision at weight 99 and one with two revisions at 50 + 49 -> \"The revisionWeights must contain unique revisionIds, and the weights must total exactly 100. (Service: Lambda Web; Operation: CreateWebFunctionEndpoint; Status Code: 400; Error Code: ValidationException)\" (ROLLBACK_COMPLETE); pass, a single revision at 100 and two revisions at 50 + 50 -> CREATE_COMPLETE (same run, the pass template deployed as a probe)"
+  expect: "the weights must total exactly 100"
+addedOn: 2026-12-05
+variants:
+  - { path: EndpointType, to: "MultiRegion", why: "the registry schema states the RevisionWeights rule (1 or 2 entries, total 100) for every endpoint, with no condition on EndpointType or AuthType; the rejection is the API's validation of the list itself" }
+  - { path: EndpointType, to: "PerRegion", why: "the registry schema states the RevisionWeights rule (1 or 2 entries, total 100) for every endpoint, with no condition on EndpointType or AuthType; the rejection is the API's validation of the list itself" }
+  - { path: AuthType, to: "ApplicationManaged", why: "the registry schema states the RevisionWeights rule (1 or 2 entries, total 100) for every endpoint, with no condition on EndpointType or AuthType; the rejection is the API's validation of the list itself" }

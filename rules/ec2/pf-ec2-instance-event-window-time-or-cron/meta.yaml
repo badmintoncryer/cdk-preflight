@@ -1,0 +1,29 @@
+id: pf-ec2-instance-event-window-time-or-cron
+service: ec2
+benchRegion: us-east-1
+resourceTypes: [AWS::EC2::InstanceEventWindow]
+severity: ERROR
+title: "An instance event window takes exactly one of TimeRanges and CronExpression"
+constraintSource: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateInstanceEventWindow.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47571374155): one window with both TimeRanges and CronExpression and one with neither -> \"Exactly one of TimeRanges or CronExpression must be specified.\" (ROLLBACK_COMPLETE); the same message for both alone (run 47567350332) and for neither alone (run 47567350332 and run 47571374155); pass, one window with CronExpression only and one with a 4-hour TimeRanges only -> CREATE_COMPLETE (run 47571374155, the pass template deployed as a probe); omission: the neither case is the pass template without CronExpression (or without TimeRanges) and is rejected with the same message"
+  expect: "Exactly one of TimeRanges or CronExpression must be specified"
+addedOn: 2026-12-05
+variants:
+  - { path: TimeRanges.0.StartWeekDay, to: "tuesday", why: "the rejection 'Exactly one of TimeRanges or CronExpression must be specified' is about which properties are present; the days in a time range do not enter it" }
+  - { path: TimeRanges.0.StartWeekDay, to: "wednesday", why: "the rejection 'Exactly one of TimeRanges or CronExpression must be specified' is about which properties are present; the days in a time range do not enter it" }
+  - { path: TimeRanges.0.StartWeekDay, to: "thursday", why: "the rejection 'Exactly one of TimeRanges or CronExpression must be specified' is about which properties are present; the days in a time range do not enter it" }
+  - { path: TimeRanges.0.StartWeekDay, to: "friday", why: "the rejection 'Exactly one of TimeRanges or CronExpression must be specified' is about which properties are present; the days in a time range do not enter it" }
+  - { path: TimeRanges.0.StartWeekDay, to: "saturday", why: "the rejection 'Exactly one of TimeRanges or CronExpression must be specified' is about which properties are present; the days in a time range do not enter it" }
+  - { path: TimeRanges.0.StartWeekDay, to: "sunday", why: "the rejection 'Exactly one of TimeRanges or CronExpression must be specified' is about which properties are present; the days in a time range do not enter it" }
+  - { path: TimeRanges.0.EndWeekDay, to: "tuesday", why: "the rejection 'Exactly one of TimeRanges or CronExpression must be specified' is about which properties are present; the days in a time range do not enter it" }
+  - { path: TimeRanges.0.EndWeekDay, to: "wednesday", why: "the rejection 'Exactly one of TimeRanges or CronExpression must be specified' is about which properties are present; the days in a time range do not enter it" }
+  - { path: TimeRanges.0.EndWeekDay, to: "thursday", why: "the rejection 'Exactly one of TimeRanges or CronExpression must be specified' is about which properties are present; the days in a time range do not enter it" }
+  - { path: TimeRanges.0.EndWeekDay, to: "friday", why: "the rejection 'Exactly one of TimeRanges or CronExpression must be specified' is about which properties are present; the days in a time range do not enter it" }
+  - { path: TimeRanges.0.EndWeekDay, to: "saturday", why: "the rejection 'Exactly one of TimeRanges or CronExpression must be specified' is about which properties are present; the days in a time range do not enter it" }
+  - { path: TimeRanges.0.EndWeekDay, to: "sunday", why: "the rejection 'Exactly one of TimeRanges or CronExpression must be specified' is about which properties are present; the days in a time range do not enter it" }
+omissionFails:
+  - "AWS::EC2::InstanceEventWindow.CronExpression"
+  - "AWS::EC2::InstanceEventWindow.TimeRanges"

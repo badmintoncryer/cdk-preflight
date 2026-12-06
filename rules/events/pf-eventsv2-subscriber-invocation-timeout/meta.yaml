@@ -1,0 +1,13 @@
+id: pf-eventsv2-subscriber-invocation-timeout
+service: events
+benchRegion: us-east-1
+resourceTypes: [AWS::EventsV2::Subscriber]
+severity: ERROR
+title: "A universal target's InvocationTimeoutSeconds is 1 to 30"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eventsv2-subscriber-universaltargetparameters.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47571374155): two universal-target subscribers, InvocationTimeoutSeconds \"31\" and \"0\" -> \"InvocationTimeoutSeconds must be between 1 and 30 (Service: EventBridgeV2, Status Code: 400)\" (ROLLBACK_COMPLETE); pass \"30\" and \"1\" -> CREATE_COMPLETE (run 47571374155, the pass template deployed as a probe)"
+  expect: "InvocationTimeoutSeconds must be between 1 and 30"
+addedOn: 2026-12-05

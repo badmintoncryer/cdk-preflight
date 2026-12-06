@@ -1,0 +1,20 @@
+{
+  "Resources": {
+    "X": {
+      "Type": "AWS::MediaTailor::Function",
+      "Properties": {
+        "FunctionId": "cdkpf-fn",
+        "FunctionType": "HTTP_REQUEST",
+        "HttpRequestConfiguration": {
+          "Runtime": "JSONATA",
+          "MethodType": "GET",
+          "RequestTimeoutMilliseconds": 2000,
+          "Url": "https://example.com/ads",
+          "Output": {
+            "temp.cdkpf": "{% 'cdkpf' %}"
+          }
+        }
+      }
+    }
+  }
+}
