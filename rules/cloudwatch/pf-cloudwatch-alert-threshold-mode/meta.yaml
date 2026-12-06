@@ -1,0 +1,15 @@
+id: pf-cloudwatch-alert-threshold-mode
+service: cloudwatch
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudWatch::Alert]
+severity: ERROR
+title: "A telemetry alert condition with thresholds needs ThresholdMode"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudwatch-alert.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 2026-12-06 on a PR branch us-east-1 (run 47594600918): condition with Comparator GT and WarningThreshold 1 but no ThresholdMode -> \"thresholds defined without a thresholdMode (Service: CloudWatchOmni; Operation: CreateAlert; Status Code: 400; Error Code: ValidationException)\" (ROLLBACK_COMPLETE)"
+  expect: "thresholds defined without a thresholdMode"
+addedOn: 2026-12-05
+omissionFails:
+  - "AWS::CloudWatch::Alert.Rule.TelemetryRule.Condition.ThresholdMode"

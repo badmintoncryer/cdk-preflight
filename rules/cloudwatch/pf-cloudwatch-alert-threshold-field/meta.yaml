@@ -1,0 +1,15 @@
+id: pf-cloudwatch-alert-threshold-field
+service: cloudwatch
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudWatch::Alert]
+severity: ERROR
+title: "A FIELD_VALUE alert condition needs ThresholdField"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudwatch-alert.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 2026-12-06 on a PR branch us-east-1 (run 47594600918): ThresholdMode FIELD_VALUE without ThresholdField -> \"rule.telemetryRule.condition.thresholdField is required when thresholdMode is FIELD_VALUE (Service: CloudWatchOmni; Operation: CreateAlert; Status Code: 400; Error Code: ValidationException)\" (ROLLBACK_COMPLETE)"
+  expect: "thresholdField is required when thresholdMode is FIELD_VALUE"
+addedOn: 2026-12-05
+omissionFails:
+  - "AWS::CloudWatch::Alert.Rule.TelemetryRule.Condition.ThresholdField"

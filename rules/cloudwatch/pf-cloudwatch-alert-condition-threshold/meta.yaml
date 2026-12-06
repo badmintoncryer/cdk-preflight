@@ -1,0 +1,15 @@
+id: pf-cloudwatch-alert-condition-threshold
+service: cloudwatch
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudWatch::Alert]
+severity: ERROR
+title: "A telemetry alert condition needs WarningThreshold or CriticalThreshold"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudwatch-alert.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 2026-12-06 on a PR branch us-east-1 (run 47594600918): condition with Comparator GT and no threshold -> \"rule.telemetryRule.condition requires warningThreshold or criticalThreshold (Service: CloudWatchOmni; Operation: CreateAlert; Status Code: 400; Error Code: ValidationException)\" (ROLLBACK_COMPLETE)"
+  expect: "requires warningThreshold or criticalThreshold"
+addedOn: 2026-12-05
+omissionFails:
+  - "AWS::CloudWatch::Alert.Rule.TelemetryRule.Condition.WarningThreshold"

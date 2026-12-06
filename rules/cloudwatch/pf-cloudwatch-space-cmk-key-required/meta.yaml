@@ -1,0 +1,15 @@
+id: pf-cloudwatch-space-cmk-key-required
+service: cloudwatch
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudWatch::Space]
+severity: ERROR
+title: "A CUSTOMER_MANAGED space needs KmsKeyArn"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudwatch-space-encryptionconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 2026-12-06 on a PR branch us-east-1 (run 47594600918): CUSTOMER_MANAGED space without KmsKeyArn -> \"kmsKeyArn is required when encryptionStrategy is CUSTOMER_MANAGED (Service: CloudWatchOmni; Operation: CreateSpace; Status Code: 400; Error Code: ValidationException)\" (ROLLBACK_COMPLETE); pass, CUSTOMER_MANAGED space with KmsKeyArn of a key in the same stack and Region -> CREATE_COMPLETE (run 47578378383, the pass of pf-cloudwatch-space-kms-region, which is the same template)"
+  expect: "kmsKeyArn is required when encryptionStrategy is CUSTOMER_MANAGED"
+addedOn: 2026-12-05
+omissionFails:
+  - "AWS::CloudWatch::Space.EncryptionConfiguration.KmsKeyArn"
