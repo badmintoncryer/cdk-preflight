@@ -154,6 +154,25 @@
         }
       }
     },
+    "Permission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "Target",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "iot.amazonaws.com",
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "Rule",
+            "Arn"
+          ]
+        }
+      }
+    },
     "ProbeRole": {
       "Type": "AWS::IAM::Role",
       "Properties": {
@@ -244,7 +263,8 @@
       "Type": "Custom::CdkpfProbe",
       "DependsOn": [
         "Rule",
-        "Target"
+        "Target",
+        "Permission"
       ],
       "Properties": {
         "ServiceToken": {
