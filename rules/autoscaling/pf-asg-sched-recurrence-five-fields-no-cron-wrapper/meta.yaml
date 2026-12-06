@@ -8,6 +8,7 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-09 us-east-1: Given recurrence string: cron(30 6 * * 2) is invalid -> ROLLBACK_COMPLETE. pass template CREATE_COMPLETE."
+  evidence: "bench 2026-09-09 us-east-1: Given recurrence string: cron(30 6 * * 2) is invalid -> ROLLBACK_COMPLETE. pass template CREATE_COMPLETE.; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: six-fields (six fields) -> Given recurrence string: 0 30 6 * * 2 is invalid"
   expect: "Given recurrence string: cron(30 6 * * 2) is invalid"
+  expect-six-fields: "Given recurrence string: 0 30 6 * * 2 is invalid"
 addedOn: 2026-09-09

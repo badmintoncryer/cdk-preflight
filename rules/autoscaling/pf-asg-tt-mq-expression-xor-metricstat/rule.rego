@@ -21,7 +21,7 @@ violation contains make_diag_full("pf-asg-tt-mq-expression-xor-metricstat", "ERR
 
 violation contains make_diag_full("pf-asg-tt-mq-expression-xor-metricstat", "ERROR", name,
 	sprintf("Properties.TargetTrackingConfiguration.CustomizedMetricSpecification.Metrics.%d", [i]),
-	"the metric data query sets neither Expression nor MetricStat; the policy create fails with \"The parameters MetricDataQuery Expression and MetricStat are mutually exclusive\"",
+	"the metric data query sets neither Expression nor MetricStat; the policy create fails with \"Unable to create alarms in CloudWatch: Invalid metrics list\"",
 	"Give each query either an Expression or a MetricStat", _pf_asgttmx_url) if {
 	some name in resources_of_type("AWS::AutoScaling::ScalingPolicy")
 	some i, q in _pf_asgttmx_queries(name)
