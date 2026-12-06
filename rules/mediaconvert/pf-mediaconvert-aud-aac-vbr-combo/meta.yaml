@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/mediaconvert/latest/ug/aac-support
 upstream: none
 repro:
   method: real-deploy
-  evidence: "MediaConvert API probe 2026-09-30 ap-northeast-1 (phase B of #322,CreatePreset on the same SettingsJson; CloudFormation real-deploy gate verified 2026-09-30 ap-northeast-1 - fail stack ROLLBACK_COMPLETE with the same rejection and pass stack CREATE_COMPLETE): /audioDescriptions/0/codecSettings/aacSettings: vbrQuality is a required property"
+  evidence: "MediaConvert API probe 2026-09-30 ap-northeast-1 (phase B of #322,CreatePreset on the same SettingsJson; CloudFormation real-deploy gate verified 2026-09-30 ap-northeast-1 - fail stack ROLLBACK_COMPLETE with the same rejection and pass stack CREATE_COMPLETE): /audioDescriptions/0/codecSettings/aacSettings: vbrQuality is a required property; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: vbr-hev1 (vbr hev1) -> /audioDescriptions/0/codecSettings/aacSettings: You set Rate control to VBR but did not specify a value for Bitrate quality, which is required. Specify a value for Bitrate quality, and resubmit your job. | /audioDescriptions/0/codecSettings/aacSettings: You set Rate control to VBR but did not set Profile to LC, which is required. Set Profile to LC, or set Rate control to CBR, and resubmit your job."
   expect: "vbrQuality is a required property"
+  expect-vbr-hev1: "/audioDescriptions/0/codecSettings/aacSettings: You set Rate control to VBR but did not specify a value for Bitrate quality, which is required. Specify a value for Bitrate quality, and resubmit your job. | /audioDescriptions/0/codecSettings"
 addedOn: 2026-09-30
