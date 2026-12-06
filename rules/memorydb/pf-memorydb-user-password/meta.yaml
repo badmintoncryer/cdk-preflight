@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-09-06
 omissionFails:
   - "AWS::MemoryDB::User.AuthenticationMode.Passwords"
+variants:
+  - { path: "AuthenticationMode.Type", to: "iam", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/memorydb/latest/APIReference/API_CreateUser.html: the rejection does not depend on Type being 'password'; with 'iam' the same template is still rejected" }

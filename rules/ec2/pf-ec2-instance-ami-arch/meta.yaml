@@ -11,3 +11,5 @@ repro:
   expect: "The architecture 'x86_64' of the specified instance type does not match the architecture 'arm64' of the specified AMI."
   expect-graviton-with-x86-ami: "The architecture 'arm64' of the specified instance type does not match the architecture 'x86_64' of the specified AMI. Specify an instance type and an AMI that have matching architectures, and try again. You can use 'describe-instance-types"
 addedOn: 2026-09-03
+variants:
+  - { path: "InstanceType", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html: PfOtherValue is not a value InstanceType accepts, so the deploy is rejected as it is for the measured 't3.micro'" }

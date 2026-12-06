@@ -11,3 +11,5 @@ repro:
   expect: "AWS::CloudFront::Distribution: The parameter Logging Bucket does not refer to a valid S3 bucket"
 addedOn: 2026-09-08
 benchRegion: us-east-1
+variants:
+  - { path: "DistributionConfig.Logging.Bucket", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-distributionconfig.html: PfOtherValue is not a value Bucket accepts, so the deploy is rejected as it is for the measured 'my-logs'" }

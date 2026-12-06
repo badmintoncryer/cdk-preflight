@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-02 ap-northeast-1: cloudfront.net DNSName with an ALB zone id (Z14GRHDCWA56QT) -> ROLLBACK_COMPLETE, \"Tried to create an alias that targets d111111abcdef8.cloudfront.net., type A in zone Z14GRHDCWA56QT, but the alias target name does not lie within the target zone\" (Status Code 400). Control with Z2FDTNDATAQYW2: CREATE_COMPLETE."
   expect: "but the alias target name does not lie within the target zone"
 addedOn: 2026-09-02
+variants:
+  - { path: "AliasTarget.HostedZoneId", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/general/latest/gr/cf_region.html: PfOtherValue is not a value HostedZoneId accepts, so the deploy is rejected as it is for the measured 'Z14GRHDCWA56QT'" }

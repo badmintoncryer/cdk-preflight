@@ -12,3 +12,5 @@ repro:
 addedOn: 2026-09-08
 regressions:
   - issue: 461
+variants:
+  - { path: "Tenancy", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-instance.html: PfOtherValue is not a value Tenancy accepts, so the deploy is rejected as it is for the measured 'default'" }

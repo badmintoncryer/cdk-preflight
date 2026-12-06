@@ -11,3 +11,5 @@ repro:
   expect: "Access denied for operation 'AWS::CloudFront::RealtimeLogConfig"
 addedOn: 2026-09-08
 benchRegion: us-east-1
+variants:
+  - { path: "EndPoints.0.StreamType", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-cloudfront-realtimelogconfig.html: StreamType must be Kinesis, so PfOtherValue is outside the documented values just as Firehose is; the bench run ended in AccessDenied, so neither value was measured rejected" }

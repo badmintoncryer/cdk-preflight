@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c2/verify.sh): fail HTTPS listener forwarding to two in-stack TGs without Weight -> ROLLBACK_COMPLETE (Target group weights are required when more than 1 target group is provided.); pass one TG without Weight -> CREATE_COMPLETE. B control: two target groups with Weight 1 each -> accepted."
   expect: "Target group weights are required when more than 1 target group is provided"
 addedOn: 2026-10-18
+variants:
+  - { path: "Protocol", to: "HTTP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/listener-rules.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'HTTP' the same template is still rejected" }
+  - { path: "Protocol", to: "TLS_PASSTHROUGH", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/listener-rules.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'TLS_PASSTHROUGH' the same template is still rejected" }

@@ -14,4 +14,6 @@ violation contains make_diag_full("pf-glue-job-flex-worker-type", "ERROR", name,
 	_pf_gluelib_str(name, "Properties.ExecutionClass") == "FLEX"
 	wt := _pf_gluelib_worker_type(name)
 	not wt in {"G.1X", "G.2X"}
+	# the Graviton variants of the two flex sizes are not in the flex documentation either way; leave them to the service
+	not wt in {"G.1X.GRAVITON", "G.2X.GRAVITON"}
 }

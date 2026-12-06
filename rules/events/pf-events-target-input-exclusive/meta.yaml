@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-07 us-east-1: Input plus InputPath on one target -> ROLLBACK_COMPLETE \"Only one of Input, InputPath, or InputTransformer must be provided for target t1\". All three pairings measured the same day via events:PutTargets give the same error."
   expect: "Only one of Input, InputPath, or InputTransformer must be provided for target t1"
 addedOn: 2026-09-07
+variants:
+  - { path: "State", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-events-rule-target.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }
+  - { path: "State", to: "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-events-rule-target.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS' the same template is still rejected" }

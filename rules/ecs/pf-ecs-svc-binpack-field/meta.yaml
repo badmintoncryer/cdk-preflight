@@ -11,3 +11,7 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE (binpack field 'instanceId' is invalid.), pass template -> CREATE_COMPLETE. Log: bench/logs/pf-ecs-svc-binpack-field.log"
   expect: "binpack field 'instanceId' is invalid"
 addedOn: 2026-09-08
+variants:
+  - { path: "LaunchType", to: "EXTERNAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service_definition_parameters.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'EXTERNAL' the same template is still rejected" }
+  - { path: "LaunchType", to: "FARGATE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service_definition_parameters.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'FARGATE' the same template is still rejected" }
+  - { path: "PlacementStrategies.0.Field", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service_definition_parameters.html: PfOtherValue is not a value Field accepts, so the deploy is rejected as it is for the measured 'instanceId'" }

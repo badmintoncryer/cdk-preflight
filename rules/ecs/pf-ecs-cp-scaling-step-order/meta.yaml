@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: MinimumScalingStepSize 11 against MaximumScalingStepSize 10 -> \"CreateCapacityProvider error: The minimum or maximum scaling step size value is invalid.\" (ROLLBACK_COMPLETE); pass 10 / 10 -> CREATE_COMPLETE."
   expect: "CreateCapacityProvider error: The minimum or maximum scaling step size value is invalid"
 addedOn: 2026-09-08
+variants:
+  - { path: "AutoScalingGroupProvider.ManagedScaling.Status", to: "DISABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_CreateCapacityProvider.html: the rule never reads Status and the constraint it measured does not depend on it; with 'DISABLED' the same template is still rejected" }

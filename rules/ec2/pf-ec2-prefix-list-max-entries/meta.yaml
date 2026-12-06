@@ -10,3 +10,5 @@ repro:
   evidence: "api 2026-09-08 ap-northeast-1: CreateManagedPrefixList with MaxEntries 1 and two entries -> \"InvalidParameterCombination: The number of entries cannot be greater than the maximum number of entries\"; MaxEntries 2 created cleanly. bench 2026-09-08 ap-northeast-1: MaxEntries 1 with two entries -> ROLLBACK_COMPLETE \"Invalid request provided: Prefix list entries can not exceed max entries.\"; MaxEntries 2 -> CREATE_COMPLETE."
   expect: "Prefix list entries can not exceed max entries"
 addedOn: 2026-09-08
+variants:
+  - { path: "AddressFamily", to: "IPv6", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-prefixlist.html: the rule never reads AddressFamily and the constraint it measured does not depend on it; with 'IPv6' the same template is still rejected" }

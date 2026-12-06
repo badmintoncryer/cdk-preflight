@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: a trigger naming an S3 source action -> \"InvalidStructureException: Triggers for connections must reference a CodeStarSourceConnection action. Note that when you specify a trigger, you can't specify more than one trigger per source action.\" (ROLLBACK_COMPLETE); api-probe 2026-09-14 us-east-1: a trigger naming an action that does not exist returns the same error; pass naming the CodeStarSourceConnection action -> CREATE_COMPLETE"
   expect: "Triggers for connections must reference a CodeStarSourceConnection action. Note that when you specify a trigger, you can't specify more than one trigger per source action"
 addedOn: 2026-09-14
+variants:
+  - { path: "PipelineType", to: "V1", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/codepipeline/latest/userguide/reference-pipeline-structure.html: the rule never reads PipelineType and the constraint it measured does not depend on it; with 'V1' the same template is still rejected" }

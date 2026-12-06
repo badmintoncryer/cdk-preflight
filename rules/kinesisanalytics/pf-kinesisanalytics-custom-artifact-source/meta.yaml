@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Must define S3ContentLocation or MavenReference for CustomArtifact.\"; pass template -> CREATE_COMPLETE"
   expect: "or MavenReference for CustomArtifact"
 addedOn: 2026-09-06
+variants:
+  - { path: "ApplicationMode", to: "STREAMING", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/managed-flink/latest/apiv2/API_CustomArtifactConfiguration.html: the rule never reads ApplicationMode and the constraint it measured does not depend on it; with 'STREAMING' the same template is still rejected" }

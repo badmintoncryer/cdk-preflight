@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-09-24
 omissionFails:
   - "AWS::Synthetics::Canary.Code.Script"
+variants:
+  - { path: "ProvisionedResourceCleanup", to: "OFF", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-synthetics-canary-code.html: the rule never reads ProvisionedResourceCleanup and the constraint it measured does not depend on it; with 'OFF' the same template is still rejected" }

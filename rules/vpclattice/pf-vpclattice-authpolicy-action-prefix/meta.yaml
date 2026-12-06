@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c3/verify.sh): fail auth policy Action s3:GetObject -> ROLLBACK_COMPLETE (Invalid action s3:GetObject in policy.); pass Action vpc-lattice-svcs:Invoke -> CREATE_COMPLETE."
   expect: "Invalid action s3:GetObject in policy"
 addedOn: 2026-10-18
+variants:
+  - { path: "Policy.Statement.0.Action", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/vpc-lattice/latest/ug/auth-policies.html: PfOtherValue is not a value Action accepts, so the deploy is rejected as it is for the measured 's3:GetObject'" }

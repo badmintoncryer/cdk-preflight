@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-11 us-east-1: fail template -> [RSLVR-00500] The subnet, \"subnet-02bada4f69d2c0d24, subnet-01803e7dcb5c2403b\" does not support \"IPV6\" resolver endpoint type. (ROLLBACK_COMPLETE)"
   expect: "RSLVR-00500] The subnet"
 addedOn: 2026-09-10
+variants:
+  - { path: "ResolverEndpointType", to: "DUALSTACK", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-forwarding-inbound-queries.html#resolver-forwarding-inbound-queries-values: the rejection does not depend on ResolverEndpointType being 'IPV6'; with 'DUALSTACK' the same template is still rejected" }

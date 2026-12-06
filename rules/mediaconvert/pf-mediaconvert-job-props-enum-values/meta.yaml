@@ -11,3 +11,5 @@ repro:
   expect: "You specified an invalid type for 'statusUpdateInterval'"
   expect-acceleration-mode-unknown: "You specified an invalid type for 'accelerationSettings.mode'. Replace the value with a AccelerationMode (Valid values: 'DISABLED', 'ENABLED', 'PREFERRED'), or remove 'accelerationSettings.mode' (if optional), then resubmit your request. Fo"
 addedOn: 2026-09-30
+variants:
+  - { path: "StatusUpdateInterval", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/mediaconvert/latest/apireference/jobtemplates.html: PfOtherValue is not a value StatusUpdateInterval accepts, so the deploy is rejected as it is for the measured 'SECONDS_45'" }

@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-12 us-east-1: fail template -> \"Capability none is not valid. Valid capabilities: [host, task]\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
   expect: "Capability none is not valid. Valid capabilities"
 addedOn: 2026-09-12
+variants:
+  - { path: "EcsProperties.TaskProperties.0.PidMode", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/batch/latest/APIReference/API_EcsTaskProperties.html: PfOtherValue is not a value PidMode accepts, so the deploy is rejected as it is for the measured 'none'" }

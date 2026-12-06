@@ -11,3 +11,7 @@ repro:
   evidence: "bench 2026-11-16 us-east-1: MinimumHealthyPercent 50 with EarlySuccessCriteria.HealthyPercent 49 -> \"Invalid request provided: Invalid early success criteria, healthy percent must be between minimum healthy percent and 100.\" (ROLLBACK_COMPLETE); pass 50 / 50 -> CREATE_COMPLETE."
   expect: "Invalid early success criteria, healthy percent must be between minimum healthy percent and 100"
 addedOn: 2026-11-16
+variants:
+  - { path: "DeploymentConfiguration.EarlySuccessCriteria.SourceServiceRevisionCleanup", to: "BLOCKING", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-early-success.html: the rule never reads SourceServiceRevisionCleanup and the constraint it measured does not depend on it; with 'BLOCKING' the same template is still rejected" }
+  - { path: "LaunchType", to: "EXTERNAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-early-success.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'EXTERNAL' the same template is still rejected" }
+  - { path: "LaunchType", to: "FARGATE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-early-success.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'FARGATE' the same template is still rejected" }

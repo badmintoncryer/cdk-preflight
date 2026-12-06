@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-24 us-east-1: fail -> ROLLBACK_COMPLETE \"A maximum execution frequency is not allowed if MessageType is ConfigurationItemChangeNotification or OversizedConfigurationItemChangeNotification.\"; pass -> CREATE_COMPLETE"
   expect: "A maximum execution frequency is not allowed if MessageType is ConfigurationItemChangeNotification or OversizedConfigurationItemChangeNotification"
 addedOn: 2026-09-24
+variants:
+  - { path: "Source.SourceDetails.0.MessageType", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-config-configrule-sourcedetail.html: PfOtherValue is not a value MessageType accepts, so the deploy is rejected as it is for the measured 'ConfigurationItemChangeNotification'" }

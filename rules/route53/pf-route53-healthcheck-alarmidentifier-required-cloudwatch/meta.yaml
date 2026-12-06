@@ -13,3 +13,6 @@ repro:
 addedOn: 2026-09-10
 omissionFails:
   - "AWS::Route53::HealthCheck.HealthCheckConfig.AlarmIdentifier"
+variants:
+  - { path: "HealthCheckConfig.InsufficientDataHealthStatus", to: "LastKnownStatus", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html: the rule never reads InsufficientDataHealthStatus and the constraint it measured does not depend on it; with 'LastKnownStatus' the same template is still rejected" }
+  - { path: "HealthCheckConfig.InsufficientDataHealthStatus", to: "Unhealthy", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html: the rule never reads InsufficientDataHealthStatus and the constraint it measured does not depend on it; with 'Unhealthy' the same template is still rejected" }

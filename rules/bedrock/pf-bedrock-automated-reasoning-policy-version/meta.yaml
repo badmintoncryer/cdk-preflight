@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-06 us-east-1 (API/CFN probe): Version 2.0 -> CreateAutomatedReasoningPolicy 400 ValidationException: Unrecognized version; 1.0 and an omitted version deploy; verify-rule.sh 2026-09-06 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-bedrock-automated-reasoning-policy-version.log"
   expect: "Unrecognized version"
 addedOn: 2026-09-06
+variants:
+  - { path: "PolicyDefinition.Version", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/bedrock/latest/APIReference/API_AutomatedReasoningPolicyDefinition.html: PfOtherValue is not a value Version accepts, so the deploy is rejected as it is for the measured '2.0'" }

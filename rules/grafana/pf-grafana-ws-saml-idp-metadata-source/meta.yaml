@@ -14,3 +14,6 @@ repro:
 addedOn: 2026-09-26
 omissionFails:
   - "AWS::Grafana::Workspace.SamlConfiguration.IdpMetadata.Url"
+variants:
+  - { path: "AccountAccessType", to: "ORGANIZATION", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-grafana-workspace-idpmetadata.html: the rule never reads AccountAccessType and the constraint it measured does not depend on it; with 'ORGANIZATION' the same template is still rejected" }
+  - { path: "PermissionType", to: "SERVICE_MANAGED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-grafana-workspace-idpmetadata.html: the rule never reads PermissionType and the constraint it measured does not depend on it; with 'SERVICE_MANAGED' the same template is still rejected" }

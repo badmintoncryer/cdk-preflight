@@ -20,3 +20,6 @@ omissionFails:
   - "AWS::EKS::Cluster.ComputeConfig.Enabled"
   - "AWS::EKS::Cluster.KubernetesNetworkConfig"
   - "AWS::EKS::Cluster.StorageConfig.BlockStorage.Enabled"
+variants:
+  - { path: "AccessConfig.AuthenticationMode", to: "API_AND_CONFIG_MAP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/eks/latest/userguide/automode-get-started-cli.html: the rule never reads AuthenticationMode and the constraint it measured does not depend on it; with 'API_AND_CONFIG_MAP' the same template is still rejected" }
+  - { path: "AccessConfig.AuthenticationMode", to: "CONFIG_MAP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/eks/latest/userguide/automode-get-started-cli.html: the rule never reads AuthenticationMode and the constraint it measured does not depend on it; with 'CONFIG_MAP' the same template is still rejected" }

@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: two variables named \"dup\" -> \"InvalidStructureException: Variable names must be unique. The following variable name is already in use: dup\" (ROLLBACK_COMPLETE); pass with distinct names -> CREATE_COMPLETE"
   expect: "Variable names must be unique. The following variable name is already in use: dup"
 addedOn: 2026-09-14
+variants:
+  - { path: "PipelineType", to: "V1", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/codepipeline/latest/userguide/pipeline-types.html: the rule never reads PipelineType and the constraint it measured does not depend on it; with 'V1' the same template is still rejected" }

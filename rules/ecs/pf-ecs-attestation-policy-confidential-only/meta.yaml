@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-11-23 us-east-1: IsolationMode ISOLATED_SANDBOX with AttestationPolicy -> Invalid request provided: Create TaskDefinition: Unsupported isolationMode value ISOLATED_SANDBOX for attestationPolicy (Service: AmazonECS; Status Code: 400; Error Code: ClientException) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE); pass ISOLATED_SANDBOX without a policy -> CREATE_COMPLETE"
   expect: "Unsupported isolationMode value ISOLATED_SANDBOX for attestationPolicy"
 addedOn: 2026-11-23
+variants:
+  - { path: "TrustedExecutionConfiguration.IsolationMode", to: "SHARED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-ecs-taskdefinition-trustedexecutionconfiguration.html: the rejection does not depend on IsolationMode being 'ISOLATED_SANDBOX'; with 'SHARED' the same template is still rejected" }

@@ -12,3 +12,10 @@ repro:
   expect: "Parameter InvocationEndpoint is not valid. Reason: Endpoint 'http://example.com/x' is"
   expect-connection-in-other-region: "Failed to create the api-destination(s). Invalid ARN"
 addedOn: 2026-09-07
+variants:
+  - { path: "HttpMethod", to: "DELETE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-apidestination.html: the rule never reads HttpMethod and the constraint it measured does not depend on it; with 'DELETE' the same template is still rejected" }
+  - { path: "HttpMethod", to: "GET", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-apidestination.html: the rule never reads HttpMethod and the constraint it measured does not depend on it; with 'GET' the same template is still rejected" }
+  - { path: "HttpMethod", to: "HEAD", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-apidestination.html: the rule never reads HttpMethod and the constraint it measured does not depend on it; with 'HEAD' the same template is still rejected" }
+  - { path: "HttpMethod", to: "OPTIONS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-apidestination.html: the rule never reads HttpMethod and the constraint it measured does not depend on it; with 'OPTIONS' the same template is still rejected" }
+  - { path: "HttpMethod", to: "PATCH", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-apidestination.html: the rule never reads HttpMethod and the constraint it measured does not depend on it; with 'PATCH' the same template is still rejected" }
+  - { path: "HttpMethod", to: "PUT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-events-apidestination.html: the rule never reads HttpMethod and the constraint it measured does not depend on it; with 'PUT' the same template is still rejected" }

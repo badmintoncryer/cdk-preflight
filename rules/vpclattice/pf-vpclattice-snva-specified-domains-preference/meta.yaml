@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c3/verify.sh): fail ALL_DOMAINS with PrivateDnsSpecifiedDomains [example.com] -> ROLLBACK_COMPLETE (privateDnsSpecifiedDomains cannot be specified if privateDnsPreference is VERIFIED_DOMAINS_ONLY/ALL_DOMAINS); pass SPECIFIED_DOMAINS_ONLY with [example.com] -> CREATE_COMPLETE. Variant VERIFIED_DOMAINS_ONLY with [example.com] -> ROLLBACK_COMPLETE (privateDnsSpecifiedDomains cannot be specified if privateDnsPreference is VERIFIED_DOMAINS_ONLY/ALL_DOMAINS)."
   expect: "privateDnsSpecifiedDomains cannot be specified if privateDnsPreference is VERIFIED_DOMAINS_ONLY/ALL_DOMAINS"
 addedOn: 2026-10-18
+variants:
+  - { path: "DnsOptions.PrivateDnsPreference", to: "VERIFIED_DOMAINS_ONLY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_DnsOptions.html: the rejection does not depend on PrivateDnsPreference being 'ALL_DOMAINS'; with 'VERIFIED_DOMAINS_ONLY' the same template is still rejected" }

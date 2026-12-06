@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-10 us-east-1: fail template -> The customer managed KMS key with the ARN 'arn:aws:kms:us-east-1:214794239830:key/8475327a-3b9b-461a-9966-79b5ce1d40ac' does not grant all the required permissions for DNSSEC usage. Please review the key policy, and verify that you and Route 53 have permissions for the following actions: DescribeKey, GetPublicKey, and Sign. After you make sure that you have the right permissions in place, activate the key-signing key again. (ROLLBACK_COMPLETE)"
   expect: "does not grant all the required permissions for DNSSEC usage. Please review the key policy, and verify that you and Route 53 have permissions for the following actions: DescribeKey, GetPublicKey, and Sign. After you make sure that you have the right permissions in place, activate the key-signing key again"
 addedOn: 2026-09-10
+variants:
+  - { path: "Status", to: "INACTIVE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec.html: the rule never reads Status and the constraint it measured does not depend on it; with 'INACTIVE' the same template is still rejected" }

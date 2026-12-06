@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-10 us-east-1: fail template -> Invalid request provided: CreateFirewallRuleRequest(CreatorRequestId=rslvr-frg-102d029a06d2493e:rslvr-fdl-201db3dbf02b4803, FirewallRuleGroupId=rslvr-frg-102d029a06d2493e, FirewallDomainListId=rslvr-fdl-201db3dbf02b4803, Priority=101, Action=ALERT, Name=rule-for-rslvr-fdl-201db3dbf02b4803-A, Qtype=A) (ROLLBACK_COMPLETE)"
   expect: "Invalid request provided: CreateFirewallRuleRequest("
 addedOn: 2026-09-10
+variants:
+  - { path: "FirewallRules.0.Action", to: "ALLOW", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-route53resolver-firewallrulegroup-firewallrule.html: the rule never reads Action and the constraint it measured does not depend on it; with 'ALLOW' the same template is still rejected" }
+  - { path: "FirewallRules.0.Action", to: "BLOCK", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-route53resolver-firewallrulegroup-firewallrule.html: the rule never reads Action and the constraint it measured does not depend on it; with 'BLOCK' the same template is still rejected" }

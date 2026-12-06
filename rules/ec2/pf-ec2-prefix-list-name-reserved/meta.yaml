@@ -10,3 +10,5 @@ repro:
   evidence: "api 2026-09-08 ap-northeast-1: CreateManagedPrefixList --prefix-list-name com.amazonaws.cdkpf -> \"The prefix list name cannot begin with (com.amazonaws., com.amazon., com.aws.).\" The rule carries all three prefixes the message names, not just the one in the survey. bench 2026-09-08 ap-northeast-1: PrefixListName com.amazonaws.cdkpf -> ROLLBACK_COMPLETE; a plain name -> CREATE_COMPLETE."
   expect: "The prefix list name cannot begin with (com.amazonaws., com.amazon., com.aws"
 addedOn: 2026-09-08
+variants:
+  - { path: "AddressFamily", to: "IPv6", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-prefixlist.html: the rule never reads AddressFamily and the constraint it measured does not depend on it; with 'IPv6' the same template is still rejected" }

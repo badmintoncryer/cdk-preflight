@@ -11,6 +11,9 @@ _pf_ec2iaa_arm_fam(fam) if regex.match(`^[a-z]+[0-9]+[a-z0-9]*g[a-z0-9]*$`, fam)
 
 _pf_ec2iaa_arm_fam(fam) if fam == "a1"
 
+# Grace-based families carry the g after a hyphen, e.g. p6e-gb200.
+_pf_ec2iaa_arm_fam(fam) if regex.match(`^[a-z]+[0-9]+[a-z0-9]*-g[a-z0-9]*$`, fam)
+
 _pf_ec2iaa_fam(name) := fam if {
 	it := resolve(name, "Properties.InstanceType")
 	is_string(it)

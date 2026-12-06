@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-07 ap-northeast-1: fail -> ROLLBACK_COMPLETE \"Resource handler returned message: 'elasticloadbalancing is not a valid AWS service name (Service Principal) (Service: Iam, Status Code: 403, Request ID: f29fd6d3-652e-412b-bb24-911ba01c32b3) (SDK Attempt Count: 1)' (RequestToken: 8d1ebee0-d0fe-3991-44b0-b3a12cf77935, HandlerErrorCode: AccessDenied)\"; pass -> CREATE_COMPLETE. api 2026-09-07: CreateServiceLinkedRole with --aws-service-name elasticloadbalancing -> AccessDenied \"elasticloadbalancing is not a valid AWS service name (Service Principal)\"; notreal.amazonaws.com is rejected the same way."
   expect: "elasticloadbalancing is not a valid AWS service name"
 addedOn: 2026-09-07
+variants:
+  - { path: "AWSServiceName", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateServiceLinkedRole.html: PfOtherValue is not a value AWSServiceName accepts, so the deploy is rejected as it is for the measured 'elasticloadbalancing'" }

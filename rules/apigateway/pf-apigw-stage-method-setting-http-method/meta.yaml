@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> \"Invalid method setting path: /*/FOO/metrics/enabled. Must be one of: [/deploymentId, /description, /cacheClusterEnabled, /cacheClusterSize, /clientCertificateId, /accessLogSettings, /accessLogSettings/destinationArn, /accessLogSettings/form\" (ROLLBACK_COMPLETE)"
   expect: "Invalid method setting path: /*/FOO/metrics/enabled. Must be one of"
 addedOn: 2026-09-08
+variants:
+  - { path: "MethodSettings.0.HttpMethod", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-apigateway-stage-methodsetting.html: PfOtherValue is not a value HttpMethod accepts, so the deploy is rejected as it is for the measured 'FOO'" }

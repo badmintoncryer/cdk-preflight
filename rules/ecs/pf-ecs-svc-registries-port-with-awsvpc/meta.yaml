@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE (The values specified for serviceRegistries do not require a value for 'containerPort'. Remove the value and retry. Registry: arn:aws:servicediscovery:us-east-1:214794239830:service/srv-laugkbelz6gwwvas), pass template -> CREATE_COMPLETE. Log: bench/logs/pf-ecs-svc-registries-port-with-awsvpc.log"
   expect: "The values specified for serviceRegistries do not require a value for 'containerPort'. Remove the value and retry. Registry"
 addedOn: 2026-09-08
+variants:
+  - { path: "LaunchType", to: "EC2", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_ServiceRegistry.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'EC2' the same template is still rejected" }
+  - { path: "LaunchType", to: "EXTERNAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_ServiceRegistry.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'EXTERNAL' the same template is still rejected" }

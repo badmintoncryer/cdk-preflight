@@ -13,3 +13,6 @@ repro:
 addedOn: 2026-09-14
 omissionFails:
   - "AWS::MSK::Cluster.OpenMonitoring.Prometheus.JmxExporter"
+variants:
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-cluster-prometheus.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'PLAINTEXT' the same template is still rejected" }
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "TLS_PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-cluster-prometheus.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'TLS_PLAINTEXT' the same template is still rejected" }

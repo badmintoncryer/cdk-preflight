@@ -20,3 +20,5 @@ omissionFails:
   - "AWS::WAFv2::WebACL.DefaultAction.Allow"
   - "AWS::WAFv2::WebACL.Rules.*.OverrideAction"
   - "AWS::WAFv2::WebACL.Rules.*.OverrideAction.None"
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-wafv2-webacl-rule.html: the rule never reads Scope and the constraint it measured does not depend on it; with 'CLOUDFRONT' the same template is still rejected" }

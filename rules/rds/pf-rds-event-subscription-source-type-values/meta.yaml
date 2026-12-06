@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail fixture -> \"Invalid event source type. Valid types are 'db-instance', 'db-security-group', 'db-parameter-group', 'db-snapshot', 'db-cluster', 'db-cluster-snapshot', 'custom-engine-version', 'db-proxy', 'blue-green-deployment', 'db-shard-group', 'zero-etl'\" ROLLBACK_COMPLETE"
   expect: "Invalid event source type. Valid types are 'db-instance', 'db-security-group', 'db-parameter-group', 'db-snapshot', 'db-cluster', 'db-cluster-snapshot', 'custom-engine-version', 'db-proxy', 'blue-green-deployment', 'db-shard-group', 'zero-etl"
 addedOn: 2026-09-08
+variants:
+  - { path: "SourceType", to: "*", why: "reviewed 2026-12-06: the allow-list now holds every value the API model enumerates for this field; PfOtherValue is none of them, so the deploy is rejected as it is for the measured 'db-thing'" }

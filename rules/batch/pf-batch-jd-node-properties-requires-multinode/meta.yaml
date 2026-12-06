@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-12 us-east-1: fail template -> \"ECS ContainerProperties, ecsProperties, or eksProperties is required when using type container.\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE. The handler reports the missing container payload instead of naming nodeProperties; the pass template differs only by dropping NodeProperties and reaches CREATE_COMPLETE."
   expect: "ECS ContainerProperties, ecsProperties, or eksProperties is required when using type container"
 addedOn: 2026-09-12
+variants:
+  - { path: "Type", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/batch/latest/APIReference/API_RegisterJobDefinition.html: PfOtherValue is not a value Type accepts, so the deploy is rejected as it is for the measured 'container'" }

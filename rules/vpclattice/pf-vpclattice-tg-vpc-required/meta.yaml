@@ -14,3 +14,8 @@ addedOn: 2026-10-17
 omissionFails:
   - "AWS::VpcLattice::TargetGroup.Config"
   - "AWS::VpcLattice::TargetGroup.Config.VpcIdentifier"
+variants:
+  - { path: "Type", to: "ALB", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: the rule never reads Type and the constraint it measured does not depend on it; with 'ALB' the same template is still rejected" }
+  - { path: "Type", to: "IP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: the rule never reads Type and the constraint it measured does not depend on it; with 'IP' the same template is still rejected" }
+  - { path: "Config.Protocol", to: "HTTPS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: the rejection does not depend on Protocol being 'HTTP'; with 'HTTPS' the same template is still rejected" }
+  - { path: "Config.Protocol", to: "TCP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: the rejection does not depend on Protocol being 'HTTP'; with 'TCP' the same template is still rejected" }

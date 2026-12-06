@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-10-16
 omissionFails:
   - "AWS::ECS::TaskDefinition.NetworkMode"
+variants:
+  - { path: "FlexibleTimeWindow.Mode", to: "FLEXIBLE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html#fargate-tasks-networking: the rejection does not depend on Mode being 'OFF'; with 'FLEXIBLE' the same template is still rejected" }

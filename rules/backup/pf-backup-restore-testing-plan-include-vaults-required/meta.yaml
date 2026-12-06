@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-24 us-east-1: fail (IncludeVaults []) -> \"\\\"IncludeVaults\\\" list cannot be null or empty.\" (ROLLBACK_COMPLETE); pass (IncludeVaults with one vault ARN) -> CREATE_COMPLETE"
   expect: "list cannot be null or empty"
 addedOn: 2026-09-24
+variants:
+  - { path: "RecoveryPointSelection.Algorithm", to: "RANDOM_WITHIN_WINDOW", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-backup-restoretestingplan-restoretestingrecoverypointselection.html: the rule never reads Algorithm and the constraint it measured does not depend on it; with 'RANDOM_WITHIN_WINDOW' the same template is still rejected" }

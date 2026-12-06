@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-23 us-east-1: AWS_INIT_HEALTH_STATUS=UNKNOWN -> \"No enum constant com.amazon.route53.autonaming.model.InitHealthStatus.UNKNOWN\" (ROLLBACK_COMPLETE); pass AWS_INIT_HEALTH_STATUS=HEALTHY -> CREATE_COMPLETE"
   expect: "No enum constant com.amazon.route53.autonaming.model.InitHealthStatus.UNKNOWN"
 addedOn: 2026-09-23
+variants:
+  - { path: "InstanceAttributes.AWS_INIT_HEALTH_STATUS", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/cloud-map/latest/api/API_RegisterInstance.html: PfOtherValue is not a value AWS_INIT_HEALTH_STATUS accepts, so the deploy is rejected as it is for the measured 'UNKNOWN'" }

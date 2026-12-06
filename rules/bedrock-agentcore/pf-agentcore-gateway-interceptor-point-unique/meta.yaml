@@ -11,3 +11,7 @@ repro:
   evidence: "bench 2026-09-05 us-east-1 (probe): CREATE_FAILED (BedrockAgentCoreControl 400: Only one interceptor configuration per interception point can be defined) -> ROLLBACK_COMPLETE; verify-rule.sh 2026-09-05 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-agentcore-gateway-interceptor-point-unique.log"
   expect: "Only one interceptor configuration per interception point can be defined"
 addedOn: 2026-09-05
+variants:
+  - { path: "AuthorizerType", to: "AUTHENTICATE_ONLY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_GatewayInterceptorConfiguration.html: the rule never reads AuthorizerType and the constraint it measured does not depend on it; with 'AUTHENTICATE_ONLY' the same template is still rejected" }
+  - { path: "AuthorizerType", to: "CUSTOM_JWT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_GatewayInterceptorConfiguration.html: the rule never reads AuthorizerType and the constraint it measured does not depend on it; with 'CUSTOM_JWT' the same template is still rejected" }
+  - { path: "AuthorizerType", to: "NONE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_GatewayInterceptorConfiguration.html: the rule never reads AuthorizerType and the constraint it measured does not depend on it; with 'NONE' the same template is still rejected" }

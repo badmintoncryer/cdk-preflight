@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-24 us-east-1: RuntimeVersion syn-nodejs-puppeteer-7.0 (deprecated 2026-01-22) -> \"Resource handler returned message: \"Invalid request provided: Deprecated runtime version specified: syn-nodejs-puppeteer-7.0 (Service: Synthetics, Status Code: 400, Request ID: 756e144d-94ab-46f7-b1e7-f36db646e98d) (SDK Attempt Count: 1)\" (RequestToken: 8d016af5-dbfa-e7b0-fc95-59a68c517b62, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass RuntimeVersion syn-nodejs-puppeteer-17.0 -> CREATE_COMPLETE"
   expect: "Deprecated runtime version specified: syn-nodejs-puppeteer-7.0"
 addedOn: 2026-09-24
+variants:
+  - { path: "ProvisionedResourceCleanup", to: "OFF", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Runtime_Support_Policy.html: the rule never reads ProvisionedResourceCleanup and the constraint it measured does not depend on it; with 'OFF' the same template is still rejected" }

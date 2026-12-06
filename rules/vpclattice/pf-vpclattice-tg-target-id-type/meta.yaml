@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-10-17 us-east-1 (#363 c1/verify.sh): fail INSTANCE TG with target Id 10.0.0.10 -> ROLLBACK_COMPLETE (Failed to register target 10.0.0.10:80 with message: Provided instance id: 10.0.0.10 is invalid. Instance id must match: (i-[a-f0-9]+).); pass IP TG with 172.31.0.10 in the default VPC -> CREATE_COMPLETE."
   expect: "Instance id must match"
 addedOn: 2026-10-17
+variants:
+  - { path: "Config.Protocol", to: "HTTPS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_Target.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'HTTPS' the same template is still rejected" }
+  - { path: "Config.Protocol", to: "TCP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_Target.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'TCP' the same template is still rejected" }

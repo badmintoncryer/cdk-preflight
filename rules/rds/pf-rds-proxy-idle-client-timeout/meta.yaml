@@ -11,3 +11,8 @@ repro:
   evidence: "bench 2026-09-13 us-east-1: IdleClientTimeout 28801 -> \"Invalid IdleClientTimeout - valid range is 1 - 28800\" (ROLLBACK_COMPLETE); pass 28800 -> CREATE_COMPLETE"
   expect: "Invalid IdleClientTimeout - valid range is 1 - 28800"
 addedOn: 2026-09-08
+variants:
+  - { path: "Auth.0.IAMAuth", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-rds-dbproxy.html: the rule never reads IAMAuth and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }
+  - { path: "Auth.0.IAMAuth", to: "REQUIRED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-rds-dbproxy.html: the rule never reads IAMAuth and the constraint it measured does not depend on it; with 'REQUIRED' the same template is still rejected" }
+  - { path: "EngineFamily", to: "POSTGRESQL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-rds-dbproxy.html: the rule never reads EngineFamily and the constraint it measured does not depend on it; with 'POSTGRESQL' the same template is still rejected" }
+  - { path: "EngineFamily", to: "SQLSERVER", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-rds-dbproxy.html: the rule never reads EngineFamily and the constraint it measured does not depend on it; with 'SQLSERVER' the same template is still rejected" }

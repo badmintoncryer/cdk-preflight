@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: ClusterName cdkpf_msk_cnp_fail -> \"The parameter value contains one or more characters that are not valid. ... 'clusterName'\" (ROLLBACK_COMPLETE); pass ClusterName cdkpf-msk-cnp-pass -> CREATE_COMPLETE (real cluster, default-VPC subnets)"
   expect: "The parameter value contains one or more characters that are not valid"
 addedOn: 2026-09-14
+variants:
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-msk-cluster.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'PLAINTEXT' the same template is still rejected" }
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "TLS_PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-msk-cluster.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'TLS_PLAINTEXT' the same template is still rejected" }

@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-07 us-east-1: InputTemplate '\"event was <aws.events.event.json> today\"' -> ROLLBACK_COMPLETE \"InputTemplate for target t1 contains placeholder aws.events.event.json valid only for JSON template.\" Measured the same day via events:PutTargets: '{\"e\": <aws.events.event.json>}' is accepted, '[<aws.events.event.json>]' is not, and an ordinary placeholder inline in a string ('\"event was <k> today\"') is accepted -- the restriction is specific to this one variable."
   expect: "InputTemplate for target t1 contains placeholder aws.events.event.json valid only for JSON template"
 addedOn: 2026-09-07
+variants:
+  - { path: "State", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-transform-target-input.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }
+  - { path: "State", to: "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-transform-target-input.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS' the same template is still rejected" }

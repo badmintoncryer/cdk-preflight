@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE with \"1 validation error detected: Value 'MFA_REQUIRED' at 'compromisedCredentialsRiskConfiguration.actions.eventAction' failed to satisfy constraint: Member must satisfy enum value set: [BLOCK, NO_ACTION]\"; pass template -> CREATE_COMPLETE"
   expect: "1 validation error detected: Value 'MFA_REQUIRED' at 'compromisedCredentialsRiskConfiguration.actions.eventAction' failed to satisfy constraint: Member must satisfy enum value set"
 addedOn: 2026-09-08
+variants:
+  - { path: "CompromisedCredentialsRiskConfiguration.Actions.EventAction", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpoolriskconfigurationattachment.html: PfOtherValue is not a value EventAction accepts, so the deploy is rejected as it is for the measured 'MFA_REQUIRED'" }

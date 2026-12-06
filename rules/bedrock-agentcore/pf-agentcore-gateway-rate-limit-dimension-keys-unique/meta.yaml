@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-10-17 us-east-1 (c2/verify.sh): fail two GatewayRateLimits on one AWS_IAM gateway, both DimensionKeys [targetName] -> one CREATE_FAILED (Resource handler returned message: A limit with dimensionKeys [targetName] already exists for this gateway (Service: BedrockAgentCoreControl, Status Code: 400), HandlerErrorCode InvalidRequest) -> ROLLBACK_COMPLETE; pass [targetName] and [toolName] -> CREATE_COMPLETE and deleted. The documented 409 ConflictException is a ValidationException."
   expect: "already exists for this gateway"
 addedOn: 2026-10-17
+variants:
+  - { path: "Entries.0.Requests.0.Period", to: "minute", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-rate-limits.html: the rule never reads Period and the constraint it measured does not depend on it; with 'minute' the same template is still rejected" }

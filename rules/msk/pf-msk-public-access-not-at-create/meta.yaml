@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: PublicAccess.Type SERVICE_PROVIDED_EIPS -> \"When creating a cluster, the only valid value for the Type parameter in PublicAccess is DISABLED. ... 'publicAccess'\" (ROLLBACK_COMPLETE); pass PublicAccess.Type DISABLED -> CREATE_COMPLETE"
   expect: "When creating a cluster, the only valid value for the Type parameter in PublicAccess is DISABLED"
 addedOn: 2026-09-14
+variants:
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/public-access.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'PLAINTEXT' the same template is still rejected" }
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "TLS_PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/public-access.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'TLS_PLAINTEXT' the same template is still rejected" }

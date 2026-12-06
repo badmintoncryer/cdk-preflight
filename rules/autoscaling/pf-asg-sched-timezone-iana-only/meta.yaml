@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-09 us-east-1: Time zone specified does not conform to standardized time zones found in IANA Time Zone Database -> ROLLBACK_COMPLETE. pass template CREATE_COMPLETE."
   expect: "Time zone specified does not conform to standardized time zones found in IANA Time Zone Database"
 addedOn: 2026-09-09
+variants:
+  - { path: "TimeZone", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutScheduledUpdateGroupAction.html: PfOtherValue is not a value TimeZone accepts, so the deploy is rejected as it is for the measured 'JST'" }

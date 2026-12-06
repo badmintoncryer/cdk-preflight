@@ -13,3 +13,7 @@ repro:
 addedOn: 2026-10-17
 omissionFails:
   - "AWS::VpcLattice::TargetGroup.Config.HealthCheck.Protocol"
+variants:
+  - { path: "Type", to: "ALB", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/tls-listeners.html: the rule never reads Type and the constraint it measured does not depend on it; with 'ALB' the same template is still rejected" }
+  - { path: "Type", to: "IP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/tls-listeners.html: the rule never reads Type and the constraint it measured does not depend on it; with 'IP' the same template is still rejected" }
+  - { path: "Type", to: "LAMBDA", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/tls-listeners.html: the rule never reads Type and the constraint it measured does not depend on it; with 'LAMBDA' the same template is still rejected" }

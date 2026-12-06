@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"'zone_affinity' is not a valid value for 'dns_record.client_routing_policy'\"; the pass template reached CREATE_COMPLETE."
   expect: "zone_affinity' is not a valid value for 'dns_record.client_routing_policy"
 addedOn: 2026-09-08
+variants:
+  - { path: "LoadBalancerAttributes.0.Value", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_LoadBalancerAttribute.html: PfOtherValue is not a value Value accepts, so the deploy is rejected as it is for the measured 'zone_affinity'" }

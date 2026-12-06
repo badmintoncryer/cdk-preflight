@@ -10,3 +10,7 @@ repro:
   evidence: "bench 2026-09-10 ap-northeast-1: Delimiter should be present for DELIMITED -> ROLLBACK_COMPLETE. api 2026-09-10 us-east-1 CreateDeliveryStream: RecordDeAggregation with SubRecordType DELIMITED and no Delimiter -> InvalidArgumentException \"Delimiter should be present for DELIMITED\"."
   expect: "Delimiter should be present for DELIMITED"
 addedOn: 2026-09-10
+variants:
+  - { path: "DeliveryStreamType", to: "DatabaseAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/dev/dynamic-partitioning-multirecord-deaggergation.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'DatabaseAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "KinesisStreamAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/dev/dynamic-partitioning-multirecord-deaggergation.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'KinesisStreamAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "MSKAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/dev/dynamic-partitioning-multirecord-deaggergation.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'MSKAsSource' the same template is still rejected" }

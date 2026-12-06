@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> \"AWS ARN for integration must contain path or action\" (ROLLBACK_COMPLETE)"
   expect: "AWS ARN for integration must contain path or action"
 addedOn: 2026-09-08
+variants:
+  - { path: "Integration.Type", to: "AWS_PROXY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-apigateway-method-integration.html: the rejection does not depend on Type being 'AWS'; with 'AWS_PROXY' the same template is still rejected" }

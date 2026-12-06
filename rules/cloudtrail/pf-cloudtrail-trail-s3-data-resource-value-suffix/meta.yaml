@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-24 us-east-1: fail -> ROLLBACK_FAILED \"Value arn:aws:s3:::cdkpf-ct69-b0 for DataResources.Values is invalid.\"; pass -> CREATE_COMPLETE"
   expect: "for DataResources.Values is invalid"
 addedOn: 2026-09-24
+variants:
+  - { path: "EventSelectors.0.ReadWriteType", to: "ReadOnly", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-dataresource.html: the rule never reads ReadWriteType and the constraint it measured does not depend on it; with 'ReadOnly' the same template is still rejected" }
+  - { path: "EventSelectors.0.ReadWriteType", to: "WriteOnly", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-dataresource.html: the rule never reads ReadWriteType and the constraint it measured does not depend on it; with 'WriteOnly' the same template is still rejected" }

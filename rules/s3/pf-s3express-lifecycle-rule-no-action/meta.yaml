@@ -13,3 +13,6 @@ repro:
 addedOn: 2026-09-06
 omissionFails:
   - "AWS::S3Express::DirectoryBucket.LifecycleConfiguration.Rules.*.ExpirationInDays"
+variants:
+  - { path: "DataRedundancy", to: "SingleLocalZone", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3express-directorybucket-rule.html: the rule never reads DataRedundancy and the constraint it measured does not depend on it; with 'SingleLocalZone' the same template is still rejected" }
+  - { path: "LifecycleConfiguration.Rules.0.Status", to: "Disabled", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3express-directorybucket-rule.html: the rule never reads Status and the constraint it measured does not depend on it; with 'Disabled' the same template is still rejected" }

@@ -13,3 +13,5 @@ repro:
   expect-web-acl-over-5000: "Error reason: You exceeded the capacity limit for a rule group or web ACL., field: WEB_ACL, parameter: 5200"
   expect-zero: "1 validation error detected: Value '0' at 'capacity' failed to satisfy constraint: Member must have value greater than or equal to 1"
 addedOn: 2026-09-05
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/developerguide/aws-waf-capacity-units.html: the rule never reads Scope and the constraint it measured does not depend on it; with 'CLOUDFRONT' the same template is still rejected" }

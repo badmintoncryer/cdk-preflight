@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, reservation 10.0.1.0/28 in subnet 10.0.0.0/24 -> Reservation CIDR should within subnet CIDR block 10.0.0.0/24 (Service: EC2) (ROLLBACK_COMPLETE); pass, 10.0.0.240/28, the last /28 of the subnet -> CREATE_COMPLETE."
   expect: "Reservation CIDR should within subnet CIDR block 10.0.0.0/24"
 addedOn: 2026-12-03
+variants:
+  - { path: "ReservationType", to: "prefix", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc/latest/userguide/subnet-cidr-reservation.html: the rule never reads ReservationType and the constraint it measured does not depend on it; with 'prefix' the same template is still rejected" }

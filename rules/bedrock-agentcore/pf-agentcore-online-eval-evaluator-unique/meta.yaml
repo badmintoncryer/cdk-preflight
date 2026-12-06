@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-05 us-east-1 (probe): CREATE_FAILED (AgentCoreEvaluationControlPlane 400 ValidationException: Duplicate evaluator ids detected) -> ROLLBACK_COMPLETE; verify-rule.sh 2026-09-05 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-agentcore-online-eval-evaluator-unique.log"
   expect: "Duplicate evaluator ids detected"
 addedOn: 2026-09-05
+variants:
+  - { path: "ExecutionStatus", to: "DISABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CreateOnlineEvaluationConfig.html: the rule never reads ExecutionStatus and the constraint it measured does not depend on it; with 'DISABLED' the same template is still rejected" }

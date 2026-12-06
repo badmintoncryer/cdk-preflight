@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: 51 pipeline variables -> \"Value at 'pipeline.variables' failed to satisfy constraint: Member must have length less than or equal to 50\" (ROLLBACK_COMPLETE); pass 50 variables -> CREATE_COMPLETE"
   expect: "Value at 'pipeline.variables' failed to satisfy constraint: Member must have length less than or equal to 50"
 addedOn: 2026-09-14
+variants:
+  - { path: "PipelineType", to: "V1", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/codepipeline/latest/userguide/pipeline-types.html: the rule never reads PipelineType and the constraint it measured does not depend on it; with 'V1' the same template is still rejected" }

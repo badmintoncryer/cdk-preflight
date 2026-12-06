@@ -11,3 +11,7 @@ repro:
   evidence: "bench 2026-09-10 us-east-1: fail template -> Invalid request provided: CreateFirewallRuleRequest(CreatorRequestId=rslvr-frg-1900b923b8104b9b:rslvr-fdl-d94ae1e232f8409d, FirewallRuleGroupId=rslvr-frg-1900b923b8104b9b, FirewallDomainListId=rslvr-fdl-d94ae1e232f8409d, Priority=101, Action=ALERT, BlockResponse=NXDOMAIN, Name=rule-for-rslvr-fdl-d94ae1e232f8409d) (ROLLBACK_COMPLETE)"
   expect: "Priority=101, Action=ALERT, BlockResponse=NXDOMAIN, Name=rule-for-rslvr"
 addedOn: 2026-09-10
+variants:
+  - { path: "FirewallRules.0.Action", to: "ALLOW", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-route53resolver-firewallrulegroup-firewallrule.html: the rejection does not depend on Action being 'ALERT'; with 'ALLOW' the same template is still rejected" }
+  - { path: "FirewallRules.0.BlockResponse", to: "NODATA", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-route53resolver-firewallrulegroup-firewallrule.html: the rejection does not depend on BlockResponse being 'NXDOMAIN'; with 'NODATA' the same template is still rejected" }
+  - { path: "FirewallRules.0.BlockResponse", to: "OVERRIDE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-route53resolver-firewallrulegroup-firewallrule.html: the rejection does not depend on BlockResponse being 'NXDOMAIN'; with 'OVERRIDE' the same template is still rejected" }

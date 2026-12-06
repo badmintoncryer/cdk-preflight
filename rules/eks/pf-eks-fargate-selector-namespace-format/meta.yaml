@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-25 us-east-1: Selectors[0].Namespace \"bad_ns\" -> ROLLBACK_COMPLETE, \"The namespace provided is invalid.\" (HandlerErrorCode: InvalidRequest). fail-only, and the fixture names an absent cluster instead of building one: CreateFargateProfile validates this property before it looks the cluster up. Each fail fixture needs its own cluster name - the physical id is \"<clusterName>|<name>\" and CloudFormation refuses an id another stack holds."
   expect: "The namespace provided is invalid"
 addedOn: 2026-09-25
+variants:
+  - { path: "Selectors.0.Namespace", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eks-fargateprofile-selector.html: PfOtherValue is not a value Namespace accepts, so the deploy is rejected as it is for the measured 'bad_ns'" }

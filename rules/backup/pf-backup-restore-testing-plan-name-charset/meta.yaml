@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-24 us-east-1: fail (RestoreTestingPlanName \"cdkpf-rtpname-69\") -> \"Invalid restore testing plan name.\" (ROLLBACK_COMPLETE; the message does not say why); pass (RestoreTestingPlanName \"cdkpf_rtpname_69\", one property apart) -> CREATE_COMPLETE"
   expect: "Invalid restore testing plan name"
 addedOn: 2026-09-24
+variants:
+  - { path: "RecoveryPointSelection.Algorithm", to: "RANDOM_WITHIN_WINDOW", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-backup-restoretestingplan.html: the rule never reads Algorithm and the constraint it measured does not depend on it; with 'RANDOM_WITHIN_WINDOW' the same template is still rejected" }

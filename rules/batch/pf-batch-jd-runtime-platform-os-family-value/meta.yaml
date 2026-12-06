@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-12 us-east-1: fail template -> \"RuntimePlatform supports only one from [WINDOWS_SERVER_2019_CORE, WINDOWS_SERVER_2019_FULL, WINDOWS_SERVER_2022_CORE, WINDOWS_SERVER_2022_FULL, LINUX] operating systems, provided LINUX_ARM\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
   expect: "RuntimePlatform supports only one from"
 addedOn: 2026-09-12
+variants:
+  - { path: "ContainerProperties.RuntimePlatform.OperatingSystemFamily", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/batch/latest/APIReference/API_RuntimePlatform.html: PfOtherValue is not a value OperatingSystemFamily accepts, so the deploy is rejected as it is for the measured 'LINUX_ARM'" }

@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, a role whose Policies entry (5120 characters) and an AWS::IAM::Policy on it (5121) add up to 10241 -> Maximum policy size of 10240 bytes exceeded for role cdkpf-pf-iam-role-inline-policies-total-size-fail-R-BZ1g13gGfSEm (Service: Iam) (ROLLBACK_COMPLETE); pass, 5120 + 5120 = 10240 -> CREATE_COMPLETE."
   expect: "Maximum policy size of 10240 bytes exceeded for role"
 addedOn: 2026-12-03
+variants:
+  - { path: "Policies.0.PolicyDocument.Version", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html: PfOtherValue is not a value Version accepts, so the deploy is rejected as it is for the measured '2012-10-17'" }

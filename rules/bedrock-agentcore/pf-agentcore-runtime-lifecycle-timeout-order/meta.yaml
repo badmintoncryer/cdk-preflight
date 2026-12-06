@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: IdleRuntimeSessionTimeout 601 with MaxLifetime 600 -> \"idleRuntimeSessionTimeout must be less than or equal to maxLifeTime\" (ROLLBACK_COMPLETE); pass 600 / 600 -> CREATE_COMPLETE, so equal is the limit."
   expect: "idleRuntimeSessionTimeout must be less than or equal to maxLifeTime"
 addedOn: 2026-09-06
+variants:
+  - { path: "NetworkConfiguration.NetworkMode", to: "VPC", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_LifecycleConfiguration.html: the rule never reads NetworkMode and the constraint it measured does not depend on it; with 'VPC' the same template is still rejected" }

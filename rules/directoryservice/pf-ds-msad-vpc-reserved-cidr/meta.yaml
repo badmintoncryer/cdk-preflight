@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-11-23 us-east-1: VPC 198.19.0.0/16 -> ROLLBACK_COMPLETE Directory 400 InvalidRequest \"Invalid VPC with CIDR block as 198.19.0.0/16. Please read the documentation for supported CIDR for Microsoft AD\"; pass (198.20.0.0/16) not deployed to avoid a 30-min billed directory."
   expect: "Please read the documentation for supported CIDR for Microsoft AD"
 addedOn: 2026-11-23
+variants:
+  - { path: "Edition", to: "Enterprise", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/directoryservice/latest/admin-guide/ms_ad_getting_started.html: the rule never reads Edition and the constraint it measured does not depend on it; with 'Enterprise' the same template is still rejected" }

@@ -11,3 +11,5 @@ repro:
   expect: "Redis user group needs to contain a user with the user name default"
   expect-valkey-group-no-password-user: "No password user cdkpf-u-ugdu-valkey cannot be added to user group with engine Valkey"
 addedOn: 2026-09-06
+variants:
+  - { path: "Engine", to: "valkey", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonElastiCache/latest/APIReference/API_CreateUserGroup.html: the rejection does not depend on Engine being 'redis'; with 'valkey' the same template is still rejected" }

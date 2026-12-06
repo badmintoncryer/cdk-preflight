@@ -11,3 +11,6 @@ repro:
   evidence: 'AddPermission (us-east-1, 2026-09-07): "FunctionUrlAuthType is only supported for lambda:InvokeFunctionUrl action"'
   expect: "FunctionUrlAuthType is only supported for lambda:InvokeFunctionUrl action"
 addedOn: 2026-09-07
+variants:
+  - { path: "FunctionUrlAuthType", to: "AWS_IAM", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html: the rejection does not depend on FunctionUrlAuthType being 'NONE'; with 'AWS_IAM' the same template is still rejected" }
+  - { path: "Action", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html: PfOtherValue is not a value Action accepts, so the deploy is rejected as it is for the measured 'lambda:InvokeFunction'" }

@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-11-16 us-east-1: S3FilesConfig on an EFS access point -> \"S3FilesConfig can only be specified for S3 Files file systems.\" (ROLLBACK_COMPLETE); pass without S3FilesConfig -> CREATE_COMPLETE."
   expect: "S3FilesConfig can only be specified for S3 Files file systems"
 addedOn: 2026-11-16
+variants:
+  - { path: "FileSystemConfigs.0.S3FilesConfig.DirectS3Read", to: "AUTO", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/lambda/latest/api/API_FileSystemConfig.html: the rule never reads DirectS3Read and the constraint it measured does not depend on it; with 'AUTO' the same template is still rejected" }
+  - { path: "FileSystemConfigs.0.S3FilesConfig.DirectS3Read", to: "DISABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/lambda/latest/api/API_FileSystemConfig.html: the rule never reads DirectS3Read and the constraint it measured does not depend on it; with 'DISABLED' the same template is still rejected" }

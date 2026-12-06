@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-24 us-east-1: fail (ListOfTags[0].ConditionType \"STRINGLIKE\") -> \"Invalid tag selection: 'cdkpf-no-such-key-69':'no-such-*'. Invalid operator 'STRINGLIKE'.\" (ROLLBACK_COMPLETE); pass (STRINGEQUALS) -> CREATE_COMPLETE"
   expect: "Invalid operator 'STRINGLIKE"
 addedOn: 2026-09-24
+variants:
+  - { path: "BackupSelection.ListOfTags.0.ConditionType", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-backup-backupselection-backupselectionresourcetype.html: PfOtherValue is not a value ConditionType accepts, so the deploy is rejected as it is for the measured 'STRINGLIKE'" }

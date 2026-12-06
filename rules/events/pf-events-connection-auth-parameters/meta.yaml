@@ -12,3 +12,5 @@ repro:
   expect: "Invalid request provided: BasicAuthParameters not provided for BASIC AuthorizationType."
   expect-oauth-endpoint-not-https: "Invalid request provided: Failed to create the connection(s). Parameter AuthorizationEndpoint is not valid. Reason: Endpoint 'http://example.com/token' is invalid, please provide a valid HTTPS endpoint URL"
 addedOn: 2026-09-07
+variants:
+  - { path: "AuthorizationType", to: "OAUTH_CLIENT_CREDENTIALS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-events-connection-authparameters.html: the rejection does not depend on AuthorizationType being 'BASIC'; with 'OAUTH_CLIENT_CREDENTIALS' the same template is still rejected" }

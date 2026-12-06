@@ -13,3 +13,6 @@ repro:
 addedOn: 2026-10-18
 omissionFails:
   - "AWS::VpcLattice::Listener.DefaultAction.FixedResponse"
+variants:
+  - { path: "Protocol", to: "HTTP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateListener.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'HTTP' the same template is still rejected" }
+  - { path: "Protocol", to: "TLS_PASSTHROUGH", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateListener.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'TLS_PASSTHROUGH' the same template is still rejected" }

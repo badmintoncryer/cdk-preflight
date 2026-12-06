@@ -14,3 +14,5 @@ repro:
   expect-ec2-image-string-list: "Error occurred during operation 'PutParameter'"
   expect-image-type-not-ami: "Resource timed out waiting for completion"
 addedOn: 2026-09-05
+variants:
+  - { path: "Type", to: "StringList", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_PutParameter.html: the rejection does not depend on Type being 'String'; with 'StringList' the same template is still rejected" }

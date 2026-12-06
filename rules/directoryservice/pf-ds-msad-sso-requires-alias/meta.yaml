@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-11-25
 omissionFails:
   - "AWS::DirectoryService::MicrosoftAD.CreateAlias"
+variants:
+  - { path: "Edition", to: "Enterprise", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/directoryservice/latest/admin-guide/ms_ad_single_sign_on.html: the rule never reads Edition and the constraint it measured does not depend on it; with 'Enterprise' the same template is still rejected" }
