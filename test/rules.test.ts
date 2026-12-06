@@ -4641,7 +4641,7 @@ describe('variant review 2026-12-06: values the API accepts that the rules used 
     const rts = (t: string) => one('AWS::Backup::RestoreTestingSelection', { RestoreTestingPlanName: 'p', RestoreTestingSelectionName: 's', IamRoleArn: 'arn:aws:iam::123456789012:role/r', ProtectedResourceType: t, ProtectedResourceArns: ['*'] });
     silent(rts('REDSHIFT'), 'pf-backup-restore-testing-selection-protected-resource-type');
     fires(rts('LAMBDA'), 'pf-backup-restore-testing-selection-protected-resource-type');
-    const inst = (it: string, path: string) => one('AWS::EC2::Instance', { InstanceType: it, ImageId: `{{resolve:ssm:${path}}}` });
+    const inst = (it: string, ssm: string) => one('AWS::EC2::Instance', { InstanceType: it, ImageId: `{{resolve:ssm:${ssm}}}` });
     silent(inst('p6e-gb200.36xlarge', '/aws/service/al2023/arm64'), 'pf-ec2-instance-ami-arch');
     fires(inst('p6e-gb200.36xlarge', '/aws/service/al2023/x86_64'), 'pf-ec2-instance-ami-arch');
   });
