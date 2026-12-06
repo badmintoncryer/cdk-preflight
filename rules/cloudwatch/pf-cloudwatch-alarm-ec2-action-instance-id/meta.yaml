@@ -5,6 +5,8 @@ severity: ERROR
 title: "An alarm with an EC2 action must watch a metric with the InstanceId dimension"
 constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/UsingAlarmActions.html
 upstream: none
+variants:
+  - { path: Dimensions.0.Name, to: "*", why: "PutMetricAlarm rejects an EC2 action unless the alarm is monitoring an EC2 instance (InstanceId); run 47569395671 measured no Dimensions and an ImageId-only dimension, both rejected with the same message" }
 omissionFails: [AWS::CloudWatch::Alarm.Dimensions]
 repro:
   method: real-deploy
