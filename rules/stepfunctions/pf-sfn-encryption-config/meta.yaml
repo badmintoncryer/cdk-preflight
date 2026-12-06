@@ -7,8 +7,9 @@ constraintSource: https://docs.aws.amazon.com/step-functions/latest/apireference
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid Encryption Configuration: Must set a valid kmsKeyId.\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::StepFunctions::StateMachine.EncryptionConfiguration.KmsKeyId -> ROLLBACK_COMPLETE with \"Invalid Encryption Configuration: Must set a valid kmsKeyId.\""
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid Encryption Configuration: Must set a valid kmsKeyId.\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::StepFunctions::StateMachine.EncryptionConfiguration.KmsKeyId -> ROLLBACK_COMPLETE with \"Invalid Encryption Configuration: Must set a valid kmsKeyId.\"; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: owned-key-with-reuse (owned key with reuse) -> Invalid Encryption Configuration: Custom kmsDataKeyReusePeriodSeconds is not allowed when selecting AWS_OWNED_KEY."
   expect: "Invalid Encryption Configuration: Must set a valid kmsKeyId"
+  expect-owned-key-with-reuse: "Invalid Encryption Configuration: Custom kmsDataKeyReusePeriodSeconds is not allowed when selecting AWS_OWNED_KEY"
 addedOn: 2026-09-05
 omissionFails:
   - "AWS::StepFunctions::StateMachine.EncryptionConfiguration.KmsKeyId"

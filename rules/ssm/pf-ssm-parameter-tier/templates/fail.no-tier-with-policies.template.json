@@ -1,0 +1,33 @@
+{
+  "Resources": {
+    "P": {
+      "Type": "AWS::SSM::Parameter",
+      "Properties": {
+        "Type": "String",
+        "Value": "v",
+        "Name": {
+          "Fn::Join": [
+            "",
+            [
+              "/cdkpf/",
+              {
+                "Fn::Select": [
+                  2,
+                  {
+                    "Fn::Split": [
+                      "/",
+                      {
+                        "Ref": "AWS::StackId"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "Policies": "[{\"Type\": \"Expiration\", \"Version\": \"1.0\", \"Attributes\": {\"Timestamp\": \"2030-01-01T00:00:00.000Z\"}}]"
+      }
+    }
+  }
+}

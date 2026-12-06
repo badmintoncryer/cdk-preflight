@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/step-functions/latest/dg/service-q
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-13 us-east-1: an 81 character state name -> \"Invalid State Machine Definition: 'INVALID_STATE_NAME: Invalid State name: ...'\" ROLLBACK_COMPLETE (the same definition carries a 41 character Map Label); pass 80 characters and a 40 character Label -> CREATE_COMPLETE."
+  evidence: "bench 2026-09-13 us-east-1: an 81 character state name -> \"Invalid State Machine Definition: 'INVALID_STATE_NAME: Invalid State name: ...'\" ROLLBACK_COMPLETE (the same definition carries a 41 character Map Label); pass 80 characters and a 40 character Label -> CREATE_COMPLETE.; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: duplicate-label (duplicate label) -> Invalid State Machine Definition: 'DUPLICATE_LABEL_NAME: Duplicate Label name: Same at /States/M2'"
   expect: "Invalid State Machine Definition: 'INVALID_STATE_NAME: Invalid State name"
+  expect-duplicate-label: "Invalid State Machine Definition: 'DUPLICATE_LABEL_NAME: Duplicate Label name: Same at /States/M2'"
 addedOn: 2026-09-05

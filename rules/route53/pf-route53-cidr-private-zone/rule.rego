@@ -23,7 +23,8 @@ violation contains make_diag_full("pf-route53-cidr-private-zone", "ERROR", name,
 	some _pf_it in flatten_list(name, "Properties.RecordSets")
 	rs := _pf_it.value
 	is_object(rs)
-	z := _pf_r53lib_own_zone(rs)
+	# the records of a group carry no HostedZoneId; the group names the zone
+	z := _pf_r53lib_own_zone(_pf_r53lib_props(name))
 	_pf_r53lib_private_zone(z)
 	_pf_r53lib_has(rs, "CidrRoutingConfig")
 }

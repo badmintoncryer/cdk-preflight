@@ -4,7 +4,28 @@
     "B": {
       "Type": "AWS::S3Express::DirectoryBucket",
       "Properties": {
-        "BucketName": "cdkpf-s3xlnaf-b0--use1-az4--x-s3",
+        "BucketName": {
+          "Fn::Join": [
+            "",
+            [
+              "cdkpf-",
+              {
+                "Fn::Select": [
+                  2,
+                  {
+                    "Fn::Split": [
+                      "/",
+                      {
+                        "Ref": "AWS::StackId"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "--use1-az4--x-s3"
+            ]
+          ]
+        },
         "DataRedundancy": "SingleAvailabilityZone",
         "LocationName": "use1-az4",
         "LifecycleConfiguration": {

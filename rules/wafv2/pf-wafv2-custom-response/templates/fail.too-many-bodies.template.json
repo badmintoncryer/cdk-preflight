@@ -1,0 +1,272 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "W": {
+      "Type": "AWS::WAFv2::WebACL",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "",
+            [
+              "cdkpf-w-",
+              {
+                "Fn::Select": [
+                  2,
+                  {
+                    "Fn::Split": [
+                      "/",
+                      {
+                        "Ref": "AWS::StackId"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "Scope": "REGIONAL",
+        "DefaultAction": {
+          "Allow": {}
+        },
+        "VisibilityConfig": {
+          "SampledRequestsEnabled": false,
+          "CloudWatchMetricsEnabled": false,
+          "MetricName": "w"
+        },
+        "Rules": [
+          {
+            "Name": "r1",
+            "Priority": 1,
+            "Statement": {
+              "GeoMatchStatement": {
+                "CountryCodes": [
+                  "AQ"
+                ]
+              }
+            },
+            "Action": {
+              "Block": {
+                "CustomResponse": {
+                  "ResponseCode": 403,
+                  "CustomResponseBodyKey": "b0"
+                }
+              }
+            },
+            "VisibilityConfig": {
+              "SampledRequestsEnabled": false,
+              "CloudWatchMetricsEnabled": false,
+              "MetricName": "r1"
+            }
+          }
+        ],
+        "CustomResponseBodies": {
+          "b0": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b1": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b2": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b3": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b4": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b5": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b6": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b7": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b8": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b9": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b10": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b11": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b12": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b13": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b14": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b15": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b16": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b17": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b18": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b19": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b20": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b21": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b22": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b23": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b24": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b25": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b26": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b27": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b28": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b29": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b30": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b31": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b32": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b33": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b34": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b35": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b36": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b37": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b38": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b39": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b40": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b41": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b42": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b43": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b44": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b45": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b46": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b47": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b48": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b49": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          },
+          "b50": {
+            "ContentType": "TEXT_PLAIN",
+            "Content": "aaaaaaaaaa"
+          }
+        }
+      }
+    }
+  }
+}

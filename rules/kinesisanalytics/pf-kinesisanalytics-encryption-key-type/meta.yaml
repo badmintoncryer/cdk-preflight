@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/managed-flink/latest/apiv2/API_App
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"keyId cannot be provided with the AWS_OWNED_KEY keyType.\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"keyId cannot be provided with the AWS_OWNED_KEY keyType.\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: customer-key-without-id (customer key without id) -> You have selected CUSTOMER_MANAGED_KEY for keyType. Please provide a valid key id."
   expect: "keyId cannot be provided with the AWS_OWNED_KEY keyType"
+  expect-customer-key-without-id: "You have selected CUSTOMER_MANAGED_KEY for keyType. Please provide a valid key id"
 addedOn: 2026-09-06

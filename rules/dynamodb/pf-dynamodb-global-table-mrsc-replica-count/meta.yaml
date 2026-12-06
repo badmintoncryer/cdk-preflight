@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/amazondynamodb/latest/developergui
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-08 us-east-1: fail -> ROLLBACK_COMPLETE, \"Unsupported replica count for global tables with MultiRegionConsistency set to STRONG\"; pass -> CREATE_COMPLETE."
+  evidence: "bench 2026-09-08 us-east-1: fail -> ROLLBACK_COMPLETE, \"Unsupported replica count for global tables with MultiRegionConsistency set to STRONG\"; pass -> CREATE_COMPLETE.; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: strong-with-one-replica (strong with one replica) -> You cannot specify the MultiRegionConsistency property for a GlobalTable resource with only one region"
   expect: "Unsupported replica count for global tables with MultiRegionConsistency set to STRONG"
+  expect-strong-with-one-replica: "You cannot specify the MultiRegionConsistency property for a GlobalTable resource with only one region"
 addedOn: 2026-09-08

@@ -34,7 +34,7 @@ violation contains make_diag_full("pf-wafv2-statement-exactly-one", "ERROR", nam
 }
 
 violation contains make_diag_full("pf-wafv2-statement-exactly-one", "ERROR", name, _pf_waflib_path(i, array.concat(p, ["RateBasedStatement", "CustomKeys", k])),
-	_pf_wafeo_msg("custom key", count(object.keys(ck))), _pf_wafeo_fix, _pf_wafeo_url) if {
+	sprintf("custom key names %d alternatives; the create call fails with \"You have used none or multiple values for a field that requires exactly one value.\"", [count(object.keys(ck))]), _pf_wafeo_fix, _pf_wafeo_url) if {
 	some [name, i, p, kind, body] in _pf_waflib_leaves
 	kind == "RateBasedStatement"
 	some k

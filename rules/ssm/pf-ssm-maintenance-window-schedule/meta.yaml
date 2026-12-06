@@ -7,6 +7,20 @@ constraintSource: https://docs.aws.amazon.com/systems-manager/latest/userguide/r
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid CRON expression: error at position 0, details: Specifying both a day-of-week AND a day-of-month parameter is not supported.\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid CRON expression: error at position 0, details: Specifying both a day-of-week AND a day-of-month parameter is not supported.\"; pass template -> CREATE_COMPLETE; 2026-12-05 ap-northeast-1 (#474): cron(0 4 * * ?) without the year field -> CREATE_COMPLETE, and CreateMaintenanceWindow accepts cron(0 4 ? * MON) and cron(0 4 1 * ?) too, so five fields are enough and only four or fewer are flagged; branch fail templates 2026-12-05 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: not-an-expression (Schedule every day) -> Schedule expressions must have the following syntax: rate(<number>\\s?(minutes?|hours?|days?)), cron(<cron_expression>) or at(yyyy-MM-dd'T'HH:mm:ss).; rate-syntax (rate(1 weeks)) -> Schedule expressions must have the following syntax: rate(<number>\\s?(minutes?|hours?|days?)), cron(<cron_expression>) or at(yyyy-MM-dd'T'HH:mm:ss).; rate-zero (rate(0 days)) -> Invalid schedule frequency. Run for '1970-01-01T00:00:00.000Z' and '1970-01-01T00:00:00.000Z' are less than 60 seconds apart; at-with-zone (at(2030-01-01T00:00:00Z)) -> Invalid schedule at DateTime expression: Invalid format: \"2030-01-01T00:00:00Z\" is malformed at \"Z\"; cron-four-fields (cron(0 4 * *)) -> Invalid CRON expression: error at position 7, details: Unexpected end of expression.; cron-out-of-range (cron(0 25 ? * * *) (cron(0 4 ? * * *) creates a window through the API)) -> Invalid CRON expression: error at position 1, details: '?' can only be specified for Day-of-Month or Day-of-Week.; cron-sixth-weekday (cron(0 4 ? * TUE#6 *) (TUE#5 creates a window through the API)) -> Invalid CRON expression: error at position 1, details: '?' can only be specified for Day-of-Month or Day-of-Week.; cron-both-question (cron(0 4 ? * ? *)) -> Invalid CRON expression: error at position 1, details: '?' can only be specified for Day-of-Month or Day-of-Week.; offset-without-nth-weekday (ScheduleOffset 1 with cron(0 4 ? * * *)) -> An offset can't be added to the specified schedule. A schedule offset can be specified only for CRON expressions that target a specific day in a specific week of the month, such as TUE#3.; start-date-without-offset (StartDate 2030-01-01T00:00:00) -> DateTime 2030-01-01T00:00:00 is malformed, format either must contain an offset - e.g. '2018-01-01T00:00:00-02:00' or '2018-01-01T00:00:00Z'; end-before-start (StartDate 2030-01-02T00:00:00Z, EndDate 2030-01-01T00:00:00Z) -> Window start date (2030-01-02T00:00Z) must be before window end date (2030-01-01T00:00Z); timezone-not-iana (ScheduleTimezone Tokyo) -> Tokyo is a malformed timezone. Please refer to the IANA time zone database for a valid timezones."
   expect: "Invalid CRON expression: error at position 0, details: Specifying both a day-of-week AND a day-of-month parameter is not supported"
+  expect-not-an-expression: "Schedule expressions must have the following syntax"
+  expect-rate-syntax: "Schedule expressions must have the following syntax"
+  expect-rate-zero: "Invalid schedule frequency."
+  expect-at-with-zone: "Invalid schedule at DateTime expression: Invalid format:"
+  expect-cron-four-fields: "Invalid CRON expression: error at position 7, details: Unexpected end of expression."
+  expect-cron-out-of-range: "Invalid CRON expression"
+  expect-cron-sixth-weekday: "Invalid CRON expression"
+  expect-cron-both-question: "Invalid CRON expression"
+  expect-offset-without-nth-weekday: "An offset can't be added to the specified schedule."
+  expect-start-date-without-offset: "DateTime 2030-01-01T00:00:00 is malformed, format either must contain an offset"
+  expect-end-before-start: "must be before window end date"
+  expect-timezone-not-iana: "Tokyo is a malformed timezone."
 addedOn: 2026-09-05
+regressions:
+  - issue: 474

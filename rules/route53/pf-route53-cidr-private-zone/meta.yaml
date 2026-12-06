@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/rout
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> [type='A', set-identifier='s1'] but it was not found, RRSet with DNS name www.cdkpf-example.com., type A, SetIdentifier s1 cannot be created because CIDR RRSet is not supported with private hosted zone.] (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> [type='A', set-identifier='s1'] but it was not found, RRSet with DNS name www.cdkpf-example.com., type A, SetIdentifier s1 cannot be created because CIDR RRSet is not supported with private hosted zone.] (ROLLBACK_COMPLETE); branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: record-set-group (record set group) -> [RRSet with DNS name www.cdkpf-example.com., type A, SetIdentifier s1 cannot be created because CIDR RRSet is not supported with private hosted zone.]"
   expect: "type A, SetIdentifier s1 cannot be created because CIDR RRSet is not supported with private hosted zone"
+  expect-record-set-group: "[RRSet with DNS name www.cdkpf-example.com., type A, SetIdentifier s1 cannot be created because CIDR RRSet is not supported with private hosted zone.]"
 addedOn: 2026-09-10

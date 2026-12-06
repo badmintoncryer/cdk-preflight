@@ -7,6 +7,9 @@ constraintSource: https://docs.aws.amazon.com/step-functions/latest/dg/statemach
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: Field 'Retry' is not supported at /States/A'\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: Field 'Retry' is not supported at /States/A'\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: field-wrong-case (field wrong case) -> Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: Field 'resultPath' is not supported at /States/A'; top-field-wrong-case (top field wrong case) -> Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: Field 'comment' is not supported at /'; version-unknown (version unknown) -> Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: Value should be one of the following: [1.0] at /Version'"
   expect: "Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: Field 'Retry' is not supported at /States/A"
+  expect-field-wrong-case: "Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: Field 'resultPath' is not supported at /States/A'"
+  expect-top-field-wrong-case: "Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: Field 'comment' is not supported at /'"
+  expect-version-unknown: "Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: Value should be one of the following: [1.0] at /Version'"
 addedOn: 2026-09-05

@@ -115,3 +115,4 @@ pf-vpclattice-rc-ip-format  しきい値の 255 は IpResource の文字列の�
 pf-lambda-timeout-max  pass は境界の 1800 ではなく 900: 同梱エンジン（1.17.1 まで）の E3717 が 901〜1800 を誤って ERROR にするため（上流 cloudformation-validate #517 で修正済み・未リリース）。1800 が通ることは bench 2026-11-20 で確認済み。エンジンが上がったら pass を 1800 に戻してこの行を消す
 pf-eventsv2-subscriber-batch-size-target  上限は TargetArn のサービスごとの表（sqs 10 / lambda 100 / kinesis 500 …）で、キーはフィクスチャの値として現れない。fail/pass は SQS キューを Fn::GetAtt で指して MaxBatchSize 11 / 10 と境界ちょうどに置いてある
 pf-iam-role-inline-policies-total-size  しきい値 10240 は文書の文字数の合計と比べる。フィクスチャの数値としては現れず、fail は 5120 + 5121、pass は 5120 + 5120 文字のポリシー文書で境界ちょうどに置いてある
+pf-ssm-maintenance-window-schedule  しきい値 5 は cron のフィールド数で、フィクスチャの数値としては現れない。境界ちょうどの 5 フィールド（年なし）は pass.474 の cron(0 4 * * ?) が持ち、bench 2026-12-05 ap-northeast-1 で作成に成功している

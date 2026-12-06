@@ -1,0 +1,15 @@
+{
+  "Resources": {
+    "D": {
+      "Type": "AWS::SSM::Document",
+      "Properties": {
+        "DocumentType": "ApplicationConfiguration",
+        "DocumentFormat": "JSON",
+        "Content": {
+          "schemaVersion": "1.0",
+          "key": "v"
+        }
+      }
+    }
+  }
+}

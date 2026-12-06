@@ -376,11 +376,27 @@ sweep_aoss() {
 }
 
 # us-west-2 は Global Accelerator のフィクスチャ用（GA は us-west-2 にしか作れない）
+# 別のところで回っているベンチ（ローカルの verify-rule.sh や並行した月次）のスタックは消さない。
+# 作成中・削除中のものと、作られて SWEEP_MIN_AGE 秒たっていないものは持ち主が片付ける途中にある。
+# （2026-12-05、並行した月次の sweep がローカルで測定中のスタックを ROLLBACK_COMPLETE の直後に消し、
+# verify-rule.sh が GONE で INCONCLUSIVE を 2 本出した。）verify-all.sh は逐次なので、終わった後の
+# 自分のスタックに作成中は無く、消し残しは DELETE_FAILED で残る。DELETE_FAILED は年齢を見ずに消す。
+SWEEP_MIN_AGE=${SWEEP_MIN_AGE:-1800}
+now=$(date -u +%s)
 for region in ap-northeast-1 us-east-1 us-west-2; do
   aws cloudformation list-stacks --region "$region" \
-    --query "StackSummaries[?starts_with(StackName,'cdkpf-') && StackStatus!='DELETE_COMPLETE'].StackName" \
-    --output text | tr '\t' '\n' | while read -r s; do
+    --query "StackSummaries[?starts_with(StackName,'cdkpf-') && StackStatus!='DELETE_COMPLETE'].[StackName,StackStatus,CreationTime]" \
+    --output text | while IFS=$'\t' read -r s status created; do
     [ -z "$s" ] || [ "$s" = "None" ] && continue
+    case "$status" in
+      *_IN_PROGRESS) echo "sweep: skipping $s ($region): $status, its owner is still working on it"; continue ;;
+      DELETE_FAILED) ;;
+      *)
+        age=$(( now - $(date -u -d "$created" +%s 2>/dev/null || echo 0) ))
+        if [ "$age" -lt "$SWEEP_MIN_AGE" ]; then
+          echo "sweep: skipping $s ($region): $status, created ${age}s ago"; continue
+        fi ;;
+    esac
     echo "sweep: deleting $s ($region)"
     aws cloudformation delete-stack --stack-name "$s" --region "$region" 2>/dev/null
     if ! aws cloudformation wait stack-delete-complete --stack-name "$s" --region "$region" 2>/dev/null; then

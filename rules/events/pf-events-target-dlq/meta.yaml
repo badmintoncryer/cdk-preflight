@@ -8,6 +8,8 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-07 us-east-1: DeadLetterConfig.Arn pointing at an SNS topic -> ROLLBACK_COMPLETE \"sns is not supported as a dead letter resource\". Measured the same day via events:PutTargets: a Lambda ARN gives the same shape, a .fifo queue gives \"SQS FIFO is not supported by Dead Letter Queues\", and the Region check was isolated by creating two queues with identical events.amazonaws.com SendMessage policies -- the us-east-1 queue was accepted and the us-west-2 queue refused."
+  evidence: "bench 2026-09-07 us-east-1: DeadLetterConfig.Arn pointing at an SNS topic -> ROLLBACK_COMPLETE \"sns is not supported as a dead letter resource\". Measured the same day via events:PutTargets: a Lambda ARN gives the same shape, a .fifo queue gives \"SQS FIFO is not supported by Dead Letter Queues\", and the Region check was isolated by creating two queues with identical events.amazonaws.com SendMessage policies -- the us-east-1 queue was accepted and the us-west-2 queue refused.; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: fifo-queue (fifo queue) -> SQS FIFO is not supported by Dead Letter Queues.; queue-in-other-region (queue in other region) -> Access to the resource arn:aws:sqs:us-west-2:502761806921:cdkpf-dlq is denied. Reason: You must specify a dead letter queue in the same region."
   expect: "sns is not supported as a dead letter resource"
+  expect-fifo-queue: "SQS FIFO is not supported by Dead Letter Queues"
+  expect-queue-in-other-region: "You must specify a dead letter queue in the same region"
 addedOn: 2026-09-07

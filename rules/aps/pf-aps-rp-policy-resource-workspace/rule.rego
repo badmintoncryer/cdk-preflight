@@ -8,7 +8,8 @@ _pf_apsrw_url := "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 
 # The workspace is imported, so its ARN is in the template and every Resource
 # must equal it verbatim - PutResourcePolicy rejects "*" the same way.
-violation contains make_diag_full("pf-aps-rp-policy-resource-workspace", "ERROR", name,
+# WARN: a literal WorkspaceArn names a workspace outside the stack, so no bench template can deploy this branch (branch sweep, 2026-12-06)
+violation contains make_diag_full("pf-aps-rp-policy-resource-workspace", "WARN", name,
 	"Properties.PolicyDocument",
 	sprintf("a statement grants on %v but the policy is attached to %v; PutResourcePolicy fails with \"Resource in policy does not match workspace resource ARN\"", [r, arn]),
 	_pf_apsrw_fix, _pf_apsrw_url) if {

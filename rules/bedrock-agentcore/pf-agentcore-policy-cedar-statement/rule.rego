@@ -16,6 +16,20 @@ _pf_cedar_stmt(name) := s if {
 	is_string(s)
 }
 
+# A Fn::Sub that names another resource (resource == AgentCore::Gateway::"${Gw.GatewayArn}",
+# the usual CDK shape) does not resolve; its template text still carries the
+# clause head and any when/unless, which is all the checks below read.
+_pf_cedar_stmt(name) := t if {
+	not is_string(resolve(name, _pf_cedar_path))
+	v := object.get(input.resources[name].properties, ["Definition", "Cedar", "Statement"], null)
+	d := object.get(v, "__dynamic", null)
+	is_string(d)
+	startswith(d, "Sub:")
+	t := substring(d, 4, -1)
+	# a statement that opens with a ${...} token has an unknown head
+	not startswith(trim_space(t), "${")
+}
+
 violation contains make_diag_full("pf-agentcore-policy-cedar-statement", "ERROR", name, _pf_cedar_path,
 	"The Cedar statement does not start with permit( or forbid(; CreatePolicy fails with \"When parsing the policy statement, the following errors occurred\"",
 	"Write a Cedar clause such as permit(principal, action == AgentCore::Action::\"<Target>___<tool>\", resource == AgentCore::Gateway::\"<gateway-arn>\");",

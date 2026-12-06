@@ -4,7 +4,7 @@ import rego.v1
 
 _pf_wafld_url := "https://docs.aws.amazon.com/waf/latest/developerguide/logging-destinations.html"
 
-_pf_wafld_fix := "Give the LogGroup / Bucket / DeliveryStream an explicit name starting with aws-waf-logs- (CloudFormation-generated names never do), create it in the same account and region as the web ACL (us-east-1 for CLOUDFRONT scope), and list exactly one destination"
+_pf_wafld_fix := "Give the LogGroup / Bucket / DeliveryStream an explicit name starting with aws-waf-logs- (CloudFormation-generated names never do), create it in the same account and region as the web ACL (us-east-1 for CLOUDFRONT scope)"
 
 _pf_wafld_msg := "PutLoggingConfiguration fails with \"The ARN isn't valid. A valid ARN begins with arn: and includes other information separated by colons or slashes.\""
 
@@ -13,12 +13,15 @@ _pf_wafld_dests(name) := d if {
 	is_array(d)
 }
 
+# An empty list fails ("LogDestinationConfigs cannot be empty"). Two destinations
+# deployed (2026-12-05, fail.two-destinations measured CREATE_COMPLETE), so the
+# old "exactly one" branch was a false positive and is gone.
 violation contains make_diag_full("pf-wafv2-logging-destination", "ERROR", name, "Properties.LogDestinationConfigs",
-	sprintf("%d destinations listed; a web ACL takes exactly one logging destination (PutLoggingConfiguration fails with WAFLimitsExceededException)", [count(d)]),
+	"no destination listed; the LoggingConfiguration handler fails with \"LogDestinationConfigs cannot be empty\"",
 	_pf_wafld_fix, _pf_wafld_url) if {
 	some name in resources_of_type("AWS::WAFv2::LoggingConfiguration")
 	d := _pf_wafld_dests(name)
-	count(d) != 1
+	count(d) == 0
 }
 
 # region the logged web ACL lives in

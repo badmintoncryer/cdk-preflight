@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/A
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-13 ap-northeast-1: BacktrackWindow 259201 on aurora-mysql -> \"The specified value (259201) is not a valid Backtrack Window. Allowed values are within the range of 0 to 259200\" (ROLLBACK_COMPLETE); pass 259200 -> CREATE_COMPLETE. The engine branch (BacktrackWindow on anything but aurora-mysql) is the other half of this rule and is not what the fixture reports."
+  evidence: "bench 2026-09-13 ap-northeast-1: BacktrackWindow 259201 on aurora-mysql -> \"The specified value (259201) is not a valid Backtrack Window. Allowed values are within the range of 0 to 259200\" (ROLLBACK_COMPLETE); pass 259200 -> CREATE_COMPLETE. The engine branch (BacktrackWindow on anything but aurora-mysql) is the other half of this rule and is not what the fixture reports.; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: non-aurora-mysql (non aurora mysql) -> Backtrack is not enabled for the aurora-postgresql engine."
   expect: "is not a valid Backtrack Window. Allowed values are within the range of 0 to"
+  expect-non-aurora-mysql: "Backtrack is not enabled for the aurora-postgresql engine"
 addedOn: 2026-09-03

@@ -4,7 +4,7 @@ import rego.v1
 
 _pf_wafbm_url := "https://docs.aws.amazon.com/waf/latest/APIReference/API_ByteMatchStatement.html"
 
-_pf_wafbm_fix := "Provide either SearchString or SearchStringBase64 (not both), keep it under 200 bytes and non-blank, and restrict CONTAINS_WORD search strings to letters, digits and underscore"
+_pf_wafbm_fix := "Provide either SearchString or SearchStringBase64 (not both), keep it under 200 bytes and non-empty, and restrict CONTAINS_WORD search strings to letters, digits and underscore"
 
 _pf_wafbm contains [name, pp, b] if {
 	some [name, i, p, kind, b] in _pf_waflib_leaves
@@ -40,12 +40,10 @@ violation contains make_diag_full("pf-wafv2-byte-match", "ERROR", name, sprintf(
 }
 
 violation contains make_diag_full("pf-wafv2-byte-match", "ERROR", name, sprintf("%s.SearchString", [pp]),
-	"search string is empty or whitespace only; the create call fails with \"Member must satisfy regular expression pattern: .*\\S.*\"",
+	"search string is empty; the create call fails with \"Member must have length greater than or equal to 1\"",
 	_pf_wafbm_fix, _pf_wafbm_url) if {
 	some [name, pp, b] in _pf_wafbm
-	s := b.SearchString
-	is_string(s)
-	not regex.match("\\S", s)
+	b.SearchString == ""
 }
 
 violation contains make_diag_full("pf-wafv2-byte-match", "ERROR", name, sprintf("%s.SearchString", [pp]),

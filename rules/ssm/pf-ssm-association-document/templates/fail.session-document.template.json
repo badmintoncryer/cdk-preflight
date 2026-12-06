@@ -1,0 +1,32 @@
+{
+  "Resources": {
+    "Doc": {
+      "Type": "AWS::SSM::Document",
+      "Properties": {
+        "DocumentType": "Session",
+        "Content": {
+          "schemaVersion": "1.0",
+          "description": "d",
+          "sessionType": "Standard_Stream",
+          "inputs": {}
+        }
+      }
+    },
+    "A": {
+      "Type": "AWS::SSM::Association",
+      "Properties": {
+        "Name": {
+          "Ref": "Doc"
+        },
+        "Targets": [
+          {
+            "Key": "tag:cdkpf",
+            "Values": [
+              "probe"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

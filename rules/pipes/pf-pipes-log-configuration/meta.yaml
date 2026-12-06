@@ -8,6 +8,7 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-07 us-east-1: LogConfiguration with Level INFO and no destination -> ROLLBACK_COMPLETE \"Must provide at least 1 log destination in LogConfiguration\". Level OFF with no destination is accepted. Measured the same day via pipes:CreatePipe: S3LogDestination.OutputFormat 'w3c' gives \"w3c and plain output formats are not supported by Pipes\" while 'json' is accepted -- the CloudFormation schema allows all three values, so the schema and the service disagree."
+  evidence: "bench 2026-09-07 us-east-1: LogConfiguration with Level INFO and no destination -> ROLLBACK_COMPLETE \"Must provide at least 1 log destination in LogConfiguration\". Level OFF with no destination is accepted. Measured the same day via pipes:CreatePipe: S3LogDestination.OutputFormat 'w3c' gives \"w3c and plain output formats are not supported by Pipes\" while 'json' is accepted -- the CloudFormation schema allows all three values, so the schema and the service disagree.; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: s3-w3c-format (s3 w3c format) -> {\"ValidationErrorFields\":[{\"Name\":\"LogConfiguration.S3LogDestination\",\"Message\":\"w3c and plain output formats are not supported by Pipes. Only json is supported as an S3 output format\"}]}"
   expect: "Must provide at least 1 log destination in LogConfiguration"
+  expect-s3-w3c-format: "w3c and plain output formats are not supported by Pipes. Only json is supported as an S3 output format"
 addedOn: 2026-09-07

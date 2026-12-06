@@ -7,6 +7,10 @@ constraintSource: https://docs.aws.amazon.com/waf/latest/APIReference/API_FieldT
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"FieldKeys cannot be null or empty for SINGLE_HEADER type\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"FieldKeys cannot be null or empty for SINGLE_HEADER type\"; pass template -> CREATE_COMPLETE; bench 2026-12-06 ap-northeast-1: two SINGLE_HEADER entries with different FieldKeys -> CREATE_COMPLETE, so the duplicate branch now covers only entries without FieldKeys (#474); branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE unless marked: duplicate-field (duplicate field) -> The field has already been specified for QUERY_STRING. Review your Data Protection settings or use a different field.; query-string-with-keys (query string with keys) -> Error reason: Your request in not valid., field: null, parameter: FieldToProtect(fieldType=QUERY_STRING, fieldKeys=[a])"
   expect: "FieldKeys cannot be null or empty for SINGLE_HEADER type"
+  expect-duplicate-field: "The field has already been specified for QUERY_STRING. Review your Data Protection settings or use a different field"
+  expect-query-string-with-keys: "Error reason: Your request in not valid., field: null, parameter: FieldToProtect(fieldType=QUERY_STRING, fieldKeys=[a])"
 addedOn: 2026-09-05
+regressions:
+  - issue: 474

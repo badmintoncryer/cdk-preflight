@@ -43,7 +43,7 @@ violation contains make_diag_full("pf-wafv2-rule-action", "ERROR", name, sprintf
 }
 
 violation contains make_diag_full("pf-wafv2-rule-action", "ERROR", name, sprintf("Properties.Rules[%d].OverrideAction", [i]),
-	sprintf("OverrideAction is only for rule group references, but this rule's statement is %s; %s", [kind, _pf_wafact_msg]),
+	sprintf("OverrideAction is only for rule group references, but this rule's statement is %s; the create call fails with \"A reference in your rule statement is not valid.\"", [kind]),
 	_pf_wafact_fix, _pf_wafact_url) if {
 	some [name, i, kind] in _pf_waflib_tops
 	not kind in _pf_wafact_refs

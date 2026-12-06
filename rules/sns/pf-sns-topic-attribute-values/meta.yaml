@@ -7,6 +7,8 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid parameter: Attributes Reason: DisplayName\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid parameter: Attributes Reason: DisplayName\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: signature-version-three (signature version three) -> Invalid parameter: Attributes Reason: SignatureVersion: Invalid value '[3]'. Must be 1 or 2.; tracing-config-unknown (tracing config unknown) -> Invalid parameter: Attributes Reason: Invalid tracing config value: On"
   expect: "Invalid parameter: Attributes Reason: DisplayName"
+  expect-signature-version-three: "Invalid parameter: Attributes Reason: SignatureVersion: Invalid value '[3]'. Must be 1 or 2"
+  expect-tracing-config-unknown: "Invalid parameter: Attributes Reason: Invalid tracing config value: On"
 addedOn: 2026-09-05

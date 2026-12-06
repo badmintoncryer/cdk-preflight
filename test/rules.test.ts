@@ -2771,7 +2771,9 @@ describe('kms / secretsmanager / ssm rules', () => {
   const allow = (extra: Record<string, unknown>) => ({ Effect: 'Allow', Principal: { AWS: ROOT }, Action: 'kms:*', Resource: '*', ...extra });
 
   test('kms KeySpec x KeyUsage table and the KeyUsage requirement', () => {
-    expect(ids(diagnoseTemplate(key({ KeySpec: 'RSA_2048' })))).toContain('pf-kms-key-spec-usage');
+    // RSA allows ENCRYPT_DECRYPT, so CreateKey defaults KeyUsage to it (bench 2026-12-06, #474)
+    expect(ids(diagnoseTemplate(key({ KeySpec: 'RSA_2048' })))).not.toContain('pf-kms-key-spec-usage');
+    expect(ids(diagnoseTemplate(key({ KeySpec: 'HMAC_256' })))).toContain('pf-kms-key-spec-usage');
     expect(ids(diagnoseTemplate(key({ KeyUsage: 'SIGN_VERIFY' })))).toContain('pf-kms-key-spec-usage');
     expect(ids(diagnoseTemplate(key({ KeySpec: 'ECC_NIST_P384', KeyUsage: 'KEY_AGREEMENT' })))).toHaveLength(0);
     expect(ids(diagnoseTemplate(key({ KeySpec: 'ML_DSA_65', KeyUsage: 'ENCRYPT_DECRYPT' })))).toContain('pf-kms-key-spec-usage');
@@ -2886,7 +2888,8 @@ describe('kms / secretsmanager / ssm rules', () => {
     expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'Foo' } }, TR)))).toContain('pf-secretsmanager-hosted-rotation');
     expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'MySQLSingleUser', MasterSecretArn: { Ref: 'S' } } }, TR)))).toContain('pf-secretsmanager-hosted-rotation');
     expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'MySQLMultiUser', MasterSecretArn: { Ref: 'S' }, SuperuserSecretArn: { Ref: 'S' } } }, TR)))).toContain('pf-secretsmanager-hosted-rotation');
-    expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'MySQLSingleUser', Runtime: 'python3.9' } }, TR)))).toContain('pf-secretsmanager-hosted-rotation');
+    // Runtime under the SecretsManager transform deploys (bench 2026-12-06, #474)
+    expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'MySQLSingleUser', Runtime: 'python3.9' } }, TR)))).not.toContain('pf-secretsmanager-hosted-rotation');
     expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'MySQLMultiUser', SuperuserSecretArn: { Ref: 'S' } } }, TR)))).toHaveLength(0);
     expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'MySQLSingleUser' } }, { Transform: ['AWS::Serverless-2016-10-31', 'AWS::SecretsManager-2020-07-23'] })))).toHaveLength(0);
   });
@@ -3185,7 +3188,8 @@ describe('wafv2 rules', () => {
   test('logging-destination: count, ARN kinds, prefix, region, account, generated names', () => {
     const LD = 'pf-wafv2-logging-destination';
     const lg = (n: string, region = R, acct = ACCT) => `arn:aws:logs:${region}:${acct}:log-group:${n}`;
-    fires(logcfg([lg('aws-waf-logs-a'), lg('aws-waf-logs-b')]), LD);
+    // two log group destinations deploy (#474, pass.474)
+    silent(logcfg([lg('aws-waf-logs-a'), lg('aws-waf-logs-b')]), LD);
     fires(logcfg([]), LD);
     fires(logcfg(['arn:aws:s3:::plain-bucket']), LD);
     silent(logcfg(['arn:aws:s3:::aws-waf-logs-bucket/prefix/']), LD);
@@ -3344,7 +3348,8 @@ describe('wafv2 rules', () => {
     const BM = 'pf-wafv2-byte-match';
     fires(acl([rule('r', 1, { ByteMatchStatement: { FieldToMatch: { UriPath: {} }, PositionalConstraint: 'CONTAINS', TextTransformations: TT } })]), BM);
     fires(acl([rule('r', 1, bm({ SearchString: 'x'.repeat(201) }))]), BM);
-    fires(acl([rule('r', 1, bm({ SearchString: '  ' }))]), BM);
+    // a whitespace-only search string deploys (#474)
+    silent(acl([rule('r', 1, bm({ SearchString: '  ' }))]), BM);
     fires(acl([rule('r', 1, bm({ PositionalConstraint: 'CONTAINS_WORD', SearchString: 'bad-bot' }))]), BM);
     silent(acl([rule('r', 1, bm({ PositionalConstraint: 'CONTAINS_WORD', SearchString: 'BadBot_1' }))]), BM);
     silent(acl([rule('r', 1, { ByteMatchStatement: { FieldToMatch: { UriPath: {} }, PositionalConstraint: 'CONTAINS', SearchStringBase64: 'YmFk', TextTransformations: TT } })]), BM);

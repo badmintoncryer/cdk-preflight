@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/kinesis/latest/APIReference/API_Cr
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"WarmThroughputMiBps can only be set for ON_DEMAND streams\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"WarmThroughputMiBps can only be set for ON_DEMAND streams\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: provisioned-mode (provisioned mode) -> WarmThroughputMiBps can only be set for ON_DEMAND streams"
   expect: "WarmThroughputMiBps can only be set for ON_DEMAND streams"
+  expect-provisioned-mode: "WarmThroughputMiBps can only be set for ON_DEMAND streams"
 addedOn: 2026-09-06

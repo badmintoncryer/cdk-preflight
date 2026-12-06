@@ -7,6 +7,13 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid request provided: Document version can not be used with Amazon document\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid request provided: Document version can not be used with Amazon document\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-05 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: other-region-arn (Name arn:aws:ssm:us-west-2:...:document/cdkpf-no-such-doc from an ap-northeast-1 stack) -> Invalid request provided: Document does not exist: arn:aws:ssm:us-west-2:502761806921:document/cdkpf-no-such-doc; version-2-of-new-document (DocumentVersion 2 of a document created in the same stack) -> Invalid request provided: Document version: 2 is invalid, latest version is 1; session-document (Session document created in the same stack) -> Invalid request provided: Document type Session is not supported for associations.; sync-compliance-manual (SyncCompliance MANUAL with a document that declares no AssociationId) -> Invalid request provided: Parameter \"AssociationId\" is not defined in the document.; automation-no-target-param-name (Automation document (with assumeRole and an in-stack role) associated with Targets and no AutomationTargetParameterName) -> Invalid request provided: Must specify both Automation Target Parameter Name and Targets; undeclared-parameter (Parameters other not declared by the document) -> Invalid request provided: Parameter \"other\" is not defined in the document.; required-parameter-missing (document parameter msg without default, not passed) -> Invalid request provided: Parameter \"msg\" requires a value."
   expect: "Document version can not be used with Amazon document"
+  expect-other-region-arn: "Invalid request provided: Document does not exist:"
+  expect-version-2-of-new-document: "Invalid request provided: Document version: 2 is invalid, latest version is 1"
+  expect-session-document: "Invalid request provided: Document type Session is not supported for associations."
+  expect-sync-compliance-manual: "is not defined in the document."
+  expect-automation-no-target-param-name: "Invalid request provided: Must specify both Automation Target Parameter Name and Targets"
+  expect-undeclared-parameter: "is not defined in the document."
+  expect-required-parameter-missing: "requires a value."
 addedOn: 2026-09-05

@@ -1,0 +1,16 @@
+{
+  "Resources": {
+    "W": {
+      "Type": "AWS::SSM::MaintenanceWindow",
+      "Properties": {
+        "Name": "cdkpf-probe",
+        "AllowUnassociatedTargets": false,
+        "Schedule": "cron(0 4 ? * * *)",
+        "Duration": 4,
+        "Cutoff": 1,
+        "StartDate": "2030-01-02T00:00:00Z",
+        "EndDate": "2030-01-01T00:00:00Z"
+      }
+    }
+  }
+}

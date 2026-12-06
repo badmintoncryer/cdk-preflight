@@ -1,0 +1,21 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "C": {
+      "Type": "AWS::Events::Connection",
+      "Properties": {
+        "AuthorizationType": "OAUTH_CLIENT_CREDENTIALS",
+        "AuthParameters": {
+          "OAuthParameters": {
+            "AuthorizationEndpoint": "http://example.com/token",
+            "HttpMethod": "POST",
+            "ClientParameters": {
+              "ClientID": "id",
+              "ClientSecret": "secret"
+            }
+          }
+        }
+      }
+    }
+  }
+}

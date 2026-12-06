@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/efs/latest/APIReference/API_PutFil
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Policy contains an invalid resource: arn:aws:elasticfilesystem:ap-northeast-1:214794239830:file-system/fs-00000000000000000. Must be the filesystem's ARN: arn:aws:elasticfilesystem:ap-northeast-1:214794239830:file-system/fs-076752f59b62c480e\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Policy contains an invalid resource: arn:aws:elasticfilesystem:ap-northeast-1:214794239830:file-system/fs-00000000000000000. Must be the filesystem's ARN: arn:aws:elasticfilesystem:ap-northeast-1:214794239830:file-system/fs-076752f59b62c480e\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: deny-policy-updates-to-all (deny policy updates to all) -> This policy would prevent future FileSystemPolicy updates. Retry the request with the BypassPolicyLockoutSafetyCheck parameter to apply this policy."
   expect: "Policy contains an invalid resource"
+  expect-deny-policy-updates-to-all: "This policy would prevent future FileSystemPolicy updates. Retry the request with the BypassPolicyLockoutSafetyCheck parameter to apply this policy"
 addedOn: 2026-09-06

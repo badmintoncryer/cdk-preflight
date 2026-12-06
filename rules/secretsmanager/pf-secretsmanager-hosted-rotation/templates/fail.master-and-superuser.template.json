@@ -1,0 +1,34 @@
+{
+  "Resources": {
+    "S": {
+      "Type": "AWS::SecretsManager::Secret",
+      "Properties": {
+        "GenerateSecretString": {
+          "SecretStringTemplate": "{\"username\":\"admin\"}",
+          "GenerateStringKey": "password"
+        }
+      }
+    },
+    "R": {
+      "Type": "AWS::SecretsManager::RotationSchedule",
+      "Properties": {
+        "SecretId": {
+          "Ref": "S"
+        },
+        "HostedRotationLambda": {
+          "RotationType": "MySQLMultiUser",
+          "MasterSecretArn": {
+            "Ref": "S"
+          },
+          "SuperuserSecretArn": {
+            "Ref": "S"
+          }
+        },
+        "RotationRules": {
+          "AutomaticallyAfterDays": 30
+        }
+      }
+    }
+  },
+  "Transform": "AWS::SecretsManager-2024-09-16"
+}

@@ -1,0 +1,19 @@
+{
+  "Resources": {
+    "R": {
+      "Type": "AWS::CloudFront::ResponseHeadersPolicy",
+      "Properties": {
+        "ResponseHeadersPolicyConfig": {
+          "Name": "cdkpf-rhp-remove-xamzcf",
+          "RemoveHeadersConfig": {
+            "Items": [
+              {
+                "Header": "X-Amz-Cf-Pop"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

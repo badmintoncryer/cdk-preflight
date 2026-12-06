@@ -1,0 +1,20 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Reg": {
+      "Type": "AWS::EventSchemas::Registry",
+      "Properties": {
+        "RegistryName": "cdkpf-bench-schema-nj"
+      }
+    },
+    "Sch": {
+      "Type": "AWS::EventSchemas::Schema",
+      "DependsOn": "Reg",
+      "Properties": {
+        "RegistryName": "cdkpf-bench-schema-nj",
+        "Type": "OpenApi3",
+        "Content": "{\"openapi\": \"3.0.0\", "
+      }
+    }
+  }
+}

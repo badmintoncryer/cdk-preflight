@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "D": {
+      "Type": "AWS::SSM::Document",
+      "Properties": {
+        "Content": "schemaVersion: '2.2'\ndescription: d\nmainSteps:\n  - action: aws:runShellScript\n    name: run\n    inputs:\n      runCommand:\n        - echo hi\n",
+        "DocumentType": "Command"
+      }
+    }
+  }
+}

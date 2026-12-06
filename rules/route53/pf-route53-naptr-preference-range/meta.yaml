@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Reso
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-13 us-east-1: preference 65536 -> \"Invalid Resource Record: 'FATAL problem: NAPTRRRDATAPreferenceOutOfBounds (NAPTR record preference value is out of bounds) encountered with '100 65536 ...''\" (ROLLBACK_COMPLETE); pass preference 65535 -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-13 us-east-1: preference 65536 -> \"Invalid Resource Record: 'FATAL problem: NAPTRRRDATAPreferenceOutOfBounds (NAPTR record preference value is out of bounds) encountered with '100 65536 ...''\" (ROLLBACK_COMPLETE); pass preference 65535 -> CREATE_COMPLETE; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: record-set-group (record set group) -> [Invalid Resource Record: 'FATAL problem: NAPTRRRDATAPreferenceOutOfBounds (NAPTR record preference value is out of bounds) encountered with '100 65536 \"U\" \"E2U+sip\" \"!^.*$!sip:info@example.com!\" .'']"
   expect: "Invalid Resource Record: 'FATAL problem: NAPTRRRDATAPreferenceOutOfBounds (NAPTR record preference value is out of bounds) encountered with '100 65536"
+  expect-record-set-group: "[Invalid Resource Record: 'FATAL problem: NAPTRRRDATAPreferenceOutOfBounds (NAPTR record preference value is out of bounds) encountered with '100 65536"
 addedOn: 2026-09-10

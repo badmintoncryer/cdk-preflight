@@ -1,0 +1,76 @@
+{
+  "Resources": {
+    "Doc": {
+      "Type": "AWS::SSM::Document",
+      "Properties": {
+        "DocumentType": "Automation",
+        "Content": {
+          "schemaVersion": "0.3",
+          "description": "d",
+          "parameters": {
+            "InstanceId": {
+              "type": "String",
+              "default": "i-0"
+            },
+            "AutomationAssumeRole": {
+              "type": "String"
+            }
+          },
+          "mainSteps": [
+            {
+              "name": "s1",
+              "action": "aws:sleep",
+              "inputs": {
+                "Duration": "PT1S"
+              }
+            }
+          ],
+          "assumeRole": "{{ AutomationAssumeRole }}"
+        }
+      }
+    },
+    "A": {
+      "Type": "AWS::SSM::Association",
+      "Properties": {
+        "Name": {
+          "Ref": "Doc"
+        },
+        "Targets": [
+          {
+            "Key": "tag:cdkpf",
+            "Values": [
+              "probe"
+            ]
+          }
+        ],
+        "Parameters": {
+          "AutomationAssumeRole": [
+            {
+              "Fn::GetAtt": [
+                "Role",
+                "Arn"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ssm.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

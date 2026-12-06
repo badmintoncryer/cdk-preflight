@@ -1,0 +1,20 @@
+{
+  "Resources": {
+    "Zone": {
+      "Type": "AWS::Route53::HostedZone",
+      "Properties": {
+        "Name": "cdkpf-r53vs.appnao.com"
+      }
+    },
+    "Rec": {
+      "Type": "AWS::Route53::RecordSet",
+      "Properties": {
+        "HostedZoneId": {
+          "Ref": "Zone"
+        },
+        "Name": "www.cdkpf-r53vs.appnao.com.",
+        "Type": "A"
+      }
+    }
+  }
+}

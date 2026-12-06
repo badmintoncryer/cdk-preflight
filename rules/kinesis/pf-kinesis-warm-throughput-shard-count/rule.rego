@@ -17,7 +17,7 @@ violation contains make_diag_full("pf-kinesis-warm-throughput-shard-count", "ERR
 
 violation contains make_diag_full("pf-kinesis-warm-throughput-shard-count", "ERROR", name,
 	"Properties.WarmThroughputMiBps",
-	"warm throughput is an on-demand feature but StreamMode is PROVISIONED; CreateStream fails with \"WarmThroughputMiBps cannot be set while creating stream in Provisioned StreamMode\"",
+	"warm throughput is an on-demand feature but StreamMode is PROVISIONED; the create fails with \"WarmThroughputMiBps can only be set for ON_DEMAND streams\"",
 	_pf_kinwt_fix, _pf_kinwt_url) if {
 	some name in resources_of_type("AWS::Kinesis::Stream")
 	_pf_kinlib_has(_pf_kinlib_props(name), "WarmThroughputMiBps")

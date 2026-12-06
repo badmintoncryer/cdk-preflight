@@ -1,0 +1,52 @@
+{
+  "Resources": {
+    "Doc": {
+      "Type": "AWS::SSM::Document",
+      "Properties": {
+        "DocumentType": "Command",
+        "Content": {
+          "schemaVersion": "2.2",
+          "description": "d",
+          "parameters": {
+            "msg": {
+              "type": "String"
+            }
+          },
+          "mainSteps": [
+            {
+              "action": "aws:runShellScript",
+              "name": "run",
+              "inputs": {
+                "runCommand": [
+                  "echo {{ msg }}"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "A": {
+      "Type": "AWS::SSM::Association",
+      "Properties": {
+        "Name": {
+          "Ref": "Doc"
+        },
+        "Targets": [
+          {
+            "Key": "tag:cdkpf",
+            "Values": [
+              "probe"
+            ]
+          }
+        ],
+        "Parameters": {
+          "msg": [
+            "hi"
+          ]
+        },
+        "SyncCompliance": "MANUAL"
+      }
+    }
+  }
+}

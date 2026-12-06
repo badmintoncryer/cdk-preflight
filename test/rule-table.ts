@@ -20,7 +20,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { readRegressions, regressionFile, uncoveredFindings } from '../scripts/bundle-rules';
+import { failVariants, readRegressions, regressionFile, uncoveredFindings } from '../scripts/bundle-rules';
 import {
   compareVersions, deployEnvironmentModule, engineVersion, isSuperseded, loadEngine, mergeRuleModules, prune, templateResourceTypes,
   validateTemplate,
@@ -146,6 +146,22 @@ export function describeRuleTable(shard: number, total: number): void {
         + ' only some of the fail template\'s cases, move those cases out; for a new rule, drop it'))
         .toHaveLength(0);
     });
+
+    // 分岐ごとの fail テンプレート（templates/fail.<name>.template.json）。どれも実機に出るので、
+    // 本体の fail テンプレートと同じく「ルールが鳴る」「エンジンだけでは止まらない」を見る。
+    const tdir = path.join(__dirname, '..', 'rules', rule.service, rule.id, 'templates');
+    for (const n of failVariants(fs.readdirSync(tdir))) {
+      const file = path.join(tdir, `fail.${n}.template.json`);
+      test(`fires on the fail.${n} template`, () => {
+        const ds = diagnose(file, region);
+        expect(ds.filter((d) => d.ruleId === rule.id && d.source === 'CUSTOM').length).toBeGreaterThanOrEqual(1);
+      });
+      test(`does not duplicate a built-in blocker (fail.${n} template)`, () => {
+        if (rule.supersededBy && isSuperseded(rule, ENGINE_VERSION)) return;
+        expect(blockers(diagnose(file, region)).map((d) => `${d.severity}/${d.source}/${d.ruleId}: ${d.message}`
+          + ` >>> engine ${ENGINE_VERSION} blocks fail.${n} of ${rule.id} by itself; drop that branch template`)).toHaveLength(0);
+      });
+    }
 
     if (rule.supersededBy) {
       // 下限の aws-cdk-lib が supersededBy.cdk に達したら、どの利用者にもこのルールは評価されない。

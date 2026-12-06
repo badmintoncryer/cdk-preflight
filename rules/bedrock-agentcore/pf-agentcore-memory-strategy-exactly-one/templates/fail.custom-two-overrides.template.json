@@ -1,0 +1,35 @@
+{
+  "Resources": {
+    "Memory": {
+      "Type": "AWS::BedrockAgentCore::Memory",
+      "Properties": {
+        "Name": "cdkpf_memsone_twooverrides",
+        "EventExpiryDuration": 30,
+        "MemoryStrategies": [
+          {
+            "CustomMemoryStrategy": {
+              "Name": "custom",
+              "Namespaces": [
+                "/actor/{actorId}/"
+              ],
+              "Configuration": {
+                "SemanticOverride": {
+                  "Extraction": {
+                    "AppendToPrompt": "Extract facts.",
+                    "ModelId": "anthropic.claude-3-haiku-20240307-v1:0"
+                  }
+                },
+                "SummaryOverride": {
+                  "Consolidation": {
+                    "AppendToPrompt": "Summarize.",
+                    "ModelId": "anthropic.claude-3-haiku-20240307-v1:0"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@ import rego.v1
 
 _pf_kmsksu_url := "https://docs.aws.amazon.com/kms/latest/APIReference/API_CreateKey.html"
 
-_pf_kmsksu_fix := "Pick a KeyUsage from the table for the KeySpec (and always set KeyUsage for asymmetric and HMAC keys)"
+_pf_kmsksu_fix := "Pick a KeyUsage from the table for the KeySpec (and set KeyUsage for HMAC and ECC keys, which do not take the default ENCRYPT_DECRYPT)"
 
 _pf_kmsksu_props(name) := props if {
 	props := input.resources[name].properties
@@ -56,10 +56,13 @@ violation contains make_diag_full("pf-kms-key-spec-usage", "ERROR", name,
 
 violation contains make_diag_full("pf-kms-key-spec-usage", "ERROR", name,
 	"Properties.KeyUsage",
-	sprintf("KeySpec %s has no KeyUsage; CreateKey fails with \"You must specify a KeyUsage value for all KMS keys except for symmetric encryption keys.\"", [spec]),
+	sprintf("KeySpec %s has no KeyUsage, so it takes the default ENCRYPT_DECRYPT, which %s does not support (allowed: %s)", [spec, spec, concat("|", _pf_kmsksu_allowed[spec])]),
 	_pf_kmsksu_fix, _pf_kmsksu_url) if {
 	some name in resources_of_type("AWS::KMS::Key")
 	spec := _pf_kmsksu_spec(name)
-	spec != "SYMMETRIC_DEFAULT"
+	# RSA and SM2 keys accept the default ENCRYPT_DECRYPT: an RSA_2048 key with no
+	# KeyUsage reached CREATE_COMPLETE on 2026-12-06 (#474)
+	_pf_kmsksu_allowed[spec]
+	not "ENCRYPT_DECRYPT" in _pf_kmsksu_allowed[spec]
 	object.get(_pf_kmsksu_props(name), "KeyUsage", "__pf_absent") == "__pf_absent"
 }

@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/host
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> Attribute 'NameServers' does not exist (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> Attribute 'NameServers' does not exist (ROLLBACK_COMPLETE); branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: record-set-group (record set group) -> Attribute 'NameServers' does not exist"
   expect: "Attribute 'NameServers' does not exist"
+  expect-record-set-group: "Attribute 'NameServers' does not exist"
 addedOn: 2026-09-10

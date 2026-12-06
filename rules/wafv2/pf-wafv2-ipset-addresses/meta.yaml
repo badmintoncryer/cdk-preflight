@@ -7,6 +7,12 @@ constraintSource: https://docs.aws.amazon.com/waf/latest/APIReference/API_Create
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-13 ap-northeast-1: 256.0.0.0/8 -> \"Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 256.0.0.0/8\" (ROLLBACK_COMPLETE); pass 255.255.255.0/24 -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-13 ap-northeast-1: 256.0.0.0/8 -> \"Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 256.0.0.0/8\" (ROLLBACK_COMPLETE); pass 255.255.255.0/24 -> CREATE_COMPLETE; branch fail templates 2026-12-05 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: no-prefix (192.0.2.1 without a prefix) -> Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 192.0.2.1; not-an-ip (192.0.2.x/24) -> Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 192.0.2.x/24; version-mismatch (2001:db8::/32 in an IPV4 set) -> Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 2001:db8::/32; prefix-zero (0.0.0.0/0) -> Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 0.0.0.0/0; prefix-too-long (192.0.2.0/33) -> Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 192.0.2.0/33; host-bits (192.0.2.1/24) -> Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 192.0.2.1/24"
   expect: "Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 256.0.0.0/8"
+  expect-no-prefix: "Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 192.0.2.1"
+  expect-not-an-ip: "Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 192.0.2.x/24"
+  expect-version-mismatch: "Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 2001:db8::/32"
+  expect-prefix-zero: "Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 0.0.0.0/0"
+  expect-prefix-too-long: "Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 192.0.2.0/33"
+  expect-host-bits: "Error reason: The parameter contains formatting that is not valid., field: IP_ADDRESS, parameter: 192.0.2.1/24"
 addedOn: 2026-09-05

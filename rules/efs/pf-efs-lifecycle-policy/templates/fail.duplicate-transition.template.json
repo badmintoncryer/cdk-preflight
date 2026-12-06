@@ -1,0 +1,24 @@
+{
+  "Resources": {
+    "FS": {
+      "Type": "AWS::EFS::FileSystem",
+      "Properties": {
+        "FileSystemTags": [
+          {
+            "Key": "cdkpf",
+            "Value": "bench"
+          }
+        ],
+        "ThroughputMode": "elastic",
+        "LifecyclePolicies": [
+          {
+            "TransitionToIA": "AFTER_30_DAYS"
+          },
+          {
+            "TransitionToIA": "AFTER_60_DAYS"
+          }
+        ]
+      }
+    }
+  }
+}

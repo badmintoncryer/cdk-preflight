@@ -25,5 +25,9 @@ violation contains make_diag_full("pf-sfn-asl-next-end", "ERROR", name,
 	some [name, p, s, sname, st] in _pf_sfnlib_states
 	object.get(st, "Type", null) in _pf_sfnne_types
 	not _pf_sfnlib_has(st, "Next")
-	_pf_oval(st, "End") != true
+	not _pf_sfnne_ends(st)
 }
+
+# End left out is the common case; _pf_oval is undefined there, so a plain
+# `!= true` never held for it.
+_pf_sfnne_ends(st) if _pf_oval(st, "End") == true

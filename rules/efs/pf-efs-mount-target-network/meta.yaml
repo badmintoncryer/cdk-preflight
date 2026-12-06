@@ -7,6 +7,8 @@ constraintSource: https://docs.aws.amazon.com/efs/latest/ug/limits.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-13 us-east-1: six security groups on one mount target -> \"The maximum number of security groups per interface has been reached.\" ROLLBACK_COMPLETE; pass five security groups -> CREATE_COMPLETE. The registry schema allows 100, so the bare engine is clean on six."
+  evidence: "bench 2026-09-13 us-east-1: six security groups on one mount target -> \"The maximum number of security groups per interface has been reached.\" ROLLBACK_COMPLETE; pass five security groups -> CREATE_COMPLETE. The registry schema allows 100, so the bare engine is clean on six.; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: mount-targets-in-two-vpcs (mount targets in two vpcs) -> requested subnet for new mount target is not in the same VPC as existing mount targets; security-group-in-other-vpc (security group in other vpc) -> You have specified two resources that belong to different networks."
   expect: "The maximum number of security groups per interface has been reached"
+  expect-mount-targets-in-two-vpcs: "requested subnet for new mount target is not in the same VPC as existing mount targets"
+  expect-security-group-in-other-vpc: "You have specified two resources that belong to different networks"
 addedOn: 2026-09-06

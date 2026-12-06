@@ -7,8 +7,11 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid rotation Lambda ARN. Ensure the ARN matches format arn:aws:lambda:ap-northeast-1:<account>:function:<functionName>.\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::SecretsManager::RotationSchedule.RotationLambdaARN -> ROLLBACK_COMPLETE with \"No Lambda rotation function ARN is associated with this secret.\""
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid rotation Lambda ARN. Ensure the ARN matches format arn:aws:lambda:ap-northeast-1:<account>:function:<functionName>.\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::SecretsManager::RotationSchedule.RotationLambdaARN -> ROLLBACK_COMPLETE with \"No Lambda rotation function ARN is associated with this secret.\"; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: arn-and-hosted (arn and hosted) -> Transform AWS::SecretsManager-2024-09-16 failed with: Can only specify either HostedRotationLambda or RotationLambdaARN. Rollback requested by user.; no-rotation-function (no rotation function) -> No Lambda rotation function ARN is associated with this secret.; not-an-arn (not an arn) -> Invalid rotation Lambda ARN. Ensure the ARN matches format arn:aws:lambda:ap-northeast-1:<account>:function:<functionName>."
   expect: "Invalid rotation Lambda ARN. Ensure the ARN matches format"
+  expect-arn-and-hosted: "Transform AWS::SecretsManager-2024-09-16 failed with: Can only specify either HostedRotationLambda or RotationLambdaARN. Rollback requested by user"
+  expect-no-rotation-function: "No Lambda rotation function ARN is associated with this secret"
+  expect-not-an-arn: "Invalid rotation Lambda ARN. Ensure the ARN matches format arn:aws:lambda:ap-northeast-1:<account>:function:<functionName>"
 addedOn: 2026-09-05
 omissionFails:
   - "AWS::SecretsManager::RotationSchedule.RotationLambdaARN"

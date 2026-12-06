@@ -8,6 +8,8 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-07 us-east-1: Pattern '{\\\"body\\\":{\\\"i\\\":1}}' -> ROLLBACK_COMPLETE \"Invalid Event Pattern. Reason: \\\"i\\\" must be an object or an array\". Measured the same day via pipes:CreatePipe: a non-JSON Pattern gives \"Unexpected character\", '{}' gives \"Empty objects are not allowed\", and '{\\\"body\\\":{\\\"i\\\":[1]}}' is accepted. The scalar check is unrolled to three levels because Rego has no walk builtin."
+  evidence: "bench 2026-09-07 us-east-1: Pattern '{\\\"body\\\":{\\\"i\\\":1}}' -> ROLLBACK_COMPLETE \"Invalid Event Pattern. Reason: \\\"i\\\" must be an object or an array\". Measured the same day via pipes:CreatePipe: a non-JSON Pattern gives \"Unexpected character\", '{}' gives \"Empty objects are not allowed\", and '{\\\"body\\\":{\\\"i\\\":[1]}}' is accepted. The scalar check is unrolled to three levels because Rego has no walk builtin.; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: empty-object (empty object) -> {\"ValidationErrorFields\":[{\"Name\":\"Pattern\",\"Message\":\"Invalid Event Pattern. Reason: Empty objects are not allowed.\"}]}; not-json (not json) -> {\"ValidationErrorFields\":[{\"Name\":\"Pattern\",\"Message\":\"Invalid Event Pattern. Reason: Unexpected end-of-input within/between Object entries.\"}]}"
   expect: "Invalid Event Pattern. Reason"
+  expect-empty-object: "Invalid Event Pattern. Reason: Empty objects are not allowed"
+  expect-not-json: "Invalid Event Pattern. Reason: Unexpected end-of-input within/between Object entries"
 addedOn: 2026-09-07

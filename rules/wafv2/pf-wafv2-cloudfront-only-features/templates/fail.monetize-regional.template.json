@@ -1,0 +1,78 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "W": {
+      "Type": "AWS::WAFv2::WebACL",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "",
+            [
+              "cdkpf-w-",
+              {
+                "Fn::Select": [
+                  2,
+                  {
+                    "Fn::Split": [
+                      "/",
+                      {
+                        "Ref": "AWS::StackId"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "Scope": "REGIONAL",
+        "DefaultAction": {
+          "Allow": {}
+        },
+        "VisibilityConfig": {
+          "SampledRequestsEnabled": false,
+          "CloudWatchMetricsEnabled": false,
+          "MetricName": "w"
+        },
+        "Rules": [
+          {
+            "Name": "r0",
+            "Priority": 0,
+            "Statement": {
+              "GeoMatchStatement": {
+                "CountryCodes": [
+                  "AQ"
+                ]
+              }
+            },
+            "Action": {
+              "Monetize": {}
+            },
+            "VisibilityConfig": {
+              "SampledRequestsEnabled": false,
+              "CloudWatchMetricsEnabled": false,
+              "MetricName": "r0"
+            }
+          }
+        ],
+        "MonetizationConfig": {
+          "CurrencyMode": "TEST",
+          "CryptoConfig": {
+            "PaymentNetworks": [
+              {
+                "Chain": "BASE_SEPOLIA",
+                "WalletAddress": "0x0000000000000000000000000000000000000001",
+                "Prices": [
+                  {
+                    "Amount": "0.01",
+                    "Currency": "USDC"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 id: pf-wafv2-logging-destination
 service: wafv2
+fixtureRegion: ap-northeast-1
 resourceTypes: [AWS::WAFv2::LoggingConfiguration]
 severity: ERROR
 title: "Exactly one log destination whose name starts with aws-waf-logs-, in the web ACL account and region"
@@ -7,6 +8,18 @@ constraintSource: https://docs.aws.amazon.com/waf/latest/developerguide/logging-
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-13 ap-northeast-1: a log group whose name does not start with aws-waf-logs- -> \"Error reason: The ARN isn't valid. A valid ARN begins with arn: and includes other information separated by colons or slashes., field: LOG_DESTINATION\" (ROLLBACK_COMPLETE); pass an aws-waf-logs- log group -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-13 ap-northeast-1: a log group whose name does not start with aws-waf-logs- -> \"Error reason: The ARN isn't valid. A valid ARN begins with arn: and includes other information separated by colons or slashes., field: LOG_DESTINATION\" (ROLLBACK_COMPLETE); pass an aws-waf-logs- log group -> CREATE_COMPLETE; branch fail templates 2026-12-05 ap-northeast-1 (bench/verify-rule.sh CDKPF_FAIL_VARIANT, monthly account): no-destination (LogDestinationConfigs []) -> LogDestinationConfigs cannot be empty (ROLLBACK_COMPLETE); two aws-waf-logs- log groups in LogDestinationConfigs -> CREATE_COMPLETE, so the old count != 1 branch was a false positive and now fires on an empty list only; not-an-arn (aws-waf-logs-cdkpf-not-an-arn) -> Error reason: The ARN isn't valid. A valid ARN begins with arn: and includes other information separated by colons or slashes., field: LOG_DESTINATION, parameter: aws-waf-logs-cdkpf-not-an-arn; ref-wrong-type (GetAtt of an SQS queue named aws-waf-logs-q-...) -> Error reason: The ARN isn't valid. ... field: LOG_DESTINATION, parameter: arn:aws:sqs:ap-northeast-1:...; ref-name-prefix (log group named cdkpf-wafld-...) -> Error reason: The ARN isn't valid. ... field: LOG_DESTINATION, parameter: arn:aws:logs:ap-northeast-1:...:log-group:cdkpf-wafld-...; resource-arn-not-webacl-ref (ResourceArn GetAtt of the log group) -> Error reason: The ARN isn't valid. A valid ARN begins with arn: and includes other information separated by colons or slashes., field: RESOURCE_ARN; lit-wrong-service (literal arn:aws:sqs:ap-northeast-1:123456789012:aws-waf-logs-cdkpf-q) -> Error reason: The ARN isn't valid. ... field: LOG_DESTINATION, parameter: arn:aws:sqs:ap-northeast-1:123456789012:aws-waf-logs-cdkpf-q; lit-name-prefix (literal log group cdkpf-wafld-lit; the account is a placeholder, and the same sentence came back for the in-account ref-name-prefix, so the name is what it names) -> Error reason: The ARN isn't valid. ... field: LOG_DESTINATION, parameter: arn:aws:logs:ap-northeast-1:123456789012:log-group:cdkpf-wafld-lit; lit-resource-arn (literal log group ARN as ResourceArn) -> Error reason: The ARN isn't valid. ... field: RESOURCE_ARN, parameter: arn:aws:logs:ap-northeast-1:123456789012:log-group:aws-waf-logs-cdkpf-lit. Not measured: the destination-in-another-region and destination-in-another-account branches (a real destination in another Region or account is needed to tell them from a destination that does not exist); branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: other-account (other account) -> AWS WAF couldn?t perform the operation because your resource doesn?t exist.; other-region (other region) -> AWS WAF couldn?t perform the operation because your resource doesn?t exist."
   expect: "Error reason: The ARN isn't valid. A valid ARN begins with arn: and includes other information separated by colons or slashes., field: LOG_DESTINATION"
+  expect-no-destination: "LogDestinationConfigs cannot be empty"
+  expect-not-an-arn: "field: LOG_DESTINATION, parameter: aws-waf-logs-cdkpf-not-an-arn"
+  expect-ref-wrong-type: "field: LOG_DESTINATION, parameter: arn:aws:sqs:"
+  expect-ref-name-prefix: "field: LOG_DESTINATION, parameter: arn:aws:logs:"
+  expect-resource-arn-not-webacl-ref: "field: RESOURCE_ARN"
+  expect-lit-wrong-service: "parameter: arn:aws:sqs:ap-northeast-1:123456789012:aws-waf-logs-cdkpf-q"
+  expect-lit-name-prefix: "parameter: arn:aws:logs:ap-northeast-1:123456789012:log-group:cdkpf-wafld-lit"
+  expect-lit-resource-arn: "field: RESOURCE_ARN, parameter: arn:aws:logs:ap-northeast-1:123456789012:log-group:aws-waf-logs-cdkpf-lit"
+  expect-other-account: "perform the operation because your resource doesn"
+  expect-other-region: "perform the operation because your resource doesn"
 addedOn: 2026-09-05
+regressions:
+  - issue: 474

@@ -1,0 +1,20 @@
+{
+  "Resources": {
+    "A": {
+      "Type": "AWS::SSM::Association",
+      "Properties": {
+        "Name": {
+          "Fn::Sub": "arn:aws:ssm:us-west-2:${AWS::AccountId}:document/cdkpf-no-such-doc"
+        },
+        "Targets": [
+          {
+            "Key": "tag:cdkpf",
+            "Values": [
+              "probe"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
