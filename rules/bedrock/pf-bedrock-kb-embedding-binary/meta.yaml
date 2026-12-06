@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 us-east-1 (API/CFN probe): EmbeddingDataType BINARY with S3_VECTORS storage -> CreateKnowledgeBase 400 ValidationException: The embedding type provided BINARY is invalid for storage type S3_VECTORS; BINARY with Titan Embeddings G1 - Text -> embeddingDataType BINARY not supported for embedding model amazon.titan-embed-text-v1; FLOAT32 deploys; verify-rule.sh 2026-09-06 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-bedrock-kb-embedding-binary.log"
+  evidence: "bench 2026-09-06 us-east-1 (API/CFN probe): EmbeddingDataType BINARY with S3_VECTORS storage -> CreateKnowledgeBase 400 ValidationException: The embedding type provided BINARY is invalid for storage type S3_VECTORS; BINARY with Titan Embeddings G1 - Text -> embeddingDataType BINARY not supported for embedding model amazon.titan-embed-text-v1; FLOAT32 deploys; verify-rule.sh 2026-09-06 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-bedrock-kb-embedding-binary.log; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: titan-v1 (titan v1) -> embeddingDataType BINARY not supported for embedding model amazon.titan-embed-text-v1 specified."
   expect: "The embedding type provided BINARY is invalid for storage type S3_VECTORS"
+  expect-titan-v1: "embeddingDataType BINARY not supported for embedding model amazon.titan-embed-text-v1 specified"
 addedOn: 2026-09-06
