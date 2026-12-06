@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "Alias": {
+      "Type": "AWS::KMS::Alias",
+      "Properties": {
+        "AliasName": "alias/cdkpf-probe-to-alias",
+        "TargetKeyId": "alias/aws/s3"
+      }
+    }
+  }
+}

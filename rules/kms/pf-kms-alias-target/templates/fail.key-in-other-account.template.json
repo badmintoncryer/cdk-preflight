@@ -1,0 +1,13 @@
+{
+  "Resources": {
+    "Alias": {
+      "Type": "AWS::KMS::Alias",
+      "Properties": {
+        "AliasName": "alias/cdkpf-probe-xacct",
+        "TargetKeyId": {
+          "Fn::Sub": "arn:aws:kms:${AWS::Region}:111111111111:key/11111111-1111-1111-1111-111111111111"
+        }
+      }
+    }
+  }
+}

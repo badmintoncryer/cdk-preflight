@@ -2771,7 +2771,9 @@ describe('kms / secretsmanager / ssm rules', () => {
   const allow = (extra: Record<string, unknown>) => ({ Effect: 'Allow', Principal: { AWS: ROOT }, Action: 'kms:*', Resource: '*', ...extra });
 
   test('kms KeySpec x KeyUsage table and the KeyUsage requirement', () => {
-    expect(ids(diagnoseTemplate(key({ KeySpec: 'RSA_2048' })))).toContain('pf-kms-key-spec-usage');
+    // RSA allows ENCRYPT_DECRYPT, so CreateKey defaults KeyUsage to it (bench 2026-12-06, #474)
+    expect(ids(diagnoseTemplate(key({ KeySpec: 'RSA_2048' })))).not.toContain('pf-kms-key-spec-usage');
+    expect(ids(diagnoseTemplate(key({ KeySpec: 'HMAC_256' })))).toContain('pf-kms-key-spec-usage');
     expect(ids(diagnoseTemplate(key({ KeyUsage: 'SIGN_VERIFY' })))).toContain('pf-kms-key-spec-usage');
     expect(ids(diagnoseTemplate(key({ KeySpec: 'ECC_NIST_P384', KeyUsage: 'KEY_AGREEMENT' })))).toHaveLength(0);
     expect(ids(diagnoseTemplate(key({ KeySpec: 'ML_DSA_65', KeyUsage: 'ENCRYPT_DECRYPT' })))).toContain('pf-kms-key-spec-usage');
@@ -2886,7 +2888,8 @@ describe('kms / secretsmanager / ssm rules', () => {
     expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'Foo' } }, TR)))).toContain('pf-secretsmanager-hosted-rotation');
     expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'MySQLSingleUser', MasterSecretArn: { Ref: 'S' } } }, TR)))).toContain('pf-secretsmanager-hosted-rotation');
     expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'MySQLMultiUser', MasterSecretArn: { Ref: 'S' }, SuperuserSecretArn: { Ref: 'S' } } }, TR)))).toContain('pf-secretsmanager-hosted-rotation');
-    expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'MySQLSingleUser', Runtime: 'python3.9' } }, TR)))).toContain('pf-secretsmanager-hosted-rotation');
+    // Runtime under the SecretsManager transform deploys (bench 2026-12-06, #474)
+    expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'MySQLSingleUser', Runtime: 'python3.9' } }, TR)))).not.toContain('pf-secretsmanager-hosted-rotation');
     expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'MySQLMultiUser', SuperuserSecretArn: { Ref: 'S' } } }, TR)))).toHaveLength(0);
     expect(ids(diagnoseTemplate(rot({ HostedRotationLambda: { RotationType: 'MySQLSingleUser' } }, { Transform: ['AWS::Serverless-2016-10-31', 'AWS::SecretsManager-2020-07-23'] })))).toHaveLength(0);
   });
