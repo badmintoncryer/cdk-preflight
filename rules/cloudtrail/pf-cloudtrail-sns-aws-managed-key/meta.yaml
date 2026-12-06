@@ -1,0 +1,12 @@
+id: pf-cloudtrail-sns-aws-managed-key
+service: cloudtrail
+resourceTypes: [AWS::CloudTrail::Trail, AWS::SNS::Topic]
+severity: ERROR
+title: "CloudTrail cannot publish log file notifications to a topic encrypted with the AWS managed key alias/aws/sns"
+constraintSource: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/configure-sns-notifications-for-cloudtrail.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-06 ap-northeast-1 (monthly-verify runs 47598295826, 47619513760): a trail whose SnsTopicName is a topic encrypted with alias/aws/sns, with a topic policy allowing cloudtrail.amazonaws.com -> Invalid request provided: The customer-managed key (CMK) associated with this SNS topic either does not exist or does not allow access to CloudTrail. Edit the key policy to allow access to CloudTrail. (HandlerErrorCode: InvalidRequest), ROLLBACK_COMPLETE; pass, the same template with the topic unencrypted -> CREATE_COMPLETE (run 47621494493)"
+  expect: "does not allow access to CloudTrail"
+addedOn: 2026-12-06

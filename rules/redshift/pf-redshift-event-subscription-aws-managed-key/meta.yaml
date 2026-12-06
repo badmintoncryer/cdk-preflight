@@ -1,0 +1,17 @@
+id: pf-redshift-event-subscription-aws-managed-key
+service: redshift
+resourceTypes: [AWS::Redshift::EventSubscription, AWS::SNS::Topic]
+severity: ERROR
+title: "Redshift cannot publish events to a topic encrypted with the AWS managed key alias/aws/sns"
+constraintSource: https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-event-notifications.html
+upstream: none
+variants:
+  - { path: SourceType, to: cluster, why: "CreateEventSubscription checks the topic, not the source: the rejection names the topic (run 47598295826)" }
+  - { path: SourceType, to: cluster-security-group, why: "CreateEventSubscription checks the topic, not the source: the rejection names the topic (run 47598295826)" }
+  - { path: SourceType, to: cluster-snapshot, why: "CreateEventSubscription checks the topic, not the source: the rejection names the topic (run 47598295826)" }
+  - { path: SourceType, to: scheduled-action, why: "CreateEventSubscription checks the topic, not the source: the rejection names the topic (run 47598295826)" }
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-06 ap-northeast-1 (monthly-verify run 47598295826): an event subscription (SourceType cluster-parameter-group) to a topic encrypted with alias/aws/sns, with a topic policy allowing redshift.amazonaws.com -> Failed to create Subscription. No authorization on Topic: <the topic> (HandlerErrorCode: InvalidCredentials), ROLLBACK_COMPLETE; the same template with the topic unencrypted created the subscription (run 47619513760). Pass, the fixture without a probe -> CREATE_COMPLETE (run 47621494493). The fail fixture lost its probe after the measurement; the rejection comes from the subscription itself, before the probe would have run"
+  expect: "Failed to create Subscription. No authorization on Topic"
+addedOn: 2026-12-06
