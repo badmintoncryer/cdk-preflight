@@ -37,6 +37,7 @@
     "test": "projen test",
     "test:watch": "projen test:watch",
     "unbump": "projen unbump",
+    "variant-sweep": "projen variant-sweep",
     "watch": "projen watch",
     "projen": "projen"
   },
