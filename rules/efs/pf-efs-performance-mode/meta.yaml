@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/efs/latest/ug/performance.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Unsupported performance mode provided.\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Unsupported performance mode provided.\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: max-io-with-elastic (max io with elastic) -> Elastic throughput is not available for file systems using MaxIO performance mode."
   expect: "Unsupported performance mode provided"
+  expect-max-io-with-elastic: "Elastic throughput is not available for file systems using MaxIO performance mode"
 addedOn: 2026-09-06
