@@ -1,0 +1,13 @@
+{
+  "Resources": {
+    "Q": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "RedrivePolicy": {
+          "deadLetterTargetArn": "arn:aws:sns:ap-northeast-1:123456789012:cdkpf-topic",
+          "maxReceiveCount": 5
+        }
+      }
+    }
+  }
+}
