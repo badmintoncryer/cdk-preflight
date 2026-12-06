@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/AmazonElastiCache/latest/APIRefere
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Specified engine does not support replication.\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Specified engine does not support replication.\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE unless marked: valkey-cache-cluster (valkey cache cluster) -> This API doesn't support Valkey engine. Please use CreateReplicationGroup API for Valkey cluster creation."
   expect: "Specified engine does not support replication"
+  expect-valkey-cache-cluster: "This API doesn't support Valkey engine. Please use CreateReplicationGroup API for Valkey cluster creation"
 addedOn: 2026-09-06
