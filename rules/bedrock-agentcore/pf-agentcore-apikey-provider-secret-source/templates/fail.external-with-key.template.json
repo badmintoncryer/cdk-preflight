@@ -1,0 +1,24 @@
+{
+  "Resources": {
+    "Secret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "Properties": {
+        "SecretString": "{\"api_key\":\"dummy\"}"
+      }
+    },
+    "Provider": {
+      "Type": "AWS::BedrockAgentCore::ApiKeyCredentialProvider",
+      "Properties": {
+        "Name": "cdkpf-akpsrc-extkey",
+        "ApiKeySecretSource": "EXTERNAL",
+        "ApiKey": "dummy",
+        "ApiKeySecretConfig": {
+          "SecretId": {
+            "Ref": "Secret"
+          },
+          "JsonKey": "api_key"
+        }
+      }
+    }
+  }
+}

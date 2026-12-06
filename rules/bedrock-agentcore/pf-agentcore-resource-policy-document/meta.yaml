@@ -8,6 +8,10 @@ constraintSource: https://docs.aws.amazon.com/bedrock-agentcore-control/latest/A
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 us-east-1 (probe, on a Gateway ARN): non-JSON -> CREATE_FAILED (Bedrock AgentCore Control 400 ValidationException: This policy contains invalid Json); no Statement -> 400: Policy has no statements; statement without Principal -> 400: Missing required field Principal; Action s3:GetObject -> 400: Policy has invalid action; Resource '*' -> 400: Policy statement block must contain exactly one resource ARN that matches the provided resource ARN; all ROLLBACK_COMPLETE. verify-rule.sh 2026-09-05 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-agentcore-resource-policy-document.log"
+  evidence: "bench 2026-09-05 us-east-1 (probe, on a Gateway ARN): non-JSON -> CREATE_FAILED (Bedrock AgentCore Control 400 ValidationException: This policy contains invalid Json); no Statement -> 400: Policy has no statements; statement without Principal -> 400: Missing required field Principal; Action s3:GetObject -> 400: Policy has invalid action; Resource '*' -> 400: Policy statement block must contain exactly one resource ARN that matches the provided resource ARN; all ROLLBACK_COMPLETE. verify-rule.sh 2026-09-05 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-agentcore-resource-policy-document.log; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: action-outside-namespace (action outside namespace) -> Policy has invalid action; no-principal (no principal) -> Missing required field Principal; no-statement (no statement) -> Could not parse the policy: Statement is empty!; not-json (not json) -> This policy contains invalid Json"
   expect: "Policy statement block must contain exactly one resource ARN that matches the provided resource ARN"
+  expect-action-outside-namespace: "Policy has invalid action"
+  expect-no-principal: "Missing required field Principal"
+  expect-no-statement: "Could not parse the policy: Statement is empty!"
+  expect-not-json: "This policy contains invalid Json"
 addedOn: 2026-09-05
