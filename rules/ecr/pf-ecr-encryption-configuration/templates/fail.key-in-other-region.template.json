@@ -1,0 +1,17 @@
+{
+  "Resources": {
+    "Repo": {
+      "Type": "AWS::ECR::Repository",
+      "Properties": {
+        "RepositoryName": "cdkpf-encryptionconfig-region",
+        "EmptyOnDelete": true,
+        "EncryptionConfiguration": {
+          "EncryptionType": "KMS",
+          "KmsKey": {
+            "Fn::Sub": "arn:aws:kms:eu-west-1:${AWS::AccountId}:key/11111111-2222-3333-4444-555555555555"
+          }
+        }
+      }
+    }
+  }
+}

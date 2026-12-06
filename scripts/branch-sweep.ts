@@ -56,6 +56,16 @@ export function warnBlocks(rego: string): boolean[] {
   return rego.split(HEAD).slice(1).map((b) => /^make_diag_full\(\s*"[^"]*",\s*"WARN"/.test(b));
 }
 
+/**
+ * The region the bench deploys a rule's fail templates in (meta.benchRegion, else ap-northeast-1, as
+ * bench/verify-all.sh reads it). A block that compares against the deploy region fires or not by region,
+ * so judging it in the harness region would count a block as measured that the real deploy never takes.
+ */
+export function benchRegion(ruleDir: string): string {
+  const meta = fs.readFileSync(path.join(ruleDir, 'meta.yaml'), 'utf8');
+  return meta.match(/^benchRegion:\s*([a-z0-9-]+)\s*$/m)?.[1] ?? 'ap-northeast-1';
+}
+
 export function branchResults(filters: string[] = [], log: (s: string) => void = () => {}): BranchResult[] {
   const engine = loadEngine();
   const libs = BUNDLED_LIBS.map((l) => ({ name: l.name, content: l.rego }));
@@ -66,8 +76,8 @@ export function branchResults(filters: string[] = [], log: (s: string) => void =
   let prev: any;
   rules.forEach((rule, n) => {
     if (n % 50 === 0) log(`${n}/${rules.length}`);
-    const region = rule.fixtureRegion ?? 'us-east-1';
     const tdir = path.join(ROOT, 'rules', rule.service, rule.id, 'templates');
+    const region = benchRegion(path.dirname(tdir));
     const files = ['fail.template.json', ...failVariants(fs.readdirSync(tdir)).map((n) => `fail.${n}.template.json`)].map((f, j) => {
       const dst = path.join(tmp, `t${j}.json`);
       fs.copyFileSync(path.join(tdir, f), dst);
