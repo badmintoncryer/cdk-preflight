@@ -1,0 +1,16 @@
+{
+  "Resources": {
+    "S": {
+      "Type": "AWS::SecretsManager::Secret",
+      "Properties": {
+        "GenerateSecretString": {
+          "SecretStringTemplate": "{\"username\":\"admin\"}",
+          "GenerateStringKey": "password"
+        },
+        "KmsKeyId": {
+          "Fn::Sub": "arn:aws:kms:eu-west-1:${AWS::AccountId}:key/11111111-2222-3333-4444-555555555555"
+        }
+      }
+    }
+  }
+}

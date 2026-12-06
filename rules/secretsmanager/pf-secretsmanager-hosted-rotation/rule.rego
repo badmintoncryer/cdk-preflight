@@ -4,7 +4,7 @@ import rego.v1
 
 _pf_smhr_url := "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-secretsmanager-rotationschedule-hostedrotationlambda.html"
 
-_pf_smhr_fix := "Add Transform: AWS::SecretsManager-2024-09-16 at the template top level, pick a RotationType from the documented list, and drop Runtime"
+_pf_smhr_fix := "Add Transform: AWS::SecretsManager-2024-09-16 at the template top level, pick a RotationType from the documented list"
 
 _pf_smhr_props(name) := props if {
 	props := input.resources[name].properties
@@ -74,15 +74,4 @@ violation contains make_diag_full("pf-secretsmanager-hosted-rotation", "ERROR", 
 	h := _pf_smhr_hosted(name)
 	object.get(h, "MasterSecretArn", "__pf_absent") != "__pf_absent"
 	object.get(h, "SuperuserSecretArn", "__pf_absent") != "__pf_absent"
-}
-
-violation contains make_diag_full("pf-secretsmanager-hosted-rotation", "ERROR", name,
-	"Properties.HostedRotationLambda.Runtime",
-	"Runtime must not be set with Transform AWS::SecretsManager-2024-09-16 (the vended rotation function ships its own runtime); the nested rotation stack fails to create",
-	_pf_smhr_fix, _pf_smhr_url) if {
-	some name in resources_of_type("AWS::SecretsManager::RotationSchedule")
-	h := _pf_smhr_hosted(name)
-	object.get(h, "Runtime", "__pf_absent") != "__pf_absent"
-	some t in _pf_smhr_transforms
-	t == "AWS::SecretsManager-2024-09-16"
 }

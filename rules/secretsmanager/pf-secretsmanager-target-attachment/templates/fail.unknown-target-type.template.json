@@ -1,0 +1,23 @@
+{
+  "Resources": {
+    "S": {
+      "Type": "AWS::SecretsManager::Secret",
+      "Properties": {
+        "GenerateSecretString": {
+          "SecretStringTemplate": "{\"username\":\"admin\"}",
+          "GenerateStringKey": "password"
+        }
+      }
+    },
+    "A": {
+      "Type": "AWS::SecretsManager::SecretTargetAttachment",
+      "Properties": {
+        "SecretId": {
+          "Ref": "S"
+        },
+        "TargetId": "cdkpf-no-such-db",
+        "TargetType": "AWS::RDS::Instance"
+      }
+    }
+  }
+}

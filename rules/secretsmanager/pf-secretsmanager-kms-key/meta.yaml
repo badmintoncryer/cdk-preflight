@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/secretsmanager/latest/apireference
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Access to KMS is not allowed\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Access to KMS is not allowed\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: key-in-other-region (key in other region) -> The operation failed because of an invalid KMS key: Invalid arn eu-west-1"
   expect: "Access to KMS is not allowed"
+  expect-key-in-other-region: "The operation failed because of an invalid KMS key: Invalid arn eu-west-1"
 addedOn: 2026-09-05
