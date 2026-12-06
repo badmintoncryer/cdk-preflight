@@ -3185,7 +3185,8 @@ describe('wafv2 rules', () => {
   test('logging-destination: count, ARN kinds, prefix, region, account, generated names', () => {
     const LD = 'pf-wafv2-logging-destination';
     const lg = (n: string, region = R, acct = ACCT) => `arn:aws:logs:${region}:${acct}:log-group:${n}`;
-    fires(logcfg([lg('aws-waf-logs-a'), lg('aws-waf-logs-b')]), LD);
+    // two log group destinations deploy (#474, pass.474)
+    silent(logcfg([lg('aws-waf-logs-a'), lg('aws-waf-logs-b')]), LD);
     fires(logcfg([]), LD);
     fires(logcfg(['arn:aws:s3:::plain-bucket']), LD);
     silent(logcfg(['arn:aws:s3:::aws-waf-logs-bucket/prefix/']), LD);
@@ -3344,7 +3345,8 @@ describe('wafv2 rules', () => {
     const BM = 'pf-wafv2-byte-match';
     fires(acl([rule('r', 1, { ByteMatchStatement: { FieldToMatch: { UriPath: {} }, PositionalConstraint: 'CONTAINS', TextTransformations: TT } })]), BM);
     fires(acl([rule('r', 1, bm({ SearchString: 'x'.repeat(201) }))]), BM);
-    fires(acl([rule('r', 1, bm({ SearchString: '  ' }))]), BM);
+    // a whitespace-only search string deploys (#474)
+    silent(acl([rule('r', 1, bm({ SearchString: '  ' }))]), BM);
     fires(acl([rule('r', 1, bm({ PositionalConstraint: 'CONTAINS_WORD', SearchString: 'bad-bot' }))]), BM);
     silent(acl([rule('r', 1, bm({ PositionalConstraint: 'CONTAINS_WORD', SearchString: 'BadBot_1' }))]), BM);
     silent(acl([rule('r', 1, { ByteMatchStatement: { FieldToMatch: { UriPath: {} }, PositionalConstraint: 'CONTAINS', SearchStringBase64: 'YmFk', TextTransformations: TT } })]), BM);
