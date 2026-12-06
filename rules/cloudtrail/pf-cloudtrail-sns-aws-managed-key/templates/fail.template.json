@@ -3,7 +3,9 @@
   "Resources": {
     "Topic": {
       "Type": "AWS::SNS::Topic",
-      "Properties": {}
+      "Properties": {
+        "KmsMasterKeyId": "alias/aws/sns"
+      }
     },
     "TopicPolicy": {
       "Type": "AWS::SNS::TopicPolicy",
