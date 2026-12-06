@@ -7,4 +7,10 @@
 # 測れない分岐は、分岐ごと WARN に下げるか消す。2026-12-05 に凍結（387 本中 287 本、538 分岐）。WARN のブロックは数えない（synth を止めないので）。
 #
 # 書式: <rule-id> <測っていないブロック数>
+pf-cloudfront-custom-error-response-page-path-pair 1
+pf-dynamodb-billing-throughput 1
+pf-ec2-sg-port-range 2
+pf-kms-key-policy-statement 1
+pf-rds-monitoring-role-required 1
+pf-route53-alias-samezone-record-type 1
 pf-wafv2-label-syntax 7
