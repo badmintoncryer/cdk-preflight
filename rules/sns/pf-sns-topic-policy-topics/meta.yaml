@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid parameter: TopicArn Reason: An ARN must have at least 6 elements, not 1\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid parameter: TopicArn Reason: An ARN must have at least 6 elements, not 1\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: topic-name-not-arn (topic name not arn) -> Invalid parameter: TopicArn Reason: An ARN must have at least 6 elements, not 1"
   expect: "Invalid parameter: TopicArn Reason: An ARN must have at least 6 elements, not 1"
+  expect-topic-name-not-arn: "Invalid parameter: TopicArn Reason: An ARN must have at least 6 elements, not 1"
 addedOn: 2026-09-05
