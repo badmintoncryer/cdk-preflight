@@ -303,7 +303,7 @@ _pf_nfwlib_policy_rule_order(name) := o if {
 	o := _pf_nfwlib_lit(name, "Properties.FirewallPolicy.StatefulEngineOptions.RuleOrder")
 }
 
-_pf_nfwlib_policy_rule_order(name) := "DEFAULT_ACTION_ORDER" if {
+_pf_nfwlib_policy_rule_order(name) := _pf_default("_lib/networkfirewall", "FirewallPolicy.StatefulEngineOptions.RuleOrder") if {
 	eo := object.get(_pf_nfwlib_fp(name), "StatefulEngineOptions", {})
 	not _pf_ll_conditional(eo)
 	object.get(eo, "RuleOrder", "__pf_absent") == "__pf_absent"
@@ -316,7 +316,7 @@ _pf_nfwlib_group_rule_order(name) := o if {
 	o := _pf_nfwlib_rule_order(name)
 }
 
-_pf_nfwlib_group_rule_order(name) := "DEFAULT_ACTION_ORDER" if {
+_pf_nfwlib_group_rule_order(name) := _pf_default("_lib/networkfirewall", "RuleGroup.StatefulRuleOptions.RuleOrder") if {
 	so := object.get(_pf_nfwlib_props(name), ["RuleGroup", "StatefulRuleOptions"], {})
 	not _pf_ll_conditional(so)
 	object.get(so, "RuleOrder", "__pf_absent") == "__pf_absent"

@@ -98,7 +98,7 @@ _pf_ekslib_auth_mode(name) := m if {
 	is_string(m)
 }
 
-_pf_ekslib_auth_mode(name) := "CONFIG_MAP" if {
+_pf_ekslib_auth_mode(name) := _pf_default("_lib/eks", "AccessConfig.AuthenticationMode") if {
 	name in resources_of_type("AWS::EKS::Cluster")
 	not _pf_ekslib_ohas(_pf_ekslib_get(name, "AccessConfig"), "AuthenticationMode")
 }

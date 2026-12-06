@@ -18,6 +18,10 @@
     source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-eventselector.html: \"By default, the value is true.\""
 
 "_lib/eks":
+  "AccessConfig.AuthenticationMode":
+    value: "CONFIG_MAP"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eks-cluster-accessconfig.html: \"If you create a cluster by using the EKS API, AWS SDKs, or AWS CloudFormation, the default is CONFIG_MAP.\""
   "Enabled":
     value: false
     basis: deploy
@@ -374,3 +378,55 @@ pf-wafv2-capacity:
     value: "LOW"
     basis: docs
     source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-wafv2-webacl-sqlimatchstatement.html: SensitivityLevel \"Default: LOW\""
+
+"_lib/autoscaling":
+  "PolicyType":
+    value: "SimpleScaling"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-autoscaling-scalingpolicy.html: PolicyType \"SimpleScaling (default)\""
+
+"_lib/networkfirewall":
+  "RuleGroup.StatefulRuleOptions.RuleOrder":
+    value: "DEFAULT_ACTION_ORDER"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-networkfirewall-rulegroup-statefulruleoptions.html: \"DEFAULT_ACTION_ORDER is the default behavior.\""
+  "FirewallPolicy.StatefulEngineOptions.RuleOrder":
+    value: "DEFAULT_ACTION_ORDER"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-networkfirewall-firewallpolicy-statefulengineoptions.html: \"DEFAULT_ACTION_ORDER is the default behavior.\""
+
+pf-asg-predictive-buffer-forbidden-with-honormax:
+  "PredictiveScalingConfiguration.MaxCapacityBreachBehavior":
+    value: "HonorMaxCapacity"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-autoscaling-scalingpolicy-predictivescalingconfiguration.html: \"Defaults to HonorMaxCapacity if not specified.\""
+
+pf-cognito-log-delivery-user-auth-events-tier:
+  "UserPoolTier":
+    value: "ESSENTIALS"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpool.html: UserPoolTier \"Defaults to ESSENTIALS.\""
+
+pf-ec2-flow-log-destination-config:
+  "LogDestinationType":
+    value: "cloud-watch-logs"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-flowlog.html: LogDestinationType \"Default: cloud-watch-logs\""
+
+pf-efs-lifecycle-policy:
+  "ThroughputMode":
+    value: "bursting"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-efs-filesystem.html: ThroughputMode \"Default is bursting.\""
+
+pf-efs-throughput-mode:
+  "ThroughputMode":
+    value: "bursting"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-efs-filesystem.html: ThroughputMode \"Default is bursting.\""
+
+pf-eks-accessentry-requires-api-auth-mode:
+  "AccessConfig.AuthenticationMode":
+    value: "CONFIG_MAP"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eks-cluster-accessconfig.html: \"If you create a cluster by using the EKS API, AWS SDKs, or AWS CloudFormation, the default is CONFIG_MAP.\""

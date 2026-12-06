@@ -9,7 +9,7 @@ _pf_ec2fld_type(name) := t if {
 	is_string(t)
 }
 
-_pf_ec2fld_type(name) := "cloud-watch-logs" if _pf_ec2fl_absent(name, "LogDestinationType")
+_pf_ec2fld_type(name) := _pf_default("pf-ec2-flow-log-destination-config", "LogDestinationType") if _pf_ec2fl_absent(name, "LogDestinationType")
 
 violation contains make_diag_full("pf-ec2-flow-log-destination-config", "ERROR", name,
 	"Properties.LogDestination",
