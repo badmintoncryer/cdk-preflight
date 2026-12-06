@@ -61,7 +61,7 @@
 | `pf-apigw-integration-response-selection-pattern` | AWS::ApiGateway::Method | SelectionPattern must be a valid regular expression | ERROR | none |
 | `pf-apigw-integration-vpc-link-connection-id` | AWS::ApiGateway::Method | A VPC_LINK integration needs a ConnectionId | ERROR | none |
 | `pf-apigw-lambda-integration-post` | AWS::ApiGateway::Method | A Lambda integration's IntegrationHttpMethod must be POST | ERROR | none |
-| `pf-apigw-method-authorization-scopes-cognito` | AWS::ApiGateway::Method | AuthorizationScopes needs COGNITO_USER_POOLS authorization | ERROR | none |
+| `pf-apigw-method-authorization-scopes-cognito` | AWS::ApiGateway::Method | AuthorizationScopes needs COGNITO_USER_POOLS or JWT authorization | ERROR | none |
 | `pf-apigw-method-authorizer-id` | AWS::ApiGateway::Method | CUSTOM and COGNITO_USER_POOLS authorization need AuthorizerId | ERROR | none |
 | `pf-apigw-method-http-verb` | AWS::ApiGateway::Method | HttpMethod is one of the eight API Gateway verbs | ERROR | none |
 | `pf-apigw-method-request-parameter-key` | AWS::ApiGateway::Method | Method request parameter keys are mapping expressions | ERROR | none |
@@ -820,7 +820,7 @@
 | `pf-agentcore-required-union-empty` | AWS::BedrockAgentCore::Evaluator<br>AWS::BedrockAgentCore::GatewayTarget<br>AWS::BedrockAgentCore::Policy | Required union blocks (EvaluatorConfig, TargetConfiguration, Definition) must not be empty objects | ERROR | retired: engine F3018 covers it from aws-cdk-lib 2.268.0 |
 | `pf-agentcore-resource-policy-document` | AWS::BedrockAgentCore::ResourcePolicy | A resource policy must be a JSON policy whose statements carry Principal, bedrock-agentcore actions, and exactly one Resource ARN | ERROR | none |
 | `pf-agentcore-runtime-artifact-exactly-one` | AWS::BedrockAgentCore::Runtime | AgentRuntimeArtifact must hold exactly one of ContainerConfiguration or CodeConfiguration | ERROR | none |
-| `pf-agentcore-runtime-byo-filesystem-vpc` | AWS::BedrockAgentCore::Runtime | EfsAccessPoint and S3FilesAccessPoint need a runtime in VPC network mode | ERROR | none |
+| `pf-agentcore-runtime-byo-filesystem-vpc` | AWS::BedrockAgentCore::Runtime | EfsAccessPoint and S3FilesAccessPoint need VPC network mode or platform version V2 | ERROR | none |
 | `pf-agentcore-runtime-capacity-provider-max-lifetime` | AWS::BedrockAgentCore::Runtime | A runtime's MaxLifetime must not exceed its capacity provider's MaxLifetime (both default to 28800) | ERROR | none |
 | `pf-agentcore-runtime-capacity-provider-network-config` | AWS::BedrockAgentCore::Runtime | A runtime on a capacity provider cannot set NetworkConfiguration | ERROR | none |
 | `pf-agentcore-runtime-capacity-provider-region` | AWS::BedrockAgentCore::Runtime | A runtime CapacityProviderArn must name a capacity provider in the deploy region | ERROR | none |
@@ -2905,7 +2905,7 @@
 | `pf-route53-weighted-group-same-ttl` | AWS::Route53::RecordSetGroup | Weighted record sets sharing a name and type must have the same TTL | ERROR | none |
 | `pf-route53-weighted-max-100-same-name-type` | AWS::Route53::RecordSetGroup | A weighted group may hold at most 100 record sets per name and type | ERROR | none |
 | `pf-route53-zonename-trailing-dot` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | HostedZoneName must end with a trailing dot | ERROR | none |
-| `pf-route53profiles-profileassociation-one-per-vpc` | AWS::Route53Profiles::ProfileAssociation | A VPC can only be associated with one Route 53 Profile | ERROR | none |
+| `pf-route53profiles-profileassociation-one-per-vpc` | AWS::Route53Profiles::ProfileAssociation | Every Route 53 Profile association of a VPC after the first needs a Priority | ERROR | none |
 | `pf-route53profiles-profileresourceassociation-priority-range` | AWS::Route53Profiles::ProfileResourceAssociation | A ProfileResourceAssociation priority must be between 101 and 9899 | ERROR | none |
 | `pf-route53profiles-profileresourceassociation-querylogging-max` | AWS::Route53Profiles::ProfileResourceAssociation | A Profile cannot hold more than one Resolver query logging config | ERROR | none |
 | `pf-route53profiles-profileresourceassociation-resourcearn-type` | AWS::Route53Profiles::ProfileResourceAssociation | A Profile can only take a private hosted zone, DNS Firewall rule group, Resolver rule or interface VPC endpoint | ERROR | none |

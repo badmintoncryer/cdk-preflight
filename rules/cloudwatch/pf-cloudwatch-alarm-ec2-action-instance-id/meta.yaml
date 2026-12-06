@@ -1,0 +1,15 @@
+id: pf-cloudwatch-alarm-ec2-action-instance-id
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Alarm]
+severity: ERROR
+title: "An alarm with an EC2 action must watch a metric with the InstanceId dimension"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/UsingAlarmActions.html
+upstream: none
+variants:
+  - { path: Dimensions.0.Name, to: "*", why: "PutMetricAlarm rejects an EC2 action unless the alarm is monitoring an EC2 instance (InstanceId); run 47569395671 measured no Dimensions and an ImageId-only dimension, both rejected with the same message" }
+omissionFails: [AWS::CloudWatch::Alarm.Dimensions]
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-05 ap-northeast-1 (monthly-verify run 47569395671): an alarm on AWS/EC2 CPUUtilization with AlarmActions arn:aws:automate:<region>:ec2:stop and no Dimensions, next to one whose only dimension is ImageId -> Invalid use of EC2 action. An EC2 action can only be used if the alarm is monitoring an EC2 instance. (Service: CloudWatch, Status Code: 400, HandlerErrorCode: GeneralServiceException), ROLLBACK_COMPLETE (runs 47569395671, 47573980340); pass, a t4g.nano instance and the same alarm with Dimensions InstanceId of that instance -> CREATE_COMPLETE (run 47580033810)"
+  expect: "An EC2 action can only be used if the alarm is monitoring an EC2 instance."
+addedOn: 2026-12-05

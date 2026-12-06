@@ -1,0 +1,12 @@
+id: pf-s3-replication-role-trust
+service: s3
+resourceTypes: [AWS::S3::Bucket, AWS::IAM::Role]
+severity: ERROR
+title: "The replication role of a bucket must trust s3.amazonaws.com"
+constraintSource: https://docs.aws.amazon.com/AmazonS3/latest/userguide/setting-repl-config-perm-overview.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-05 ap-northeast-1 (monthly-verify run 47573980340): a versioned bucket whose ReplicationConfiguration.Role trusts only lambda.amazonaws.com reached CREATE_COMPLETE; PutObject -> s3:Replication:OperationFailedReplication with failureReason AssumeRoleNotPermitted (Replication failed with AssumeRoleNotPermitted (object ReplicationStatus PENDING)) -> probe FAILED, ROLLBACK_COMPLETE; pass, the role trusting s3.amazonaws.com -> object ReplicationStatus COMPLETED, CREATE_COMPLETE (run 47580033810)"
+  expect: "Replication failed with AssumeRoleNotPermitted"
+addedOn: 2026-12-05
