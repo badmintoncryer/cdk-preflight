@@ -11,3 +11,8 @@ repro:
   evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47571374155): concurrency-scaling / time usage limit with Amount 0 -> \"Usage limit amount can not be a non-positive value. (Service: Redshift; Operation: CreateUsageLimit; Error Code: InvalidUsageLimitFault)\" (ROLLBACK_COMPLETE); pass Amount 1 -> CREATE_COMPLETE (run 47571374155, the pass template deployed as a probe)"
   expect: "Usage limit amount can not be a non-positive value"
 addedOn: 2026-12-05
+variants:
+  - { path: FeatureType, to: "spectrum", why: "CreateUsageLimit documents Amount as 'The value must be a positive number' for every feature and limit type; the rejection 'Usage limit amount can not be a non-positive value' names no feature" }
+  - { path: FeatureType, to: "cross-region-datasharing", why: "CreateUsageLimit documents Amount as 'The value must be a positive number' for every feature and limit type; the rejection 'Usage limit amount can not be a non-positive value' names no feature" }
+  - { path: FeatureType, to: "extra-compute-for-automatic-optimization", why: "CreateUsageLimit documents Amount as 'The value must be a positive number' for every feature and limit type; the rejection 'Usage limit amount can not be a non-positive value' names no feature" }
+  - { path: LimitType, to: "data-scanned", why: "CreateUsageLimit documents Amount as 'The value must be a positive number' for every feature and limit type; the rejection 'Usage limit amount can not be a non-positive value' names no feature" }

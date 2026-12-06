@@ -11,3 +11,5 @@ repro:
   evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1: spectrum with LimitType time (run 47571374155) -> \"SPECTRUM feature supports only following LimitTypes: [DATA_SCANNED] (Service: Redshift; Operation: CreateUsageLimit; Error Code: InvalidParameterValue)\" (ROLLBACK_COMPLETE); concurrency-scaling with data-scanned (run 47578378383) -> \"CONCURRENCY_SCALING feature supports only following LimitTypes: [TIME]\"; cross-region-datasharing with time (run 47578378383) -> \"CROSS_REGION_DATASHARING feature supports only following LimitTypes: [DATA_SCANNED]\"; pass spectrum / data-scanned and concurrency-scaling / time on a single-node ra3.xlplus cluster -> CREATE_COMPLETE (run 47571374155, the pass template deployed as a probe)"
   expect: "feature supports only following LimitTypes"
 addedOn: 2026-12-05
+variants:
+  - { path: FeatureType, to: "cross-region-datasharing", why: "measured: cross-region-datasharing with LimitType time -> 'CROSS_REGION_DATASHARING feature supports only following LimitTypes: [DATA_SCANNED]' (run 47578378383)" }

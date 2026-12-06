@@ -11,3 +11,10 @@ repro:
   evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47578378383): GlueVersion 2.0 -> \"Glue version 2.0 is not supported. (Service: Glue; Operation: CreateSession; Error Code: InvalidInputException)\" (ROLLBACK_COMPLETE; the same in run 47571374155); pass GlueVersion 3.0 -> CREATE_COMPLETE (run 47578378383, the pass template deployed as a probe)"
   expect: "Glue version 2.0 is not supported"
 addedOn: 2026-12-05
+variants:
+  - { path: WorkerType, to: "Standard", why: "CreateSession documents GlueVersion as 'must be greater than 2.0' with no condition on the worker type; the rejection names only the version" }
+  - { path: WorkerType, to: "G.2X", why: "CreateSession documents GlueVersion as 'must be greater than 2.0' with no condition on the worker type; the rejection names only the version" }
+  - { path: WorkerType, to: "G.025X", why: "CreateSession documents GlueVersion as 'must be greater than 2.0' with no condition on the worker type; the rejection names only the version" }
+  - { path: WorkerType, to: "G.4X", why: "CreateSession documents GlueVersion as 'must be greater than 2.0' with no condition on the worker type; the rejection names only the version" }
+  - { path: WorkerType, to: "G.8X", why: "CreateSession documents GlueVersion as 'must be greater than 2.0' with no condition on the worker type; the rejection names only the version" }
+  - { path: WorkerType, to: "Z.2X", why: "CreateSession documents GlueVersion as 'must be greater than 2.0' with no condition on the worker type; the rejection names only the version" }

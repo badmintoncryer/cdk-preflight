@@ -11,5 +11,7 @@ repro:
   evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47578378383): HTTP_REQUEST configuration without Output -> \"httpRequestConfiguration.output must be specified (Service: MediaTailor, Status Code: 400)\" (ROLLBACK_COMPLETE); pass with Output temp.cdkpf -> CREATE_COMPLETE (run 47578378383, the pass template deployed as a probe); omission: the fail template is the pass template without HttpRequestConfiguration.Output"
   expect: "httpRequestConfiguration.output must be specified"
 addedOn: 2026-12-05
+variants:
+  - { path: HttpRequestConfiguration.MethodType, to: "POST", why: "the schema states this for HttpRequestConfiguration without any condition on MethodType; the method changes only the request sent at run time, not the validation of the configuration" }
 omissionFails:
   - "AWS::MediaTailor::Function.HttpRequestConfiguration.Output"

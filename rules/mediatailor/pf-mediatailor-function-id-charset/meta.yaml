@@ -11,3 +11,10 @@ repro:
   evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47578378383): FunctionId cdkpf-fn -> \"functionId can only be alphanumeric characters and underscores only (Service: MediaTailor, Status Code: 400)\" (ROLLBACK_COMPLETE); pass FunctionId cdkpf_<id> -> CREATE_COMPLETE (run 47578378383, the pass template deployed as a probe)"
   expect: "functionId can only be alphanumeric characters and underscores only"
 addedOn: 2026-12-05
+variants:
+  - { path: FunctionType, to: "AWS_SERVICE_REQUEST", why: "FunctionId is the function's identifier, common to every FunctionType; the rejection 'functionId can only be alphanumeric characters and underscores only' names the identifier, not the configuration" }
+  - { path: FunctionType, to: "CUSTOM_OUTPUT", why: "FunctionId is the function's identifier, common to every FunctionType; the rejection 'functionId can only be alphanumeric characters and underscores only' names the identifier, not the configuration" }
+  - { path: FunctionType, to: "CONCURRENT_EXECUTOR", why: "FunctionId is the function's identifier, common to every FunctionType; the rejection 'functionId can only be alphanumeric characters and underscores only' names the identifier, not the configuration" }
+  - { path: FunctionType, to: "SEQUENTIAL_EXECUTOR", why: "FunctionId is the function's identifier, common to every FunctionType; the rejection 'functionId can only be alphanumeric characters and underscores only' names the identifier, not the configuration" }
+  - { path: FunctionType, to: "VAST_REQUEST", why: "FunctionId is the function's identifier, common to every FunctionType; the rejection 'functionId can only be alphanumeric characters and underscores only' names the identifier, not the configuration" }
+  - { path: HttpRequestConfiguration.MethodType, to: "POST", why: "FunctionId is the function's identifier, common to every FunctionType; the rejection 'functionId can only be alphanumeric characters and underscores only' names the identifier, not the configuration" }

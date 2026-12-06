@@ -11,3 +11,5 @@ repro:
   evidence: "monthly-verify 2026-12-05 on a PR branch us-east-1 (run 47578378383): ScheduleExpression cron(0 8 ? * MON) (five fields) -> \"Invalid schedule expression. (Service: BCM Dashboards; Operation: CreateScheduledReport; Error Code: ValidationException)\" (ROLLBACK_COMPLETE; the same in run 47571374155); pass cron(0 8 ? * MON *) on the same dashboard and role -> CREATE_COMPLETE (run 47578378383, the pass template deployed as a probe). The sentence does not name the field count, so the pass is the control: the same expression with the year field deploys"
   expect: "Invalid schedule expression"
 addedOn: 2026-12-05
+variants:
+  - { path: ScheduleConfig.State, to: "ENABLED", why: "the schema states the six-field form for ScheduleExpression with no condition on State; State only pauses runs of a valid schedule" }
