@@ -1015,6 +1015,11 @@
 | `pf-cloudwatch-alarm-search-expression` | AWS::CloudWatch::Alarm | SEARCH() cannot be used in a metric alarm | ERROR | none |
 | `pf-cloudwatch-alarm-tags-propagation-include-exclude-exclusive` | AWS::CloudWatch::Alarm | AlarmTagsPropagation takes IncludedTagKeys or ExcludedTagKeys, not both | ERROR | pending-engine |
 | `pf-cloudwatch-alarm-threshold` | AWS::CloudWatch::Alarm | Standard operators need Threshold, range operators need ThresholdMetricId | ERROR | none |
+| `pf-cloudwatch-alert-condition-threshold` | AWS::CloudWatch::Alert | A telemetry alert condition needs WarningThreshold or CriticalThreshold | ERROR | none |
+| `pf-cloudwatch-alert-evaluation-multiple` | AWS::CloudWatch::Alert | An alert's PendingDurationSeconds and RecoveryDurationSeconds must be multiples of IntervalSeconds | ERROR | none |
+| `pf-cloudwatch-alert-telemetry-interval` | AWS::CloudWatch::Alert | A telemetry alert's IntervalSeconds is one of 30, 60, 120, 300, 600, 900, 1800 or 3600 | ERROR | none |
+| `pf-cloudwatch-alert-threshold-field` | AWS::CloudWatch::Alert | A FIELD_VALUE alert condition needs ThresholdField | ERROR | none |
+| `pf-cloudwatch-alert-threshold-mode` | AWS::CloudWatch::Alert | A telemetry alert condition with thresholds needs ThresholdMode | ERROR | none |
 | `pf-cloudwatch-anomaly-detector-excluded-range-order` | AWS::CloudWatch::AnomalyDetector | An excluded time range must start before it ends | ERROR | none |
 | `pf-cloudwatch-anomaly-detector-exclusive` | AWS::CloudWatch::AnomalyDetector | SingleMetricAnomalyDetector and MetricMathAnomalyDetector are mutually exclusive | ERROR | none |
 | `pf-cloudwatch-anomaly-detector-math-single-query` | AWS::CloudWatch::AnomalyDetector | A math detector needs more than one metric data query | ERROR | none |
@@ -1062,6 +1067,8 @@
 | `pf-cloudwatch-metric-stream-include-metrics` | AWS::CloudWatch::MetricStream | A statistics configuration needs at least one IncludeMetrics entry | ERROR | none |
 | `pf-cloudwatch-metric-stream-role-account` | AWS::CloudWatch::MetricStream | RoleArn must be in the stack's own account | ERROR | none |
 | `pf-cloudwatch-metricstat-stat-syntax` | AWS::CloudWatch::Alarm | MetricStat.Stat must be a CloudWatch statistic | ERROR | none |
+| `pf-cloudwatch-space-aws-owned-no-key` | AWS::CloudWatch::Space | An AWS_OWNED space takes no KmsKeyArn | ERROR | none |
+| `pf-cloudwatch-space-cmk-key-required` | AWS::CloudWatch::Space | A CUSTOMER_MANAGED space needs KmsKeyArn | ERROR | none |
 | `pf-cloudwatch-space-kms-region` | AWS::CloudWatch::Space | A space's KmsKeyArn names the deploy Region | ERROR | none |
 | `pf-cloudwatch-threshold-metric-id` | AWS::CloudWatch::Alarm | ThresholdMetricId must match a metric query that returns data | ERROR | none |
 | `pf-codebuild-artifacts-encryption-disabled-s3-only` | AWS::CodeBuild::Project | Artifacts.EncryptionDisabled cannot be set on NO_ARTIFACTS | ERROR | none |
