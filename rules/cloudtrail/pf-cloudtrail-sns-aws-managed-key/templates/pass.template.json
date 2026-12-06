@@ -1,0 +1,294 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Topic": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {}
+    },
+    "TopicPolicy": {
+      "Type": "AWS::SNS::TopicPolicy",
+      "Properties": {
+        "Topics": [
+          {
+            "Ref": "Topic"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "Sender",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "cloudtrail.amazonaws.com"
+              },
+              "Action": "sns:Publish",
+              "Resource": {
+                "Ref": "Topic"
+              }
+            },
+            {
+              "Sid": "Owner",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+                }
+              },
+              "Action": [
+                "sns:Publish",
+                "sns:Subscribe",
+                "sns:GetTopicAttributes"
+              ],
+              "Resource": {
+                "Ref": "Topic"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Queue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true
+      }
+    },
+    "QueuePolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "Queue"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "sns.amazonaws.com"
+              },
+              "Action": "sqs:SendMessage",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "Queue",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "ArnEquals": {
+                  "aws:SourceArn": {
+                    "Ref": "Topic"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Sub": {
+      "Type": "AWS::SNS::Subscription",
+      "Properties": {
+        "Protocol": "sqs",
+        "RawMessageDelivery": true,
+        "TopicArn": {
+          "Ref": "Topic"
+        },
+        "Endpoint": {
+          "Fn::GetAtt": [
+            "Queue",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "Bucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {}
+    },
+    "BucketPolicy": {
+      "Type": "AWS::S3::BucketPolicy",
+      "Properties": {
+        "Bucket": {
+          "Ref": "Bucket"
+        },
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "cloudtrail.amazonaws.com"
+              },
+              "Action": "s3:GetBucketAcl",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "Bucket",
+                  "Arn"
+                ]
+              }
+            },
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "cloudtrail.amazonaws.com"
+              },
+              "Action": "s3:PutObject",
+              "Resource": {
+                "Fn::Sub": "${Bucket.Arn}/AWSLogs/${AWS::AccountId}/*"
+              },
+              "Condition": {
+                "StringEquals": {
+                  "s3:x-amz-acl": "bucket-owner-full-control"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Trail": {
+      "Type": "AWS::CloudTrail::Trail",
+      "DependsOn": [
+        "BucketPolicy",
+        "TopicPolicy",
+        "Emptier"
+      ],
+      "Properties": {
+        "S3BucketName": {
+          "Ref": "Bucket"
+        },
+        "IsLogging": true,
+        "SnsTopicName": {
+          "Fn::GetAtt": [
+            "Topic",
+            "TopicName"
+          ]
+        },
+        "IncludeGlobalServiceEvents": false,
+        "IsMultiRegionTrail": false
+      }
+    },
+    "ProbeRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "probe",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:ListBucket",
+                    "s3:DeleteObject"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "Bucket",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::Sub": "${Bucket.Arn}/*"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "sqs:ReceiveMessage",
+                    "sqs:DeleteMessage"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Queue",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ProbeFn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Timeout": 900,
+        "Role": {
+          "Fn::GetAtt": [
+            "ProbeRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import json, time, urllib.request, boto3\ndef handler(event, context):\n    reason = None\n    try:\n        if event['RequestType'] == 'Create':\n            try:\n                reason = check(event['ResourceProperties'])\n            except Exception as e:\n                reason = 'cdkpf probe could not run: %r' % e\n        else:\n            try:\n                cleanup(event['ResourceProperties'])\n            except Exception:\n                pass\n    finally:\n        body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n                'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n                'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n        urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\ndef waitq(p, secs, label):\n    sqs = boto3.client('sqs')\n    deadline = time.time() + secs\n    while time.time() < deadline:\n        if sqs.receive_message(QueueUrl=p['QueueUrl'], WaitTimeSeconds=20, MaxNumberOfMessages=10).get('Messages'):\n            return None\n    return '%s was not delivered within %d s' % (label, secs)\ndef cleanup(p):\n    if p.get('Bucket'):\n        s3 = boto3.client('s3')\n        for page in s3.get_paginator('list_objects_v2').paginate(Bucket=p['Bucket']):\n            objs = [{'Key': o['Key']} for o in page.get('Contents', [])]\n            if objs:\n                s3.delete_objects(Bucket=p['Bucket'], Delete={'Objects': objs})\ndef check(p):\n    if p.get('Bucket'):\n        return None\n    return waitq(p, 780, 'CloudTrail log file notification')\n"
+        }
+      }
+    },
+    "Probe": {
+      "Type": "Custom::CdkpfProbe",
+      "DependsOn": [
+        "Trail",
+        "Sub",
+        "QueuePolicy"
+      ],
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "ProbeFn",
+            "Arn"
+          ]
+        },
+        "ServiceTimeout": "1200",
+        "QueueUrl": {
+          "Ref": "Queue"
+        }
+      }
+    },
+    "Emptier": {
+      "Type": "Custom::CdkpfProbe",
+      "DependsOn": [
+        "Bucket"
+      ],
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "ProbeFn",
+            "Arn"
+          ]
+        },
+        "ServiceTimeout": "300",
+        "Bucket": {
+          "Ref": "Bucket"
+        }
+      }
+    }
+  }
+}

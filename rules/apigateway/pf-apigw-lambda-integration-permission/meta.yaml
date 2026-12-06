@@ -1,0 +1,13 @@
+id: pf-apigw-lambda-integration-permission
+service: apigateway
+resourceTypes: [AWS::ApiGateway::Method, AWS::Lambda::Function, AWS::Lambda::Permission]
+severity: WARN
+assumes: [outside-template]
+title: "A REST API Lambda integration needs a permission that lets apigateway.amazonaws.com invoke the function"
+constraintSource: https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-lambda-proxy-integrations.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-06 ap-northeast-1: PENDING HTTP 500 from the stage -> ROLLBACK_COMPLETE"
+  expect: "HTTP 500 from the stage"
+addedOn: 2026-12-06
