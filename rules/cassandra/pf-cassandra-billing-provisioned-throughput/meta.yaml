@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/keyspaces/latest/devguide/cql.ddl.
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-10-01 us-east-1: Mode ON_DEMAND + ProvisionedThroughput 1/1 -> ROLLBACK_COMPLETE, Resource handler returned message: BillingMode is invalid HandlerErrorCode: InvalidRequest (the handler's own check; CreateTable called directly says 'PAY_PER_REQUEST' throughput mode should not have 'read_capacity_units' or 'write_capacity_units' option set.); the other direction, Mode PROVISIONED without ProvisionedThroughput, was deployed once with --fail-only from a scratch template and got the same BillingMode is invalid (no table was created); pass Mode ON_DEMAND alone -> CREATE_COMPLETE; CFN rejection: BillingMode is invalid"
+  evidence: "bench 2026-10-01 us-east-1: Mode ON_DEMAND + ProvisionedThroughput 1/1 -> ROLLBACK_COMPLETE, Resource handler returned message: BillingMode is invalid HandlerErrorCode: InvalidRequest (the handler's own check; CreateTable called directly says 'PAY_PER_REQUEST' throughput mode should not have 'read_capacity_units' or 'write_capacity_units' option set.); the other direction, Mode PROVISIONED without ProvisionedThroughput, was deployed once with --fail-only from a scratch template and got the same BillingMode is invalid (no table was created); pass Mode ON_DEMAND alone -> CREATE_COMPLETE; CFN rejection: BillingMode is invalid; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: provisioned-without-throughput (provisioned without throughput) -> BillingMode is invalid"
   expect: "BillingMode is invalid"
+  expect-provisioned-without-throughput: "BillingMode is invalid"
 addedOn: 2026-10-01
