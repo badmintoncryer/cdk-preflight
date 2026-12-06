@@ -11,3 +11,5 @@ repro:
   evidence: "real-deploy 2026-09-12 us-east-1: Resource handler returned message: \"Code not supported when using templates.\" (RequestToken: de7175f5-d2ab-9437-d165-243ae59bfddc, HandlerErrorCode: InvalidRequest)"
   expect: "Code not supported when using templates"
 addedOn: 2026-09-12
+variants:
+  - { path: "Runtime.Name", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-appsync-resolver.html: PfOtherValue is not a value Name accepts, so the deploy is rejected as it is for the measured 'APPSYNC_VTL'" }

@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-07 us-east-1: a ScheduleExpression on a custom bus -> ROLLBACK_COMPLETE \"ScheduleExpression is supported only on the default event bus.\" Measured the same day via events:PutRule against a real custom bus; the same expression on the default bus deploys."
   expect: "ScheduleExpression is supported only on the default event bus"
 addedOn: 2026-09-07
+variants:
+  - { path: "EventBusName", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-rule-schedule.html: PfOtherValue is not a value EventBusName accepts, so the deploy is rejected as it is for the measured 'cdkpf-bench-schedbus'" }

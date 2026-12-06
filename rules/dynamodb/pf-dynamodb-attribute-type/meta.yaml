@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail -> ROLLBACK_COMPLETE, \"1 validation error detected: Value 'X' at 'attributeDefinitions.1.member.attributeType' failed to satisfy constraint: Member must satisfy enum value set: [B, N, S]\"; pass -> CREATE_COMPLETE. The bundled engine reports the enum as W3030/WARN only (1.7.0-beta) -> upstream: pending-engine."
   expect: "1 validation error detected: Value 'X' at 'attributeDefinitions.1.member.attributeType' failed to satisfy constraint: Member must satisfy enum value set"
 addedOn: 2026-09-08
+variants:
+  - { path: "AttributeDefinitions.0.AttributeType", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_CreateTable.html: PfOtherValue is not a value AttributeType accepts, so the deploy is rejected as it is for the measured 'X'" }

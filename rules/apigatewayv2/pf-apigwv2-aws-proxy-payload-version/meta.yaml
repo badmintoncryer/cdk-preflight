@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-03 ap-northeast-1: AWS_PROXY integration on an HTTP API with PayloadFormatVersion \"3.0\" (v04) -> \"Unsupported PayloadFormatVersion: 3.0\". ROLLBACK_COMPLETE."
   expect: "Unsupported PayloadFormatVersion: 3.0"
 addedOn: 2026-09-03
+variants:
+  - { path: "PayloadFormatVersion", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-apigatewayv2-integration.html: PfOtherValue is not a value PayloadFormatVersion accepts, so the deploy is rejected as it is for the measured '3.0'" }

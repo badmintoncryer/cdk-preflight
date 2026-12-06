@@ -11,3 +11,5 @@ repro:
   evidence: "api-probe 2026-09-13 us-east-1: CreateWorkGroup -> \"InvalidRequestException: The selected engine version is not valid.\"; bench 2026-09-13 us-east-1: fail -> \"Invalid request provided: The selected engine version is not valid.\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
   expect: "The selected engine version is not valid"
 addedOn: 2026-09-13
+variants:
+  - { path: "WorkGroupConfiguration.EngineVersion.SelectedEngineVersion", to: "*", why: "reviewed 2026-12-06: the allow-list now holds every value the API model enumerates for this field; PfOtherValue is none of them, so the deploy is rejected as it is for the measured 'Athena engine version 9'" }

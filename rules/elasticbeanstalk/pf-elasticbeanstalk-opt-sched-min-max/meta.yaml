@@ -11,3 +11,5 @@ repro:
   expect: "should follow the constraint MaxSize>=DesiredCapacity>=MinSize for scheduled action"
 addedOn: 2026-09-29
 fixtureRegion: ap-northeast-1
+variants:
+  - { path: "OptionSettings.0.OptionName", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/command-options-general.html: PfOtherValue is not a value OptionName accepts, so the deploy is rejected as it is for the measured 'MinSize'" }

@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail -> ROLLBACK_COMPLETE, \"Invalid request provided: The only valid values for TableClass are STANDARD and STANDARD_INFREQUENT_ACCESS\"; pass -> CREATE_COMPLETE. The bundled engine reports the enum as W3030/WARN only (1.7.0-beta) -> upstream: pending-engine."
   expect: "The only valid values for TableClass are STANDARD and STANDARD_INFREQUENT_ACCESS"
 addedOn: 2026-09-08
+variants:
+  - { path: "TableClass", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-dynamodb-table.html: PfOtherValue is not a value TableClass accepts, so the deploy is rejected as it is for the measured 'GLACIER'" }

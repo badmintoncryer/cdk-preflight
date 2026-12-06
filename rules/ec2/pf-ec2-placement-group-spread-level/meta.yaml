@@ -10,3 +10,5 @@ repro:
   evidence: "api 2026-09-08 ap-northeast-1: CreatePlacementGroup --strategy cluster --spread-level host -> \"spread-level is only available with the 'spread' or 'partition' strategy.\"; the spread strategy created cleanly. The survey listed this as spread-only; the measured message allows partition too. bench 2026-09-08 ap-northeast-1: cluster + SpreadLevel -> ROLLBACK_COMPLETE; spread + SpreadLevel -> CREATE_COMPLETE."
   expect: "spread-level is only available with the 'spread' or 'partition' strategy"
 addedOn: 2026-09-08
+variants:
+  - { path: "Strategy", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-placementgroup.html: PfOtherValue is not a value Strategy accepts, so the deploy is rejected as it is for the measured 'cluster'" }

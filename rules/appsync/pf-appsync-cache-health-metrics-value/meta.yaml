@@ -11,3 +11,5 @@ repro:
   evidence: "real-deploy 2026-09-12 us-east-1: Property validation failure: [Value for property {/HealthMetricsConfig} does not match pattern {(ENABLED|DISABLED)}] monthly 2026-10 (#332) us-east-1: the schema pattern is gone, and AppSync itself answers \"Invalid healthMetricsConfig for cache given. (Service: AppSync, Status Code: 400)\""
   expect: "Invalid healthMetricsConfig for cache given"
 addedOn: 2026-09-12
+variants:
+  - { path: "HealthMetricsConfig", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/appsync/latest/APIReference/API_CreateApiCache.html: PfOtherValue is not a value HealthMetricsConfig accepts, so the deploy is rejected as it is for the measured 'ON'" }

@@ -11,3 +11,5 @@ repro:
   evidence: 'AddPermission (us-east-1, 2026-09-07): "The provided principal was invalid. Please check the principal and try again."'
   expect: "The provided principal was invalid. Please check the principal and try again"
 addedOn: 2026-09-07
+variants:
+  - { path: "Principal", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/lambda/latest/api/API_AddPermission.html: PfOtherValue is not a value Principal accepts, so the deploy is rejected as it is for the measured 's3'" }

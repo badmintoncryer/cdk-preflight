@@ -11,5 +11,5 @@ violation contains make_diag_full("pf-rds-event-subscription-source-type-values"
 	st := resolve(name, "Properties.SourceType")
 	is_string(st)
 	not input.resources[st]
-	not st in {"db-instance", "db-security-group", "db-parameter-group", "db-snapshot", "db-cluster", "db-cluster-snapshot", "db-proxy", "custom-engine-version", "blue-green-deployment"}
+	not st in {"db-instance", "db-security-group", "db-parameter-group", "db-snapshot", "db-cluster", "db-cluster-snapshot", "db-proxy", "custom-engine-version", "blue-green-deployment", "db-shard-group", "zero-etl", "db-cluster-group", "db-cluster-group-snapshot", "integration-s3tables", "data-group"}
 }

@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: fail template (ServerType GITHUB with AuthType BASIC_AUTH and a Username) -> \"Invalid AuthType provided for ServerType GITHUB\" (ROLLBACK_COMPLETE); pass template (the same credential on ServerType BITBUCKET) -> CREATE_COMPLETE. ImportSourceCredentials answers GITHUB, GITLAB, GITHUB_ENTERPRISE and GITLAB_SELF_MANAGED the same way, so Bitbucket is the only provider that takes BASIC_AUTH."
   expect: "Invalid AuthType provided for ServerType GITHUB"
 addedOn: 2026-09-14
+variants:
+  - { path: "ServerType", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-codebuild-sourcecredential.html: PfOtherValue is not a value ServerType accepts, so the deploy is rejected as it is for the measured 'GITHUB'" }

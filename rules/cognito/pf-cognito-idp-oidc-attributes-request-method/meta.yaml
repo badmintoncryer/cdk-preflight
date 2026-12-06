@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE with \"1 validation error detected: Value 'PUT' at 'providerConfiguration.oidcConfig.attributesRequestMethod' failed to satisfy constraint: Member must satisfy enum value set: [POST, GET]\"; pass template -> CREATE_COMPLETE"
   expect: "1 validation error detected: Value 'PUT' at 'providerConfiguration.oidcConfig.attributesRequestMethod' failed to satisfy constraint: Member must satisfy enum value set"
 addedOn: 2026-09-08
+variants:
+  - { path: "ProviderDetails.attributes_request_method", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpoolidentityprovider.html: PfOtherValue is not a value attributes_request_method accepts, so the deploy is rejected as it is for the measured 'PUT'" }

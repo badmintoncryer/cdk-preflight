@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: ComputePlatform Lambda + ZonalConfig MonitorDurationInSeconds 60 -> \"Zonal deployments are only supported with EC2 deployments.\" (ROLLBACK_COMPLETE); pass ComputePlatform Server + the same ZonalConfig -> CREATE_COMPLETE. api-probe 2026-09-14 us-east-1: ECS is rejected the same way."
   expect: "Zonal deployments are only supported with EC2 deployments"
 addedOn: 2026-09-14
+variants:
+  - { path: "ComputePlatform", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations-create.html: PfOtherValue is not a value ComputePlatform accepts, so the deploy is rejected as it is for the measured 'Lambda'" }

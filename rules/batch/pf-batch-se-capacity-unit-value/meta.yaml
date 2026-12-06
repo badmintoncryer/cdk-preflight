@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-12 us-east-1: CapacityUnit VCPU -> \"VCPU is unknown capacity unit in [ml.r7i.16xlarge, ml.m4.4xlarge, ...]\" \u2014 the service echoes its whole SageMaker instance type list (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
   expect: "VCPU is unknown capacity unit in"
 addedOn: 2026-09-12
+variants:
+  - { path: "CapacityLimits.0.CapacityUnit", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/batch/latest/APIReference/API_CapacityLimit.html: PfOtherValue is not a value CapacityUnit accepts, so the deploy is rejected as it is for the measured 'VCPU'" }

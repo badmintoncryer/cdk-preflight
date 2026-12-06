@@ -11,3 +11,5 @@ repro:
   expect: "1 validation error detected: Value 'HTTP' at 'importSource.sourceType' failed to satisfy constraint: Member must satisfy enum value set: [S3"
 addedOn: 2026-09-08
 benchRegion: us-east-1
+variants:
+  - { path: "ImportSource.SourceType", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-cloudfront-keyvaluestore.html: PfOtherValue is not a value SourceType accepts, so the deploy is rejected as it is for the measured 'HTTP'" }

@@ -10,3 +10,5 @@ repro:
   evidence: "api 2026-09-08 ap-northeast-1: CreatePlacementGroup --strategy cluster --partition-count 3 -> \"partition-count is only available with the 'partition' strategy.\"; the partition strategy created cleanly. bench 2026-09-08 ap-northeast-1: cluster + PartitionCount -> ROLLBACK_COMPLETE; partition + PartitionCount -> CREATE_COMPLETE."
   expect: "partition-count is only available with the 'partition' strategy"
 addedOn: 2026-09-08
+variants:
+  - { path: "Strategy", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-placementgroup.html: PfOtherValue is not a value Strategy accepts, so the deploy is rejected as it is for the measured 'cluster'" }

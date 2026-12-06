@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"The event is not supported for notifications\"; pass template -> CREATE_COMPLETE"
   expect: "The event is not supported for notifications"
 addedOn: 2026-09-06
+variants:
+  - { path: "NotificationConfiguration.QueueConfigurations.0.Event", to: "*", why: "reviewed 2026-12-06: the allow-list now holds every value the API model enumerates for this field; PfOtherValue is none of them, so the deploy is rejected as it is for the measured 's3:ObjectCreated:Uploaded'" }

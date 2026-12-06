@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> \"Invalid Route authorization type specified. Authorization Scopes are only valid for COGNITO_USER_POOLS and JWT authorization types\" (ROLLBACK_COMPLETE)"
   expect: "Invalid Route authorization type specified. Authorization Scopes are only valid for COGNITO_USER_POOLS and JWT authorization types"
 addedOn: 2026-09-08
+variants:
+  - { path: "AuthorizationType", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-apigatewayv2-route.html: PfOtherValue is not a value AuthorizationType accepts, so the deploy is rejected as it is for the measured 'NONE'" }

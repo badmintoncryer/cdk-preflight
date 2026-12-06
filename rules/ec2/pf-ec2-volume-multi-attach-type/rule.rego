@@ -14,5 +14,5 @@ violation contains make_diag_full("pf-ec2-volume-multi-attach-type", "ERROR", na
 	vt := resolve(name, "Properties.VolumeType")
 	is_string(vt)
 	not input.resources[vt]
-	not vt in {"io1", "io2"}
+	vt in {"gp2", "gp3", "st1", "sc1", "standard"}
 }

@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: fail template (Source.Type CODEPIPELINE with Artifacts.Type NO_ARTIFACTS, and Source.Type NO_SOURCE with Artifacts.Type CODEPIPELINE) -> \"Invalid input: when using CodePipeline both sourceType, and artifactType must be set to: CODEPIPELINE\" (ROLLBACK_COMPLETE; CreateProject returns that same message for either direction); pass template (both types CODEPIPELINE) -> CREATE_COMPLETE."
   expect: "Invalid input: when using CodePipeline both sourceType, and artifactType must be set to: CODEPIPELINE"
 addedOn: 2026-09-14
+variants:
+  - { path: "Artifacts.Type", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-codebuild-project-source.html: PfOtherValue is not a value Type accepts, so the deploy is rejected as it is for the measured 'NO_ARTIFACTS'" }
+  - { path: "Source.Type", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-codebuild-project-source.html: PfOtherValue is not a value Type accepts, so the deploy is rejected as it is for the measured 'NO_SOURCE'" }

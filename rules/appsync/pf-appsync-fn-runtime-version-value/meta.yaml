@@ -11,3 +11,5 @@ repro:
   evidence: "real-deploy 2026-09-12 us-east-1: Resource handler returned message: \"Runtime version invalid. (Service: AppSync, Status Code: 400, Request ID: f5ee4312-cc34-42d4-bff4-c3ba3fbbd6ba) (SDK Attempt Count: 1)\" (RequestToken: ecf53207-2f90-f697-7f4b-6a42d45dda20, HandlerErrorCode: GeneralServiceException)"
   expect: "Runtime version invalid"
 addedOn: 2026-09-12
+variants:
+  - { path: "Runtime.RuntimeVersion", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-appsync-functionconfiguration.html: PfOtherValue is not a value RuntimeVersion accepts, so the deploy is rejected as it is for the measured '2.0.0'" }

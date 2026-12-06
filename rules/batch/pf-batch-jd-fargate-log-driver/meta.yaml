@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-12 us-east-1: fail template -> \"Log driver for Fargate is not valid: journald\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
   expect: "Log driver for Fargate is not valid: journald"
 addedOn: 2026-09-12
+variants:
+  - { path: "ContainerProperties.LogConfiguration.LogDriver", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/batch/latest/userguide/fargate-job-definitions.html: PfOtherValue is not a value LogDriver accepts, so the deploy is rejected as it is for the measured 'journald'" }

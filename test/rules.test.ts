@@ -4595,3 +4595,53 @@ describe('pf-ssm-parameter-tier does not read an omitted Tier as Standard (#461)
     expect(found(param({ Tier: 'Intelligent-Tiering', Value: 'x'.repeat(8192) }))).toEqual([]);
   });
 });
+
+describe('variant review 2026-12-06: values the API accepts that the rules used to reject', () => {
+  const R = 'us-east-1';
+  const ids = (ds: Diagnostic[]) => ds.filter((d) => d.source === 'CUSTOM').map((d) => d.ruleId);
+  const fires = (tpl: unknown, id: string) => expect(ids(diagnoseTemplate(tpl, R))).toContain(id);
+  const silent = (tpl: unknown, id: string) => expect(ids(diagnoseTemplate(tpl, R))).not.toContain(id);
+  const one = (Type: string, Properties: Record<string, unknown>) => ({ Resources: { X: { Type, Properties } } });
+
+  test('Athena engine versions that ListEngineVersions returns', () => {
+    const wg = (v: string) => one('AWS::Athena::WorkGroup', { Name: 'w', WorkGroupConfiguration: { EngineVersion: { SelectedEngineVersion: v } } });
+    for (const v of ['Apache Spark version 3.5', 'DuckDB', 'AUTO']) silent(wg(v), 'pf-athena-wg-engine-version-enum');
+    fires(wg('Athena engine version 9'), 'pf-athena-wg-engine-version-enum');
+  });
+
+  test('RDS event source types from the RDS API model', () => {
+    const es = (v: string) => one('AWS::RDS::EventSubscription', { SnsTopicArn: 'arn:aws:sns:us-east-1:123456789012:t', SourceType: v });
+    for (const v of ['zero-etl', 'db-shard-group', 'integration-s3tables']) silent(es(v), 'pf-rds-event-subscription-source-type-values');
+    fires(es('db-nothing'), 'pf-rds-event-subscription-source-type-values');
+  });
+
+  test('S3 event names added in 2025', () => {
+    const b = (e: string) => one('AWS::S3::Bucket', { NotificationConfiguration: { QueueConfigurations: [{ Event: e, Queue: 'arn:aws:sqs:us-east-1:123456789012:q' }] } });
+    for (const e of ['s3:ObjectRetention:Put', 's3:ObjectAnnotation:*', 's3:MultipartUpload:Aborted']) silent(b(e), 'pf-s3-notification-event-name');
+    fires(b('s3:ObjectCreated:Nope'), 'pf-s3-notification-event-name');
+  });
+
+  test('CloudFront PriceClass None', () => {
+    const d = (pc: string) => one('AWS::CloudFront::Distribution', { DistributionConfig: { Enabled: true, PriceClass: pc, DefaultCacheBehavior: { TargetOriginId: 'o', ViewerProtocolPolicy: 'allow-all', CachePolicyId: '658327ea-f89d-4fab-a63d-7e88639e58f6' }, Origins: [{ Id: 'o', DomainName: 'example.com', CustomOriginConfig: { OriginProtocolPolicy: 'https-only' } }] } });
+    silent(d('None'), 'pf-cloudfront-price-class-enum');
+    fires(d('PriceClass_300'), 'pf-cloudfront-price-class-enum');
+  });
+
+  test('EBS gp3a / io2a are left to the service', () => {
+    const v = (p: Record<string, unknown>) => one('AWS::EC2::Volume', { AvailabilityZone: 'us-east-1a', Size: 100, ...p });
+    for (const t of ['gp3a', 'io2a']) {
+      silent(v({ VolumeType: t, Throughput: 500 }), 'pf-ec2-volume-throughput-type');
+      silent(v({ VolumeType: t, Throughput: 500 }), 'pf-ec2-volume-iops');
+      silent(v({ VolumeType: t, MultiAttachEnabled: true, Iops: 3000 }), 'pf-ec2-volume-multi-attach-type');
+    }
+    fires(v({ VolumeType: 'gp2', Throughput: 500 }), 'pf-ec2-volume-throughput-type');
+    fires(v({ VolumeType: 'gp3', MultiAttachEnabled: true }), 'pf-ec2-volume-multi-attach-type');
+  });
+
+  test('API Gateway mutual TLS with an enhanced security policy', () => {
+    const dn = (p: Record<string, unknown>) => one('AWS::ApiGateway::DomainName', { DomainName: 'a.example.com', RegionalCertificateArn: 'arn:aws:acm:us-east-1:123456789012:certificate/x', EndpointConfiguration: { Types: ['REGIONAL'] }, MutualTlsAuthentication: { TruststoreUri: 's3://b/ca.pem' }, ...p });
+    silent(dn({ SecurityPolicy: 'SecurityPolicy_TLS13_1_3_2025_09', EndpointAccessMode: 'STRICT' }), 'pf-apigw-mutual-tls-security-policy');
+    fires(dn({ SecurityPolicy: 'TLS_1_0' }), 'pf-apigw-mutual-tls-security-policy');
+    fires(dn({}), 'pf-apigw-mutual-tls-security-policy');
+  });
+});

@@ -11,3 +11,5 @@ repro:
   expect: "Index KeySchema does not have a range key for index: lsi1"
   expect-different-hash-key: "One or more parameter values were invalid: Index KeySchema does not have the same leading hash key as table KeySchema for index: lsi1. index hash key: other, table hash key: pk"
 addedOn: 2026-09-02
+variants:
+  - { path: "LocalSecondaryIndexes.0.KeySchema.0.KeyType", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-dynamodb-table-localsecondaryindex.html: PfOtherValue is not a value KeyType accepts, so the deploy is rejected as it is for the measured 'HASH'" }

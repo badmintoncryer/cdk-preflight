@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail fixture -> \"Resource handler returned message: \"Model validation failed (#/TargetGroupName: #: only 1 subschema matches out of 2)\" ROLLBACK_COMPLETE"
   expect: "Model validation failed (#/TargetGroupName: #: only 1 subschema matches out of 2"
 addedOn: 2026-09-08
+variants:
+  - { path: "TargetGroupName", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-rds-dbproxytargetgroup-connectionpoolconfigurationinfo.html: PfOtherValue is not a value TargetGroupName accepts, so the deploy is rejected as it is for the measured 'custom'" }

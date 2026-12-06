@@ -12,3 +12,5 @@ repro:
   expect: "1 validation error detected: Value 'AAA' at 'startRecordType' failed to satisfy constraint: Member must satisfy enum value set"
   expect-record-set-group: "Invalid XML ; javax.xml.stream.XMLStreamException: org.xml.sax.SAXParseException; lineNumber: 1; columnNumber: 242; cvc-enumeration-valid: Value 'AAA' is not facet-valid with respect to enumeration '[SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR"
 addedOn: 2026-09-10
+variants:
+  - { path: "Type", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html: PfOtherValue is not a value Type accepts, so the deploy is rejected as it is for the measured 'AAA'" }

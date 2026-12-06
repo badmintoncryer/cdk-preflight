@@ -12,3 +12,5 @@ repro:
   expect: "1 validation error detected: Value at 'pipeline.artifactStore.encryptionKey.type' failed to satisfy constraint: Member must satisfy enum value set: [KMS"
   expect-cross-region-store: "1 validation error detected: Value at 'pipeline.artifactStores.us-east-1.member.encryptionKey.type' failed to satisfy constraint: Member must satisfy enum value set: [KMS]"
 addedOn: 2026-09-14
+variants:
+  - { path: "ArtifactStore.EncryptionKey.Type", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/codepipeline/latest/userguide/reference-pipeline-structure.html: PfOtherValue is not a value Type accepts, so the deploy is rejected as it is for the measured 'kms'" }

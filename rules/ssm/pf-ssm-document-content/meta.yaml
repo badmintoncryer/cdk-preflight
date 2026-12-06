@@ -34,3 +34,5 @@ omissionFails:
   - "AWS::SSM::Document.Content.mainSteps.*.name"
   - "AWS::SSM::Document.Content.parameters"
   - "AWS::SSM::Document.Content.parameters.msg"
+variants:
+  - { path: "Content.mainSteps.0.action", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-schemas-features.html: PfOtherValue is not a value action accepts, so the deploy is rejected as it is for the measured 'aws:doesNotExist'" }
