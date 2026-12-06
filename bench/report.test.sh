@@ -32,6 +32,7 @@ echo '{"rule":"pf-t-a","service":"t","status":"BROKEN","region":"us-east-1","det
 echo '{"rule":"pf-t-b","service":"t","status":"OK","region":"us-east-1","detail":""}' > "$tmp/bench/out/t.2of2.jsonl"
 PATH="$tmp/bin:$PATH" CDKPF_PLAN='["t.1of2","t.2of2"]' bash "$tmp/bench/report.sh" > "$tmp/out" 2>&1
 grep -q 'within seven days' "$tmp/out" || fail "a BROKEN rule must come with the seven-day deadline"
+grep -q -- '- \[ \] \*\*pf-t-a\*\*' "$tmp/out" || fail "each rule to handle must be a checkbox the fixing PR can tick"
 
 # expect と違う文で倒れた INCONCLUSIVE は別の節に、期待した文と実際の文を並べ、近いもの（制約が動いた形）を上に出す
 rm -f "$tmp/gh.calls"

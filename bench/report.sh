@@ -54,6 +54,7 @@ except FileNotFoundError:
     redundant = []
 
 print(f"{len(ok)} OK / {len(broken)} BROKEN / {len(inconc)} INCONCLUSIVE / {len(skipped)} skipped / {len(redundant)} REDUNDANT\n")
+print("Tick a rule's box when the PR that handles it merges, and close this issue when every box is ticked.\n")
 
 def section(title, items, fmt):
     if not items:
@@ -64,7 +65,7 @@ def section(title, items, fmt):
     print()
 
 section('BROKEN — fail template deployed clean (constraint may have drifted)', broken,
-        lambda r: f"- **{r['rule']}** ({r['service']}, {r['region']}): {r['detail']}")
+        lambda r: f"- [ ] **{r['rule']}** ({r['service']}, {r['region']}): {r['detail']}")
 if broken:
     print("Each BROKEN rule is a false positive until it is handled: within seven days, land a PR that either moves the rule to "
           "the new boundary (or deletes it) or demotes it to WARN until it is re-measured (AGENTS.md \"Rule lifecycle\", "
@@ -82,9 +83,9 @@ def closeness(got, want):
     return max((difflib.SequenceMatcher(None, got[i:i + n], want).ratio() for i in range(0, max(1, len(got) - n + 1), max(1, n // 4))), default=0)
 moved = sorted((r for r in inconc if mismatch(r)), key=lambda r: -closeness(*mismatch(r)))
 section('INCONCLUSIVE — rejected, but not with the words repro.expect names (closest first: the constraint may have moved)', moved,
-        lambda r: f"- **{r['rule']}** ({r['service']}, {r['region']})\n  - expected: `{mismatch(r)[1]}`\n  - got: `{mismatch(r)[0][:400]}`")
+        lambda r: f"- [ ] **{r['rule']}** ({r['service']}, {r['region']})\n  - expected: `{mismatch(r)[1]}`\n  - got: `{mismatch(r)[0][:400]}`")
 section('INCONCLUSIVE — could not judge (after retry)', [r for r in inconc if not mismatch(r)],
-        lambda r: f"- **{r['rule']}** ({r['service']}, {r['region']}): {r['detail']}")
+        lambda r: f"- [ ] **{r['rule']}** ({r['service']}, {r['region']}): {r['detail']}")
 section('LEFTOVER — resources not fully reclaimed', leftover, lambda l: f"- {l}")
 unrecorded = [r for r in redundant if r.get('kind', 'unrecorded') == 'unrecorded']
 partial = [r for r in redundant if r.get('kind') == 'partial']
