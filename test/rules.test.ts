@@ -3553,7 +3553,8 @@ describe('ecr / efs rules', () => {
     fires(sel({ countType: 'imageCountMoreThan', countNumber: 10, storageClass: 'archive' }), ID);
     fires(sel({ countType: 'sinceLastPull', countNumber: 10 }), ID);
     silent(sel({ countType: 'imageCountMoreThan', countNumber: 10 }), ID);
-    silent(sel({ countType: 'sinceImageTransitioned', countUnit: 'days', countNumber: 10, storageClass: 'archive' }), ID);
+    fires(sel({ countType: 'sinceImageTransitioned', countUnit: 'days', countNumber: 89, storageClass: 'archive' }), ID);
+    silent(sel({ countType: 'sinceImageTransitioned', countUnit: 'days', countNumber: 90, storageClass: 'archive' }), ID);
   });
 
   test('lifecycle-action: type and target storage class', () => {

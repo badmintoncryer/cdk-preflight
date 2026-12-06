@@ -3,7 +3,7 @@
     "G0": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p0",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p0", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -16,7 +16,7 @@
     "G1": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p1",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p1", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -29,7 +29,7 @@
     "G2": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p2",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p2", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -42,7 +42,7 @@
     "G3": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p3",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p3", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -55,7 +55,7 @@
     "G4": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p4",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p4", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -68,7 +68,7 @@
     "G5": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p5",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p5", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -81,7 +81,7 @@
     "G6": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p6",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p6", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -94,7 +94,7 @@
     "G7": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p7",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p7", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -107,7 +107,7 @@
     "G8": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p8",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p8", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -120,7 +120,7 @@
     "G9": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p9",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p9", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -133,7 +133,7 @@
     "G10": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p10",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p10", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -146,7 +146,7 @@
     "G11": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p11",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p11", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -159,7 +159,7 @@
     "G12": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p12",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p12", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -172,7 +172,7 @@
     "G13": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p13",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p13", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -185,7 +185,7 @@
     "G14": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p14",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p14", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -198,7 +198,7 @@
     "G15": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p15",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p15", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -211,7 +211,7 @@
     "G16": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p16",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p16", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -224,7 +224,7 @@
     "G17": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p17",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p17", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -237,7 +237,7 @@
     "G18": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p18",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p18", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -250,7 +250,7 @@
     "G19": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-sfrm-p19",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p19", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 1,
         "RuleGroup": {
@@ -263,7 +263,7 @@
     "P": {
       "Type": "AWS::NetworkFirewall::FirewallPolicy",
       "Properties": {
-        "FirewallPolicyName": "cdkpf280-sfrm-p",
+        "FirewallPolicyName": {"Fn::Join": ["-", ["cdkpf280-sfrm-p", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "FirewallPolicy": {
           "StatelessDefaultActions": [
             "aws:forward_to_sfe"

@@ -11,7 +11,7 @@ _pf_cglduaet_tier(pool) := t if {
 	t != "__pf_absent"
 }
 
-_pf_cglduaet_tier(pool) := "ESSENTIALS" if _pf_coglib_absent(_pf_coglib_g1(pool, "UserPoolTier"))
+_pf_cglduaet_tier(pool) := _pf_default("pf-cognito-log-delivery-user-auth-events-tier", "UserPoolTier") if _pf_coglib_absent(_pf_coglib_g1(pool, "UserPoolTier"))
 
 violation contains make_diag_full("pf-cognito-log-delivery-user-auth-events-tier", "ERROR", name,
 	sprintf("Properties.LogConfigurations.%d.EventSource", [c.index]),

@@ -593,7 +593,10 @@ test('every fixture pair sits on the boundary, or is listed as an exception', ()
   const flagged = new Map<string, string>();
   for (const r of collectRules(root)) {
     const dir = path.join(root, 'rules', r.service, r.id, 'templates');
-    const fail = fs.readFileSync(path.join(dir, 'fail.template.json'), 'utf8');
+    // 分岐ごとの fail テンプレート（fail.<name>.template.json）も実機に出るので、どれか 1 枚が境界に乗っていればよい
+    const fails = ['fail.template.json', ...fs.readdirSync(dir).filter((f) => /^fail\.[a-z][a-z0-9-]*\.template\.json$/.test(f))];
+    const fail = fails.length === 1 ? fs.readFileSync(path.join(dir, fails[0]), 'utf8')
+      : JSON.stringify(fails.map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))), null, 1);
     const pass = fs.readFileSync(path.join(dir, 'pass.template.json'), 'utf8');
     // しきい値がリテラルの形と、しきい値が別プロパティの値である形。例外ファイルは共通
     const problem = [boundaryProblem(r.rego, fail, pass), crossFieldProblem(r.rego, fail, pass)].filter(Boolean).join('; ');

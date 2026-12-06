@@ -104,6 +104,11 @@ case "$args" in
   # 別アカウントの既定 VPC。サブネットは AZ ID で答える
   *"describe-vpcs"*) echo "${CDKPF_STUB_VPC-vpc-0aaa}" ;;
   *"describe-security-groups"*) echo sg-0bbb ;;
+  # 他リージョンでは既定サブネットの AZ ID を並べて答える（順不同、タブ区切り）
+  *"describe-subnets"*"Subnets[].AvailabilityZoneId"*) printf 'apne1-az4\tapne1-az1\tapne1-az2\n' ;;
+  *"describe-subnets"*apne1-az1*) echo subnet-0b1 ;;
+  *"describe-subnets"*apne1-az2*) echo subnet-0b2 ;;
+  *"describe-subnets"*apne1-az4*) echo subnet-0b4 ;;
   *"describe-subnets"*use1-az2*) echo subnet-0a2 ;;
   *"describe-subnets"*use1-az4*) echo subnet-0a4 ;;
   *"describe-subnets"*use1-az6*) echo subnet-0a6 ;;
@@ -127,7 +132,7 @@ export PATH="$tmp:$PATH" CDKPF_STUB_CALLS="$tmp/calls"
 run() { # run <failed type> <reason> [--fail-only 以外を渡すと pass 側も回す] -> exit code
   rm -f "$tmp/calls" "$tmp/calls.F" "$tmp/calls.P" "$tmp/calls.tpl" "$tmp/calls.wF" "$tmp/calls.wP"; : > "$tmp/calls"
   # 予算は保険。リトライの打ち切りが壊れたら 1 時間ではなく 1 分で落ちるように
-  CDKPF_STUB_FTYPE="$1" CDKPF_STUB_FREASON="$2" CDKPF_RULES_DIR="$tmp/rules" CDKPF_REGION=us-east-1 CDKPF_POLL_BUDGET=60 \
+  CDKPF_STUB_FTYPE="$1" CDKPF_STUB_FREASON="$2" CDKPF_RULES_DIR="$tmp/rules" CDKPF_REGION="${TEST_REGION:-us-east-1}" CDKPF_POLL_BUDGET=60 \
     bash bench/verify-rule.sh "$RULE" "${3---fail-only}" > "$tmp/out" 2>&1
   echo $?
 }
@@ -387,6 +392,13 @@ grep -qE 'vpc-4331593e|sg-7d699f61|subnet-(2e0a500f|ab11fde7|7f91c820)' "$tmp/ca
 # AZ 名ではなく AZ ID で合わせる（AZ 名と物理 AZ の対応はアカウントごとに違う）
 tr -d ' \n' < "$tmp/calls.tpl" | grep -q '"Subnets":\["subnet-0a2","subnet-0a4","subnet-0a6","subnet-11111111"\]' \
   || { echo "FAIL: the subnets were not matched by AZ ID"; cat "$tmp/calls.tpl"; exit 1; }
+
+# use1-az2/az4/az6 は他のリージョンに無い。そこでは既定サブネットを AZ ID 順に 3 つ割り当てる
+# （ap-northeast-1 で回すルールは読み替えに失敗して必ず INCONCLUSIVE になっていた）
+got=$(TEST_REGION=ap-northeast-1 RULE=pf-t-vpc run "AWS::Batch::ComputeEnvironment" "Compute Environment must be created in ENABLED state.")
+expect 0 "$got" "a fixture on bench's default VPC also runs outside us-east-1"
+tr -d ' \n' < "$tmp/calls.tpl" | grep -q '"Subnets":\["subnet-0b1","subnet-0b2","subnet-0b4","subnet-11111111"\]' \
+  || { echo "FAIL: outside us-east-1 the subnets were not taken in AZ-ID order"; cat "$tmp/calls.tpl"; exit 1; }
 
 # 既定 VPC が無いアカウントでは、別の NotFound で倒して「検証した」と読ませず、作る前に降りる
 got=$(RULE=pf-t-vpc CDKPF_STUB_VPC=None run "AWS::Batch::ComputeEnvironment" "Compute Environment must be created in ENABLED state.")

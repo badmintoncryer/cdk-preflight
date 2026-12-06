@@ -82,4 +82,4 @@ _pf_efslc_mode(name) := m if {
 	not input.resources[m]
 }
 
-_pf_efslc_mode(name) := "bursting" if _pf_efslib_absent(name, "ThroughputMode")
+_pf_efslc_mode(name) := _pf_default("pf-efs-lifecycle-policy", "ThroughputMode") if _pf_efslib_absent(name, "ThroughputMode")

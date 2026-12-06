@@ -270,11 +270,23 @@ localize_vpc() { # <template> -> パス。直書きがあるのに既定 VPC を
     --filters Name=vpc-id,Values="$vpc" Name=group-name,Values=default \
     --query 'SecurityGroups[0].GroupId' --output text 2>>"$LOG")
   case "$val" in sg-*) args+=(-e "s/sg-7d699f61/$val/g") ;; *) return 1 ;; esac
-  for pair in subnet-2e0a500f:use1-az2 subnet-ab11fde7:use1-az4 subnet-7f91c820:use1-az6; do
+  # The three fixture subnets sit in use1-az2/az4/az6. In another region those AZ IDs do not exist
+  # (ap-northeast-1 made every such rule INCONCLUSIVE), so there the default subnets are taken in
+  # AZ-ID order instead: three distinct AZs either way.
+  local -a azs=(use1-az2 use1-az4 use1-az6)
+  local i=0
+  if [ "$REGION" != us-east-1 ]; then
+    read -r -a azs <<<"$(aws ec2 describe-subnets --region "$REGION" --filters Name=vpc-id,Values="$vpc" \
+      Name=default-for-az,Values=true --query 'Subnets[].AvailabilityZoneId' --output text 2>>"$LOG" \
+      | tr '\t' '\n' | sort -u | head -3 | tr '\n' ' ')"
+    [ "${#azs[@]}" -eq 3 ] || return 1
+  fi
+  for pair in subnet-2e0a500f subnet-ab11fde7 subnet-7f91c820; do
     val=$(aws ec2 describe-subnets --region "$REGION" --filters Name=vpc-id,Values="$vpc" \
-      Name=availability-zone-id,Values="${pair#*:}" Name=default-for-az,Values=true \
+      Name=availability-zone-id,Values="${azs[$i]}" Name=default-for-az,Values=true \
       --query 'Subnets[0].SubnetId' --output text 2>>"$LOG")
-    case "$val" in subnet-*) args+=(-e "s/${pair%%:*}/$val/g") ;; *) return 1 ;; esac
+    case "$val" in subnet-*) args+=(-e "s/$pair/$val/g") ;; *) return 1 ;; esac
+    i=$((i + 1))
   done
   sed "${args[@]}" "$1" > "$LOCAL_TPL" && echo "$LOCAL_TPL"
 }

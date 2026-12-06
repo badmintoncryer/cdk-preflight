@@ -9,7 +9,7 @@ _pf_asgpbh_behavior(name) := b if {
 	_pf_aslib_lit(b)
 }
 
-_pf_asgpbh_behavior(name) := "HonorMaxCapacity" if _pf_aslib_absent_at(name, ["PredictiveScalingConfiguration", "MaxCapacityBreachBehavior"])
+_pf_asgpbh_behavior(name) := _pf_default("pf-asg-predictive-buffer-forbidden-with-honormax", "PredictiveScalingConfiguration.MaxCapacityBreachBehavior") if _pf_aslib_absent_at(name, ["PredictiveScalingConfiguration", "MaxCapacityBreachBehavior"])
 
 violation contains make_diag_full("pf-asg-predictive-buffer-forbidden-with-honormax", "ERROR", name,
 	"Properties.PredictiveScalingConfiguration.MaxCapacityBuffer",

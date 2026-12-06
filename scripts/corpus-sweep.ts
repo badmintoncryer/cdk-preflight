@@ -11,6 +11,7 @@
  * Condition / Fn::If は enforce と同じく既定値で畳む。
  *
  *   npx ts-node --transpile-only --project test/tsconfig.json scripts/corpus-sweep.ts <dir-with-templates> [out.tsv]
+ *   CDKPF_CORPUS_REGION=us-east-1 ... scripts/corpus-sweep.ts <dir> [out.tsv]    （deploy_region を焼いた suspect の周回）
  *   ... scripts/corpus-sweep.ts --check <dir>...                （CI: rules/_corpus-accepted.txt と突き合わせる）
  *   bash scripts/fetch-corpus.sh <dir>                           （aws-cdk と aws-solutions-constructs を ref 固定で sparse clone する）
  *
@@ -20,7 +21,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { specializeTemplate } from '../src/private/conditions';
-import { loadEngine, mergeRuleModules, validateTemplate } from '../src/private/enforce';
+import { deployEnvironmentModule, loadEngine, mergeRuleModules, validateTemplate } from '../src/private/enforce';
 import { BUNDLED_LIBS, BUNDLED_RULES } from '../src/rules.generated';
 
 export interface CorpusFinding {
@@ -44,8 +45,14 @@ function templatesUnder(dir: string): string[] {
   return out.sort();
 }
 
-export function corpusFindings(dir: string, log: (s: string) => void = () => {}, seenTypes?: Set<string>): CorpusFinding[] {
+/**
+ * region を渡すと deploy_region / deploy_account を焼いて評価する（D1: 焼かない既定の周回では、
+ * deploy_region を読むルールは一度も鳴らない）。統合テストは主に us-east-1 でデプロイされている。
+ * この周回の指摘は suspect: テンプレートが別リージョン向けに書かれていれば本物の不一致もある。
+ */
+export function corpusFindings(dir: string, log: (s: string) => void = () => {}, seenTypes?: Set<string>, region?: string): CorpusFinding[] {
   const engine = loadEngine();
+  const env = region ? [deployEnvironmentModule(region, '123456789012')] : [];
   const ids = new Set(BUNDLED_RULES.map((r) => r.id));
   const files = templatesUnder(dir);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdkpf-corpus-'));
@@ -55,7 +62,7 @@ export function corpusFindings(dir: string, log: (s: string) => void = () => {},
   files.forEach((file, i) => {
     if (i % 500 === 0) {
       eng?.free?.();
-      eng = new engine.RegoEngine({ customRules: [...BUNDLED_LIBS.map((l) => ({ name: l.name, content: l.rego })), ...mergeRuleModules(BUNDLED_RULES)] });
+      eng = new engine.RegoEngine({ customRules: [...BUNDLED_LIBS.map((l) => ({ name: l.name, content: l.rego })), ...mergeRuleModules(BUNDLED_RULES), ...env] });
       log(`${i}/${files.length}`);
     }
     let template: unknown;
@@ -72,13 +79,15 @@ export function corpusFindings(dir: string, log: (s: string) => void = () => {},
     fs.writeFileSync(checked, JSON.stringify(specializeTemplate(template) ?? template));
     let ds: any[];
     try {
-      ds = validateTemplate(eng, new engine.TemplateFile(checked), { disableBuiltinRules: true }).diagnostics ?? [];
+      ds = validateTemplate(eng, new engine.TemplateFile(checked), {
+        disableBuiltinRules: true, ...(region ? { pseudoParameterOverrides: { accountId: '123456789012', region } } : {}),
+      }).diagnostics ?? [];
     } catch (e) {
       // ルールの実行時エラーは、そのテンプレートでその service のルールを全部止める。受け入れ不可。
       log(`engine error on ${file}: ${e}`);
       out.push({ rule: ENGINE_ERROR, severity: 'ERROR', template: path.relative(dir, file), logicalId: '', message: String(e).replace(/\s+/g, ' ') });
       eng?.free?.();
-      eng = new engine.RegoEngine({ customRules: [...BUNDLED_LIBS.map((l) => ({ name: l.name, content: l.rego })), ...mergeRuleModules(BUNDLED_RULES)] });
+      eng = new engine.RegoEngine({ customRules: [...BUNDLED_LIBS.map((l) => ({ name: l.name, content: l.rego })), ...mergeRuleModules(BUNDLED_RULES), ...env] });
       return;
     }
     for (const d of ds) {
@@ -161,7 +170,8 @@ if (require.main === module && process.argv[2] === '--check') {
 } else if (require.main === module) {
   const [dir, outFile] = process.argv.slice(2);
   if (!dir) throw new Error('usage: corpus-sweep.ts <dir> [out.tsv]');
-  const findings = corpusFindings(dir, (s) => console.error(s));
+  // CDKPF_CORPUS_REGION=us-east-1 で deploy_region を焼いた周回（suspect として 1 件ずつ見る）
+  const findings = corpusFindings(dir, (s) => console.error(s), undefined, process.env.CDKPF_CORPUS_REGION);
   const rows = findings.map((f) => [f.rule, f.severity, f.template, f.logicalId, f.message].join('\t'));
   if (outFile) fs.writeFileSync(outFile, rows.join('\n') + '\n');
   else console.log(rows.join('\n'));

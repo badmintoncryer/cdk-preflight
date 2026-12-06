@@ -23,7 +23,7 @@ _pf_aeauth_mode(cl) := m if {
 	is_string(m)
 }
 
-_pf_aeauth_mode(cl) := "CONFIG_MAP" if {
+_pf_aeauth_mode(cl) := _pf_default("pf-eks-accessentry-requires-api-auth-mode", "AccessConfig.AuthenticationMode") if {
 	not _pf_ekslib_ohas(_pf_ekslib_get(cl, "AccessConfig"), "AuthenticationMode")
 	cl in resources_of_type("AWS::EKS::Cluster")
 }

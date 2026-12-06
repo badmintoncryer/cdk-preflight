@@ -12,7 +12,7 @@ _pf_efstm_mode(name) := m if {
 	not input.resources[m]
 }
 
-_pf_efstm_mode(name) := "bursting" if _pf_efslib_absent(name, "ThroughputMode")
+_pf_efstm_mode(name) := _pf_default("pf-efs-throughput-mode", "ThroughputMode") if _pf_efslib_absent(name, "ThroughputMode")
 
 violation contains make_diag_full("pf-efs-throughput-mode", "ERROR", name,
 	"Properties.ProvisionedThroughputInMibps",

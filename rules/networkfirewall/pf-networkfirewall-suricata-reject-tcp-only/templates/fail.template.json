@@ -3,7 +3,7 @@
     "R": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-reject-f",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-reject-f", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 100,
         "RuleGroup": {
@@ -16,7 +16,7 @@
     "R2": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-reject-f2",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-reject-f2", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 100,
         "RuleGroup": {

@@ -3,7 +3,7 @@
     "A": {
       "Type": "AWS::NetworkFirewall::FirewallPolicy",
       "Properties": {
-        "FirewallPolicyName": "cdkpf280-sldef-fa",
+        "FirewallPolicyName": {"Fn::Join": ["-", ["cdkpf280-sldef-fa", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "FirewallPolicy": {
           "StatelessDefaultActions": [
             "aws:pass",
@@ -18,7 +18,7 @@
     "B": {
       "Type": "AWS::NetworkFirewall::FirewallPolicy",
       "Properties": {
-        "FirewallPolicyName": "cdkpf280-sldef-fb",
+        "FirewallPolicyName": {"Fn::Join": ["-", ["cdkpf280-sldef-fb", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "FirewallPolicy": {
           "StatelessDefaultActions": [
             "MyAct"

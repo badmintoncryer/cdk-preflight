@@ -3,13 +3,13 @@
     "NS": {
       "Type": "AWS::RedshiftServerless::Namespace",
       "Properties": {
-        "NamespaceName": "pfrss-maxcap-p"
+        "NamespaceName": {"Fn::Join": ["-", ["pfrss-maxcap-p", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]}
       }
     },
     "WG": {
       "Type": "AWS::RedshiftServerless::Workgroup",
       "Properties": {
-        "WorkgroupName": "pfrss-maxcap-p",
+        "WorkgroupName": {"Fn::Join": ["-", ["pfrss-maxcap-p", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "NamespaceName": {
           "Ref": "NS"
         },

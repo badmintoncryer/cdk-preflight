@@ -43,7 +43,7 @@
     "NS": {
       "Type": "AWS::RedshiftServerless::Namespace",
       "Properties": {
-        "NamespaceName": "pfrss-defrole-f",
+        "NamespaceName": {"Fn::Join": ["-", ["pfrss-defrole-f", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "DefaultIamRoleArn": {
           "Fn::GetAtt": [
             "RoleA",

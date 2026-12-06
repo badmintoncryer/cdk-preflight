@@ -1,8 +1,90 @@
 {
  "AWSTemplateFormatVersion": "2010-09-09",
+ "Description": "The CloudFormation DBCluster handler answers 500 for WithExpressConfiguration (2026-12-06), so the probe sends the same CreateDBCluster to the RDS API and fails with its answer. The DBCluster is never created (Condition Never); it is there for the rule to read.",
+ "Conditions": {
+  "Never": {
+   "Fn::Equals": [
+    "cdkpf",
+    "probe-only"
+   ]
+  }
+ },
  "Resources": {
+  "ProbeRole": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyName": "probe",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "rds:*",
+         "Resource": "*"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "ProbeFn": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "python3.13",
+    "Handler": "index.handler",
+    "Timeout": 900,
+    "Role": {
+     "Fn::GetAtt": [
+      "ProbeRole",
+      "Arn"
+     ]
+    },
+    "Code": {
+     "ZipFile": "import json, time, urllib.request, urllib.parse, uuid, boto3, botocore.auth, botocore.awsrequest\n# CreateDBCluster through the Query API, signed by hand: the Lambda runtime's boto3 may not know\n# the newest parameters (WithExpressConfiguration), and the CloudFormation handler answers 500.\ndef call(region, params):\n    body = urllib.parse.urlencode(dict(Action='CreateDBCluster', Version='2014-10-31', **params))\n    url = 'https://rds.%s.amazonaws.com/' % region\n    req = botocore.awsrequest.AWSRequest(method='POST', url=url, data=body, headers={'Content-Type': 'application/x-www-form-urlencoded'})\n    botocore.auth.SigV4Auth(boto3.Session().get_credentials(), 'rds', region).add_auth(req)\n    try:\n        with urllib.request.urlopen(urllib.request.Request(url, data=body.encode(), headers=dict(req.headers), method='POST')) as r:\n            return None, r.read().decode()\n    except urllib.error.HTTPError as e:\n        x = e.read().decode()\n        m = x.split('<Message>', 1)[-1].split('</Message>', 1)[0] if '<Message>' in x else x[:500]\n        return m, None\ndef handler(event, context):\n    reason = None\n    if event['RequestType'] == 'Create':\n        p = {k: v for k, v in event['ResourceProperties'].items() if k not in ('ServiceToken', 'ServiceTimeout')}\n        p['DBClusterIdentifier'] = 'cdkpf-probe-' + uuid.uuid4().hex[:12]\n        region = context.invoked_function_arn.split(':')[3]\n        try:\n            reason, ok = call(region, p)\n            if ok is not None:  # accepted: the constraint moved. Take the cluster down again at once\n                rds, t0, cid = boto3.client('rds'), time.time(), p['DBClusterIdentifier']\n                while True:  # an express cluster comes with an instance, which has to go first\n                    try:\n                        for m in rds.describe_db_clusters(DBClusterIdentifier=cid)['DBClusters'][0].get('DBClusterMembers', []):\n                            rds.delete_db_instance(DBInstanceIdentifier=m['DBInstanceIdentifier'], SkipFinalSnapshot=True)\n                        rds.delete_db_cluster(DBClusterIdentifier=cid, SkipFinalSnapshot=True)\n                        break\n                    except (rds.exceptions.InvalidDBClusterStateFault, rds.exceptions.InvalidDBInstanceStateFault):\n                        if time.time() - t0 > 780:\n                            raise\n                        time.sleep(20)\n        except Exception as e:\n            reason = 'cdkpf probe could not run: %r' % e\n    body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n            'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n            'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n    urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\n"
+    }
+   }
+  },
+  "Probe": {
+   "Type": "Custom::CdkpfProbe",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "ProbeFn",
+      "Arn"
+     ]
+    },
+    "ServiceTimeout": "900",
+    "Engine": "aurora-postgresql",
+    "WithExpressConfiguration": "true",
+    "Port": "5433"
+   }
+  },
   "D": {
    "Type": "AWS::RDS::DBCluster",
+   "Condition": "Never",
+   "DependsOn": [
+    "Probe"
+   ],
    "Properties": {
     "Engine": "aurora-postgresql",
     "WithExpressConfiguration": true,

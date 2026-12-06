@@ -56,7 +56,7 @@ _pf_aslib_ptype(name) := t if {
 	is_string(t)
 }
 
-_pf_aslib_ptype(name) := "SimpleScaling" if _pf_aslib_absent(name, "PolicyType")
+_pf_aslib_ptype(name) := _pf_default("_lib/autoscaling", "PolicyType") if _pf_aslib_absent(name, "PolicyType")
 
 # 子リソース（ScalingPolicy / ScheduledAction / LifecycleHook / WarmPool）から
 # 同一テンプレート内の AutoScalingGroup 論理 ID へ

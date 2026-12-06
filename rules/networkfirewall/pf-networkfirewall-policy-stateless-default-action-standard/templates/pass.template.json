@@ -3,7 +3,7 @@
     "P": {
       "Type": "AWS::NetworkFirewall::FirewallPolicy",
       "Properties": {
-        "FirewallPolicyName": "cdkpf280-sldef-p",
+        "FirewallPolicyName": {"Fn::Join": ["-", ["cdkpf280-sldef-p", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "FirewallPolicy": {
           "StatelessDefaultActions": [
             "aws:pass",

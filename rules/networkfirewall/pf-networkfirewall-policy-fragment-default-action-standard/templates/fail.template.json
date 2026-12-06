@@ -3,7 +3,7 @@
     "A": {
       "Type": "AWS::NetworkFirewall::FirewallPolicy",
       "Properties": {
-        "FirewallPolicyName": "cdkpf280-frgdef-fa",
+        "FirewallPolicyName": {"Fn::Join": ["-", ["cdkpf280-frgdef-fa", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "FirewallPolicy": {
           "StatelessDefaultActions": [
             "aws:forward_to_sfe"
@@ -18,7 +18,7 @@
     "B": {
       "Type": "AWS::NetworkFirewall::FirewallPolicy",
       "Properties": {
-        "FirewallPolicyName": "cdkpf280-frgdef-fb",
+        "FirewallPolicyName": {"Fn::Join": ["-", ["cdkpf280-frgdef-fb", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "FirewallPolicy": {
           "StatelessDefaultActions": [
             "aws:forward_to_sfe"

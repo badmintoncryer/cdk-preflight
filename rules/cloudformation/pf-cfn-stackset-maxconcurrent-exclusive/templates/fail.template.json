@@ -4,7 +4,7 @@
   "SS": {
    "Type": "AWS::CloudFormation::StackSet",
    "Properties": {
-    "StackSetName": "cdkpf73-ssmc-f",
+    "StackSetName": {"Fn::Join": ["-", ["cdkpf73-ssmc-f", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
     "TemplateBody": "{\"Resources\":{\"X\":{\"Type\":\"AWS::CloudFormation::WaitConditionHandle\"}}}",
     "PermissionModel": "SELF_MANAGED",
     "OperationPreferences": {

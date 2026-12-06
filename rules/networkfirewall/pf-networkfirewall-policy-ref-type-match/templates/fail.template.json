@@ -3,7 +3,7 @@
     "F": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-rtm-fsf",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-rtm-fsf", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATEFUL",
         "Capacity": 100,
         "RuleGroup": {
@@ -16,7 +16,7 @@
     "L": {
       "Type": "AWS::NetworkFirewall::RuleGroup",
       "Properties": {
-        "RuleGroupName": "cdkpf280-rtm-fsl",
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf280-rtm-fsl", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "Type": "STATELESS",
         "Capacity": 100,
         "RuleGroup": {
@@ -47,7 +47,7 @@
     "P": {
       "Type": "AWS::NetworkFirewall::FirewallPolicy",
       "Properties": {
-        "FirewallPolicyName": "cdkpf280-rtm-f",
+        "FirewallPolicyName": {"Fn::Join": ["-", ["cdkpf280-rtm-f", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
         "FirewallPolicy": {
           "StatelessDefaultActions": [
             "aws:forward_to_sfe"

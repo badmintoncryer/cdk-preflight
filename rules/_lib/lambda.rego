@@ -41,6 +41,8 @@ _pf_lam_obj(o, k) := v if {
 	is_object(o)
 	v := object.get(o, k, null)
 	is_object(v)
+	# a Ref / Fn::GetAtt / Fn::Sub in place of the object reads as {"__kind", "__ref"}; its keys are not the user's
+	not _pf_marker(v)
 }
 
 _pf_lam_esm := resources_of_type("AWS::Lambda::EventSourceMapping")
