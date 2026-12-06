@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-li
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"'Date' must be at midnight GMT\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"'Date' must be at midnight GMT\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: transition-date (transition date) -> 'Date' must be at midnight GMT"
   expect: "Date' must be at midnight GMT"
+  expect-transition-date: "'Date' must be at midnight GMT"
 addedOn: 2026-09-06

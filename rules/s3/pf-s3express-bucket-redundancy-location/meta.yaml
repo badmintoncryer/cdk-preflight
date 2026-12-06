@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-07 us-east-1: fail template -> ROLLBACK_COMPLETE \"Invalid Data Redundancy value for Bucket configuration.\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-07 us-east-1: fail template -> ROLLBACK_COMPLETE \"Invalid Data Redundancy value for Bucket configuration.\"; pass template -> CREATE_COMPLETE; branch sweep 2026-12-06: the SingleAvailabilityZone-with-Local-Zone branch is WARN, since the bench account has no Local Zone opted in"
   expect: "Invalid Data Redundancy value for Bucket configuration"
 addedOn: 2026-09-06
