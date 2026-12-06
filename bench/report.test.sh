@@ -33,6 +33,18 @@ echo '{"rule":"pf-t-b","service":"t","status":"OK","region":"us-east-1","detail"
 PATH="$tmp/bin:$PATH" CDKPF_PLAN='["t.1of2","t.2of2"]' bash "$tmp/bench/report.sh" > "$tmp/out" 2>&1
 grep -q 'within seven days' "$tmp/out" || fail "a BROKEN rule must come with the seven-day deadline"
 
+# expect と違う文で倒れた INCONCLUSIVE は別の節に、期待した文と実際の文を並べ、近いもの（制約が動いた形）を上に出す
+rm -f "$tmp/gh.calls"
+far='fail: reason=Resource handler returned message: \"Rate exceeded\" !! INCONCLUSIVE: the fail stack fell for a different reason than repro.expect (\"Port must be between 1150 and 65535\")'
+near='fail: reason=Resource handler returned message: \"Port must be between 1024 and 65535\" !! INCONCLUSIVE: the fail stack fell for a different reason than repro.expect (\"Port must be between 1150 and 65535\")'
+echo "{\"rule\":\"pf-t-a\",\"service\":\"t\",\"status\":\"INCONCLUSIVE\",\"region\":\"us-east-1\",\"detail\":\"$far\"}" > "$tmp/bench/out/t.1of2.jsonl"
+echo "{\"rule\":\"pf-t-b\",\"service\":\"t\",\"status\":\"INCONCLUSIVE\",\"region\":\"us-east-1\",\"detail\":\"$near\"}" > "$tmp/bench/out/t.2of2.jsonl"
+PATH="$tmp/bin:$PATH" CDKPF_PLAN='["t.1of2","t.2of2"]' bash "$tmp/bench/report.sh" > "$tmp/out" 2>&1
+grep -q 'not with the words repro.expect names' "$tmp/out" || fail "an expect mismatch must get its own section"
+grep -q 'expected: `Port must be between 1150 and 65535`' "$tmp/out" || fail "the expected words must be shown"
+[ "$(grep -o '\*\*pf-t-[ab]\*\*' "$tmp/out" | head -1)" = '**pf-t-b**' ] || fail "the near miss (a moved boundary) must come first"
+echo '{"rule":"pf-t-b","service":"t","status":"OK","region":"us-east-1","detail":""}' > "$tmp/bench/out/t.2of2.jsonl"
+
 # 全部そろって何も無ければ issue は立てない
 rm -f "$tmp/gh.calls"
 echo '{"rule":"pf-t-a","service":"t","status":"OK","region":"us-east-1","detail":""}' > "$tmp/bench/out/t.1of2.jsonl"

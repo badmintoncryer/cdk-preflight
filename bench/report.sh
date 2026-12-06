@@ -69,7 +69,21 @@ if broken:
     print("Each BROKEN rule is a false positive until it is handled: within seven days, land a PR that either moves the rule to "
           "the new boundary (or deletes it) or demotes it to WARN until it is re-measured (AGENTS.md \"Rule lifecycle\", "
           "\"Staleness has a seven-day deadline\").\n")
-section('INCONCLUSIVE — could not judge (after retry)', inconc,
+# 倒れたが repro.expect の文言ではなかった INCONCLUSIVE は、制約そのものが動いた疑いがある（#470 の 4 本は
+# ここに紛れていた）。期待した文と実際の拒否文を並べ、数字か語が少しだけ違うもの（境界や列挙値が動いた形）を上に出す
+import difflib, re
+MISMATCH = re.compile(r'fail: reason=(.*?)\s*!! INCONCLUSIVE: the fail stack fell for a different reason than repro\.expect \("(.*)"\)')
+def mismatch(r):
+    m = MISMATCH.search(r.get('detail', ''))
+    return (m.group(1), m.group(2)) if m else None
+def closeness(got, want):
+    # 拒否文のうち期待した文に一番近い同じ長さの窓。言い回しが少し変わっただけなら 1 に近い
+    n = len(want)
+    return max((difflib.SequenceMatcher(None, got[i:i + n], want).ratio() for i in range(0, max(1, len(got) - n + 1), max(1, n // 4))), default=0)
+moved = sorted((r for r in inconc if mismatch(r)), key=lambda r: -closeness(*mismatch(r)))
+section('INCONCLUSIVE — rejected, but not with the words repro.expect names (closest first: the constraint may have moved)', moved,
+        lambda r: f"- **{r['rule']}** ({r['service']}, {r['region']})\n  - expected: `{mismatch(r)[1]}`\n  - got: `{mismatch(r)[0][:400]}`")
+section('INCONCLUSIVE — could not judge (after retry)', [r for r in inconc if not mismatch(r)],
         lambda r: f"- **{r['rule']}** ({r['service']}, {r['region']}): {r['detail']}")
 section('LEFTOVER — resources not fully reclaimed', leftover, lambda l: f"- {l}")
 unrecorded = [r for r in redundant if r.get('kind', 'unrecorded') == 'unrecorded']
