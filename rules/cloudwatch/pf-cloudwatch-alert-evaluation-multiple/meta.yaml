@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "monthly-verify 2026-12-06 on a PR branch us-east-1 (run 47594600918): IntervalSeconds 60 with PendingDurationSeconds 90 -> \"rule.telemetryRule.evaluation.pendingDurationSeconds must be a multiple of intervalSeconds (60) (Service: CloudWatchOmni; Operation: CreateAlert; Status Code: 400; Error Code: ValidationException)\" (ROLLBACK_COMPLETE); run 47571374155: RecoveryDurationSeconds 90 -> \"rule.telemetryRule.evaluation.recoveryDurationSeconds must be a multiple of intervalSeconds (60)\" (ROLLBACK_COMPLETE)"
+  evidence: "monthly-verify 2026-12-06 on a PR branch us-east-1 (runs 47594600918 and 47644126560, same message): IntervalSeconds 60 with PendingDurationSeconds 90 -> \"rule.telemetryRule.evaluation.pendingDurationSeconds must be a multiple of intervalSeconds (60) (Service: CloudWatchOmni; Operation: CreateAlert; Status Code: 400; Error Code: ValidationException)\" (ROLLBACK_COMPLETE); run 47571374155: RecoveryDurationSeconds 90 -> \"rule.telemetryRule.evaluation.recoveryDurationSeconds must be a multiple of intervalSeconds (60)\" (ROLLBACK_COMPLETE); pass, IntervalSeconds 60 with PendingDurationSeconds 120, and with RecoveryDurationSeconds 120 -> CREATE_COMPLETE (run 47644126560, the pass template deployed as a probe)"
   expect: "must be a multiple of intervalSeconds"
 addedOn: 2026-12-05

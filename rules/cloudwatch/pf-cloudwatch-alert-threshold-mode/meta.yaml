@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "monthly-verify 2026-12-06 on a PR branch us-east-1 (run 47594600918): condition with Comparator GT and WarningThreshold 1 but no ThresholdMode -> \"thresholds defined without a thresholdMode (Service: CloudWatchOmni; Operation: CreateAlert; Status Code: 400; Error Code: ValidationException)\" (ROLLBACK_COMPLETE)"
+  evidence: "monthly-verify 2026-12-06 on a PR branch us-east-1 (runs 47594600918 and 47644126560, same message): condition with Comparator GT and WarningThreshold 1 but no ThresholdMode -> \"thresholds defined without a thresholdMode (Service: CloudWatchOmni; Operation: CreateAlert; Status Code: 400; Error Code: ValidationException)\" (ROLLBACK_COMPLETE); pass, ThresholdMode COUNT_OF_RESULTS with WarningThreshold 1 -> CREATE_COMPLETE (run 47644126560, the pass template deployed as a probe)"
   expect: "thresholds defined without a thresholdMode"
 addedOn: 2026-12-05
 omissionFails:
