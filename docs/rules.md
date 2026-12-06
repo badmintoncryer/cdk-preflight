@@ -839,6 +839,7 @@
 | `pf-agentcore-runtime-name` | AWS::BedrockAgentCore::Runtime | AgentCore Runtime names must match [a-zA-Z][a-zA-Z0-9_]{0,47} (no hyphens) | ERROR | pending-engine |
 | `pf-agentcore-runtime-session-storage-single` | AWS::BedrockAgentCore::Runtime | An AgentCore Runtime allows at most one SessionStorage filesystem configuration | ERROR | none |
 | `pf-agentcore-vpc-network-mode-config` | AWS::BedrockAgentCore::Runtime<br>AWS::BedrockAgentCore::BrowserCustom<br>AWS::BedrockAgentCore::CodeInterpreterCustom<br>AWS::BedrockAgentCore::Harness | NetworkMode VPC requires the VPC config block, and PUBLIC forbids it (Runtime, Browser, Code Interpreter, Harness) | ERROR | none |
+| `pf-budgets-notification-sns-aws-managed-key` | AWS::Budgets::Budget<br>AWS::SNS::Topic | AWS Budgets cannot publish to a topic encrypted with the AWS managed key alias/aws/sns | WARN | none |
 | `pf-cassandra-autoscaling-min-le-max` | AWS::Cassandra::Table | Auto scaling MinimumUnits is not greater than MaximumUnits | ERROR | none |
 | `pf-cassandra-autoscaling-requires-provisioned` | AWS::Cassandra::Table | AutoScalingSpecifications is only used on a PROVISIONED table | ERROR | none |
 | `pf-cassandra-autoscaling-target-value-range` | AWS::Cassandra::Table | Auto scaling TargetValue is between 10 and 90 | ERROR | none |
@@ -1190,6 +1191,7 @@
 | `pf-codepipeline-variables-max-50` | AWS::CodePipeline::Pipeline | A pipeline may declare at most 50 pipeline-level variables | ERROR | none |
 | `pf-codepipeline-webhook-authentication-configuration` | AWS::CodePipeline::Webhook | AuthenticationConfiguration must carry exactly the property the Authentication mode takes | ERROR | none |
 | `pf-codepipeline-webhook-filters-max-5` | AWS::CodePipeline::Webhook | A webhook may declare at most 5 filters | ERROR | none |
+| `pf-codestar-notification-sns-aws-managed-key` | AWS::CodeStarNotifications::NotificationRule<br>AWS::SNS::Topic | AWS CodeStar Notifications cannot publish to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
 | `pf-cognito-alias-username-exclusive` | AWS::Cognito::UserPool | AliasAttributes and UsernameAttributes are mutually exclusive | ERROR | none |
 | `pf-cognito-analytics-application-requires-role` | AWS::Cognito::UserPoolClient | Pinpoint ApplicationId needs a RoleArn | ERROR | none |
 | `pf-cognito-analytics-arn-region` | AWS::Cognito::UserPoolClient | The Pinpoint analytics app must be in the pool region | ERROR | none |
@@ -1332,6 +1334,7 @@
 | `pf-ds-msad-subnets-exactly-two` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD takes exactly two subnets | ERROR | none |
 | `pf-ds-msad-vpc-default-tenancy` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD needs a VPC with default instance tenancy | ERROR | none |
 | `pf-ds-msad-vpc-reserved-cidr` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD cannot be created in a VPC that uses 198.18.0.0/15 | ERROR | none |
+| `pf-dms-event-subscription-aws-managed-key` | AWS::DMS::EventSubscription<br>AWS::SNS::Topic | DMS cannot publish events to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
 | `pf-docdb-backup-maintenance-overlap` | AWS::DocDB::DBCluster | The backup window and the maintenance window must not overlap | ERROR | none |
 | `pf-docdb-backup-window-duration` | AWS::DocDB::DBCluster | The backup window must be at least 30 minutes | ERROR | none |
 | `pf-docdb-backup-window-format` | AWS::DocDB::DBCluster | PreferredBackupWindow must be hh24:mi-hh24:mi | ERROR | none |
@@ -3162,6 +3165,7 @@
 | `pf-ses-event-destination-matching-event-types-enum` | AWS::SES::ConfigurationSetEventDestination | MatchingEventTypes takes only the ten SES event types | WARN | none |
 | `pf-ses-event-destination-matching-event-types-nonempty` | AWS::SES::ConfigurationSetEventDestination | An event destination must match at least one event type | ERROR | none |
 | `pf-ses-event-destination-requires-destination` | AWS::SES::ConfigurationSetEventDestination | An event destination must carry one destination block | ERROR | none |
+| `pf-ses-event-destination-sns-aws-managed-key` | AWS::SES::ConfigurationSetEventDestination<br>AWS::SNS::Topic | SES cannot publish events to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
 | `pf-ses-eventbridge-destination-bus-region` | AWS::SES::ConfigurationSetEventDestination | An EventBridge event destination must be in the deployment Region | ERROR | none |
 | `pf-ses-eventbridge-destination-default-bus-only` | AWS::SES::ConfigurationSetEventDestination | An EventBridge event destination must point at the default event bus | ERROR | none |
 | `pf-ses-firehose-destination-arn-format` | AWS::SES::ConfigurationSetEventDestination | A Firehose event destination needs a deliverystream ARN | ERROR | none |
