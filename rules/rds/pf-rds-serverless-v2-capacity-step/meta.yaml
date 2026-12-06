@@ -8,6 +8,7 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-08 us-east-1: fail fixture -> \"Serverless v2 capacity value 0.3 is not valid. It must be a multiple of 0.5.\" ROLLBACK_COMPLETE"
+  evidence: "bench 2026-09-08 us-east-1: fail fixture -> \"Serverless v2 capacity value 0.3 is not valid. It must be a multiple of 0.5.\" ROLLBACK_COMPLETE; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: max-off-step (max off step) -> Serverless v2 capacity value 4.3 is not valid. It must be a multiple of 0.5."
   expect: "Serverless v2 capacity value 0.3 is not valid. It must be a multiple of 0.5"
+  expect-max-off-step: "Serverless v2 capacity value 4.3 is not valid. It must be a multiple of 0.5"
 addedOn: 2026-09-08
