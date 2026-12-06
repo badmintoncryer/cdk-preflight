@@ -11,5 +11,6 @@ repro:
   expect: "Specifying both a launch type and capacity provider strategy is not supported. Remove one and try again."
 addedOn: 2026-09-03
 variants:
+  - { path: "NetworkConfiguration.AwsvpcConfiguration.AssignPublicIp", to: "DISABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_CreateService.html: the rule never reads AssignPublicIp and the constraint it measured does not depend on it; with 'DISABLED' the same template is still rejected" }
   - { path: "LaunchType", to: "EC2", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_CreateService.html: the rejection does not depend on LaunchType being 'FARGATE'; with 'EC2' the same template is still rejected" }
   - { path: "LaunchType", to: "EXTERNAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_CreateService.html: the rejection does not depend on LaunchType being 'FARGATE'; with 'EXTERNAL' the same template is still rejected" }

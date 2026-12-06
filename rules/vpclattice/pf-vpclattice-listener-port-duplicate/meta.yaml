@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c2/verify.sh): fail two HTTPS listeners on Port 443 of one service -> ROLLBACK_COMPLETE (Port 443 is occupied); pass Ports 443 and 8443 -> CREATE_COMPLETE."
   expect: "is occupied"
 addedOn: 2026-10-18
+variants:
+  - { path: "Protocol", to: "HTTP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateListener.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'HTTP' the same template is still rejected" }
+  - { path: "Protocol", to: "TLS_PASSTHROUGH", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateListener.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'TLS_PASSTHROUGH' the same template is still rejected" }

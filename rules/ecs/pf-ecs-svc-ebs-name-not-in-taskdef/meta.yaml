@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE (The volume name 'nope' in your request does not have a matching volume in your Task Definition that is configurable at launch.), pass template -> CREATE_COMPLETE. Log: bench/logs/pf-ecs-svc-ebs-name-not-in-taskdef.log"
   expect: "The volume name 'nope' in your request does not have a matching volume in your Task Definition that is configurable at launch"
 addedOn: 2026-09-08
+variants:
+  - { path: "LaunchType", to: "EC2", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service_definition_parameters.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'EC2' the same template is still rejected" }
+  - { path: "LaunchType", to: "EXTERNAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service_definition_parameters.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'EXTERNAL' the same template is still rejected" }

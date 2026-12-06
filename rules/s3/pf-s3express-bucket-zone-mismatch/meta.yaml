@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-07 us-east-1: fail template -> ROLLBACK_COMPLETE \"Invalid Name value for Location configuration.\"; pass template -> CREATE_COMPLETE"
   expect: "Invalid Name value for Location configuration"
 addedOn: 2026-09-06
+variants:
+  - { path: "DataRedundancy", to: "SingleLocalZone", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-naming-rules.html: the rule never reads DataRedundancy and the constraint it measured does not depend on it; with 'SingleLocalZone' the same template is still rejected" }

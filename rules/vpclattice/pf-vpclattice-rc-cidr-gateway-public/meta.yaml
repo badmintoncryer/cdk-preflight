@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c5/verify.sh): fail CIDR on an in-stack gateway without ResourceConfigDnsResolution -> ROLLBACK_COMPLETE (CIDR type resource configurations require a resource gateway with IN_VPC DNS resolution); pass CIDR on an IN_VPC gateway -> CREATE_COMPLETE. Variant CIDR on a gateway with ResourceConfigDnsResolution PUBLIC -> ROLLBACK_COMPLETE (CIDR type resource configurations require a resource gateway with IN_VPC DNS resolution)."
   expect: "CIDR type resource configurations require a resource gateway with IN_VPC DNS resolution"
 addedOn: 2026-10-18
+variants:
+  - { path: "ProtocolType", to: "TCP_UDP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/resource-gateway.html: the rule never reads ProtocolType and the constraint it measured does not depend on it; with 'TCP_UDP' the same template is still rejected" }

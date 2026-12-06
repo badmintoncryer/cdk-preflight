@@ -20,3 +20,5 @@ repro:
   expect-code-in-both-lists: "Error reason: MUTUALLY_EXCLUSIVE_LISTS, field: ATP_RULE_SET_RESPONSE_INSPECTION, parameter: ResponseInspectionStatusCode"
   expect-two-response-components: "Error reason: EXACTLY_ONE_CONDITION_REQUIRED, field: ATP_RULE_SET_RESPONSE_INSPECTION, parameter: ResponseInspection"
 addedOn: 2026-09-05
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/APIReference/API_ManagedRuleGroupStatement.html: the rule never reads Scope and the constraint it measured does not depend on it; with 'CLOUDFRONT' the same template is still rejected" }

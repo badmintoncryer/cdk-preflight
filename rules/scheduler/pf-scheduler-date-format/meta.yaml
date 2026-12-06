@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-07 us-east-1: StartDate/EndDate written as 2030-01-01T00:00:00Z -> ROLLBACK_COMPLETE \"Invalid request provided: EndDate needs to follow the format yyyy-MM-ddTHH:mm:ss.SSSZ\"; the same dates with .000Z deploy. This is a CloudFormation-handler constraint only -- scheduler:CreateSchedule accepts the second-precision form directly (measured the same day), so no API probe surfaces it. Only the fraction-less shape is reported, leaving other spellings alone."
   expect: "EndDate needs to follow the format yyyy-MM-ddTHH:mm:ss.SSSZ"
 addedOn: 2026-09-07
+variants:
+  - { path: "FlexibleTimeWindow.Mode", to: "FLEXIBLE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-scheduler-schedule.html: the rule never reads Mode and the constraint it measured does not depend on it; with 'FLEXIBLE' the same template is still rejected" }
+  - { path: "State", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-scheduler-schedule.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }

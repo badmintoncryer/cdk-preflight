@@ -11,6 +11,8 @@ repro:
   expect: "traffic-type is not supported when the resource-type is TransitGateway or TransitGatewayAttachment"
 addedOn: 2026-09-08
 variants:
+  - { path: "LogDestinationType", to: "cloud-watch-logs", why: "reviewed 2026-12-06 against the service documentation: the rule never reads LogDestinationType and the constraint it measured does not depend on it; with 'cloud-watch-logs' the same template is still rejected" }
+  - { path: "LogDestinationType", to: "kinesis-data-firehose", why: "reviewed 2026-12-06 against the service documentation: the rule never reads LogDestinationType and the constraint it measured does not depend on it; with 'kinesis-data-firehose' the same template is still rejected" }
   - { path: "ResourceType", to: "TransitGatewayAttachment", why: "reviewed 2026-12-06 against the service documentation: the rejection does not depend on ResourceType being 'TransitGateway'; with 'TransitGatewayAttachment' the same template is still rejected" }
   - { path: "TrafficType", to: "ACCEPT", why: "reviewed 2026-12-06 against the service documentation: the rejection does not depend on TrafficType being 'ALL'; with 'ACCEPT' the same template is still rejected" }
   - { path: "TrafficType", to: "REJECT", why: "reviewed 2026-12-06 against the service documentation: the rejection does not depend on TrafficType being 'ALL'; with 'REJECT' the same template is still rejected" }

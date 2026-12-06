@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-12 us-east-1: fail template -> \"ConsumableResource name should match a valid pattern.\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
   expect: "ConsumableResource name should match a valid pattern"
 addedOn: 2026-09-12
+variants:
+  - { path: "ResourceType", to: "NON_REPLENISHABLE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/batch/latest/APIReference/API_CreateConsumableResource.html: the rule never reads ResourceType and the constraint it measured does not depend on it; with 'NON_REPLENISHABLE' the same template is still rejected" }

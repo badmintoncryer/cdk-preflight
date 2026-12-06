@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-24 us-east-1: Schedule.Expression rate(61 minutes) -> \"Resource handler returned message: \"Invalid request provided: Invalid Schedule Expression. (Service: Synthetics, Status Code: 400, Request ID: deb684c3-87ec-4238-a06f-bdb714d10830) (SDK Attempt Count: 1)\" (RequestToken: ac13bf51-3118-256c-f9f5-e926f228b1a5, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass rate(60 minutes) -> CREATE_COMPLETE"
   expect: "Invalid Schedule Expression"
 addedOn: 2026-09-24
+variants:
+  - { path: "ProvisionedResourceCleanup", to: "OFF", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-synthetics-canary-schedule.html: the rule never reads ProvisionedResourceCleanup and the constraint it measured does not depend on it; with 'OFF' the same template is still rejected" }

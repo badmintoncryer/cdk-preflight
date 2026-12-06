@@ -12,6 +12,7 @@ repro:
   expect: "Entrypoint file type does not match your selected runtime. For PYTHON_3_12 runtime, your file should end with .py extension"
 addedOn: 2026-09-05
 variants:
+  - { path: "NetworkConfiguration.NetworkMode", to: "VPC", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-code-deploy-python.html: the rule never reads NetworkMode and the constraint it measured does not depend on it; with 'VPC' the same template is still rejected" }
   - { path: "AgentRuntimeArtifact.CodeConfiguration.Runtime", to: "PYTHON_3_10", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-code-deploy-python.html: the rejection does not depend on Runtime being 'PYTHON_3_12'; with 'PYTHON_3_10' the same template is still rejected" }
   - { path: "AgentRuntimeArtifact.CodeConfiguration.Runtime", to: "PYTHON_3_11", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-code-deploy-python.html: the rejection does not depend on Runtime being 'PYTHON_3_12'; with 'PYTHON_3_11' the same template is still rejected" }
   - { path: "AgentRuntimeArtifact.CodeConfiguration.Runtime", to: "PYTHON_3_13", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-code-deploy-python.html: the rejection does not depend on Runtime being 'PYTHON_3_12'; with 'PYTHON_3_13' the same template is still rejected" }

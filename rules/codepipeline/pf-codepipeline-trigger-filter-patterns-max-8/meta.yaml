@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: 9 FilePaths.Includes patterns -> \"Value at 'pipeline.triggers.1.member.gitConfiguration.push.1.member.filePaths.includes' failed to satisfy constraint: Member must have length less than or equal to 8\" (ROLLBACK_COMPLETE); pass 8 patterns -> CREATE_COMPLETE"
   expect: "Value at 'pipeline.triggers.1.member.gitConfiguration.push.1.member.filePaths.includes' failed to satisfy constraint: Member must have length less than or equal to 8"
 addedOn: 2026-09-14
+variants:
+  - { path: "PipelineType", to: "V1", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/codepipeline/latest/APIReference/API_GitConfiguration.html: the rule never reads PipelineType and the constraint it measured does not depend on it; with 'V1' the same template is still rejected" }

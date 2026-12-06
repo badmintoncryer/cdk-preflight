@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-09 us-east-1: The use of a cross-zone disabled load balancer with zonal shift enabled for an Auto Scaling group is not supported. Enable cross-zone load balancing for your ELB or set SkipZonalShiftValidation to true to override this validation. -> ROLLBACK_COMPLETE. pass template CREATE_COMPLETE."
   expect: "The use of a cross-zone disabled load balancer with zonal shift enabled for an Auto Scaling group is not supported. Enable cross-zone load balancing for your ELB or set SkipZonalShiftValidation to true to override this validation"
 addedOn: 2026-09-09
+variants:
+  - { path: "AvailabilityZoneImpairmentPolicy.ImpairedZoneHealthCheckBehavior", to: "IgnoreUnhealthy", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CreateAutoScalingGroup.html: the rule never reads ImpairedZoneHealthCheckBehavior and the constraint it measured does not depend on it; with 'IgnoreUnhealthy' the same template is still rejected" }

@@ -12,3 +12,5 @@ repro:
   expect-no-dot: "Error reason: The parameter contains formatting that is not valid., field: TOKEN_DOMAIN, parameter: localhost"
   expect-public-suffix: "Error reason: The parameter contains formatting that is not valid., field: TOKEN_DOMAIN, parameter: co.uk"
 addedOn: 2026-09-05
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/developerguide/waf-tokens-domains.html: the rule never reads Scope and the constraint it measured does not depend on it; with 'CLOUDFRONT' the same template is still rejected" }

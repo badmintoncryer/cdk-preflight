@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"Invalid request provided: Both Transition and Transitions cannot be specified\"; pass template -> CREATE_COMPLETE"
   expect: "Both Transition and Transitions cannot be specified"
 addedOn: 2026-09-06
+variants:
+  - { path: "LifecycleConfiguration.Rules.0.Status", to: "Disabled", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-lifecycleconfiguration.html: the rule never reads Status and the constraint it measured does not depend on it; with 'Disabled' the same template is still rejected" }

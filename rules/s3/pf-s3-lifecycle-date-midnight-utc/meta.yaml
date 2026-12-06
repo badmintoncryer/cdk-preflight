@@ -13,4 +13,5 @@ repro:
   expect-transition-date: "'Date' must be at midnight GMT"
 addedOn: 2026-09-06
 variants:
+  - { path: "LifecycleConfiguration.Rules.0.Status", to: "Disabled", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html: the rule never reads Status and the constraint it measured does not depend on it; with 'Disabled' the same template is still rejected" }
   - { path: "LifecycleConfiguration.Rules.0.ExpirationDate", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html: PfOtherValue is not a value ExpirationDate accepts, so the deploy is rejected as it is for the measured '2030-01-01T12:30:00Z'" }

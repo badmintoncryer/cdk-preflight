@@ -12,3 +12,5 @@ repro:
   expect: "configurations require capacityProviderConfiguration to be specified"
   expect-session-storage-on-capacity-provider: "Invalid request provided: sessionStorage and s3BucketMount are not supported with capacityProviderConfiguration"
 addedOn: 2026-10-17
+variants:
+  - { path: "NetworkConfiguration.NetworkMode", to: "VPC", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-filesystem-configurations.html: the rule never reads NetworkMode and the constraint it measured does not depend on it; with 'VPC' the same template is still rejected" }

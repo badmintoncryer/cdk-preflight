@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-07 us-east-1: StartDate 2031-01-01 with EndDate 2030-01-01 -> ROLLBACK_COMPLETE \"The StartDate you specify must come before the EndDate.\""
   expect: "The StartDate you specify must come before the EndDate"
 addedOn: 2026-09-07
+variants:
+  - { path: "FlexibleTimeWindow.Mode", to: "FLEXIBLE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-scheduler-schedule.html: the rule never reads Mode and the constraint it measured does not depend on it; with 'FLEXIBLE' the same template is still rejected" }
+  - { path: "State", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-scheduler-schedule.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }

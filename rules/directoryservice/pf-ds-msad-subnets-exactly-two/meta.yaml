@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-11-25 us-east-1: SubnetIds with 1 subnet and with 3 subnets (two directories in one stack) -> both CREATE_FAILED \"Invalid subnet ID(s). They must correspond to two subnets in different Availability Zones.\" (ROLLBACK_COMPLETE). Pass (2 subnets) not deployed; same shape as the verified pf-ds-msad-password-no-admin pass."
   expect: "They must correspond to two subnets in different Availability Zones"
 addedOn: 2026-11-25
+variants:
+  - { path: "Edition", to: "Enterprise", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/directoryservice/latest/devguide/API_DirectoryVpcSettings.html: the rule never reads Edition and the constraint it measured does not depend on it; with 'Enterprise' the same template is still rejected" }

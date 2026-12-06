@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c5/verify.sh): fail CIDR with IpResource on an IN_VPC gateway -> ROLLBACK_COMPLETE (resourceConfigurationDefinition.cidrResource with cidrRanges must be provided for CIDR type); pass CIDR with CidrResource 10.200.<n>.0/24, ProtocolType TCP -> CREATE_COMPLETE. Variant CIDR with DnsResource -> ROLLBACK_COMPLETE (resourceConfigurationDefinition.cidrResource with cidrRanges must be provided for CIDR type)."
   expect: "cidrResource with cidrRanges must be provided for CIDR type"
 addedOn: 2026-10-18
+variants:
+  - { path: "ProtocolType", to: "TCP_UDP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/resource-configuration.html: the rule never reads ProtocolType and the constraint it measured does not depend on it; with 'TCP_UDP' the same template is still rejected" }

@@ -14,3 +14,5 @@ addedOn: 2026-09-10
 omissionFails:
   - "AWS::KMS::Key.KeySpec"
   - "AWS::KMS::Key.KeyUsage"
+variants:
+  - { path: "Status", to: "INACTIVE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec.html: the rule never reads Status and the constraint it measured does not depend on it; with 'INACTIVE' the same template is still rejected" }

@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-10-17 us-east-1 (c3/verify.sh): fail Runtime on an in-stack CapacityProvider with NetworkConfiguration PUBLIC -> CREATE_FAILED (Resource handler returned message: Invalid request provided: NetworkConfiguration is not allowed when capacityProviderConfiguration is specified, HandlerErrorCode InvalidRequest) -> ROLLBACK_COMPLETE; pass NetworkConfiguration omitted (image public.ecr.aws/docker/library/python:3.12-slim, lifecycle 300/1800 on a 3600 provider) -> CREATE_COMPLETE and deleted."
   expect: "NetworkConfiguration is not allowed when capacityProviderConfiguration is specified"
 addedOn: 2026-10-17
+variants:
+  - { path: "NetworkConfiguration.NetworkMode", to: "VPC", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-instances.html: the rule never reads NetworkMode and the constraint it measured does not depend on it; with 'VPC' the same template is still rejected" }

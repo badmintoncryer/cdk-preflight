@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-10-17 us-east-1 (c3/verify.sh): fail ContainerUri in us-west-2 ECR (a repository that does not exist) -> CREATE_FAILED (Resource handler returned message: Invalid request provided: Ecr uri region 'us-west-2' does not match the application region 'us-east-1'. Container images must be in the same region as the application., HandlerErrorCode InvalidRequest) -> ROLLBACK_COMPLETE; pass in-stack pull-through cache repository in us-east-1 -> CREATE_COMPLETE and deleted. The region is checked before the image is looked up."
   expect: "does not match the application region"
 addedOn: 2026-10-17
+variants:
+  - { path: "NetworkConfiguration.NetworkMode", to: "VPC", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CreateAgentRuntime.html: the rule never reads NetworkMode and the constraint it measured does not depend on it; with 'VPC' the same template is still rejected" }

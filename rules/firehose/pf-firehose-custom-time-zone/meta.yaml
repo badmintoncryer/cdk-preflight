@@ -11,4 +11,7 @@ repro:
   expect: "Provided custom time zone is not supported. Custom time zones are limited to UTC and non-3-letter IANA time zones"
 addedOn: 2026-09-10
 variants:
+  - { path: "DeliveryStreamType", to: "DatabaseAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/dev/s3-object-name.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'DatabaseAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "KinesisStreamAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/dev/s3-object-name.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'KinesisStreamAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "MSKAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/dev/s3-object-name.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'MSKAsSource' the same template is still rejected" }
   - { path: "ExtendedS3DestinationConfiguration.CustomTimeZone", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/firehose/latest/dev/s3-object-name.html: PfOtherValue is not a value CustomTimeZone accepts, so the deploy is rejected as it is for the measured 'Mars/Phobos'" }

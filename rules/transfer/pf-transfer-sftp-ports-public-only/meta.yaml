@@ -12,4 +12,7 @@ repro:
   expect: "SFTP custom ports unsupported for EndpointType"
 addedOn: 2026-11-23
 variants:
+  - { path: "IdentityProviderType", to: "API_GATEWAY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/transfer/latest/APIReference/API_ProtocolDetails.html: the rule never reads IdentityProviderType and the constraint it measured does not depend on it; with 'API_GATEWAY' the same template is still rejected" }
+  - { path: "IdentityProviderType", to: "AWS_DIRECTORY_SERVICE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/transfer/latest/APIReference/API_ProtocolDetails.html: the rule never reads IdentityProviderType and the constraint it measured does not depend on it; with 'AWS_DIRECTORY_SERVICE' the same template is still rejected" }
+  - { path: "IdentityProviderType", to: "AWS_LAMBDA", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/transfer/latest/APIReference/API_ProtocolDetails.html: the rule never reads IdentityProviderType and the constraint it measured does not depend on it; with 'AWS_LAMBDA' the same template is still rejected" }
   - { path: "EndpointType", to: "VPC_ENDPOINT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/transfer/latest/APIReference/API_ProtocolDetails.html: the rejection does not depend on EndpointType being 'VPC'; with 'VPC_ENDPOINT' the same template is still rejected" }

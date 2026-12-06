@@ -12,6 +12,8 @@ violation contains make_diag_full("pf-cloudfront-continuous-deployment-header-pr
 	some name in resources_of_type("AWS::CloudFront::ContinuousDeploymentPolicy")
 	tc := object.get(_pf_cflib_props(name, "ContinuousDeploymentPolicyConfig"), "TrafficConfig", null)
 	is_object(tc)
+	# a SingleHeaderConfig left on a SingleWeight policy was never measured
+	object.get(tc, "Type", null) == "SingleHeader"
 	sh := object.get(tc, "SingleHeaderConfig", null)
 	is_object(sh)
 	h := object.get(sh, "Header", null)

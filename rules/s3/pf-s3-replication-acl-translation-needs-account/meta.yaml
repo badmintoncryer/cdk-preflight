@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"Account must be specified if the Owner in AccessControlTranslation has a value\"; pass template -> CREATE_COMPLETE"
   expect: "Account must be specified if the Owner in AccessControlTranslation has a value"
 addedOn: 2026-09-06
+variants:
+  - { path: "ReplicationConfiguration.Rules.0.Status", to: "Disabled", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-replicationdestination.html: the rule never reads Status and the constraint it measured does not depend on it; with 'Disabled' the same template is still rejected" }
+  - { path: "VersioningConfiguration.Status", to: "Suspended", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-replicationdestination.html: the rule never reads Status and the constraint it measured does not depend on it; with 'Suspended' the same template is still rejected" }

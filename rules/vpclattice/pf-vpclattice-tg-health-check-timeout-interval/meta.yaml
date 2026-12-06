@@ -11,3 +11,9 @@ repro:
   evidence: "bench 2026-10-17 us-east-1 (#363 c1/verify.sh): fail HealthCheckTimeoutSeconds 31 / HealthCheckIntervalSeconds 30 -> ROLLBACK_COMPLETE (Health check timeout value must be less than or equal to the health check interval.); pass Timeout 30 / Interval 30 -> CREATE_COMPLETE."
   expect: "Health check timeout value must be less than or equal to the health check interval"
 addedOn: 2026-10-17
+variants:
+  - { path: "Config.Protocol", to: "HTTPS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/target-group-health-checks.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'HTTPS' the same template is still rejected" }
+  - { path: "Config.Protocol", to: "TCP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/target-group-health-checks.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'TCP' the same template is still rejected" }
+  - { path: "Type", to: "ALB", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/target-group-health-checks.html: the rule never reads Type and the constraint it measured does not depend on it; with 'ALB' the same template is still rejected" }
+  - { path: "Type", to: "IP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/target-group-health-checks.html: the rule never reads Type and the constraint it measured does not depend on it; with 'IP' the same template is still rejected" }
+  - { path: "Type", to: "LAMBDA", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/target-group-health-checks.html: the rule never reads Type and the constraint it measured does not depend on it; with 'LAMBDA' the same template is still rejected" }

@@ -12,4 +12,6 @@ repro:
   expect: "Bucket cannot have public ACLs set with BlockPublicAccess enabled"
 addedOn: 2026-09-06
 variants:
+  - { path: "OwnershipControls.Rules.0.ObjectOwnership", to: "BucketOwnerEnforced", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html: the rule never reads ObjectOwnership and the constraint it measured does not depend on it; with 'BucketOwnerEnforced' the same template is still rejected" }
+  - { path: "OwnershipControls.Rules.0.ObjectOwnership", to: "BucketOwnerPreferred", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html: the rule never reads ObjectOwnership and the constraint it measured does not depend on it; with 'BucketOwnerPreferred' the same template is still rejected" }
   - { path: "AccessControl", to: "PublicReadWrite", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html: the rejection does not depend on AccessControl being 'PublicRead'; with 'PublicReadWrite' the same template is still rejected" }

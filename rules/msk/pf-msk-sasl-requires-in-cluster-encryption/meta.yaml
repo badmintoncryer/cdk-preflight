@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: SASL/IAM with InCluster false -> \"To turn on client authentication, you must also turn on in-cluster encryption. ... 'clientAuthentication'\" (ROLLBACK_COMPLETE); pass the same cluster with InCluster true -> CREATE_COMPLETE"
   expect: "To turn on client authentication, you must also turn on in-cluster encryption"
 addedOn: 2026-09-14
+variants:
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-cluster-clientauthentication.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'PLAINTEXT' the same template is still rejected" }
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "TLS_PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-cluster-clientauthentication.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'TLS_PLAINTEXT' the same template is still rejected" }

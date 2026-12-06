@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-25 us-east-1: RemoteNodeNetworks 10.200.0.0/16 with RemotePodNetworks 10.200.0.0/24 -> ROLLBACK_COMPLETE, \"Invalid remote pod network: CIDR 10.200.0.0/24 overlaps with already existing CIDR 10.200.0.0/16\" (HandlerErrorCode: InvalidRequest); a pod network of 192.168.0.0/16 reaches the next check. fail-only, no cluster created."
   expect: "Invalid remote pod network: CIDR 10.200.0.0/24 overlaps with already existing CIDR 10.200.0.0/16"
 addedOn: 2026-09-25
+variants:
+  - { path: "AccessConfig.AuthenticationMode", to: "API_AND_CONFIG_MAP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eks-cluster-remotenetworkconfig.html: the rule never reads AuthenticationMode and the constraint it measured does not depend on it; with 'API_AND_CONFIG_MAP' the same template is still rejected" }
+  - { path: "AccessConfig.AuthenticationMode", to: "CONFIG_MAP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eks-cluster-remotenetworkconfig.html: the rule never reads AuthenticationMode and the constraint it measured does not depend on it; with 'CONFIG_MAP' the same template is still rejected" }

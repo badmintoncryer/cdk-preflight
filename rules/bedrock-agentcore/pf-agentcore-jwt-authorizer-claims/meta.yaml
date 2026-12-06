@@ -13,3 +13,7 @@ repro:
 addedOn: 2026-09-05
 omissionFails:
   - "AWS::BedrockAgentCore::Gateway.AuthorizerConfiguration.CustomJWTAuthorizer.AllowedClients"
+variants:
+  - { path: "AuthorizerType", to: "AUTHENTICATE_ONLY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CustomJWTAuthorizerConfiguration.html: the rule never reads AuthorizerType and the constraint it measured does not depend on it; with 'AUTHENTICATE_ONLY' the same template is still rejected" }
+  - { path: "AuthorizerType", to: "AWS_IAM", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CustomJWTAuthorizerConfiguration.html: the rule never reads AuthorizerType and the constraint it measured does not depend on it; with 'AWS_IAM' the same template is still rejected" }
+  - { path: "AuthorizerType", to: "NONE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CustomJWTAuthorizerConfiguration.html: the rule never reads AuthorizerType and the constraint it measured does not depend on it; with 'NONE' the same template is still rejected" }

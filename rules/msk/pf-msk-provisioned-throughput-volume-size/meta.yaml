@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: VolumeSize 9 with ProvisionedThroughput enabled -> \"To enable ProvisionedThroughput, you must set volume size to a value that is greater than or equal to 10. ... 'volumeSize'\" (ROLLBACK_COMPLETE); pass VolumeSize 10 -> CREATE_COMPLETE"
   expect: "To enable ProvisionedThroughput, you must set volume size to a value that is greater than or equal to 10"
 addedOn: 2026-09-14
+variants:
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/msk-provision-throughput-management.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'PLAINTEXT' the same template is still rejected" }
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "TLS_PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/msk-provision-throughput-management.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'TLS_PLAINTEXT' the same template is still rejected" }

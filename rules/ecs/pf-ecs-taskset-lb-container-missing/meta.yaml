@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE (CreateTaskSet: The container nope does not exist in the task definition.), pass template -> CREATE_COMPLETE. Log: bench/logs/pf-ecs-taskset-lb-container-missing.log"
   expect: "CreateTaskSet: The container nope does not exist in the task definition"
 addedOn: 2026-09-08
+variants:
+  - { path: "LaunchType", to: "EC2", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_CreateTaskSet.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'EC2' the same template is still rejected" }

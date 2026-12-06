@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-10-01 us-east-1: PROVISIONED 1/1 table with WriteCapacityAutoScaling MinimumUnits 2 / MaximumUnits 1 -> ROLLBACK_COMPLETE, Resource handler returned message: 'maximum_units' can not be less than 'minimum_units'. HandlerErrorCode: InvalidRequest; --fail-only: the pass template (1 / 1) needs a billed PROVISIONED table and is not deployed; CFN rejection: 'maximum_units' can not be less than 'minimum_units'"
   expect: "'maximum_units' can not be less than 'minimum_units'"
 addedOn: 2026-10-01
+variants:
+  - { path: "BillingMode.Mode", to: "ON_DEMAND", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/keyspaces/latest/devguide/autoscaling.html: the rule never reads Mode and the constraint it measured does not depend on it; with 'ON_DEMAND' the same template is still rejected" }

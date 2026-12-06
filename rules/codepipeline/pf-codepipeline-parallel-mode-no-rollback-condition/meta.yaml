@@ -11,3 +11,5 @@ repro:
   evidence: "api-probe 2026-09-14 us-east-1: CreatePipeline ExecutionMode PARALLEL with a stage OnFailure.Result ROLLBACK -> \"InvalidStageDeclarationException: Failure conditions with rollback result type cannot be added to a PARALLEL pipeline.\"; the same pipeline with ExecutionMode QUEUED was accepted; bench 2026-09-14 us-east-1: fail -> \"Failure conditions with rollback result type cannot be added to a PARALLEL pipeline.\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
   expect: "Failure conditions with rollback result type cannot be added to a PARALLEL pipeline"
 addedOn: 2026-09-14
+variants:
+  - { path: "PipelineType", to: "V1", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-conditions.html: the rule never reads PipelineType and the constraint it measured does not depend on it; with 'V1' the same template is still rejected" }

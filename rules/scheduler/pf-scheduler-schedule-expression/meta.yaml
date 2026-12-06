@@ -17,3 +17,6 @@ repro:
   expect-cron-sixth-weekday: "Invalid request provided: Invalid Schedule Expression cron(0 12 ? * MON#6 *)"
   expect-rate-not-a-number: "Invalid request provided: Invalid Schedule Expression rate(five minutes)"
 addedOn: 2026-09-07
+variants:
+  - { path: "FlexibleTimeWindow.Mode", to: "FLEXIBLE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html: the rule never reads Mode and the constraint it measured does not depend on it; with 'FLEXIBLE' the same template is still rejected" }
+  - { path: "State", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }

@@ -14,5 +14,6 @@ addedOn: 2026-10-18
 omissionFails:
   - "AWS::VpcLattice::ResourceConfiguration.ResourceGatewayId"
 variants:
+  - { path: "ProtocolType", to: "TCP_UDP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateResourceConfiguration.html: the rule never reads ProtocolType and the constraint it measured does not depend on it; with 'TCP_UDP' the same template is still rejected" }
   - { path: "ResourceConfigurationType", to: "ARN", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateResourceConfiguration.html: the rejection does not depend on ResourceConfigurationType being 'SINGLE'; with 'ARN' the same template is still rejected" }
   - { path: "ResourceConfigurationType", to: "GROUP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateResourceConfiguration.html: the rejection does not depend on ResourceConfigurationType being 'SINGLE'; with 'GROUP' the same template is still rejected" }

@@ -11,3 +11,6 @@ repro:
   evidence: "api 2026-09-25 us-east-1 CreateSecurityConfig, both ends pinned one step out: 721 -> \"Value '721' at 'samlOptions.sessionTimeout' failed to satisfy constraint: Member must have value less than or equal to 720\" and 720 -> ACCEPTED; 4 -> \"...must have value greater than or equal to 5\" and 5 -> ACCEPTED (phase B). bench 2026-09-25 us-east-1: fail (721 and 4 in one template) -> ROLLBACK_COMPLETE; pass (720 and 5) -> CREATE_COMPLETE."
   expect: "Value '721' at 'samlOptions.sessionTimeout' failed to satisfy constraint: Member must have value less than or equal to 720"
 addedOn: 2026-09-25
+variants:
+  - { path: "Type", to: "iamfederation", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-saml.html: the rule never reads Type and the constraint it measured does not depend on it; with 'iamfederation' the same template is still rejected" }
+  - { path: "Type", to: "iamidentitycenter", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-saml.html: the rule never reads Type and the constraint it measured does not depend on it; with 'iamidentitycenter' the same template is still rejected" }

@@ -14,3 +14,6 @@ repro:
   expect-fifo-without-group: "Invalid request provided: Parameters not valid due to the following reason: Parameters SqsParameters must be specified"
   expect-group-on-standard-queue: "Invalid request provided: Parameters MessageGroupId not valid for the target"
 addedOn: 2026-09-07
+variants:
+  - { path: "FlexibleTimeWindow.Mode", to: "FLEXIBLE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-scheduler-schedule-target.html: the rule never reads Mode and the constraint it measured does not depend on it; with 'FLEXIBLE' the same template is still rejected" }
+  - { path: "State", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-scheduler-schedule-target.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }

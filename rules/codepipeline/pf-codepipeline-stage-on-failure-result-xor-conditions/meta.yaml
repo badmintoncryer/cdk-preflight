@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: OnFailure with both Result and Conditions -> \"InvalidStageDeclarationException: The following stage cannot have a failure exit gate configured with both top level result and conditions: 'Deploy\" (ROLLBACK_COMPLETE); pass with Conditions only -> CREATE_COMPLETE"
   expect: "The following stage cannot have a failure exit gate configured with both top level result and conditions: 'Deploy"
 addedOn: 2026-09-14
+variants:
+  - { path: "PipelineType", to: "V1", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/codepipeline/latest/userguide/reference-pipeline-structure.html: the rule never reads PipelineType and the constraint it measured does not depend on it; with 'V1' the same template is still rejected" }

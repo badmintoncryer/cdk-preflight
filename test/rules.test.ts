@@ -4644,6 +4644,23 @@ describe('variant review 2026-12-06: values the API accepts that the rules used 
     fires(job('G.4X'), 'pf-glue-job-flex-worker-type');
   });
 
+  test('rules narrowed to the kind they measured', () => {
+    const cg = (g: string) => one('AWS::OpenSearchServerless::CollectionGroup', { Name: 'g', Generation: g, StandbyReplicas: 'ENABLED', CapacityLimits: { MaxIndexingCapacityInOcu: 3 } });
+    fires(cg('NEXTGEN'), 'pf-aoss-collection-group-capacity-ocu-step');
+    silent(cg('CLASSIC'), 'pf-aoss-collection-group-capacity-ocu-step');
+    const ks = (et: string) => ({ Resources: {
+      K: { Type: 'AWS::KMS::Key', Properties: { KeySpec: 'RSA_2048', KeyUsage: 'ENCRYPT_DECRYPT', KeyPolicy: {} } },
+      T: { Type: 'AWS::Cassandra::Table', Properties: { KeyspaceName: 'k', PartitionKeyColumns: [{ ColumnName: 'id', ColumnType: 'text' }], EncryptionSpecification: { EncryptionType: et, KmsKeyIdentifier: { Ref: 'K' } } } },
+    } });
+    fires(ks('CUSTOMER_MANAGED_KMS_KEY'), 'pf-cassandra-encryption-kms-key-symmetric');
+    silent(ks('AWS_OWNED_KMS_KEY'), 'pf-cassandra-encryption-kms-key-symmetric');
+    const cd = (t: string) => one('AWS::CloudFront::ContinuousDeploymentPolicy', { ContinuousDeploymentPolicyConfig: { Enabled: true, StagingDistributionDnsNames: ['d.cloudfront.net'], TrafficConfig: { Type: t, SingleHeaderConfig: { Header: 'x-my-header', Value: 'a' }, SingleWeightConfig: { Weight: 0.5 } } } });
+    fires(cd('SingleHeader'), 'pf-cloudfront-continuous-deployment-header-prefix');
+    silent(cd('SingleWeight'), 'pf-cloudfront-continuous-deployment-header-prefix');
+    fires(cd('SingleWeight'), 'pf-cloudfront-continuous-deployment-weight-range');
+    silent(cd('SingleHeader'), 'pf-cloudfront-continuous-deployment-weight-range');
+  });
+
   test('API Gateway mutual TLS with an enhanced security policy', () => {
     const dn = (p: Record<string, unknown>) => one('AWS::ApiGateway::DomainName', { DomainName: 'a.example.com', RegionalCertificateArn: 'arn:aws:acm:us-east-1:123456789012:certificate/x', EndpointConfiguration: { Types: ['REGIONAL'] }, MutualTlsAuthentication: { TruststoreUri: 's3://b/ca.pem' }, ...p });
     silent(dn({ SecurityPolicy: 'SecurityPolicy_TLS13_1_3_2025_09', EndpointAccessMode: 'STRICT' }), 'pf-apigw-mutual-tls-security-policy');

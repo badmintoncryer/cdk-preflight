@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-24 us-east-1: RunConfig.EnvironmentVariables {AWS_REGION: us-east-1} -> \"Resource handler returned message: \"Invalid request provided: Invalid environment variable key value. Environment variable keys cannot be reserved strings (Service: Synthetics, Status Code: 400, Request ID: 4368fda1-dd02-4c92-b936-5b857611eb0c) (SDK Attempt Count: 1)\" (RequestToken: cb68448a-509a-475e-ac58-b1e95187f31d, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass the same value under the key MY_REGION -> CREATE_COMPLETE"
   expect: "Invalid environment variable key value. Environment variable keys cannot be reserved strings"
 addedOn: 2026-09-24
+variants:
+  - { path: "ProvisionedResourceCleanup", to: "OFF", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-synthetics-canary-runconfig.html: the rule never reads ProvisionedResourceCleanup and the constraint it measured does not depend on it; with 'OFF' the same template is still rejected" }

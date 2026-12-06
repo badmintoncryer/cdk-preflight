@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-09-25
 omissionFails:
   - "AWS::NetworkFirewall::RuleGroup.RuleGroup.RulesSource.RulesString"
+variants:
+  - { path: "Type", to: "STATELESS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_RulesSource.html: the rule never reads Type and the constraint it measured does not depend on it; with 'STATELESS' the same template is still rejected" }

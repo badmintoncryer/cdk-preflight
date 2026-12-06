@@ -11,3 +11,6 @@ repro:
   evidence: "api 2026-09-25 us-east-1 CreateSecurityConfig, one element removed at a time from an ACCEPTED IdP metadata document: without SingleSignOnService -> \"Policy json is invalid, error: [$.IdpURL: null found, string expected]\"; without the whole IDPSSODescriptor (so no certificate either) -> \"[$.IdpURL: null found, string expected, $.Cert: null found, string expected]\". A body that is not XML at all fails earlier with \"SAML metadata xml is invalid\". bench 2026-09-25 us-east-1: fail (both arms) -> ROLLBACK_COMPLETE; pass -> CREATE_COMPLETE."
   expect: "Policy json is invalid, error"
 addedOn: 2026-09-25
+variants:
+  - { path: "Type", to: "iamfederation", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-saml.html: the rule never reads Type and the constraint it measured does not depend on it; with 'iamfederation' the same template is still rejected" }
+  - { path: "Type", to: "iamidentitycenter", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-saml.html: the rule never reads Type and the constraint it measured does not depend on it; with 'iamidentitycenter' the same template is still rejected" }

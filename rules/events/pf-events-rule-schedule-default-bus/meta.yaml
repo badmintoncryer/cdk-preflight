@@ -12,4 +12,6 @@ repro:
   expect: "ScheduleExpression is supported only on the default event bus"
 addedOn: 2026-09-07
 variants:
+  - { path: "State", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-rule-schedule.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }
+  - { path: "State", to: "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-rule-schedule.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS' the same template is still rejected" }
   - { path: "EventBusName", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-rule-schedule.html: PfOtherValue is not a value EventBusName accepts, so the deploy is rejected as it is for the measured 'cdkpf-bench-schedbus'" }
