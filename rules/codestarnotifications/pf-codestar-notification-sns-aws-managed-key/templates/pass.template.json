@@ -274,7 +274,7 @@
       "Properties": {
         "Runtime": "python3.13",
         "Handler": "index.handler",
-        "Timeout": 280,
+        "Timeout": 600,
         "Role": {
           "Fn::GetAtt": [
             "ProbeRole",
@@ -282,7 +282,7 @@
           ]
         },
         "Code": {
-          "ZipFile": "import json, time, urllib.request, boto3\ndef handler(event, context):\n    reason = None\n    try:\n        if event['RequestType'] == 'Create':\n            try:\n                reason = check(event['ResourceProperties'])\n            except Exception as e:\n                reason = 'cdkpf probe could not run: %r' % e\n        else:\n            try:\n                cleanup(event['ResourceProperties'])\n            except Exception:\n                pass\n    finally:\n        body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n                'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n                'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n        urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\ndef cleanup(p):\n    pass\ndef check(p):\n    cb, sqs = boto3.client('codebuild'), boto3.client('sqs')\n    bid = cb.start_build(projectName=p['Project'])['build']['id']\n    deadline, status = time.time() + 240, None\n    while time.time() < deadline:\n        status = cb.batch_get_builds(ids=[bid])['builds'][0]['buildStatus']\n        if sqs.receive_message(QueueUrl=p['QueueUrl'], WaitTimeSeconds=10, MaxNumberOfMessages=10).get('Messages'):\n            return None\n    return 'CodeStar notification was not delivered within 240 s (build %s)' % status\n"
+          "ZipFile": "import json, time, urllib.request, boto3\ndef handler(event, context):\n    reason = None\n    try:\n        if event['RequestType'] == 'Create':\n            try:\n                reason = check(event['ResourceProperties'])\n            except Exception as e:\n                reason = 'cdkpf probe could not run: %r' % e\n        else:\n            try:\n                cleanup(event['ResourceProperties'])\n            except Exception:\n                pass\n    finally:\n        body = {'Status': 'FAILED' if reason else 'SUCCESS', 'Reason': (reason or 'ok')[:900],\n                'PhysicalResourceId': event.get('PhysicalResourceId', context.log_stream_name),\n                'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId']}\n        urllib.request.urlopen(urllib.request.Request(event['ResponseURL'], data=json.dumps(body).encode(), method='PUT', headers={'Content-Type': ''}))\ndef cleanup(p):\n    pass\ndef check(p):\n    cb, sqs = boto3.client('codebuild'), boto3.client('sqs')\n    bid = cb.start_build(projectName=p['Project'])['build']['id']\n    deadline, status = time.time() + 300, 'IN_PROGRESS'\n    while status == 'IN_PROGRESS' and time.time() < deadline:\n        time.sleep(10)\n        status = cb.batch_get_builds(ids=[bid])['builds'][0]['buildStatus']\n    if status != 'SUCCEEDED':\n        return 'cdkpf probe could not run: the build ended %s, so delivery was not judged' % status\n    deadline = time.time() + 240\n    while time.time() < deadline:\n        if sqs.receive_message(QueueUrl=p['QueueUrl'], WaitTimeSeconds=10, MaxNumberOfMessages=10).get('Messages'):\n            return None\n    return 'CodeStar notification was not delivered within 240 s (build %s)' % status\n"
         }
       }
     },
@@ -300,7 +300,7 @@
             "Arn"
           ]
         },
-        "ServiceTimeout": "300",
+        "ServiceTimeout": "660",
         "Project": {
           "Ref": "Project"
         },
