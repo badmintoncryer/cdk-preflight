@@ -4,7 +4,7 @@ import rego.v1
 
 _pf_ecrlpc_url := "https://docs.aws.amazon.com/AmazonECR/latest/userguide/lifecycle_policy_parameters.html"
 
-_pf_ecrlpc_fix := "Set countUnit: days only for sinceImagePushed / sinceImagePulled / sinceImageTransitioned, keep countNumber >= 1, and use storageClass archive only with sinceImageTransitioned"
+_pf_ecrlpc_fix := "Set countUnit: days only for sinceImagePushed / sinceImagePulled / sinceImageTransitioned, keep countNumber >= 1 (>= 90 for sinceImageTransitioned), and use storageClass archive only with sinceImageTransitioned"
 
 _pf_ecrlpc_since := {"sinceImagePushed", "sinceImagePulled", "sinceImageTransitioned"}
 
@@ -73,4 +73,20 @@ violation contains make_diag_full("pf-ecr-lifecycle-count", "ERROR", name,
 	ct := object.get(sel, "countType", null)
 	is_string(ct)
 	ct != "sinceImageTransitioned"
+}
+
+# Archived images are kept at least 90 days: PutLifecyclePolicy rejects a sinceImageTransitioned rule
+# below that ("SINCE_IMAGE_TRANSITIONED CountType requires CountNumber to be at least 90",
+# 2026-12-06 ap-northeast-1). Below 1 is the block above.
+violation contains make_diag_full("pf-ecr-lifecycle-count", "ERROR", name,
+	sprintf("%s[%d].selection.countNumber", [_pf_ecrlib_prop(name), i]),
+	sprintf("countNumber is %d on a sinceImageTransitioned rule; PutLifecyclePolicy fails with \"SINCE_IMAGE_TRANSITIONED CountType requires CountNumber to be at least 90\"", [cn]),
+	_pf_ecrlpc_fix, _pf_ecrlpc_url) if {
+	some [name, i, rule] in _pf_ecrlib_rules
+	sel := _pf_ecrlib_selection(rule)
+	object.get(sel, "countType", null) == "sinceImageTransitioned"
+	cn := object.get(sel, "countNumber", null)
+	is_number(cn)
+	cn >= 1
+	cn < 90
 }
