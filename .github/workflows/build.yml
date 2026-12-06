@@ -249,3 +249,13 @@ jobs:
       - name: Branches the fail template never reaches
         id: branches_the_fail_template_never_reaches
         run: npx projen branch-sweep
+      - name: Kinds the fail template never measured
+        id: kinds_the_fail_template_never_measured
+        env:
+          CDKPF_SCHEMA_DIR: /tmp/cfn-schema
+          CDKPF_VARIANT_BASE: FETCH_HEAD
+        run: |-
+          curl -sSfL -o /tmp/cfn-schema.zip https://schema.cloudformation.us-east-1.amazonaws.com/CloudformationSchema.zip
+          unzip -q -d /tmp/cfn-schema /tmp/cfn-schema.zip
+          git fetch -q --depth=1 "https://github.com/${GITHUB_REPOSITORY}" main
+          npx projen variant-sweep

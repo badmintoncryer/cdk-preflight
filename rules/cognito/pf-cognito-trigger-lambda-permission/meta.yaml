@@ -1,0 +1,13 @@
+id: pf-cognito-trigger-lambda-permission
+service: cognito
+resourceTypes: [AWS::Cognito::UserPool, AWS::Lambda::Function, AWS::Lambda::Permission]
+severity: WARN
+assumes: [outside-template]
+title: "A user pool Lambda trigger needs a permission that lets cognito-idp.amazonaws.com invoke the function"
+constraintSource: https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-working-with-lambda-triggers.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-05 ap-northeast-1 (monthly-verify runs 47569395671, 47573980340): a user pool whose PreSignUp trigger is a function with no AWS::Lambda::Permission reached CREATE_COMPLETE; SignUp through an app client -> UnexpectedLambdaException from SignUp: PreSignUp invocation failed due to error AccessDeniedException. -> probe FAILED, ROLLBACK_COMPLETE; pass, the same template with a permission for cognito-idp.amazonaws.com -> SignUp succeeded, CREATE_COMPLETE. WARN: the permission can be added outside the template"
+  expect: "PreSignUp invocation failed due to error AccessDeniedException"
+addedOn: 2026-12-05

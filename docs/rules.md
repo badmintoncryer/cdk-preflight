@@ -61,7 +61,7 @@
 | `pf-apigw-integration-response-selection-pattern` | AWS::ApiGateway::Method | SelectionPattern must be a valid regular expression | ERROR | none |
 | `pf-apigw-integration-vpc-link-connection-id` | AWS::ApiGateway::Method | A VPC_LINK integration needs a ConnectionId | ERROR | none |
 | `pf-apigw-lambda-integration-post` | AWS::ApiGateway::Method | A Lambda integration's IntegrationHttpMethod must be POST | ERROR | none |
-| `pf-apigw-method-authorization-scopes-cognito` | AWS::ApiGateway::Method | AuthorizationScopes needs COGNITO_USER_POOLS authorization | ERROR | none |
+| `pf-apigw-method-authorization-scopes-cognito` | AWS::ApiGateway::Method | AuthorizationScopes needs COGNITO_USER_POOLS or JWT authorization | ERROR | none |
 | `pf-apigw-method-authorizer-id` | AWS::ApiGateway::Method | CUSTOM and COGNITO_USER_POOLS authorization need AuthorizerId | ERROR | none |
 | `pf-apigw-method-http-verb` | AWS::ApiGateway::Method | HttpMethod is one of the eight API Gateway verbs | ERROR | none |
 | `pf-apigw-method-request-parameter-key` | AWS::ApiGateway::Method | Method request parameter keys are mapping expressions | ERROR | none |
@@ -486,6 +486,7 @@
 | `pf-backup-vault-encryption-key-region` | AWS::Backup::BackupVault | A backup vault encryption key must live in the deploy region | ERROR | none |
 | `pf-backup-vault-lock-changeable-for-days-min` | AWS::Backup::BackupVault | A compliance-mode vault lock needs a cooling-off period of at least 3 days | ERROR | none |
 | `pf-backup-vault-lock-min-le-max-retention` | AWS::Backup::BackupVault | A vault lock MinRetentionDays may not exceed MaxRetentionDays | ERROR | none |
+| `pf-backup-vault-notification-aws-managed-key` | AWS::Backup::BackupVault<br>AWS::SNS::Topic | AWS Backup cannot publish vault events to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
 | `pf-batch-ce-allocation-strategy-compute-type` | AWS::Batch::ComputeEnvironment | The allocation strategy must match the compute resource type | ERROR | none |
 | `pf-batch-ce-bid-percentage-range` | AWS::Batch::ComputeEnvironment | BidPercentage must be between 0 and 100 | ERROR | none |
 | `pf-batch-ce-desired-vcpus-range` | AWS::Batch::ComputeEnvironment | DesiredvCpus must sit between MinvCpus and MaxvCpus | ERROR | none |
@@ -820,7 +821,7 @@
 | `pf-agentcore-required-union-empty` | AWS::BedrockAgentCore::Evaluator<br>AWS::BedrockAgentCore::GatewayTarget<br>AWS::BedrockAgentCore::Policy | Required union blocks (EvaluatorConfig, TargetConfiguration, Definition) must not be empty objects | ERROR | retired: engine F3018 covers it from aws-cdk-lib 2.268.0 |
 | `pf-agentcore-resource-policy-document` | AWS::BedrockAgentCore::ResourcePolicy | A resource policy must be a JSON policy whose statements carry Principal, bedrock-agentcore actions, and exactly one Resource ARN | ERROR | none |
 | `pf-agentcore-runtime-artifact-exactly-one` | AWS::BedrockAgentCore::Runtime | AgentRuntimeArtifact must hold exactly one of ContainerConfiguration or CodeConfiguration | ERROR | none |
-| `pf-agentcore-runtime-byo-filesystem-vpc` | AWS::BedrockAgentCore::Runtime | EfsAccessPoint and S3FilesAccessPoint need a runtime in VPC network mode | ERROR | none |
+| `pf-agentcore-runtime-byo-filesystem-vpc` | AWS::BedrockAgentCore::Runtime | EfsAccessPoint and S3FilesAccessPoint need VPC network mode or platform version V2 | ERROR | none |
 | `pf-agentcore-runtime-capacity-provider-max-lifetime` | AWS::BedrockAgentCore::Runtime | A runtime's MaxLifetime must not exceed its capacity provider's MaxLifetime (both default to 28800) | ERROR | none |
 | `pf-agentcore-runtime-capacity-provider-network-config` | AWS::BedrockAgentCore::Runtime | A runtime on a capacity provider cannot set NetworkConfiguration | ERROR | none |
 | `pf-agentcore-runtime-capacity-provider-region` | AWS::BedrockAgentCore::Runtime | A runtime CapacityProviderArn must name a capacity provider in the deploy region | ERROR | none |
@@ -1000,6 +1001,7 @@
 | `pf-cloudwatch-alarm-action-vendor` | AWS::CloudWatch::Alarm | Alarm actions accept only the CloudWatch action vendors | ERROR | none |
 | `pf-cloudwatch-alarm-actions-max` | AWS::CloudWatch::Alarm | Each alarm action list holds at most 5 ARNs | ERROR | none |
 | `pf-cloudwatch-alarm-anomaly-autoscaling-action` | AWS::CloudWatch::Alarm | An anomaly-detection alarm cannot carry an Auto Scaling action | ERROR | none |
+| `pf-cloudwatch-alarm-ec2-action-instance-id` | AWS::CloudWatch::Alarm | An alarm with an EC2 action must watch a metric with the InstanceId dimension | ERROR | none |
 | `pf-cloudwatch-alarm-ec2-action-region` | AWS::CloudWatch::Alarm | An EC2 automate action must name the stack's own region | ERROR | none |
 | `pf-cloudwatch-alarm-evaluation-window` | AWS::CloudWatch::Alarm | The evaluation window caps at 7 days (Period >= 3600) or 1 day (Period < 3600) | ERROR | none |
 | `pf-cloudwatch-alarm-expressions-max` | AWS::CloudWatch::Alarm | An alarm takes at most 10 math expressions | ERROR | none |
@@ -1276,6 +1278,7 @@
 | `pf-cognito-temporary-password-validity-range` | AWS::Cognito::UserPool | TemporaryPasswordValidityDays must be between 0 and 365 | ERROR | retired: engine F3034 covers it from aws-cdk-lib 2.268.0 |
 | `pf-cognito-token-expiration-order` | AWS::Cognito::UserPoolClient | Access and id tokens cannot outlive the refresh token | ERROR | none |
 | `pf-cognito-token-validity-range` | AWS::Cognito::UserPoolClient | Token validity ranges depend on token type and unit | ERROR | none |
+| `pf-cognito-trigger-lambda-permission` | AWS::Cognito::UserPool<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | A user pool Lambda trigger needs a permission that lets cognito-idp.amazonaws.com invoke the function | WARN | none |
 | `pf-cognito-ui-customization-css-properties` | AWS::Cognito::UserPoolUICustomizationAttachment | Hosted UI CSS only styles the -customizable classes | ERROR | none |
 | `pf-cognito-ui-customization-requires-domain` | AWS::Cognito::UserPoolUICustomizationAttachment<br>AWS::Cognito::UserPoolDomain | Hosted UI customization requires a domain on the pool | ERROR | none |
 | `pf-cognito-unused-account-validity-exclusive` | AWS::Cognito::UserPool | UnusedAccountValidityDays and TemporaryPasswordValidityDays are exclusive | ERROR | none |
@@ -1931,6 +1934,7 @@
 | `pf-events-target-id-duplicate` | AWS::Events::Rule | Target ids must be unique within a rule | ERROR | none |
 | `pf-events-target-input-exclusive` | AWS::Events::Rule | Input, InputPath and InputTransformer are mutually exclusive | ERROR | none |
 | `pf-events-target-input-json` | AWS::Events::Rule | Target Input must be valid JSON | ERROR | none |
+| `pf-events-target-lambda-permission` | AWS::Events::Rule<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | A Lambda target of an EventBridge rule needs a permission that lets events.amazonaws.com invoke it | WARN | none |
 | `pf-events-target-parameters-mismatch` | AWS::Events::Rule | Target parameter blocks must match the target's resource type | ERROR | none |
 | `pf-events-target-parameters-required` | AWS::Events::Rule | ECS, Batch and FIFO queue targets require their parameter block | ERROR | none |
 | `pf-events-target-redshift-parameters` | AWS::Events::Rule | RedshiftDataParameters takes one statement form and one credential form | ERROR | none |
@@ -2335,6 +2339,7 @@
 | `pf-lambda-provisioned-concurrency-not-latest` | AWS::Lambda::Alias | Provisioned concurrency cannot sit on $LATEST | ERROR | none |
 | `pf-lambda-provisioned-sum-not-exceed-reserved` | AWS::Lambda::Function | Provisioned concurrency fits inside the reserved concurrency | ERROR | none |
 | `pf-lambda-recursive-loop-enum` | AWS::Lambda::Function | RecursiveLoop takes Allow or Terminate | ERROR | pending-engine |
+| `pf-lambda-reserved-concurrency-zero` | AWS::Lambda::Function | ReservedConcurrentExecutions 0 throttles every invocation | WARN | none |
 | `pf-lambda-runtime-arn-manual-only` | AWS::Lambda::Function | A pinned runtime version needs UpdateRuntimeOn: Manual | ERROR | none |
 | `pf-lambda-runtime-manual-requires-arn` | AWS::Lambda::Function | Manual runtime updates need a runtime version ARN | ERROR | none |
 | `pf-lambda-runtime-version-arn-region` | AWS::Lambda::Function | A runtime version ARN names the deploy region | ERROR | none |
@@ -2350,6 +2355,7 @@
 | `pf-lambda-url-cors-allow-methods-wildcard-mix` | AWS::Lambda::Url | CORS methods are a wildcard or a list, not both | ERROR | none |
 | `pf-lambda-url-cors-allow-origins-wildcard-mix` | AWS::Lambda::Url | CORS origins are a wildcard or a list, not both | ERROR | none |
 | `pf-lambda-url-invoke-mode-enum` | AWS::Lambda::Url | InvokeMode is BUFFERED or RESPONSE_STREAM | ERROR | pending-engine |
+| `pf-lambda-url-none-invoke-function-permission` | AWS::Lambda::Url<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | A function URL with AuthType NONE also needs a lambda:InvokeFunction permission | WARN | none |
 | `pf-lambda-url-qualifier-latest-literal` | AWS::Lambda::Url | A URL qualifier cannot be $LATEST | ERROR | none |
 | `pf-lambda-url-qualifier-permission-match` | AWS::Lambda::Url | A qualified URL needs a qualified permission | ERROR | none |
 | `pf-lambda-url-target-arn-and-qualifier` | AWS::Lambda::Url | The qualifier goes in TargetFunctionArn or Qualifier, not both | ERROR | none |
@@ -2905,7 +2911,7 @@
 | `pf-route53-weighted-group-same-ttl` | AWS::Route53::RecordSetGroup | Weighted record sets sharing a name and type must have the same TTL | ERROR | none |
 | `pf-route53-weighted-max-100-same-name-type` | AWS::Route53::RecordSetGroup | A weighted group may hold at most 100 record sets per name and type | ERROR | none |
 | `pf-route53-zonename-trailing-dot` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | HostedZoneName must end with a trailing dot | ERROR | none |
-| `pf-route53profiles-profileassociation-one-per-vpc` | AWS::Route53Profiles::ProfileAssociation | A VPC can only be associated with one Route 53 Profile | ERROR | none |
+| `pf-route53profiles-profileassociation-one-per-vpc` | AWS::Route53Profiles::ProfileAssociation | Every Route 53 Profile association of a VPC after the first needs a Priority | ERROR | none |
 | `pf-route53profiles-profileresourceassociation-priority-range` | AWS::Route53Profiles::ProfileResourceAssociation | A ProfileResourceAssociation priority must be between 101 and 9899 | ERROR | none |
 | `pf-route53profiles-profileresourceassociation-querylogging-max` | AWS::Route53Profiles::ProfileResourceAssociation | A Profile cannot hold more than one Resolver query logging config | ERROR | none |
 | `pf-route53profiles-profileresourceassociation-resourcearn-type` | AWS::Route53Profiles::ProfileResourceAssociation | A Profile can only take a private hosted zone, DNS Firewall rule group, Resolver rule or interface VPC endpoint | ERROR | none |
@@ -3019,6 +3025,7 @@
 | `pf-s3-replication-filter-requires-delete-marker` | AWS::S3::Bucket | A V2 replication rule with a Filter must also set Priority and DeleteMarkerReplication | ERROR | none |
 | `pf-s3-replication-priority-duplicate` | AWS::S3::Bucket | Replication rule priorities must be unique | ERROR | none |
 | `pf-s3-replication-requires-versioning` | AWS::S3::Bucket | ReplicationConfiguration requires versioning to be enabled on the source bucket | ERROR | none |
+| `pf-s3-replication-role-trust` | AWS::S3::Bucket<br>AWS::IAM::Role | The replication role of a bucket must trust s3.amazonaws.com | ERROR | none |
 | `pf-s3-replication-rtc-minutes-15` | AWS::S3::Bucket | Replication Time Control accepts only 15 minutes | ERROR | none |
 | `pf-s3-replication-rtc-needs-metrics` | AWS::S3::Bucket | Replication Time Control (ReplicationTime) needs Metrics | ERROR | none |
 | `pf-s3-replication-sse-kms-needs-replica-key` | AWS::S3::Bucket | Replicating SSE-KMS objects requires a replica KMS key | ERROR | none |
@@ -3149,6 +3156,7 @@
 | `pf-sns-large-message-subscription-protocol` | AWS::SNS::Topic<br>AWS::SNS::Subscription | Topics above 256 KiB accept only sqs, lambda and firehose subscriptions | ERROR | none |
 | `pf-sns-raw-message-delivery` | AWS::SNS::Subscription<br>AWS::SNS::Topic | RawMessageDelivery is only supported for sqs, http, https and firehose subscriptions | ERROR | none |
 | `pf-sns-subscription-endpoint` | AWS::SNS::Subscription<br>AWS::SNS::Topic | Subscription Protocol is one of the nine SNS protocols and the Endpoint matches it: an ARN of the right service for sqs/lambda/firehose/application, an email address, a URL with the same scheme for http/https, a phone number for sms | ERROR | none |
+| `pf-sns-subscription-lambda-permission` | AWS::SNS::Subscription<br>AWS::SNS::Topic<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | A lambda subscription needs a permission that lets sns.amazonaws.com invoke the function | WARN | none |
 | `pf-sns-subscription-redrive` | AWS::SNS::Subscription<br>AWS::SNS::Topic | Subscription RedrivePolicy needs deadLetterTargetArn, which must be an SQS queue ARN in the deploy region | ERROR | none |
 | `pf-sns-subscription-region` | AWS::SNS::Subscription | Subscription.Region must be the topic's region (the region in a literal TopicArn, or the deploy region for a topic in this template) | ERROR | none |
 | `pf-sns-topic-attribute-values` | AWS::SNS::Topic | Topic DisplayName is at most 100 characters, SignatureVersion is 1 or 2, and TracingConfig is PassThrough or Active | ERROR | none |

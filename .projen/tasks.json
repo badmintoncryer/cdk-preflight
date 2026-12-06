@@ -457,6 +457,18 @@
         }
       ]
     },
+    "variant-sweep": {
+      "name": "variant-sweep",
+      "description": "Fail when a rule changed since CDKPF_VARIANT_BASE still fires on a sibling kind its fail template never measured",
+      "steps": [
+        {
+          "spawn": "bundle-rules"
+        },
+        {
+          "exec": "ts-node --project test/tsconfig.json scripts/variant-sweep.ts --check --changed"
+        }
+      ]
+    },
     "watch": {
       "name": "watch",
       "description": "Watch & compile in the background",
