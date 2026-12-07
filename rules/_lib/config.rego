@@ -44,8 +44,7 @@ _pf_cfglib_all_supported(name) if _pf_oval(_pf_cfglib_group(name), "AllSupported
 # A Ref to a parameter whose default is true. An undecided Fn::If is left out, so the rules that need
 # AllSupported still see its false branch.
 _pf_cfglib_all_supported(name) if {
-	raw := object.get(_pf_cfglib_group(name), "AllSupported", null)
-	object.get(raw, "__conditional", "__pf_absent") == "__pf_absent"
+	not _pf_cfglib_conditional(object.get(_pf_cfglib_group(name), "AllSupported", null))
 	resolve(name, "Properties.RecordingGroup.AllSupported") in {true, "true"}
 }
 
@@ -72,3 +71,8 @@ _pf_cfglib_scope(name) := s if s := _pf_cfglib_obj(_pf_cfglib_props(name), "Scop
 # ---- RemediationConfiguration ---------------------------------------------
 
 _pf_cfglib_parameters(name) := p if p := _pf_cfglib_obj(_pf_cfglib_props(name), "Parameters")
+
+_pf_cfglib_conditional(v) if {
+	is_object(v)
+	object.get(v, "__conditional", "__pf_absent") != "__pf_absent"
+}
