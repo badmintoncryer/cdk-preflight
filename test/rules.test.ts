@@ -4674,6 +4674,20 @@ describe('variant review 2026-12-06: values the API accepts that the rules used 
     silent(withParam('AWS::Cognito::UserPoolClient', { UserPoolId: 'p', EnablePropagateAdditionalUserContextData: true, GenerateSecret: P }), 'pf-cognito-propagate-context-requires-secret');
   });
 
+  test('CloudFormation reference examples that the rules misread', () => {
+    const perm = (LayerVersionArn: string) => one('AWS::Lambda::LayerVersionPermission', { Action: 'lambda:GetLayerVersion', LayerVersionArn, Principal: '*' });
+    silent(perm('arn:aws:lambda:us-west-2:123456789012:layer:my-layer:1'), 'pf-lambda-layerperm-arn-version-suffix');
+    fires(perm('arn:aws:lambda:us-west-2:123456789012:layer:my-layer'), 'pf-lambda-layerperm-arn-version-suffix');
+    const pol = (SelectionCriteria: string) => one('AWS::Logs::AccountPolicy', { PolicyName: 'p', PolicyDocument: '{"Fields":["RequestId"]}', PolicyType: 'FIELD_INDEX_POLICY', Scope: 'ALL', SelectionCriteria });
+    silent(pol('LogGroupNamePrefix="/aws/"'), 'pf-logs-account-policy-selection-criteria-prefix');
+    silent(pol('LogGroupNamePrefix = "/aws/"'), 'pf-logs-account-policy-selection-criteria-prefix');
+    fires(pol('LogGroupName NOT IN ["x"]'), 'pf-logs-account-policy-selection-criteria-prefix');
+    const domain = (Iops: unknown) => one('AWS::OpenSearchService::Domain', { EngineVersion: 'OpenSearch_2.11', ClusterConfig: { InstanceType: 't3.small.search', InstanceCount: 1 }, EBSOptions: { EBSEnabled: true, VolumeType: 'gp2', VolumeSize: 10, Iops } });
+    silent(domain('0'), 'pf-opensearch-ebs-iops-only-gp3-io1');
+    silent(domain(0), 'pf-opensearch-ebs-iops-only-gp3-io1');
+    fires(domain(3000), 'pf-opensearch-ebs-iops-only-gp3-io1');
+  });
+
   test('EBS gp3a / io2a are left to the service', () => {
     const v = (p: Record<string, unknown>) => one('AWS::EC2::Volume', { AvailabilityZone: 'us-east-1a', Size: 100, ...p });
     for (const t of ['gp3a', 'io2a']) {

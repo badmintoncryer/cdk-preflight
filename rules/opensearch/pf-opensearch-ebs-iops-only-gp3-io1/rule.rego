@@ -16,4 +16,7 @@ violation contains make_diag_full("pf-opensearch-ebs-iops-only-gp3-io1", "ERROR"
 	vt := _pf_os_opt(name, "EBSOptions", "VolumeType")
 	vt in _pf_osiop_no_iops
 	_pf_os_has2(name, "EBSOptions", "Iops")
+	# The AWS::OpenSearchService::Domain docs example sets Iops "0" on gp2.
+	# Zero was never benched, so it is left alone.
+	not _pf_os_opt(name, "EBSOptions", "Iops") in {0, "0"}
 }
