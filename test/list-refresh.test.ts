@@ -1,0 +1,68 @@
+/**
+ * Refresh tests for hand-written allow-lists over sets AWS keeps growing
+ * (rules/_lists.yaml, AGENTS.md principle 8). Each list is checked against the
+ * enum in the service's own API model, as the AWS SDK ships it: when a dependency
+ * bump brings a value the list lacks, the test turns red and names it, so the
+ * list grows before a rule rejects a value AWS accepts.
+ *
+ * The check is one-way. A list may hold more than the model (legacy spellings,
+ * values CloudFormation accepts beyond the API enum); it may not hold less.
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { Compatibility } from '@aws-sdk/client-glue';
+import { Runtime } from '@aws-sdk/client-lambda';
+import { HealthCheckRegion, HealthCheckType, ResourceRecordSetRegion, RRType } from '@aws-sdk/client-route-53';
+import { Event } from '@aws-sdk/client-s3';
+import { EventType } from '@aws-sdk/client-sesv2';
+
+const RULES = path.join(__dirname, '..', 'rules');
+
+/** The string members of `<name> := { ... }` in a rego file under rules/. */
+export function regoSet(file: string, name: string): Set<string> {
+  const src = fs.readFileSync(path.join(RULES, file), 'utf8');
+  const at = new RegExp(`^${name} := \\{`, 'm').exec(src);
+  if (!at) throw new Error(`${name} not found in ${file}`);
+  const open = at.index + at[0].length - 1;
+  let depth = 0;
+  let end = open;
+  for (; end < src.length; end++) {
+    if (src[end] === '{') depth++;
+    if (src[end] === '}' && --depth === 0) break;
+  }
+  return new Set([...src.slice(open, end).matchAll(/"([^"]*)"/g)].map((m) => m[1]));
+}
+
+function missing(file: string, name: string, model: Record<string, string>, retired: readonly string[] = []): string[] {
+  const list = regoSet(file, name);
+  return [...new Set(Object.values(model))].filter((v) => !list.has(v) && !retired.includes(v)).sort();
+}
+
+/**
+ * Runtimes the SDK still lists but PublishLayerVersion rejects (its enum, quoted in
+ * the rule's evidence, carries only the runtimes Lambda still supports). A runtime
+ * that leaves that enum moves here; a new one has to go into the rule.
+ */
+const RETIRED_RUNTIMES = [
+  'custom', 'dotnetcore1.0', 'dotnetcore2.0', 'dotnetcore2.1', 'dotnetcore3.1', 'go1.x', 'java8',
+  'nodejs', 'nodejs10.x', 'nodejs12.x', 'nodejs14.x', 'nodejs4.3', 'nodejs4.3-edge', 'nodejs6.10', 'nodejs8.10',
+  'provided', 'python2.7', 'python3.6', 'python3.7', 'ruby2.5', 'ruby2.7',
+];
+
+test.each([
+  ['lambda/pf-lambda-layer-compatible-runtimes-enum/rule.rego', '_pf_llcr_known', Runtime, RETIRED_RUNTIMES],
+  ['s3/pf-s3-notification-event-name/rule.rego', '_pf_s3nev_events', Event, []],
+  ['route53/pf-route53-record-type-enum/rule.rego', '_pf_r53_rtypes', RRType, []],
+  ['_lib/route53zone.rego', '_pf_r53z_hc_types', HealthCheckType, []],
+  ['_lib/route53zone.rego', '_pf_r53z_checker_regions', HealthCheckRegion, []],
+  ['_lib/route53.rego', '_pf_r53_regions', ResourceRecordSetRegion, []],
+  ['_lib/ses.rego', '_pf_ses_event_types', EventType, []],
+  ['glue/pf-glue-schema-compatibility/rule.rego', '_pf_glueschcompat_valid', Compatibility, []],
+] as const)('%s %s carries every value of the service model', (file, name, model, retired) => {
+  expect(missing(file, name, model as Record<string, string>, retired)).toEqual([]);
+});
+
+test('every retired runtime is still in the SDK model, so the exemption list does not rot', () => {
+  const sdk = new Set(Object.values(Runtime) as string[]);
+  expect(RETIRED_RUNTIMES.filter((r) => !sdk.has(r))).toEqual([]);
+});

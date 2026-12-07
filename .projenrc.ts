@@ -34,7 +34,14 @@ const project = new awscdk.AwsCdkConstructLibrary({
       collectCoverage: false,
     },
   },
-  devDeps: ['yaml'],
+  devDeps: [
+    'yaml',
+    // Service models that the refresh tests of hand-written allow-lists read (rules/_lists.yaml).
+    '@aws-sdk/client-glue@^3',
+    '@aws-sdk/client-route-53@^3',
+    '@aws-sdk/client-s3@^3',
+    '@aws-sdk/client-sesv2@^3',
+  ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
   // jsii でない依存を同梱しないと Python から解決できないので bundledDeps にする。
   bundledDeps: [

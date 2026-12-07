@@ -47,6 +47,10 @@
     "organization": false
   },
   "devDependencies": {
+    "@aws-sdk/client-glue": "^3",
+    "@aws-sdk/client-route-53": "^3",
+    "@aws-sdk/client-s3": "^3",
+    "@aws-sdk/client-sesv2": "^3",
     "@stylistic/eslint-plugin": "^2",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.4.0",

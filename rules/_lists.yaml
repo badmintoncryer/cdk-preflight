@@ -25,6 +25,7 @@ lists:
     name: _pf_glueschcompat_valid
     kind: allow
     growth: grows
+    refresh: test/list-refresh.test.ts
   - file: glue/pf-glue-classifier-grok-pattern-names/rule.rego
     name: _pf_gluegrok_builtin
     kind: allow
@@ -61,6 +62,7 @@ lists:
     name: _pf_llcr_known
     kind: allow
     growth: grows
+    refresh: test/list-refresh.test.ts
   - file: lambda/pf-lambda-layer-cross-account-needs-permission/rule.rego
     name: _pf_llcp_aws_publishers
     kind: allow
@@ -266,6 +268,7 @@ lists:
     name: _pf_s3nev_events
     kind: allow
     growth: grows
+    refresh: test/list-refresh.test.ts
   - file: s3/pf-s3-lifecycle-rule-no-action/rule.rego
     name: _pf_s3lna_actions
     kind: deny
@@ -286,6 +289,7 @@ lists:
     name: _pf_r53_rtypes
     kind: allow
     growth: grows
+    refresh: test/list-refresh.test.ts
   - file: route53/pf-route53-geolocation-country-code-iso/rule.rego
     name: _pf_r53_countries
     kind: allow
@@ -317,10 +321,12 @@ lists:
     name: _pf_r53z_hc_types
     kind: allow
     growth: grows
+    refresh: test/list-refresh.test.ts
   - file: _lib/route53zone.rego
     name: _pf_r53z_checker_regions
     kind: allow
     growth: grows
+    refresh: test/list-refresh.test.ts
   - file: _lib/route53resolver.rego
     name: _pf_r53r_qtypes
     kind: allow
@@ -333,6 +339,7 @@ lists:
     name: _pf_r53_regions
     kind: allow
     growth: grows
+    refresh: test/list-refresh.test.ts
   - file: _lib/route53.rego
     name: _pf_r53_svcb_keys
     kind: allow
@@ -370,6 +377,7 @@ lists:
     name: _pf_ses_event_types
     kind: allow
     growth: grows
+    refresh: test/list-refresh.test.ts
   - file: _lib/ses.rego
     name: _pf_sesrx_action_keys
     kind: deny
