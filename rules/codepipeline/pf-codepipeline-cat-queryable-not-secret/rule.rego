@@ -15,8 +15,17 @@ violation contains make_diag_full("pf-codepipeline-cat-queryable-not-secret", "E
 	_pf_oval(p, "Queryable") == true
 	secret := _pf_oval(p, "Secret")
 	required := _pf_oval(p, "Required")
-	not _pf_marker(secret)
-	not _pf_marker(required)
-	not _pf_cplib_queryable_ok(secret, required)
+	not _pf_cpcqns_maybe_ok(secret, required)
 	pn := _pf_oval(p, "Name")
 }
+
+# Valid only with Secret false and Required true. A value known only at deploy time (a parameter
+# without a default) may be the valid one, so the rule fires only when a known value is already wrong.
+_pf_cpcqns_maybe_ok(secret, required) if {
+	_pf_cpcqns_is_or_unknown(secret, false)
+	_pf_cpcqns_is_or_unknown(required, true)
+}
+
+_pf_cpcqns_is_or_unknown(v, want) if v == want
+
+_pf_cpcqns_is_or_unknown(v, _) if _pf_marker(v)

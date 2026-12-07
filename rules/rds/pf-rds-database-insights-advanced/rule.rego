@@ -2,9 +2,15 @@ package cdk_preflight
 
 import rego.v1
 
-_pf_rdsadv_bad(name) if not _pf_rds_true(name, "PerformanceInsightsEnabled")
+_pf_rdsadv_bad(name) if {
+	not _pf_rds_true(name, "PerformanceInsightsEnabled")
+	not _pf_unknown(name, "Properties.PerformanceInsightsEnabled")
+}
 
-_pf_rdsadv_bad(name) if not _pf_rds_has(name, "PerformanceInsightsRetentionPeriod")
+_pf_rdsadv_bad(name) if {
+	not _pf_rds_has(name, "PerformanceInsightsRetentionPeriod")
+	not _pf_unknown(name, "Properties.PerformanceInsightsRetentionPeriod")
+}
 
 _pf_rdsadv_bad(name) if {
 	n := _pf_num(name, "Properties.PerformanceInsightsRetentionPeriod")
@@ -19,6 +25,4 @@ violation contains make_diag_full("pf-rds-database-insights-advanced", "ERROR", 
 	some name in resources_of_type("AWS::RDS::DBCluster")
 	resolve(name, "Properties.DatabaseInsightsMode") == "advanced"
 	_pf_rdsadv_bad(name)
-	not _pf_unknown(name, "Properties.PerformanceInsightsEnabled")
-	not _pf_unknown(name, "Properties.PerformanceInsightsRetentionPeriod")
 }

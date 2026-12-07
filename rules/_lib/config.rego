@@ -41,6 +41,8 @@ _pf_cfglib_group(name) := g if g := _pf_cfglib_obj(_pf_cfglib_props(name), "Reco
 
 _pf_cfglib_all_supported(name) if _pf_oval(_pf_cfglib_group(name), "AllSupported") == true
 
+_pf_cfglib_all_supported(name) if resolve(name, "Properties.RecordingGroup.AllSupported") == true
+
 _pf_cfglib_uses_only(name, want) if {
 	s := _pf_cfglib_obj(_pf_cfglib_group(name), "RecordingStrategy")
 	object.get(s, "UseOnly", null) == want

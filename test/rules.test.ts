@@ -4659,6 +4659,16 @@ describe('variant review 2026-12-06: values the API accepts that the rules used 
     fires(one('AWS::DynamoDB::Table', { KeySchema: [{ AttributeName: 'id', KeyType: 'HASH' }], AttributeDefinitions: [{ AttributeName: 'id', AttributeType: 'S' }] }), 'pf-dynamodb-billing-throughput');
     silent(withParam('AWS::SNS::Topic', { TopicName: 't.fifo', FifoTopic: P }), 'pf-sns-fifo-topic-name');
     silent(withParam('AWS::S3::Bucket', { WebsiteConfiguration: { IndexDocument: P, RoutingRules: [{ RedirectRule: { HostName: 'example.com' } }] } }), 'pf-s3-website-routing-rules-need-index');
+    const rds = (p: Record<string, unknown>) => withParam('AWS::RDS::DBCluster', { Engine: 'aurora-postgresql', DatabaseInsightsMode: 'advanced', ...p });
+    fires(rds({ PerformanceInsightsEnabled: false, PerformanceInsightsRetentionPeriod: P }), 'pf-rds-database-insights-advanced');
+    fires(rds({ PerformanceInsightsEnabled: P, PerformanceInsightsRetentionPeriod: 7 }), 'pf-rds-database-insights-advanced');
+    silent(rds({ PerformanceInsightsEnabled: P, PerformanceInsightsRetentionPeriod: 465 }), 'pf-rds-database-insights-advanced');
+    const cat = (cp: Record<string, unknown>) => withParam('AWS::CodePipeline::CustomActionType', { Category: 'Build', Provider: 'p', Version: '1', InputArtifactDetails: { MinimumCount: 0, MaximumCount: 1 }, OutputArtifactDetails: { MinimumCount: 0, MaximumCount: 1 }, ConfigurationProperties: [{ Name: 'a', Key: true, Queryable: true, ...cp }] });
+    fires(cat({ Secret: true, Required: P }), 'pf-codepipeline-cat-queryable-not-secret');
+    fires(cat({ Secret: P, Required: false }), 'pf-codepipeline-cat-queryable-not-secret');
+    silent(cat({ Secret: P, Required: true }), 'pf-codepipeline-cat-queryable-not-secret');
+    const rec = (all: unknown) => ({ Parameters: { P: { Type: 'String', Default: 'false' } }, Resources: { X: { Type: 'AWS::Config::ConfigurationRecorder', Properties: { RoleARN: 'arn:aws:iam::123456789012:role/r', RecordingGroup: { AllSupported: all, RecordingStrategy: { UseOnly: 'ALL_SUPPORTED_RESOURCE_TYPES' } } } } } });
+    fires(rec({ Ref: 'P' }), 'pf-config-recorder-strategy-all-supported-requires-all-supported');
     silent(withParam('AWS::Cognito::UserPoolClient', { UserPoolId: 'p', EnablePropagateAdditionalUserContextData: true, GenerateSecret: P }), 'pf-cognito-propagate-context-requires-secret');
   });
 

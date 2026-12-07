@@ -12,5 +12,5 @@ violation contains make_diag_full("pf-config-recorder-strategy-all-supported-req
 	some name in resources_of_type("AWS::Config::ConfigurationRecorder")
 	_pf_cfglib_uses_only(name, "ALL_SUPPORTED_RESOURCE_TYPES")
 	not _pf_cfglib_all_supported(name)
-	not _pf_marker(object.get(_pf_cfglib_group(name), "AllSupported", null))
+	not _pf_unknown(name, "Properties.RecordingGroup.AllSupported")
 }
