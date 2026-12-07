@@ -4669,6 +4669,8 @@ describe('variant review 2026-12-06: values the API accepts that the rules used 
     silent(cat({ Secret: P, Required: true }), 'pf-codepipeline-cat-queryable-not-secret');
     const rec = (all: unknown) => ({ Parameters: { P: { Type: 'String', Default: 'false' } }, Resources: { X: { Type: 'AWS::Config::ConfigurationRecorder', Properties: { RoleARN: 'arn:aws:iam::123456789012:role/r', RecordingGroup: { AllSupported: all, RecordingStrategy: { UseOnly: 'ALL_SUPPORTED_RESOURCE_TYPES' } } } } } });
     fires(rec({ Ref: 'P' }), 'pf-config-recorder-strategy-all-supported-requires-all-supported');
+    const recTrue = { ...rec({ Ref: 'P' }), Parameters: { P: { Type: 'String', Default: 'true' } } };
+    silent(recTrue, 'pf-config-recorder-strategy-all-supported-requires-all-supported');
     silent(withParam('AWS::Cognito::UserPoolClient', { UserPoolId: 'p', EnablePropagateAdditionalUserContextData: true, GenerateSecret: P }), 'pf-cognito-propagate-context-requires-secret');
   });
 
