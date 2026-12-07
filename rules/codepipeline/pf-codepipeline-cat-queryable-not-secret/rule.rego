@@ -15,6 +15,8 @@ violation contains make_diag_full("pf-codepipeline-cat-queryable-not-secret", "E
 	_pf_oval(p, "Queryable") == true
 	secret := _pf_oval(p, "Secret")
 	required := _pf_oval(p, "Required")
+	not _pf_marker(secret)
+	not _pf_marker(required)
 	not _pf_cplib_queryable_ok(secret, required)
 	pn := _pf_oval(p, "Name")
 }

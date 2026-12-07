@@ -23,6 +23,9 @@ _pf_vpcl_has(name, path) if {
 	v != null
 }
 
+# A Ref to a parameter without a default, or another value only known at deploy time, is present too.
+_pf_vpcl_has(name, path) if _pf_unknown(name, path)
+
 _pf_vpcl_str(name, path, _) := v if {
 	v := resolve(name, path)
 	is_string(v)

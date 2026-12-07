@@ -20,6 +20,7 @@ violation contains make_diag_full("pf-glue-classifier-csv-custom-datatype-flag",
 	is_array(arr)
 	count(arr) > 0
 	not _pf_gluecdtflag_on(csv)
+	not _pf_marker(object.get(csv, "CustomDatatypeConfigured", null))
 }
 
 violation contains make_diag_full("pf-glue-classifier-csv-custom-datatype-flag", "ERROR", name,

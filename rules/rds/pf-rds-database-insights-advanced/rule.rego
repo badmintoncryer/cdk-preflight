@@ -19,4 +19,6 @@ violation contains make_diag_full("pf-rds-database-insights-advanced", "ERROR", 
 	some name in resources_of_type("AWS::RDS::DBCluster")
 	resolve(name, "Properties.DatabaseInsightsMode") == "advanced"
 	_pf_rdsadv_bad(name)
+	not _pf_unknown(name, "Properties.PerformanceInsightsEnabled")
+	not _pf_unknown(name, "Properties.PerformanceInsightsRetentionPeriod")
 }

@@ -2,7 +2,10 @@ package cdk_preflight
 
 import rego.v1
 
-_pf_iotsqlfn_v1(name) if not resolve(name, "Properties.TopicRulePayload.AwsIotSqlVersion")
+_pf_iotsqlfn_v1(name) if {
+	not resolve(name, "Properties.TopicRulePayload.AwsIotSqlVersion")
+	not _pf_unknown(name, "Properties.TopicRulePayload.AwsIotSqlVersion")
+}
 
 _pf_iotsqlfn_v1(name) if _pf_iotlib_lit(name, "Properties.TopicRulePayload.AwsIotSqlVersion") == "2015-10-08"
 

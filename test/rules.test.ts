@@ -4646,6 +4646,22 @@ describe('variant review 2026-12-06: values the API accepts that the rules used 
     fires(inst('p6e-gb200.36xlarge', '/aws/service/al2023/x86_64'), 'pf-ec2-instance-ami-arch');
   });
 
+  test('VPC Lattice target group VpcIdentifier from a parameter without a default', () => {
+    const tpl = (vpc: unknown) => ({ Parameters: { V: { Type: 'String' } }, Resources: { X: { Type: 'AWS::VpcLattice::TargetGroup', Properties: { Name: 't', Type: 'IP', Config: { Port: 80, Protocol: 'HTTP', VpcIdentifier: vpc } } } } });
+    silent(tpl({ Ref: 'V' }), 'pf-vpclattice-tg-vpc-required');
+    fires({ Resources: { X: { Type: 'AWS::VpcLattice::TargetGroup', Properties: { Name: 't', Type: 'IP', Config: { Port: 80, Protocol: 'HTTP' } } } } }, 'pf-vpclattice-tg-vpc-required');
+  });
+
+  test('a parameter without a default is unknown, not omitted', () => {
+    const withParam = (Type: string, Properties: Record<string, unknown>) => ({ Parameters: { P: { Type: 'String' } }, Resources: { X: { Type, Properties } } });
+    const P = { Ref: 'P' };
+    silent(withParam('AWS::DynamoDB::Table', { KeySchema: [{ AttributeName: 'id', KeyType: 'HASH' }], AttributeDefinitions: [{ AttributeName: 'id', AttributeType: 'S' }], BillingMode: P }), 'pf-dynamodb-billing-throughput');
+    fires(one('AWS::DynamoDB::Table', { KeySchema: [{ AttributeName: 'id', KeyType: 'HASH' }], AttributeDefinitions: [{ AttributeName: 'id', AttributeType: 'S' }] }), 'pf-dynamodb-billing-throughput');
+    silent(withParam('AWS::SNS::Topic', { TopicName: 't.fifo', FifoTopic: P }), 'pf-sns-fifo-topic-name');
+    silent(withParam('AWS::S3::Bucket', { WebsiteConfiguration: { IndexDocument: P, RoutingRules: [{ RedirectRule: { HostName: 'example.com' } }] } }), 'pf-s3-website-routing-rules-need-index');
+    silent(withParam('AWS::Cognito::UserPoolClient', { UserPoolId: 'p', EnablePropagateAdditionalUserContextData: true, GenerateSecret: P }), 'pf-cognito-propagate-context-requires-secret');
+  });
+
   test('EBS gp3a / io2a are left to the service', () => {
     const v = (p: Record<string, unknown>) => one('AWS::EC2::Volume', { AvailabilityZone: 'us-east-1a', Size: 100, ...p });
     for (const t of ['gp3a', 'io2a']) {

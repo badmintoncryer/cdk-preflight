@@ -22,4 +22,10 @@ violation contains make_diag_full("pf-s3-storagelens-bucket-level-needs-account-
 	is_object(bl)
 	_pf_oval(bl, "IsEnabled") == true
 	not _pf_s3sla_account(name, m)
+	not _pf_s3sla_unknown(name, m)
 }
+
+# The account-level flag known only at deploy time (a parameter without a default) may be true.
+_pf_s3sla_unknown(name, m) if _pf_unknown(name, sprintf("Properties.StorageLensConfiguration.AccountLevel.%v.IsEnabled", [m]))
+
+_pf_s3sla_unknown(name, m) if _pf_unknown(name, sprintf("Properties.StorageLensConfiguration.AccountLevel.%v", [m]))

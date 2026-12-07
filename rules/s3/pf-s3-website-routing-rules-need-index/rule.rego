@@ -10,6 +10,8 @@ _pf_s3wri_has_index(name) if {
 	is_string(resolve(name, "Properties.WebsiteConfiguration.IndexDocument"))
 }
 
+_pf_s3wri_has_index(name) if _pf_unknown(name, "Properties.WebsiteConfiguration.IndexDocument")
+
 violation contains make_diag_full("pf-s3-website-routing-rules-need-index", "ERROR", name,
 	"Properties.WebsiteConfiguration.RoutingRules",
 	"the website configuration declares RoutingRules without an IndexDocument; PutBucketWebsite requires one",

@@ -12,7 +12,10 @@ _pf_ddbbt_billing_present(name) if resolve(name, "Properties.BillingMode")
 # トークン値（Ref 等）は判定に使わない（誤検知防止）。
 _pf_ddbbt_provisioned(name) if resolve(name, "Properties.BillingMode") == "PROVISIONED"
 
-_pf_ddbbt_provisioned(name) if not _pf_ddbbt_billing_present(name)
+_pf_ddbbt_provisioned(name) if {
+	not _pf_ddbbt_billing_present(name)
+	not _pf_unknown(name, "Properties.BillingMode")
+}
 
 violation contains make_diag_full("pf-dynamodb-billing-throughput", "ERROR", name,
 	"Properties.ProvisionedThroughput",
