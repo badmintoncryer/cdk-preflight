@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-10 us-east-1: fail template -> Error occurred: InvalidDomainNameException - cdkpftld. is reserved by AWS! (ROLLBACK_COMPLETE)"
   expect: "Error occurred: InvalidDomainNameException"
 addedOn: 2026-09-10
+variants:
+  - { path: "Name", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DomainNameFormat.html: PfOtherValue is not a value Name accepts, so the deploy is rejected as it is for the measured 'cdkpftld.'" }

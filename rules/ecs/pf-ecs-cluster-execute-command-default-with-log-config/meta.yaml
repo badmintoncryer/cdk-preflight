@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE (CreateCluster Invalid Request: You must set logging to 'OVERRIDE' when you supply a log configuration.), pass template -> CREATE_COMPLETE. Log: bench/logs/pf-ecs-cluster-execute-command-default-with-log-config.log"
   expect: "CreateCluster Invalid Request: You must set logging to 'OVERRIDE' when you supply a log configuration"
 addedOn: 2026-09-08
+variants:
+  - { path: "Configuration.ExecuteCommandConfiguration.Logging", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_CreateCluster.html: PfOtherValue is not a value Logging accepts, so the deploy is rejected as it is for the measured 'DEFAULT'" }

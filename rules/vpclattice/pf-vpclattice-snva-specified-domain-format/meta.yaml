@@ -11,3 +11,7 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c3/verify.sh): fail PrivateDnsSpecifiedDomains ['api example.com'] -> ROLLBACK_COMPLETE (Domain api example.com has invalid format); pass [example.com] -> CREATE_COMPLETE. Variant ['café.example.com'] -> ROLLBACK_COMPLETE (Domain caf?.example.com has invalid format)."
   expect: "has invalid format"
 addedOn: 2026-10-18
+variants:
+  - { path: "DnsOptions.PrivateDnsPreference", to: "ALL_DOMAINS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_DnsOptions.html: the rule never reads PrivateDnsPreference and the constraint it measured does not depend on it; with 'ALL_DOMAINS' the same template is still rejected" }
+  - { path: "DnsOptions.PrivateDnsPreference", to: "VERIFIED_DOMAINS_AND_SPECIFIED_DOMAINS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_DnsOptions.html: the rule never reads PrivateDnsPreference and the constraint it measured does not depend on it; with 'VERIFIED_DOMAINS_AND_SPECIFIED_DOMAINS' the same template is still rejected" }
+  - { path: "DnsOptions.PrivateDnsPreference", to: "VERIFIED_DOMAINS_ONLY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_DnsOptions.html: the rule never reads PrivateDnsPreference and the constraint it measured does not depend on it; with 'VERIFIED_DOMAINS_ONLY' the same template is still rejected" }

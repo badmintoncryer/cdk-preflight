@@ -13,3 +13,6 @@ repro:
 addedOn: 2026-09-25
 omissionFails:
   - "AWS::EKS::Cluster.ComputeConfig.NodeRoleArn"
+variants:
+  - { path: "AccessConfig.AuthenticationMode", to: "API_AND_CONFIG_MAP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eks-cluster-computeconfig.html: the rule never reads AuthenticationMode and the constraint it measured does not depend on it; with 'API_AND_CONFIG_MAP' the same template is still rejected" }
+  - { path: "AccessConfig.AuthenticationMode", to: "CONFIG_MAP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eks-cluster-computeconfig.html: the rule never reads AuthenticationMode and the constraint it measured does not depend on it; with 'CONFIG_MAP' the same template is still rejected" }

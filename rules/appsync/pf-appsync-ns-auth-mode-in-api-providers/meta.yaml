@@ -11,3 +11,7 @@ repro:
   evidence: "real-deploy 2026-09-12 us-east-1: Resource handler returned message: \"Channel namespace auth type must be present in the API's auth providers. (Service: AppSync, Status Code: 400, Request ID: 3201f1a9-2985-4ade-aefa-6b60ee66858e) (SDK Attempt Count: 1)\" (RequestToken: bb42340f-f8b1-bf83-0d12-db371483ba6f, HandlerErrorCode: InvalidRequest)"
   expect: "Channel namespace auth type must be present in the API's auth providers"
 addedOn: 2026-09-12
+variants:
+  - { path: "PublishAuthModes.0.AuthType", to: "AMAZON_COGNITO_USER_POOLS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-appsync-channelnamespace.html: the rejection does not depend on AuthType being 'AWS_IAM'; with 'AMAZON_COGNITO_USER_POOLS' the same template is still rejected" }
+  - { path: "PublishAuthModes.0.AuthType", to: "AWS_LAMBDA", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-appsync-channelnamespace.html: the rejection does not depend on AuthType being 'AWS_IAM'; with 'AWS_LAMBDA' the same template is still rejected" }
+  - { path: "PublishAuthModes.0.AuthType", to: "OPENID_CONNECT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-appsync-channelnamespace.html: the rejection does not depend on AuthType being 'AWS_IAM'; with 'OPENID_CONNECT' the same template is still rejected" }

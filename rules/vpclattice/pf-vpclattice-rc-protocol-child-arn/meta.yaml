@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c4/verify.sh): fail ARN with ProtocolType TCP (ArnResource a missing RDS instance) -> ROLLBACK_COMPLETE (Unexpected attribute protocol for type ARN); pass CHILD without ProtocolType -> CREATE_COMPLETE. Variant CHILD with ProtocolType TCP -> ROLLBACK_COMPLETE (Unexpected attribute protocol for type CHILD). The pass is a CHILD without ProtocolType: the CFN handler does not fill a default ProtocolType."
   expect: "Unexpected attribute protocol for type ARN"
 addedOn: 2026-10-18
+variants:
+  - { path: "ProtocolType", to: "TCP_UDP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateResourceConfiguration.html: the rejection does not depend on ProtocolType being 'TCP'; with 'TCP_UDP' the same template is still rejected" }
+  - { path: "ResourceConfigurationType", to: "CHILD", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateResourceConfiguration.html: the rejection does not depend on ResourceConfigurationType being 'ARN'; with 'CHILD' the same template is still rejected" }

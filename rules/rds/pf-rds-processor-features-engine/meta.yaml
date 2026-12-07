@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail fixture -> \"The given ProcessorFeature coreCount is unavailable for this DB instance class.\" ROLLBACK_COMPLETE Claim scope: engines other than Oracle and SQL Server."
   expect: "The given ProcessorFeature coreCount is unavailable for this DB instance class"
 addedOn: 2026-09-08
+variants:
+  - { path: "ProcessorFeatures.0.Name", to: "threadsPerCore", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-rds-dbinstance.html: the rule never reads Name and the constraint it measured does not depend on it; with 'threadsPerCore' the same template is still rejected" }

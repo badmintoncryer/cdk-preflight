@@ -11,3 +11,6 @@ repro:
   evidence: 'CreateFunction (us-east-1, 2026-09-07): "Invalid runtime version ARN (arn:aws:lambda:eu-west-1::runtime:8b993aab9f05546fb8bbd006aab4afa21b3df8ffc81cb18683800e55613267c7). Check the runtime version ARN and retry the request."'
   expect: "Check the runtime version ARN and retry the request"
 addedOn: 2026-09-07
+variants:
+  - { path: "RuntimeManagementConfig.UpdateRuntimeOn", to: "Auto", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-lambda-function-runtimemanagementconfig.html: the rule never reads UpdateRuntimeOn and the constraint it measured does not depend on it; with 'Auto' the same template is still rejected" }
+  - { path: "RuntimeManagementConfig.UpdateRuntimeOn", to: "FunctionUpdate", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-lambda-function-runtimemanagementconfig.html: the rule never reads UpdateRuntimeOn and the constraint it measured does not depend on it; with 'FunctionUpdate' the same template is still rejected" }

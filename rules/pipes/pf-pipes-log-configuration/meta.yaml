@@ -12,3 +12,6 @@ repro:
   expect: "Must provide at least 1 log destination in LogConfiguration"
   expect-s3-w3c-format: "w3c and plain output formats are not supported by Pipes. Only json is supported as an S3 output format"
 addedOn: 2026-09-07
+variants:
+  - { path: "LogConfiguration.Level", to: "ERROR", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes-logs.html: the rejection does not depend on Level being 'INFO'; with 'ERROR' the same template is still rejected" }
+  - { path: "LogConfiguration.Level", to: "TRACE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes-logs.html: the rejection does not depend on Level being 'INFO'; with 'TRACE' the same template is still rejected" }

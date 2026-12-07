@@ -17,3 +17,5 @@ addedOn: 2026-09-05
 omissionFails:
   - "AWS::BedrockAgentCore::ApiKeyCredentialProvider.ApiKeySecretSource"
   - "AWS::BedrockAgentCore::ApiKeyCredentialProvider.ApiKeySecretConfig"
+variants:
+  - { path: "ApiKeySecretSource", to: "MANAGED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CreateApiKeyCredentialProvider.html: the rejection does not depend on ApiKeySecretSource being 'EXTERNAL'; with 'MANAGED' the same template is still rejected" }

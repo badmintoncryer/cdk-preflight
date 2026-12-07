@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-10-17 us-east-1 (c3/verify.sh): fail Runtime without a capacity provider, PUBLIC, MaxLifetime 28801 -> CREATE_FAILED (Resource handler returned message: Invalid request provided: maxLifeTime must be less than or equal to 28800 seconds, HandlerErrorCode InvalidRequest) -> ROLLBACK_COMPLETE; pass MaxLifetime 28800 (image public.ecr.aws/docker/library/python:3.12-slim named directly) -> CREATE_COMPLETE and deleted."
   expect: "maxLifeTime must be less than or equal to 28800 seconds"
 addedOn: 2026-10-17
+variants:
+  - { path: "NetworkConfiguration.NetworkMode", to: "VPC", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-lifecycle-settings.html: the rule never reads NetworkMode and the constraint it measured does not depend on it; with 'VPC' the same template is still rejected" }

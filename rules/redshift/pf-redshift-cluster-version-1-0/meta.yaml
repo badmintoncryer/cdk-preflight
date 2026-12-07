@@ -11,3 +11,5 @@ repro:
   evidence: "api-probe 2026-09-15 us-east-1: CreateCluster -> \"InvalidParameterCombination: Cannot find Cluster version 2.0\" (#66 phase B); bench 2026-09-22 us-east-1: fail -> \"Resource handler returned message:  Cannot find Cluster version 2.0 (Service: Redshift, Status Code: 400, Request ID: 95f4c626-1fd1-412c-80e2-ae7bae017cd1) (SDK Attempt Count: 1)  (RequestToken: 42558d4d-38af-c31e-96ff-51f47f2e17d3, HandlerErrorCode: GeneralServiceException)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
   expect: "Cannot find Cluster version 2.0"
 addedOn: 2026-09-22
+variants:
+  - { path: "ClusterVersion", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/redshift/latest/APIReference/API_CreateCluster.html: PfOtherValue is not a value ClusterVersion accepts, so the deploy is rejected as it is for the measured '2.0'" }

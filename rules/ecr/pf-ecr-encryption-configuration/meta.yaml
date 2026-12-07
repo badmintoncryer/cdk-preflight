@@ -11,3 +11,6 @@ repro:
   expect: "Invalid parameter at 'encryptionConfiguration' failed to satisfy constraint: 'Invalid encryption configuration: Encryption key should not be set for AES256 encryption"
   expect-key-in-other-region: "The Amazon ECR action failed due to a KMS exception: Invalid arn eu-west-1"
 addedOn: 2026-09-06
+variants:
+  - { path: "EncryptionConfiguration.EncryptionType", to: "KMS", why: "reviewed 2026-12-06: with 'KMS' the AES256 branch no longer fires; the claim comes from the key-in-other-region branch, because the template's key is in ap-northeast-1 and the sweep deploys elsewhere. That branch was measured rejected with 'Invalid arn eu-west-1' (KMS exception), and KMS resolves the same KMS key" }
+  - { path: "EncryptionConfiguration.EncryptionType", to: "KMS_DSSE", why: "reviewed 2026-12-06: with 'KMS_DSSE' the AES256 branch no longer fires; the claim comes from the key-in-other-region branch, because the template's key is in ap-northeast-1 and the sweep deploys elsewhere. That branch was measured rejected with 'Invalid arn eu-west-1' (KMS exception), and KMS_DSSE resolves the same KMS key" }

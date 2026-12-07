@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-09-10
 omissionFails:
   - "AWS::Route53::HealthCheck.HealthCheckConfig.SearchString"
+variants:
+  - { path: "HealthCheckConfig.Type", to: "HTTPS_STR_MATCH", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html: the rejection does not depend on Type being 'HTTP_STR_MATCH'; with 'HTTPS_STR_MATCH' the same template is still rejected" }

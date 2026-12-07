@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-13 us-east-1: a 65-character bare target name -> \"Internal error occurred.\" (ROLLBACK_COMPLETE). CONFOUND: the service answers with an opaque internal error rather than naming the length limit. pass a real function named with 64 characters -> CREATE_COMPLETE"
   expect: "Internal error occurred"
 addedOn: 2026-09-07
+variants:
+  - { path: "AuthType", to: "NONE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/lambda/latest/api/API_CreateFunctionUrlConfig.html: the rule never reads AuthType and the constraint it measured does not depend on it; with 'NONE' the same template is still rejected" }

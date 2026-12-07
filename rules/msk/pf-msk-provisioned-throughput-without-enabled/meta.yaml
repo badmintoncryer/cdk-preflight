@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: VolumeThroughput 250 with no Enabled -> \"To specify a value for VolumeThroughput, you must enable ProvisionedThroughput. ... 'volumeThroughput'\" (ROLLBACK_COMPLETE); pass the same VolumeThroughput 250 with Enabled true -> CREATE_COMPLETE"
   expect: "To specify a value for VolumeThroughput, you must enable ProvisionedThroughput"
 addedOn: 2026-09-14
+variants:
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-cluster-provisionedthroughput.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'PLAINTEXT' the same template is still rejected" }
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "TLS_PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-cluster-provisionedthroughput.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'TLS_PLAINTEXT' the same template is still rejected" }

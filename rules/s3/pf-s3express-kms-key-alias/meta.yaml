@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-07 us-east-1: fail template -> ROLLBACK_COMPLETE \"Key aliases are not implemented for this bucket.\"; pass template -> CREATE_COMPLETE"
   expect: "Key aliases are not implemented for this bucket"
 addedOn: 2026-09-06
+variants:
+  - { path: "DataRedundancy", to: "SingleLocalZone", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3express-directorybucket-serversideencryptionbydefault.html: the rule never reads DataRedundancy and the constraint it measured does not depend on it; with 'SingleLocalZone' the same template is still rejected" }

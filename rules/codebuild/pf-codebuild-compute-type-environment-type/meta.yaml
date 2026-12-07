@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: fail template (LINUX_CONTAINER with BUILD_LAMBDA_1GB, and LINUX_LAMBDA_CONTAINER with BUILD_GENERAL1_SMALL) -> \"Invalid compute type provided\" (ROLLBACK_COMPLETE; CreateProject answers the second half with \"Compute type BUILD_GENERAL1_SMALL is not supported for LINUX_LAMBDA_CONTAINER\"); pass template (LINUX_LAMBDA_CONTAINER with BUILD_LAMBDA_1GB) -> CREATE_COMPLETE."
   expect: "Invalid compute type provided"
 addedOn: 2026-09-14
+variants:
+  - { path: "Environment.Type", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-codebuild-project-environment.html: PfOtherValue is not a value Type accepts, so the deploy is rejected as it is for the measured 'LINUX_CONTAINER'" }

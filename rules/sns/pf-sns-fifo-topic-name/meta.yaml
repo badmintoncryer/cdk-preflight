@@ -14,3 +14,5 @@ repro:
 addedOn: 2026-09-01
 omissionFails:
   - "AWS::SNS::Topic.FifoTopic"
+variants:
+  - { path: "TopicName", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/sns/latest/dg/sns-create-fifo-topic.html: PfOtherValue is not a value TopicName accepts, so the deploy is rejected as it is for the measured 'cdkpf-not-fifo'" }

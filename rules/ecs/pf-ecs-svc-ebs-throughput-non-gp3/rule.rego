@@ -13,5 +13,5 @@ violation contains make_diag_full("pf-ecs-svc-ebs-throughput-non-gp3", "ERROR", 
 	_pf_ecs_ohas(eb, "Throughput")
 	vt := _pf_ecs_oget(eb, "VolumeType")
 	_pf_ecs_lit(vt)
-	vt != "gp3"
+	vt in {"gp2", "io1", "io2", "st1", "sc1", "standard"}
 }

@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-24 us-east-1: fail (5 selectors, 251 values in total) -> ROLLBACK_FAILED \"Specify a valid number of DataResources.Values (0 to 250) for all your selectors\"; pass (5 selectors, 250 values) -> CREATE_COMPLETE"
   expect: "Specify a valid number of DataResources.Values (0 to 250) for all your selectors"
 addedOn: 2026-09-24
+variants:
+  - { path: "EventSelectors.0.ReadWriteType", to: "ReadOnly", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-dataresource.html: the rule never reads ReadWriteType and the constraint it measured does not depend on it; with 'ReadOnly' the same template is still rejected" }
+  - { path: "EventSelectors.0.ReadWriteType", to: "WriteOnly", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-dataresource.html: the rule never reads ReadWriteType and the constraint it measured does not depend on it; with 'WriteOnly' the same template is still rejected" }

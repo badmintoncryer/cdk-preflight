@@ -11,3 +11,6 @@ repro:
   evidence: 'CreateEventSourceMapping (us-east-1, 2026-09-07): Unsupported LoggingConfig parameter for given event source mapping type.'
   expect: "Unsupported LoggingConfig parameter for given event source mapping type"
 addedOn: 2026-09-07
+variants:
+  - { path: "LoggingConfig.SystemLogLevel", to: "DEBUG", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-lambda-eventsourcemapping.html: the rule never reads SystemLogLevel and the constraint it measured does not depend on it; with 'DEBUG' the same template is still rejected" }
+  - { path: "LoggingConfig.SystemLogLevel", to: "WARN", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-lambda-eventsourcemapping.html: the rule never reads SystemLogLevel and the constraint it measured does not depend on it; with 'WARN' the same template is still rejected" }

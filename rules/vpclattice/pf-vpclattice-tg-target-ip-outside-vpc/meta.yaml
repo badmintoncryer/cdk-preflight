@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-10-17 us-east-1 (#363 c1/verify.sh): fail IP TG on an in-stack VPC 10.0.0.0/16 with target 10.1.0.10 -> ROLLBACK_FAILED (Failed to register target 10.1.0.10:80 with message: Target: 10.1.0.10 has an invalid IP/port or it is not in active VPC CIDR block.); pass the same with 10.0.0.10 -> CREATE_COMPLETE."
   expect: "not in active VPC CIDR block"
 addedOn: 2026-10-17
+variants:
+  - { path: "Config.Protocol", to: "HTTPS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/target-groups.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'HTTPS' the same template is still rejected" }
+  - { path: "Config.Protocol", to: "TCP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/target-groups.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'TCP' the same template is still rejected" }

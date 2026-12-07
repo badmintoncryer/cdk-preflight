@@ -12,3 +12,7 @@ repro:
 addedOn: 2026-09-10
 omissionFails:
   - "AWS::KinesisFirehose::DeliveryStream.AmazonopensearchserviceDestinationConfiguration.DomainARN"
+variants:
+  - { path: "DeliveryStreamType", to: "DatabaseAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_AmazonopensearchserviceDestinationConfiguration.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'DatabaseAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "KinesisStreamAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_AmazonopensearchserviceDestinationConfiguration.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'KinesisStreamAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "MSKAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_AmazonopensearchserviceDestinationConfiguration.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'MSKAsSource' the same template is still rejected" }

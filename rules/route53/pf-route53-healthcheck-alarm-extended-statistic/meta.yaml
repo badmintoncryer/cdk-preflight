@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-10 us-east-1: fail template -> CREATE_FAILED, but the CloudFormation handler for AWS::Route53::HealthCheck only says \"Invalid request provided: AWS::Route53::HealthCheck\"; the same HealthCheckConfig put straight to CreateHealthCheck answers InvalidInput: \"Route 53 does not support extended CloudWatch metric statistics\" (ROLLBACK_COMPLETE)"
   expect: "Route 53 does not support extended CloudWatch metric statistics"
 addedOn: 2026-09-10
+variants:
+  - { path: "HealthCheckConfig.InsufficientDataHealthStatus", to: "LastKnownStatus", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-creating-values.html: the rule never reads InsufficientDataHealthStatus and the constraint it measured does not depend on it; with 'LastKnownStatus' the same template is still rejected" }
+  - { path: "HealthCheckConfig.InsufficientDataHealthStatus", to: "Unhealthy", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-creating-values.html: the rule never reads InsufficientDataHealthStatus and the constraint it measured does not depend on it; with 'Unhealthy' the same template is still rejected" }

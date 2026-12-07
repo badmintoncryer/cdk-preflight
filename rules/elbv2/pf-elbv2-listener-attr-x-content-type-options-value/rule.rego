@@ -16,5 +16,6 @@ violation contains make_diag_full("pf-elbv2-listener-attr-x-content-type-options
 	some p in _pf_elb_pairs(name, "ListenerAttributes")
 	p.key == "routing.http.response.x_content_type_options.header_value"
 	is_string(p.value)
+	p.value != ""
 	not p.value in elblaxc_allowed
 }

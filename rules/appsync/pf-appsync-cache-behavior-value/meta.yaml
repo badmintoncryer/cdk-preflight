@@ -11,3 +11,5 @@ repro:
   evidence: "real-deploy 2026-09-12 us-east-1: Property validation failure: [Value for property {/ApiCachingBehavior} does not match pattern {(FULL_REQUEST_CACHING|PER_RESOLVER_CACHING|OPERATION_LEVEL_CACHING)}] monthly 2026-10 (#332) us-east-1: the schema pattern is gone, and AppSync itself answers \"Cache behavior is not valid. (Service: AppSync, Status Code: 400)\""
   expect: "Cache behavior is not valid"
 addedOn: 2026-09-12
+variants:
+  - { path: "ApiCachingBehavior", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-appsync-apicache.html: PfOtherValue is not a value ApiCachingBehavior accepts, so the deploy is rejected as it is for the measured 'PER_REQUEST_CACHING'" }

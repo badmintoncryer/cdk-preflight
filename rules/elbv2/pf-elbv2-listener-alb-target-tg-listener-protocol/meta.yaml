@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"The listener and the following target groups have incompatible protocols: arn:aws:elasticloadbalancing:us-east-1:214794239830:targetgroup/cdkpf-pf-TG-VW3LKQRYBME4/1532d6606152a2cc\"; the pass template reached CREATE_COMPLETE."
   expect: "The listener and the following target groups have incompatible protocols"
 addedOn: 2026-09-08
+variants:
+  - { path: "Protocol", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html: PfOtherValue is not a value Protocol accepts, so the deploy is rejected as it is for the measured 'HTTP'" }

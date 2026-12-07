@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Incorrect region in DatabaseArn, expecting 'ap-northeast-1' but found 'us-west-2'.\"; pass template -> CREATE_COMPLETE"
   expect: "Incorrect region in DatabaseArn, expecting"
 addedOn: 2026-09-06
+variants:
+  - { path: "ApplicationMode", to: "STREAMING", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/managed-flink/latest/apiv2/API_GlueDataCatalogConfiguration.html: the rule never reads ApplicationMode and the constraint it measured does not depend on it; with 'STREAMING' the same template is still rejected" }

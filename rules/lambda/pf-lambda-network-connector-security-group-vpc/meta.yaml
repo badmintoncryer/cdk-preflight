@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, subnets in one VPC and the security group in another -> Subnets and Security Groups must belong to the same VPC. (Service: LambdaCore) (ROLLBACK_COMPLETE); pass, the security group in the subnets' VPC -> CREATE_COMPLETE."
   expect: "Subnets and Security Groups must belong to the same VPC"
 addedOn: 2026-12-03
+variants:
+  - { path: "Configuration.VpcEgressConfiguration.NetworkProtocol", to: "DualStack", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-lambda-networkconnector-vpcegressconfiguration.html: the rule never reads NetworkProtocol and the constraint it measured does not depend on it; with 'DualStack' the same template is still rejected" }

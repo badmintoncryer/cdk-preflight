@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-10-17 us-east-1 (#363 c1/verify.sh): fail IPV4 IP TG with target 2001:db8::10 -> ROLLBACK_FAILED (Failed to register target 2001:db8::10:80 with message: IP address for target 2001:db8::10 is invalid itself or invalid for the target group ip address type IPV4.); pass IPV4 IP TG with 172.31.0.10 -> CREATE_COMPLETE. Variant 172.31.0.10 on an IPV6 TG -> ROLLBACK_FAILED (Failed to register target 172.31.0.10:80 with message: IP address for target 172.31.0.10 is invalid itself or invalid for the target group ip address type IPV6.)."
   expect: "invalid for the target group ip address type IPV4"
 addedOn: 2026-10-17
+variants:
+  - { path: "Config.Protocol", to: "HTTPS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/target-groups.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'HTTPS' the same template is still rejected" }
+  - { path: "Config.Protocol", to: "TCP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/target-groups.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'TCP' the same template is still rejected" }

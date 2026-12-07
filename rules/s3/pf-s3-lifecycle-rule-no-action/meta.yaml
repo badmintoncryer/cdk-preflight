@@ -12,3 +12,5 @@ repro:
 addedOn: 2026-09-02
 omissionFails:
   - "AWS::S3::Bucket.LifecycleConfiguration.Rules.*.ExpirationInDays"
+variants:
+  - { path: "LifecycleConfiguration.Rules.0.Status", to: "Disabled", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-rule.html: the rule never reads Status and the constraint it measured does not depend on it; with 'Disabled' the same template is still rejected" }

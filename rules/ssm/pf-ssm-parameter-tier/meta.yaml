@@ -16,3 +16,7 @@ repro:
 addedOn: 2026-09-05
 omissionFails:
   - "AWS::SSM::Parameter.Tier"
+variants:
+  - { path: "Type", to: "StringList", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_PutParameter.html: the rule never reads Type and the constraint it measured does not depend on it; with 'StringList' the same template is still rejected" }
+  - { path: "Tier", to: "Intelligent-Tiering", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_PutParameter.html: the rejection does not depend on Tier being 'Advanced'; with 'Intelligent-Tiering' the same template is still rejected" }
+  - { path: "Tier", to: "Standard", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_PutParameter.html: the rejection does not depend on Tier being 'Advanced'; with 'Standard' the same template is still rejected" }

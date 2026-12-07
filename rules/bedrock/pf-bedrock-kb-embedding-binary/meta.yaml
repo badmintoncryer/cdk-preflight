@@ -12,3 +12,7 @@ repro:
   expect: "The embedding type provided BINARY is invalid for storage type S3_VECTORS"
   expect-titan-v1: "embeddingDataType BINARY not supported for embedding model amazon.titan-embed-text-v1 specified"
 addedOn: 2026-09-06
+variants:
+  - { path: "KnowledgeBaseConfiguration.Type", to: "KENDRA", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-supported.html: the rejection does not depend on Type being 'VECTOR'; with 'KENDRA' the same template is still rejected" }
+  - { path: "KnowledgeBaseConfiguration.Type", to: "MANAGED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-supported.html: the rejection does not depend on Type being 'VECTOR'; with 'MANAGED' the same template is still rejected" }
+  - { path: "KnowledgeBaseConfiguration.Type", to: "SQL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-supported.html: the rejection does not depend on Type being 'VECTOR'; with 'SQL' the same template is still rejected" }

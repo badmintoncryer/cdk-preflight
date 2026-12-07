@@ -11,3 +11,7 @@ repro:
   evidence: "bench 2026-09-11 us-east-1: fail template -> [RSLVR-00309] Account '214794239830' has exceeded 'max-target-ips-per-resolver-rule'. (ROLLBACK_COMPLETE)。2026-09-14: L-D74B6237 Target IP addresses per resolver rule は既定値 6 で Adjustable=false。引き上げられないので原則 6 の対象外。"
   expect: "has exceeded 'max-target-ips-per-resolver-rule"
 addedOn: 2026-09-10
+variants:
+  - { path: "RuleType", to: "DELEGATE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html: the rule never reads RuleType and the constraint it measured does not depend on it; with 'DELEGATE' the same template is still rejected" }
+  - { path: "RuleType", to: "RECURSIVE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html: the rule never reads RuleType and the constraint it measured does not depend on it; with 'RECURSIVE' the same template is still rejected" }
+  - { path: "RuleType", to: "SYSTEM", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html: the rule never reads RuleType and the constraint it measured does not depend on it; with 'SYSTEM' the same template is still rejected" }

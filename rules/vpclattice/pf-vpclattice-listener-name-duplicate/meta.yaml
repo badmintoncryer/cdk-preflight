@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c2/verify.sh): fail two listeners of one service with the same Name (Ports 443 / 8443) -> ROLLBACK_COMPLETE (Listener with name cdkpf-363-s2-06-f-l already exists in svc-0f4f038d14ca8c198 service.); pass different Names -> CREATE_COMPLETE."
   expect: "Listener with name"
 addedOn: 2026-10-18
+variants:
+  - { path: "Protocol", to: "HTTP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateListener.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'HTTP' the same template is still rejected" }
+  - { path: "Protocol", to: "TLS_PASSTHROUGH", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateListener.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'TLS_PASSTHROUGH' the same template is still rejected" }

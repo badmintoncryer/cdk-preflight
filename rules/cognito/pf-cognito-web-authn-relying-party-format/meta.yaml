@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE with \"RelyingPartyId contains invalid characters\"; pass template -> CREATE_COMPLETE"
   expect: "RelyingPartyId contains invalid characters"
 addedOn: 2026-09-08
+variants:
+  - { path: "UserPoolTier", to: "LITE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpool.html: the rule never reads UserPoolTier and the constraint it measured does not depend on it; with 'LITE' the same template is still rejected" }
+  - { path: "UserPoolTier", to: "PLUS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpool.html: the rule never reads UserPoolTier and the constraint it measured does not depend on it; with 'PLUS' the same template is still rejected" }

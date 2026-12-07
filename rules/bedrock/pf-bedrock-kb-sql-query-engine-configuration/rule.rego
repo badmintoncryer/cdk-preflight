@@ -14,6 +14,7 @@ violation contains make_diag_full("pf-bedrock-kb-sql-query-engine-configuration"
 	"https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_RedshiftQueryEngineConfiguration.html") if {
 	some name in resources_of_type("AWS::Bedrock::KnowledgeBase")
 	p := _pf_bedrocklib_props(name)
+	object.get(object.get(p, "KnowledgeBaseConfiguration", {}), "Type", null) == "SQL"
 	qe := object.get(object.get(object.get(object.get(p, "KnowledgeBaseConfiguration", {}), "SqlKnowledgeBaseConfiguration", {}), "RedshiftConfiguration", {}), "QueryEngineConfiguration", null)
 	is_object(qe)
 	t := qe.Type

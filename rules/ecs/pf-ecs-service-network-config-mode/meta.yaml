@@ -10,3 +10,7 @@ repro:
   evidence: "bench 2026-09-03 ap-northeast-1 (sv13): NetworkConfiguration + bridge-mode task definition -> CreateService \"Network Configuration is not valid for the given networkMode of this task definition.\" ROLLBACK_COMPLETE. Bare engine catches the inverse direction only (E3052: awsvpc without NetworkConfiguration) and is clean on this one."
   expect: "Network Configuration is not valid for the given networkMode of this task definition."
 addedOn: 2026-09-03
+variants:
+  - { path: "LaunchType", to: "EXTERNAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_CreateService.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'EXTERNAL' the same template is still rejected" }
+  - { path: "LaunchType", to: "FARGATE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_CreateService.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'FARGATE' the same template is still rejected" }
+  - { path: "NetworkConfiguration.AwsvpcConfiguration.AssignPublicIp", to: "DISABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_CreateService.html: the rule never reads AssignPublicIp and the constraint it measured does not depend on it; with 'DISABLED' the same template is still rejected" }

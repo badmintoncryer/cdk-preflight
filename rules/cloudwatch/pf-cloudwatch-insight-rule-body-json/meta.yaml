@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-08 ap-northeast-1: fail -> ROLLBACK_COMPLETE with \"INVALID_RULE_BODY: The RuleBody could not be parsed.\"; pass -> CREATE_COMPLETE. api probe 2026-09-08 us-east-1: PutInsightRule with RuleBody \"{not json\" -> \"INVALID_RULE_BODY: The RuleBody could not be parsed.\" Bare engine clean (RuleBody is an opaque string)."
   expect: "INVALID_RULE_BODY: The RuleBody could not be parsed"
 addedOn: 2026-09-08
+variants:
+  - { path: "RuleState", to: "DISABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContributorInsights-RuleSyntax.html: the rule never reads RuleState and the constraint it measured does not depend on it; with 'DISABLED' the same template is still rejected" }

@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-06 us-east-1 (API/CFN probe): two variants named v1 -> CreatePrompt 400 ValidationException: All variant names in the prompt must be unique; verify-rule.sh 2026-09-06 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-bedrock-prompt-variant-name-unique.log"
   expect: "All variant names in the prompt must be unique"
 addedOn: 2026-09-06
+variants:
+  - { path: "Variants.0.TemplateType", to: "CHAT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_PromptVariant.html: the rule never reads TemplateType and the constraint it measured does not depend on it; with 'CHAT' the same template is still rejected" }

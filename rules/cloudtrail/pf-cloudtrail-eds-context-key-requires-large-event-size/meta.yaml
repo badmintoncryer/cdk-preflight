@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-09-24
 omissionFails:
   - "AWS::CloudTrail::EventDataStore.MaxEventSize"
+variants:
+  - { path: "ContextKeySelectors.0.Type", to: "TagContext", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudtrail-eventdatastore.html: the rule never reads Type and the constraint it measured does not depend on it; with 'TagContext' the same template is still rejected" }

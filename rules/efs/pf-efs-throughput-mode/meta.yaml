@@ -13,3 +13,5 @@ addedOn: 2026-09-06
 omissionFails:
   - "AWS::EFS::FileSystem.ThroughputMode"
   - "AWS::EFS::FileSystem.ProvisionedThroughputInMibps"
+variants:
+  - { path: "ThroughputMode", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/efs/latest/APIReference/API_CreateFileSystem.html: PfOtherValue is not a value ThroughputMode accepts, so the deploy is rejected as it is for the measured 'elastic'" }

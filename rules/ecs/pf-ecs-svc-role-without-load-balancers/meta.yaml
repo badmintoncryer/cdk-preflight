@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE (IAM roles are only valid for services configured to use load balancers.), pass template -> CREATE_COMPLETE. Log: bench/logs/pf-ecs-svc-role-without-load-balancers.log"
   expect: "IAM roles are only valid for services configured to use load balancers"
 addedOn: 2026-09-08
+variants:
+  - { path: "LaunchType", to: "EXTERNAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service_definition_parameters.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'EXTERNAL' the same template is still rejected" }
+  - { path: "LaunchType", to: "FARGATE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service_definition_parameters.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'FARGATE' the same template is still rejected" }

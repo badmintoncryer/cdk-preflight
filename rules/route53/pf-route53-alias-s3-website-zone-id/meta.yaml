@@ -12,3 +12,5 @@ repro:
   expect: "amazonaws.com., type A in zone Z3BJ6K6RIION7M, but the alias target name does not lie within the target zone, Tried to create an alias that targets s3-website"
   expect-record-set-group: "but the alias target name does not lie within the target zone"
 addedOn: 2026-09-10
+variants:
+  - { path: "AliasTarget.HostedZoneId", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-values-alias.html: PfOtherValue is not a value HostedZoneId accepts, so the deploy is rejected as it is for the measured 'Z3BJ6K6RIION7M'" }

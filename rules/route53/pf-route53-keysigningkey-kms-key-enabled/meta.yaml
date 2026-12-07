@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-10 us-east-1: fail template -> The customer managed key with ARN 'arn:aws:kms:us-east-1:214794239830:key/81142cdd-e6ce-4739-8498-a807322c5051' could not be used by Route 53 DNSSEC. Check to make sure that the customer managed key has not been deleted. Otherwise, review its configurations and key policy, to make sure it is in compliance with Route 53 DNSSEC requirements. (ROLLBACK_COMPLETE)"
   expect: "could not be used by Route 53 DNSSEC. Check to make sure that the customer managed key has not been deleted. Otherwise, review its configurations and key policy, to make sure it is in compliance with Route 53 DNSSEC requirements"
 addedOn: 2026-09-10
+variants:
+  - { path: "Status", to: "INACTIVE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-route53-keysigningkey.html: the rule never reads Status and the constraint it measured does not depend on it; with 'INACTIVE' the same template is still rejected" }

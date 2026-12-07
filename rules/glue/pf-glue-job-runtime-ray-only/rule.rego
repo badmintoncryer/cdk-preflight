@@ -11,5 +11,5 @@ violation contains make_diag_full("pf-glue-job-runtime-ray-only", "ERROR", name,
 	some name in resources_of_type("AWS::Glue::Job")
 	rt := _pf_gluelib_str(name, "Properties.Command.Runtime")
 	cmd := _pf_gluelib_command_name(name)
-	cmd != "glueray"
+	cmd in {"glueetl", "gluestreaming", "pythonshell"}
 }

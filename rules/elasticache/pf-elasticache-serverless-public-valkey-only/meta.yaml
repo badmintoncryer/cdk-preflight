@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-11-16 us-east-1: ServerlessCache Engine redis with ConnectionType public -> Public connection type is only supported for the valkey engine. (Service: ElastiCache, Status Code: 400, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (a running public valkey 9 cache) not deployed for cost"
   expect: "Public connection type is only supported for the valkey engine"
 addedOn: 2026-11-20
+variants:
+  - { path: "Engine", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-elasticache-serverlesscache.html: PfOtherValue is not a value Engine accepts, so the deploy is rejected as it is for the measured 'redis'" }

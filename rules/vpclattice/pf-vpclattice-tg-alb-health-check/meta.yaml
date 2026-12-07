@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-10-17 us-east-1 (#363 c1/verify.sh): fail ALB TG with HealthCheck Enabled true -> ROLLBACK_COMPLETE (ALB Target Group does not support health check config); pass ALB TG without HealthCheck -> CREATE_COMPLETE. Variant HealthCheck Enabled false -> ROLLBACK_COMPLETE (ALB Target Group does not support health check config)."
   expect: "ALB Target Group does not support health check config"
 addedOn: 2026-10-17
+variants:
+  - { path: "Config.Protocol", to: "HTTPS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/target-group-health-checks.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'HTTPS' the same template is still rejected" }
+  - { path: "Config.Protocol", to: "TCP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/target-group-health-checks.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'TCP' the same template is still rejected" }

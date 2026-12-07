@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-25 us-east-1: fail -> ROLLBACK_COMPLETE, \"Invalid input (Service: VerifiedPermissions, Status Code: 400). At /schema: invalid namespace `My-App`: unexpected token `-`.\"; pass (the same PolicyStore with only the schema corrected) -> CREATE_COMPLETE. The store is ValidationSettings.Mode=OFF in both fixtures, so what rejects the fail template is the Cedar schema parser and not the STRICT policy validator."
   expect: "At /schema: invalid namespace `My-App`: unexpected token"
 addedOn: 2026-09-25
+variants:
+  - { path: "ValidationSettings.Mode", to: "STRICT", why: "reviewed 2026-12-06 against the service documentation: the rule never reads Mode and the constraint it measured does not depend on it; with 'STRICT' the same template is still rejected" }

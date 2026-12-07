@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-25 us-east-1: Type EC2_LINUX with one AccessPolicies entry (AmazonEKSViewPolicy, cluster scope) -> ROLLBACK_COMPLETE, \"This operation can only be performed on Access Entries with a type of \\\"STANDARD\\\"\". Judged for EC2_LINUX and EC2_WINDOWS only, as with the groups rule. fail-only; the fixture builds its own cluster."
   expect: "This operation can only be performed on Access Entries with a type of"
 addedOn: 2026-09-25
+variants:
+  - { path: "AccessPolicies.0.AccessScope.Type", to: "namespace", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-eks-accessentry.html: the rejection does not depend on Type being 'cluster'; with 'namespace' the same template is still rejected" }

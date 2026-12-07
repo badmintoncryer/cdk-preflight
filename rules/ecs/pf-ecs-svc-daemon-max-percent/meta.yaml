@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-13 us-east-1: a DAEMON service with MaximumPercent 101 -> \"The daemon scheduling strategy does not support values above 100 for maximumPercent\" ROLLBACK_COMPLETE; pass 100 -> CREATE_COMPLETE. api 2026-09-13 us-east-1 CreateService: 101 is rejected with that message and 100 is accepted."
   expect: "The daemon scheduling strategy does not support values above 100 for maximumPercent"
 addedOn: 2026-09-08
+variants:
+  - { path: "LaunchType", to: "EXTERNAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service_definition_parameters.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'EXTERNAL' the same template is still rejected" }
+  - { path: "LaunchType", to: "FARGATE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service_definition_parameters.html: the rule never reads LaunchType and the constraint it measured does not depend on it; with 'FARGATE' the same template is still rejected" }

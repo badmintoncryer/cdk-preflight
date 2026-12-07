@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-09-05
 omissionFails:
   - "AWS::BedrockAgentCore::GatewayTarget.CredentialProviderConfigurations.*.CredentialProvider"
+variants:
+  - { path: "CredentialProviderConfigurations.0.CredentialProviderType", to: "API_KEY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CredentialProviderConfiguration.html: the rejection does not depend on CredentialProviderType being 'OAUTH'; with 'API_KEY' the same template is still rejected" }

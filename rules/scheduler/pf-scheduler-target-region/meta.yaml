@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-07 us-east-1: a us-west-2 Lambda target -> ROLLBACK_COMPLETE \"The target ARN provided does not match the current region us-east-1.\" An event bus in another Region gives the same error."
   expect: "The target ARN provided does not match the current region"
 addedOn: 2026-09-07
+variants:
+  - { path: "FlexibleTimeWindow.Mode", to: "FLEXIBLE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-targets.html: the rule never reads Mode and the constraint it measured does not depend on it; with 'FLEXIBLE' the same template is still rejected" }
+  - { path: "State", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-targets.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }

@@ -13,3 +13,6 @@ repro:
 addedOn: 2026-09-10
 omissionFails:
   - "AWS::Route53Resolver::FirewallRuleGroup.FirewallRules.*.FirewallDomainListId"
+variants:
+  - { path: "FirewallRules.0.Action", to: "ALLOW", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_route53resolver_CreateFirewallRule.html: the rule never reads Action and the constraint it measured does not depend on it; with 'ALLOW' the same template is still rejected" }
+  - { path: "FirewallRules.0.Action", to: "BLOCK", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_route53resolver_CreateFirewallRule.html: the rule never reads Action and the constraint it measured does not depend on it; with 'BLOCK' the same template is still rejected" }

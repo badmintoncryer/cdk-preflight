@@ -11,3 +11,5 @@ repro:
   expect: "The parameter Maximum TTL must be larger than Inactive Session TTL"
 addedOn: 2026-09-08
 benchRegion: us-east-1
+variants:
+  - { path: "ContinuousDeploymentPolicyConfig.TrafficConfig.Type", to: "SingleHeader", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-cloudfront-continuousdeploymentpolicy.html: the rule never reads Type and the constraint it measured does not depend on it; with 'SingleHeader' the same template is still rejected" }

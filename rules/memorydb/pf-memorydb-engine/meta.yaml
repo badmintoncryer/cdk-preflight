@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Specified engine does not support replication.\"; pass template -> CREATE_COMPLETE"
   expect: "Specified engine does not support replication"
 addedOn: 2026-09-06
+variants:
+  - { path: "Engine", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/memorydb/latest/APIReference/API_CreateCluster.html: PfOtherValue is not a value Engine accepts, so the deploy is rejected as it is for the measured 'memcached'" }

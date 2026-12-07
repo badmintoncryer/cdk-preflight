@@ -11,3 +11,5 @@ repro:
   evidence: 'CreateEventSourceMapping (us-east-1, 2026-09-07): Timestamp only valid with StartingPosition AT_TIMESTAMP'
   expect: "Timestamp only valid with StartingPosition AT_TIMESTAMP"
 addedOn: 2026-09-07
+variants:
+  - { path: "StartingPosition", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/lambda/latest/dg/services-kinesis-parameters.html: PfOtherValue is not a value StartingPosition accepts, so the deploy is rejected as it is for the measured 'TRIM_HORIZON'" }

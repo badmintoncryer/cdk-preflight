@@ -11,3 +11,5 @@ repro:
   evidence: "real-deploy 2026-09-12 us-east-1: Resource handler returned message: \"Invalid introspectionConfig given (Service: AWSAppSync; Status Code: 400; Error Code: BadRequestException; Request ID: a7080f0e-f217-4c6e-9061-2c107a01294a; Proxy: null)\" (RequestToken: bd63e6fa-8a60-409f-8f97-f21606500cc4)"
   expect: "Invalid introspectionConfig given"
 addedOn: 2026-09-12
+variants:
+  - { path: "IntrospectionConfig", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/appsync/latest/APIReference/API_CreateGraphqlApi.html: PfOtherValue is not a value IntrospectionConfig accepts, so the deploy is rejected as it is for the measured 'OFF'" }

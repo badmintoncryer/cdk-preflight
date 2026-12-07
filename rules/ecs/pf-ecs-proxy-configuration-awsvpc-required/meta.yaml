@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE (Create TaskDefinition: APPMESH proxy configuration is only supported in networkMode=awsvpc), pass template -> CREATE_COMPLETE. Log: bench/logs/pf-ecs-proxy-configuration-awsvpc-required.log"
   expect: "Create TaskDefinition: APPMESH proxy configuration is only supported in networkMode=awsvpc"
 addedOn: 2026-09-08
+variants:
+  - { path: "NetworkMode", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html: PfOtherValue is not a value NetworkMode accepts, so the deploy is rejected as it is for the measured 'bridge'" }

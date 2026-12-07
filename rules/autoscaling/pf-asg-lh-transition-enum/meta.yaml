@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-09 us-east-1: 'LifecycleTransition' must be one of: autoscaling:EC2_INSTANCE_LAUNCHING, autoscaling:EC2_INSTANCE_TERMINATING -> ROLLBACK_COMPLETE. pass template CREATE_COMPLETE."
   expect: "LifecycleTransition' must be one of: autoscaling:EC2_INSTANCE_LAUNCHING, autoscaling:EC2_INSTANCE_TERMINATING"
 addedOn: 2026-09-09
+variants:
+  - { path: "LifecycleTransition", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutLifecycleHook.html: PfOtherValue is not a value LifecycleTransition accepts, so the deploy is rejected as it is for the measured 'autoscaling:EC2_INSTANCE_LAUNCH'" }

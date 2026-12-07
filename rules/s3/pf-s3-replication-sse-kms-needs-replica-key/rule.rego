@@ -13,6 +13,7 @@ violation contains make_diag_full("pf-s3-replication-sse-kms-needs-replica-key",
 	some name in resources_of_type("AWS::S3::Bucket")
 	some rule in flatten_list(name, "Properties.ReplicationConfiguration.Rules")
 	is_object(rule.value)
+	object.get(rule.value, "Status", null) != "Disabled"
 	ssc := object.get(rule.value, "SourceSelectionCriteria", {})
 	is_object(ssc)
 	sse := object.get(ssc, "SseKmsEncryptedObjects", {})

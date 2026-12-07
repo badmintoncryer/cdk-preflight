@@ -15,3 +15,6 @@ omissionFails:
   - "AWS::Route53Resolver::FirewallRuleGroup.FirewallRules.*.BlockOverrideDnsType"
   - "AWS::Route53Resolver::FirewallRuleGroup.FirewallRules.*.BlockOverrideDomain"
   - "AWS::Route53Resolver::FirewallRuleGroup.FirewallRules.*.BlockOverrideTtl"
+variants:
+  - { path: "FirewallRules.0.Action", to: "ALERT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-route53resolver-firewallrulegroup-firewallrule.html: the rule never reads Action and the constraint it measured does not depend on it; with 'ALERT' the same template is still rejected" }
+  - { path: "FirewallRules.0.Action", to: "ALLOW", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-route53resolver-firewallrulegroup-firewallrule.html: the rule never reads Action and the constraint it measured does not depend on it; with 'ALLOW' the same template is still rejected" }

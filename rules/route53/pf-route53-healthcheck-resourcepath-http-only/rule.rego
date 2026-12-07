@@ -12,4 +12,6 @@ violation contains make_diag_full("pf-route53-healthcheck-resourcepath-http-only
 	_pf_r53z_has(cfg, "ResourcePath")
 	t := _pf_r53z_str(cfg, "Type")
 	not t in _pf_r53z_http_types
+	# Only TCP was seen rejecting ResourcePath; the non-endpoint types are left to the service.
+	t == "TCP"
 }

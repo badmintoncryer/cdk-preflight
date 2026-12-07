@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: express.m7g.large with KafkaVersion 3.7.x -> \"Express instance types are not supported for Kafka version 3.7.x. Valid values: [3.8.x, 3.9.x.kraft, 4.2.x.kraft] ... 'kafkaVersion'\" (ROLLBACK_COMPLETE). The deny set is the ACTIVE versions that both that list and the Express support table (3.6, 3.8, 3.9, 4.2) leave out; 3.6.0 / 3.8.x.kraft / 3.9.x are in the table but not in the list, so they stay out of the rule; pass express.m7g.large with 3.9.x.kraft -> CREATE_COMPLETE (real cluster, default-VPC subnets)"
   expect: "Express instance types are not supported for Kafka version 3.7.x. Valid values"
 addedOn: 2026-09-14
+variants:
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/msk-broker-types-express.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'PLAINTEXT' the same template is still rejected" }
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "TLS_PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/msk-broker-types-express.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'TLS_PLAINTEXT' the same template is still rejected" }

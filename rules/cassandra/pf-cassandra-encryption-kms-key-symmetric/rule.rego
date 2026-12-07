@@ -7,6 +7,8 @@ violation contains make_diag_full("pf-cassandra-encryption-kms-key-symmetric", "
 	"Point KmsKeyIdentifier at a SYMMETRIC_DEFAULT key",
 	"https://docs.aws.amazon.com/keyspaces/latest/devguide/encryption.customermanaged.html") if {
 	some name in resources_of_type("AWS::Cassandra::Table")
+	# measured with CUSTOMER_MANAGED_KMS_KEY; with an AWS owned key the identifier is not the key Keyspaces uses
+	resolve(name, "Properties.EncryptionSpecification.EncryptionType") == "CUSTOMER_MANAGED_KMS_KEY"
 	k := resolve(name, "Properties.EncryptionSpecification.KmsKeyIdentifier")
 	k in resources_of_type("AWS::KMS::Key")
 	p := input.resources[k].properties

@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: ARCHIVE_ACCESS 180 with DEEP_ARCHIVE_ACCESS 180 -> \"Days specified in DEEP_ARCHIVE_ACCESS should be greater than days specified in ARCHIVE_ACCESS\" (ROLLBACK_COMPLETE); pass ARCHIVE_ACCESS 179 / DEEP_ARCHIVE_ACCESS 180 -> CREATE_COMPLETE (179 still clears the 90-day minimum for ARCHIVE_ACCESS)."
   expect: "Days specified in DEEP_ARCHIVE_ACCESS should be greater than days specified in ARCHIVE_ACCESS"
 addedOn: 2026-09-06
+variants:
+  - { path: "IntelligentTieringConfigurations.0.Status", to: "Disabled", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-intelligenttieringconfiguration.html: the rule never reads Status and the constraint it measured does not depend on it; with 'Disabled' the same template is still rejected" }

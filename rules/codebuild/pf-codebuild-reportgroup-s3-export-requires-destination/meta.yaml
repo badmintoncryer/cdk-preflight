@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-09-14
 omissionFails:
   - "AWS::CodeBuild::ReportGroup.ExportConfig.S3Destination"
+variants:
+  - { path: "Type", to: "CODE_COVERAGE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-codebuild-reportgroup-reportexportconfig.html: the rejection does not depend on Type being 'TEST'; with 'CODE_COVERAGE' the same template is still rejected" }

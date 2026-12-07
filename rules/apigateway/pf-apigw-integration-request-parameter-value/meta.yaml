@@ -11,3 +11,8 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> \"Invalid mapping expression specified: Validation Result: warnings : [], errors : [Invalid mapping expression specified: notquoted]\" (ROLLBACK_COMPLETE)"
   expect: "Invalid mapping expression specified: Validation Result: warnings"
 addedOn: 2026-09-08
+variants:
+  - { path: "Integration.Type", to: "AWS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-apigateway-method-integration.html: the rule never reads Type and the constraint it measured does not depend on it; with 'AWS' the same template is still rejected" }
+  - { path: "Integration.Type", to: "AWS_PROXY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-apigateway-method-integration.html: the rule never reads Type and the constraint it measured does not depend on it; with 'AWS_PROXY' the same template is still rejected" }
+  - { path: "Integration.Type", to: "HTTP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-apigateway-method-integration.html: the rule never reads Type and the constraint it measured does not depend on it; with 'HTTP' the same template is still rejected" }
+  - { path: "Integration.Type", to: "HTTP_PROXY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-apigateway-method-integration.html: the rule never reads Type and the constraint it measured does not depend on it; with 'HTTP_PROXY' the same template is still rejected" }

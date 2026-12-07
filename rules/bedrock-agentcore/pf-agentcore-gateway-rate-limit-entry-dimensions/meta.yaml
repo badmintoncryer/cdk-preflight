@@ -14,3 +14,5 @@ addedOn: 2026-10-17
 omissionFails:
   - "AWS::BedrockAgentCore::GatewayRateLimit.Entries.*.Dimensions.targetName"
   - "AWS::BedrockAgentCore::GatewayRateLimit.Entries.*.Dimensions.toolName"
+variants:
+  - { path: "Entries.0.Requests.0.Period", to: "minute", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-rate-limits.html: the rule never reads Period and the constraint it measured does not depend on it; with 'minute' the same template is still rejected" }

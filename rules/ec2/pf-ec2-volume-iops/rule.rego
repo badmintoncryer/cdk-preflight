@@ -61,7 +61,7 @@ violation contains make_diag_full("pf-ec2-volume-iops", "ERROR", name, "Properti
 	vt := resolve(name, "Properties.VolumeType")
 	is_string(vt)
 	not input.resources[vt]
-	vt != "gp3"
+	vt in {"gp2", "io1", "io2", "st1", "sc1", "standard"}
 	resolve(name, "Properties.Throughput")
 }
 

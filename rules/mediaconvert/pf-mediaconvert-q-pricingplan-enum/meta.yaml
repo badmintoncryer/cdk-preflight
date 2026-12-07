@@ -10,3 +10,5 @@ repro:
   evidence: "MediaConvert API probe 2026-09-30 ap-northeast-1 (phase B of #322,CreateQueue; CloudFormation real-deploy gate verified 2026-09-30 ap-northeast-1 - fail stack ROLLBACK_COMPLETE with the same rejection and pass stack CREATE_COMPLETE): You specified an invalid type for 'pricingPlan'. Replace the value with a PricingPlan (Valid values: 'ON_DEMAND', 'RESERVED'), or remove 'pricingPlan' (if optional), then resubmit your request. For more information, see the MediaConvert API reference: https://docs.aws.amazon.com/mediaconvert/latest/apireference/resources.html"
   expect: "You specified an invalid type for 'pricingPlan'"
 addedOn: 2026-09-30
+variants:
+  - { path: "PricingPlan", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/mediaconvert/latest/apireference/queues.html: PfOtherValue is not a value PricingPlan accepts, so the deploy is rejected as it is for the measured 'SPOT'" }

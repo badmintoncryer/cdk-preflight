@@ -11,3 +11,7 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: express.m7g.large with StorageMode TIERED -> \"The storageMode parameter is not supported for Express instance types. ... 'storageMode'\" (ROLLBACK_COMPLETE); pass express.m7g.large with no StorageMode -> CREATE_COMPLETE (real cluster, default-VPC subnets)"
   expect: "The storageMode parameter is not supported for Express instance types"
 addedOn: 2026-09-14
+variants:
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/msk-broker-types-express.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'PLAINTEXT' the same template is still rejected" }
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "TLS_PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/msk-broker-types-express.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'TLS_PLAINTEXT' the same template is still rejected" }
+  - { path: "StorageMode", to: "LOCAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/msk-broker-types-express.html: the rejection does not depend on StorageMode being 'TIERED'; with 'LOCAL' the same template is still rejected" }

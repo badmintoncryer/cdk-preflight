@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-07 us-east-1: fail template -> ROLLBACK_FAILED \"The specified bucket is not valid.\"; pass template -> CREATE_COMPLETE"
   expect: "The specified bucket is not valid"
 addedOn: 2026-09-06
+variants:
+  - { path: "DataRedundancy", to: "SingleLocalZone", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-s3express-directorybucket.html: the rule never reads DataRedundancy and the constraint it measured does not depend on it; with 'SingleLocalZone' the same template is still rejected" }

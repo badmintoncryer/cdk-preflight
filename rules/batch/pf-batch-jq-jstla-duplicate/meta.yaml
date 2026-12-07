@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-12 us-east-1: fail template -> \"Duplicate job state limit actions are not allowed.\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
   expect: "Duplicate job state limit actions are not allowed"
 addedOn: 2026-09-12
+variants:
+  - { path: "JobStateTimeLimitActions.0.Action", to: "TERMINATE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/batch/latest/APIReference/API_JobStateTimeLimitAction.html: the rejection does not depend on Action being 'CANCEL'; with 'TERMINATE' the same template is still rejected" }

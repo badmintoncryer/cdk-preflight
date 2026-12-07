@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-09-14
 omissionFails:
   - "AWS::CodeDeploy::DeploymentConfig.TrafficRoutingConfig.TimeBasedCanary"
+variants:
+  - { path: "TrafficRoutingConfig.Type", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-codedeploy-deploymentconfig-trafficroutingconfig.html: PfOtherValue is not a value Type accepts, so the deploy is rejected as it is for the measured 'AllAtOnce'" }

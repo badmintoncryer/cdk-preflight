@@ -10,6 +10,7 @@ _pf_kbsa_base := "Properties.KnowledgeBaseConfiguration.SqlKnowledgeBaseConfigur
 
 _pf_kbsa_auth(name) := [kind, a] if {
 	p := _pf_bedrocklib_props(name)
+	object.get(object.get(p, "KnowledgeBaseConfiguration", {}), "Type", null) == "SQL"
 	qe := object.get(object.get(object.get(object.get(p, "KnowledgeBaseConfiguration", {}), "SqlKnowledgeBaseConfiguration", {}), "RedshiftConfiguration", {}), "QueryEngineConfiguration", {})
 	some kind in ["ServerlessConfiguration", "ProvisionedConfiguration"]
 	a := object.get(object.get(qe, kind, {}), "AuthConfiguration", null)

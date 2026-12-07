@@ -11,3 +11,5 @@ repro:
   expect: "failed to satisfy constraint: Member must have length less than or equal to 30"
   expect-duplicate-header-key: "Error reason: You have duplicated some of the information in the parameter., field: null, parameter: x-a"
 addedOn: 2026-09-05
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/developerguide/limits.html: the rule never reads Scope and the constraint it measured does not depend on it; with 'CLOUDFRONT' the same template is still rejected" }

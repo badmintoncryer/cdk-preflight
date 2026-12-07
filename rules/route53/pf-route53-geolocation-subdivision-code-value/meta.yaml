@@ -12,3 +12,5 @@ repro:
   expect: "No changes made., Cannot find location: 'country = US subdivision = ZZ"
   expect-record-set-group: "[Cannot find location: 'country = US subdivision = ZZ'.  No changes made.]"
 addedOn: 2026-09-10
+variants:
+  - { path: "GeoLocation.SubdivisionCode", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-values-geo.html: PfOtherValue is not a value SubdivisionCode accepts, so the deploy is rejected as it is for the measured 'ZZ'" }

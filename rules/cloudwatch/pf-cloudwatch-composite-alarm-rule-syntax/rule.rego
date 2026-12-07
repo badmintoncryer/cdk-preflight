@@ -17,6 +17,8 @@ _pf_cwcas_valid_start(t) if t == "TRUE"
 
 _pf_cwcas_valid_start(t) if t == "FALSE"
 
+_pf_cwcas_valid_start(t) if regex.match(`^(TRUE|FALSE)[\s)]`, t)
+
 _pf_cwcas_valid_start(t) if startswith(t, "ALARM(")
 
 _pf_cwcas_valid_start(t) if startswith(t, "OK(")
