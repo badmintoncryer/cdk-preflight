@@ -1,0 +1,13 @@
+id: pf-dynamodb-vector-index-on-demand-only
+service: dynamodb
+benchRegion: us-east-1
+resourceTypes: [AWS::DynamoDB::Table]
+severity: ERROR
+title: Vector indexes require an on-demand (PAY_PER_REQUEST) table
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-dynamodb-table.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+addedOn: 2026-12-07

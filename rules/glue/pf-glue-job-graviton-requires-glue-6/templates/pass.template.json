@@ -1,0 +1,22 @@
+{
+  "Resources": {
+    "Main": {
+      "Type": "AWS::Glue::Job",
+      "Properties": {
+        "Role": {
+          "Fn::Sub": "arn:aws:iam::${AWS::AccountId}:role/cdkpf-glue-probe"
+        },
+        "GlueVersion": "6.0",
+        "Command": {
+          "Name": "glueetl",
+          "ScriptLocation": {
+            "Fn::Sub": "s3://cdkpf-fixtures-${AWS::AccountId}/s.py"
+          },
+          "PythonVersion": "3"
+        },
+        "WorkerType": "G.1X.GRAVITON",
+        "NumberOfWorkers": 2
+      }
+    }
+  }
+}
