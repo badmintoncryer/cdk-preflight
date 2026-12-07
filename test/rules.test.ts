@@ -4646,6 +4646,34 @@ describe('variant review 2026-12-06: values the API accepts that the rules used 
     fires(inst('p6e-gb200.36xlarge', '/aws/service/al2023/x86_64'), 'pf-ec2-instance-ami-arch');
   });
 
+  test('VPC Lattice target group VpcIdentifier from a parameter without a default', () => {
+    const tpl = (vpc: unknown) => ({ Parameters: { V: { Type: 'String' } }, Resources: { X: { Type: 'AWS::VpcLattice::TargetGroup', Properties: { Name: 't', Type: 'IP', Config: { Port: 80, Protocol: 'HTTP', VpcIdentifier: vpc } } } } });
+    silent(tpl({ Ref: 'V' }), 'pf-vpclattice-tg-vpc-required');
+    fires({ Resources: { X: { Type: 'AWS::VpcLattice::TargetGroup', Properties: { Name: 't', Type: 'IP', Config: { Port: 80, Protocol: 'HTTP' } } } } }, 'pf-vpclattice-tg-vpc-required');
+  });
+
+  test('a parameter without a default is unknown, not omitted', () => {
+    const withParam = (Type: string, Properties: Record<string, unknown>) => ({ Parameters: { P: { Type: 'String' } }, Resources: { X: { Type, Properties } } });
+    const P = { Ref: 'P' };
+    silent(withParam('AWS::DynamoDB::Table', { KeySchema: [{ AttributeName: 'id', KeyType: 'HASH' }], AttributeDefinitions: [{ AttributeName: 'id', AttributeType: 'S' }], BillingMode: P }), 'pf-dynamodb-billing-throughput');
+    fires(one('AWS::DynamoDB::Table', { KeySchema: [{ AttributeName: 'id', KeyType: 'HASH' }], AttributeDefinitions: [{ AttributeName: 'id', AttributeType: 'S' }] }), 'pf-dynamodb-billing-throughput');
+    silent(withParam('AWS::SNS::Topic', { TopicName: 't.fifo', FifoTopic: P }), 'pf-sns-fifo-topic-name');
+    silent(withParam('AWS::S3::Bucket', { WebsiteConfiguration: { IndexDocument: P, RoutingRules: [{ RedirectRule: { HostName: 'example.com' } }] } }), 'pf-s3-website-routing-rules-need-index');
+    const rds = (p: Record<string, unknown>) => withParam('AWS::RDS::DBCluster', { Engine: 'aurora-postgresql', DatabaseInsightsMode: 'advanced', ...p });
+    fires(rds({ PerformanceInsightsEnabled: false, PerformanceInsightsRetentionPeriod: P }), 'pf-rds-database-insights-advanced');
+    fires(rds({ PerformanceInsightsEnabled: P, PerformanceInsightsRetentionPeriod: 7 }), 'pf-rds-database-insights-advanced');
+    silent(rds({ PerformanceInsightsEnabled: P, PerformanceInsightsRetentionPeriod: 465 }), 'pf-rds-database-insights-advanced');
+    const cat = (cp: Record<string, unknown>) => withParam('AWS::CodePipeline::CustomActionType', { Category: 'Build', Provider: 'p', Version: '1', InputArtifactDetails: { MinimumCount: 0, MaximumCount: 1 }, OutputArtifactDetails: { MinimumCount: 0, MaximumCount: 1 }, ConfigurationProperties: [{ Name: 'a', Key: true, Queryable: true, ...cp }] });
+    fires(cat({ Secret: true, Required: P }), 'pf-codepipeline-cat-queryable-not-secret');
+    fires(cat({ Secret: P, Required: false }), 'pf-codepipeline-cat-queryable-not-secret');
+    silent(cat({ Secret: P, Required: true }), 'pf-codepipeline-cat-queryable-not-secret');
+    const rec = (all: unknown) => ({ Parameters: { P: { Type: 'String', Default: 'false' } }, Resources: { X: { Type: 'AWS::Config::ConfigurationRecorder', Properties: { RoleARN: 'arn:aws:iam::123456789012:role/r', RecordingGroup: { AllSupported: all, RecordingStrategy: { UseOnly: 'ALL_SUPPORTED_RESOURCE_TYPES' } } } } } });
+    fires(rec({ Ref: 'P' }), 'pf-config-recorder-strategy-all-supported-requires-all-supported');
+    const recTrue = { ...rec({ Ref: 'P' }), Parameters: { P: { Type: 'String', Default: 'true' } } };
+    silent(recTrue, 'pf-config-recorder-strategy-all-supported-requires-all-supported');
+    silent(withParam('AWS::Cognito::UserPoolClient', { UserPoolId: 'p', EnablePropagateAdditionalUserContextData: true, GenerateSecret: P }), 'pf-cognito-propagate-context-requires-secret');
+  });
+
   test('EBS gp3a / io2a are left to the service', () => {
     const v = (p: Record<string, unknown>) => one('AWS::EC2::Volume', { AvailabilityZone: 'us-east-1a', Size: 100, ...p });
     for (const t of ['gp3a', 'io2a']) {

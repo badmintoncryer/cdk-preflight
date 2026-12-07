@@ -12,4 +12,5 @@ violation contains make_diag_full("pf-config-recorder-include-global-requires-al
 	some name in resources_of_type("AWS::Config::ConfigurationRecorder")
 	_pf_oval(_pf_cfglib_group(name), "IncludeGlobalResourceTypes") == true
 	not _pf_cfglib_all_supported(name)
+	not _pf_unknown(name, "Properties.RecordingGroup.AllSupported")
 }

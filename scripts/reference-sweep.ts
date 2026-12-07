@@ -29,9 +29,13 @@ const ROOT = path.join(__dirname, '..');
 export const BASELINE = path.join(ROOT, 'rules', '_reference-baseline.txt');
 const ACCOUNT = '123456789012';
 
+/** Ref / GetAtt はテンプレート内のリソース、Param は既定値の無いパラメータ（resolve() が null を返し、省略と同じに見える）。 */
+export type RefKind = 'Ref' | 'GetAtt' | 'Param';
+export const REF_KINDS: readonly RefKind[] = ['Ref', 'GetAtt', 'Param'];
+
 export interface ReferenceHit {
   readonly rule: string;
-  readonly kind: 'Ref' | 'GetAtt';
+  readonly kind: RefKind;
   readonly at: string;
   /** undefined のときはルールの発火、文字列のときは評価エラー */
   readonly message: string;
@@ -57,7 +61,7 @@ function setPath(o: any, p: string[], v: unknown): void {
   cur[p[p.length - 1]] = v;
 }
 
-export function referenceHits(log: (s: string) => void = () => {}): ReferenceHit[] {
+export function referenceHits(log: (s: string) => void = () => {}, kinds: readonly RefKind[] = REF_KINDS): ReferenceHit[] {
   const engine = loadEngine();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdkpf-refs-'));
   const file = path.join(tmp, 'm.json');
@@ -88,12 +92,13 @@ export function referenceHits(log: (s: string) => void = () => {}): ReferenceHit
       for (const [lid, res] of Object.entries<any>(pass.Resources ?? {})) {
         if (!rule.resourceTypes.includes(res?.Type) || !res.Properties) continue;
         for (const p of stringPaths(res.Properties)) {
-          for (const kind of ['Ref', 'GetAtt'] as const) {
+          for (const kind of kinds) {
             const at = `${res.Type}.${p.join('.')}`;
             if (seen.has(`${kind} ${at}`)) continue;
             const m = JSON.parse(JSON.stringify(pass));
             m.Resources.PfRefTarget = { Type: 'AWS::CloudFormation::WaitConditionHandle' };
-            setPath(m.Resources[lid].Properties, p, kind === 'Ref' ? { Ref: 'PfRefTarget' } : { 'Fn::GetAtt': ['PfRefTarget', 'Arn'] });
+            if (kind === 'Param') m.Parameters = { ...(m.Parameters ?? {}), PfParam: { Type: 'String' } };
+            setPath(m.Resources[lid].Properties, p, kind === 'Ref' ? { Ref: 'PfRefTarget' } : kind === 'GetAtt' ? { 'Fn::GetAtt': ['PfRefTarget', 'Arn'] } : { Ref: 'PfParam' });
             fs.writeFileSync(file, JSON.stringify(m));
             let ds: any[];
             try {
@@ -153,7 +158,8 @@ export function referenceProblems(hits: ReferenceHit[], baseline: Set<string>): 
 }
 
 if (require.main === module) {
-  const hits = referenceHits((s) => process.stderr.write(`${s} `));
+  const only = process.env.CDKPF_REF_KINDS?.split(',') as RefKind[] | undefined;
+  const hits = referenceHits((s) => process.stderr.write(`${s} `), only ?? REF_KINDS);
   process.stderr.write('\n');
   if (process.argv.includes('--check')) {
     const problems = referenceProblems(hits, readBaseline());

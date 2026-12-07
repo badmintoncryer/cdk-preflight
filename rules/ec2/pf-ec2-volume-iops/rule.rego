@@ -94,6 +94,7 @@ violation contains make_diag_full("pf-ec2-volume-iops", "ERROR", name, "Properti
 	some name in resources_of_type("AWS::EC2::Volume")
 	resolve(name, "Properties.VolumeType") == "gp3"
 	not _pf_voliops_has_iops(name)
+	not _pf_unknown(name, "Properties.Iops")
 	t := _pf_num(name, "Properties.Throughput")
 	t > 750
 }

@@ -17,6 +17,8 @@ _pf_r53_valsrc_has_rr(name) if {
 
 _pf_r53_valsrc_has_ttl(name) if resolve(name, "Properties.TTL") != null
 
+_pf_r53_valsrc_has_ttl(name) if _pf_unknown(name, "Properties.TTL")
+
 violation contains make_diag_full("pf-route53-record-value-source", "ERROR", name,
 	"Properties.ResourceRecords",
 	"AliasTarget and ResourceRecords are mutually exclusive; the service expects exactly one of AliasTarget or TTL-plus-ResourceRecords",

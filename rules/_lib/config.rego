@@ -41,6 +41,13 @@ _pf_cfglib_group(name) := g if g := _pf_cfglib_obj(_pf_cfglib_props(name), "Reco
 
 _pf_cfglib_all_supported(name) if _pf_oval(_pf_cfglib_group(name), "AllSupported") == true
 
+# A Ref to a parameter whose default is true. An undecided Fn::If is left out, so the rules that need
+# AllSupported still see its false branch.
+_pf_cfglib_all_supported(name) if {
+	not _pf_cfglib_conditional(object.get(_pf_cfglib_group(name), "AllSupported", null))
+	resolve(name, "Properties.RecordingGroup.AllSupported") in {true, "true"}
+}
+
 _pf_cfglib_uses_only(name, want) if {
 	s := _pf_cfglib_obj(_pf_cfglib_group(name), "RecordingStrategy")
 	object.get(s, "UseOnly", null) == want
@@ -64,3 +71,8 @@ _pf_cfglib_scope(name) := s if s := _pf_cfglib_obj(_pf_cfglib_props(name), "Scop
 # ---- RemediationConfiguration ---------------------------------------------
 
 _pf_cfglib_parameters(name) := p if p := _pf_cfglib_obj(_pf_cfglib_props(name), "Parameters")
+
+_pf_cfglib_conditional(v) if {
+	is_object(v)
+	object.get(v, "__conditional", "__pf_absent") != "__pf_absent"
+}
