@@ -1,0 +1,13 @@
+id: pf-cognito-email-sourcearn-account
+service: cognito
+resourceTypes: [AWS::Cognito::UserPool]
+severity: ERROR
+title: "The SES identity in EmailConfiguration.SourceArn must be in the deploying account"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpool.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail template -> ROLLBACK_COMPLETE with \"Email arn does not belong to your account.\"; pass template -> CREATE_COMPLETE. Found by emulator-sweep (cognito-userpool family); direct CreateUserPool with the same SourceArn -> NotAuthorizedException with the same text."
+  expect: "Email arn does not belong to your account"
+addedOn: 2026-12-09

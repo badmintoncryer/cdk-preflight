@@ -1,0 +1,13 @@
+id: pf-cognito-username-attributes-enum
+service: cognito
+resourceTypes: [AWS::Cognito::UserPool]
+severity: ERROR
+title: "UsernameAttributes holds only email and phone_number"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpool.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail template -> ROLLBACK_COMPLETE with \"1 validation error detected: Value '[preferred_username]' at 'usernameAttributes' failed to satisfy constraint: Member must satisfy constraint: [Member must satisfy enum value set: [phone_number, email]]\"; pass template -> CREATE_COMPLETE. Found by emulator-sweep (cognito-userpool family)."
+  expect: "Value '[preferred_username]' at 'usernameAttributes' failed to satisfy constraint"
+addedOn: 2026-12-09

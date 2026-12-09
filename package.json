@@ -50,6 +50,8 @@
   },
   "devDependencies": {
     "@aws-sdk/client-cloudwatch": "^3",
+    "@aws-sdk/client-cognito-identity-provider": "^3",
+    "@aws-sdk/client-dynamodb": "^3",
     "@aws-sdk/client-glue": "^3",
     "@aws-sdk/client-iam": "^3",
     "@aws-sdk/client-route-53": "^3",

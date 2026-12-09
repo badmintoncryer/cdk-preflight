@@ -1,0 +1,22 @@
+{
+  "Resources": {
+    "X": {
+      "Type": "AWS::Cognito::UserPool",
+      "Properties": {
+        "UserPoolName": "pfprobe",
+        "Schema": [
+          {
+            "Name": "tenant",
+            "AttributeDataType": "String",
+            "Mutable": true
+          },
+          {
+            "Name": "score",
+            "AttributeDataType": "Number",
+            "Mutable": true
+          }
+        ]
+      }
+    }
+  }
+}

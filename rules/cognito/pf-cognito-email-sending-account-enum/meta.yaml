@@ -1,0 +1,15 @@
+id: pf-cognito-email-sending-account-enum
+service: cognito
+resourceTypes: [AWS::Cognito::UserPool]
+severity: ERROR
+title: "EmailSendingAccount is COGNITO_DEFAULT or DEVELOPER"
+constraintSource: https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_CreateUserPool.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail template -> ROLLBACK_COMPLETE with \"1 validation error detected: Value 'developer' at 'emailConfiguration.emailSendingAccount' failed to satisfy constraint: Member must satisfy enum value set: [DEVELOPER, COGNITO_DEFAULT]\"; pass template -> CREATE_COMPLETE. Found by emulator-sweep (cognito-userpool family)."
+  expect: "Value 'developer' at 'emailConfiguration.emailSendingAccount' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-09
+variants:
+  - { path: "EmailConfiguration.EmailSendingAccount", to: "*", why: "measured 2026-12-09 us-east-1: the API enum is closed (DEVELOPER, COGNITO_DEFAULT), so any other value is rejected by the same enum validation as the measured 'developer'; the API answer names the enum set, not the value" }
