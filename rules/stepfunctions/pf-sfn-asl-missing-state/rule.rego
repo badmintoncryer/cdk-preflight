@@ -4,7 +4,7 @@ import rego.v1
 
 _pf_sfnmiss_url := "https://docs.aws.amazon.com/step-functions/latest/dg/statemachine-structure.html"
 
-_pf_sfnmiss_fix := "Point Next/Default/Choices[].Next/Catch[].Next at a state defined in the same States block"
+_pf_sfnmiss_fix := "Point Next/Default/Choices[].Next/Catch[].Next at a state defined in the same States block; names are case-sensitive and must match exactly. A state inside a Parallel branch or Map iterator can only go to states of that same block. In CDK, chaining states with .next() instead of writing the definition by hand avoids typed names"
 
 # [name, scope path, scope states, state name, field label, target]
 _pf_sfnmiss_ref contains [name, p, s, sname, key, target] if {

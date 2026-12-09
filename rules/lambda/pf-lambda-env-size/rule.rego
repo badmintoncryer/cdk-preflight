@@ -18,7 +18,7 @@ _pf_lenv_size(vars) := sum([s |
 violation contains make_diag_full("pf-lambda-env-size", "ERROR", name,
 	"Properties.Environment.Variables",
 	sprintf("Environment variables serialize to at least %d bytes (literal keys and values), but Lambda limits the environment to 4096 bytes; CreateFunction fails at deploy time", [total]),
-	"Move large values to SSM Parameter Store, Secrets Manager, or a bundled config file",
+	"Move large values out and read them at startup: a file bundled with the code, an SSM parameter (4 KB standard, 8 KB advanced), or a Secrets Manager secret (64 KB). The 4 KB total cannot be raised, and splitting into more variables does not help because the limit is on the sum",
 	"https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html") if {
 	some name in resources_of_type("AWS::Lambda::Function")
 	vars := resolve(name, "Properties.Environment.Variables")
