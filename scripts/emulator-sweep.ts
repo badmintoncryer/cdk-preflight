@@ -72,10 +72,11 @@ import { s3Lifecycle } from './emulator/s3-lifecycle';
 import { s3Notification } from './emulator/s3-notification';
 import { s3Replication } from './emulator/s3-replication';
 import { s3Website } from './emulator/s3-website';
+import { sqsQueue } from './emulator/sqs-queue';
 
 /** 資格判定をコミットした版。起動中の版が違えば警告する。 */
 export const EMULATOR_VERSION = '1.0.1111';
-const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool];
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue];
 /** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
 let ACTIVE: ApiFamily[] = FAMILIES;
 

@@ -61,3 +61,19 @@ violation contains make_diag_full("pf-sqs-redrive-policy", "ERROR", name,
 	not contains(arn, "${")
 	not regex.match("^arn:[^:]+:sqs:", arn)
 }
+
+# A JSON string that does not parse to an object (a typo, a cut-off string, a list) is relayed as is.
+_pf_sqsrp_json_object(raw) if {
+	json.is_valid(raw)
+	is_object(json.unmarshal(raw))
+}
+
+violation contains make_diag_full("pf-sqs-redrive-policy", "ERROR", name,
+	"Properties.RedrivePolicy",
+	"RedrivePolicy is a string that is not a JSON object; CreateQueue fails with \"Invalid value for the parameter RedrivePolicy. Reason: Redrive policy is not a valid JSON map.\"",
+	"Write RedrivePolicy as an object (or a JSON object string) with deadLetterTargetArn and maxReceiveCount", _pf_sqsrp_url) if {
+	some name in resources_of_type("AWS::SQS::Queue")
+	raw := object.get(input.resources[name].properties, "RedrivePolicy", null)
+	is_string(raw)
+	not _pf_sqsrp_json_object(raw)
+}
