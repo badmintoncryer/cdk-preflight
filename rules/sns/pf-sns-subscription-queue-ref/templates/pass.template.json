@@ -1,0 +1,8 @@
+{
+  "Resources": {
+    "T": { "Type": "AWS::SNS::Topic", "Properties": {} },
+    "Q": { "Type": "AWS::SQS::Queue", "Properties": {} },
+    "DLQ": { "Type": "AWS::SQS::Queue", "Properties": {} },
+    "S": { "Type": "AWS::SNS::Subscription", "Properties": { "TopicArn": { "Ref": "T" }, "Protocol": "sqs", "Endpoint": { "Fn::GetAtt": ["Q", "Arn"] }, "RedrivePolicy": { "deadLetterTargetArn": { "Fn::GetAtt": ["DLQ", "Arn"] } } } }
+  }
+}

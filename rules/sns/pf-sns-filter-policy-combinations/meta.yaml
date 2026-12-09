@@ -1,0 +1,13 @@
+id: pf-sns-filter-policy-combinations
+service: sns
+benchRegion: us-east-1
+resourceTypes: [AWS::SNS::Subscription]
+severity: ERROR
+title: "A subscription filter policy allows at most 150 value combinations (the product of the values per key)"
+constraintSource: https://docs.aws.amazon.com/sns/latest/dg/subscription-filter-policy-constraints.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1 (account workload-dev): fail, FilterPolicy a: 2 values x b: 76 values (152 combinations) -> \"Invalid parameter: Attributes Reason: FilterPolicy: Filter policy is too complex\" (ROLLBACK_COMPLETE); pass 2 x 75 (150) -> CREATE_COMPLETE. Also measured 2026-12-09 with Subscribe: 151 values under one key, 10 x 16 and (MessageBody scope) 151 values are rejected with the same message; 150 values and 10 x 15 subscribe."
+  expect: "FilterPolicy: Filter policy is too complex"
+addedOn: 2026-12-09
