@@ -19,7 +19,15 @@
  *   （not X in {...} / not <集合定数>[X] は ≠ の連言として正確に写す）、
  *   _pf_tonum 経由の線形数値比較、
  *   変数同士の等値。not helper(...) はヘルパーが存在チェックの選言だけの場合に限り
- *   「全キーの不在」として扱う。リテラル取り出しヘルパー
+ *   「全キーの不在」として扱う。_lib の値読みヘルパーは、定義の形が
+ *   検証できたものだけ名前で写す: 2 引数の _pf_*_lit(V, "P")
+ *   （_pf_lit / _pf_s3xlib_lit / _pf_docdb_lit / _pf_iotlib_lit /
+ *   _pf_nfwlib_lit / _pf_waflib_lit: いずれも resolve(V, "P") を確定文字列に
+ *   限る同形の定義）は resolve() と同じ value オペランド、_pf_num(V, "P") は
+ *   その数値読み、_pf_onum(o, "K") は object.get(o, "K") の数値読み、
+ *   *_oget / *_get(o, "K")（object.get の "__pf_absent" イディオムと同形）は
+ *   _pf_oval と同じ value オペランド、*_get(name, "K")（*_props(name) 経由）は
+ *   resolve(name, "Properties.K") と同じ value オペランドとして写す。リテラル取り出しヘルパー
  *   （_pf_s3lib_lit(EXPR) / _pf_s3xlib_lit(V, "P") / _pf_lit(V, "P")) は、
  *   中身の値そのものを表す value オペランドとして写す: 実物は「解決した値が
  *   ユーザーの書いたリテラル文字列である場合に限りその値自体を返す」恒等関数で、
@@ -43,13 +51,26 @@
  *   enum 照合と resolve() パスの先頭セグメントの存在
  *   チェックにはプロバイダスキーマのスナップショット（scripts/satisfiability-enums.json、
  *   出典は同ファイルの source 欄）を使うが、**リソースタイプ別**に適用する:
- *   対象変数がどのタイプの資源を指すかは rego 内の resources_of_type 束縛と
- *   meta.yaml の resourceTypes から決め、決められない場合やそのタイプのスキーマが
- *   スナップショットに無い場合は、存在しないと断定せずチェック自体を付けずに
- *   notes に記録する（保守側）。かつて Bucket のスキーマを全ルールに適用して
- *   DirectoryBucket の DataRedundancy を「存在しない」と誤判定した反省による。
- *   enum の名前照合は、タイプ内で同名プロパティの値集合が食い違う場合に備え、
- *   パス単位の値集合の和集合を使う（和集合の外の値はどの文脈でもあり得ない）。
+ *   対象変数がどのタイプの資源を指すかは、その選択肢自身の行にある
+ *   resources_of_type 束縛から選択肢ごとに決め、決められない場合やその
+ *   タイプのスキーマがスナップショットに無い場合は、存在しないと断定せず
+ *   チェック自体を付けずに notes に記録する（保守側）。かつて Bucket の
+ *   スキーマを全ルールに適用して DirectoryBucket の DataRedundancy を
+ *   「存在しない」と誤判定した反省による。タイプ帰属の詳細（ルール単位で
+ *   引かない理由、単一タイプでの推定をしない理由）は varTypesOf の
+ *   コメントを参照。
+ *
+ *   ただし enum の値集合は**制約として課さない**。かつては「値は enum の
+ *   いずれか」という制約を課していたが、それは unsound だと判明した:
+ *   テンプレートには enum 外のリテラルを書け、ルールは synth 時にその値で
+ *   発火する（enum はデプロイ側の制約であってテンプレート内容の制約では
+ *   ない）。実例: pf-s3-website-protocol-enum は Protocol が {"http","https"}
+ *   の外にあるときに発火するルールで、実デプロイでも "HTTP" で発火が確認
+ *   されているが、enum 制約を課すと「enum 内の値しか取り得ない × enum 外を
+ *   要求」で UNSAT になり誤って DEAD と判定された。enum が効くのは
+ *   プロパティ**名**の存在チェックまでで、値については、比較相手のリテラルが
+ *   enum の外にあることを notes に残すだけにする（その場合ルールは
+ *   スキーマ不正な値でのみ発火するが、それは矛盾ではない）。
  *
  *   satisfiability-scan              既定の対象（rules/s3 の pf-s3-lifecycle-*）を走査。
  *                                    報告のみで exit は常に 0（Z3 を初期化できない環境でも 0）
@@ -125,44 +146,36 @@ function loadSchemas(): SchemaSnapshot {
 }
 
 /**
- * ルール 1 件分のタイプ文脈。存在チェックと enum 照合は、オペランドの対象変数が
- * どのリソースタイプを指すかをここから引いて、そのタイプのスキーマでのみ行う。
- * 引けない場合は null（= チェックを付けない。notes に理由が残る）。
+ * 変数 -> リソースタイプの対応は、選択肢（alternatives）ごとに、その
+ * 選択肢自身の行にある `x in resources_of_type("T")` 束縛から引く。
+ * ルール単位で引いてはいけない: Rego の変数スコープはブロック単位で、
+ * 同じ変数名が別のブロックでは別のタイプを指すことがある（実例:
+ * pf-wafv2-association-resource-arn は x を LoadBalancer と Stage の
+ * 両方に使い、ルール単位の対応では後者が前者を上書きして、LoadBalancer
+ * の Properties.Type を Stage のスキーマで「存在しない」と誤判定した）。
+ * また、ルールの対象タイプが 1 つでも、それで変数のタイプを推定しては
+ * いけない: 参照先の別リソースの ID が _lib ヘルパー経由で変数に入る
+ * クロスリソースルールでは、その推定が相手側リソースにまで及んでしまう
+ * （実例: pf-elbv2-lb-sg-vpc-match の sg は SecurityGroup の ID だが、
+ * meta の単一タイプ LoadBalancer で推定され、VpcId が「存在しない」と
+ * 誤判定されて DEAD になった。ルール自体は実デプロイ証拠付き）。
+ * 選択肢の中に束縛が見えない変数（_lib 内で束縛される変数など）は
+ * タイプ不明として扱い、存在チェックも enum 照合も付けず notes に残す。
+ * 1 つの選択肢の中で同じ変数が複数のタイプに束縛される場合も同様に
+ * タイプ不明に倒す。
  */
-interface RuleContext {
-  readonly schemas: Map<string, TypeSchema>;
-  /** rego 内の `some x in resources_of_type("T")` から得た変数 -> タイプ */
-  readonly varTypes: Map<string, string>;
-  /** meta.yaml の resourceTypes と rego 内の全 resources_of_type の和集合 */
-  readonly ruleTypes: string[];
-}
-
-function parseRuleContext(regoText: string, metaText: string | null, schemas: Map<string, TypeSchema>): RuleContext {
-  const varTypes = new Map<string, string>();
-  const types = new Set<string>();
-  for (const m of regoText.matchAll(/(\w+)\s+in\s+resources_of_type\("([^"]+)"\)/g)) {
-    varTypes.set(m[1], m[2]);
-    types.add(m[2]);
-  }
-  for (const m of regoText.matchAll(/resources_of_type\("([^"]+)"\)/g)) types.add(m[1]);
-  if (metaText) {
-    const mm = /resourceTypes:\s*\[([^\]]*)\]/.exec(metaText);
-    if (mm) {
-      for (const t of mm[1].split(',').map((s) => s.trim()).filter((s) => s.length > 0)) types.add(t);
+function varTypesOf(body: string[]): Map<string, string> {
+  const types = new Map<string, string>();
+  const conflicted = new Set<string>();
+  for (const line of body) {
+    for (const m of line.matchAll(/(\w+)\s+in\s+resources_of_type\("([^"]+)"\)/g)) {
+      const prev = types.get(m[1]);
+      if (prev !== undefined && prev !== m[2]) conflicted.add(m[1]);
+      else types.set(m[1], m[2]);
     }
   }
-  return { schemas, varTypes, ruleTypes: [...types] };
-}
-
-/** オペランドの対象変数名からリソースタイプを決める。決められなければ null。 */
-function typeForVar(ctx: RuleContext, obj: string): string | null {
-  const direct = ctx.varTypes.get(obj);
-  if (direct) return direct;
-  // 変数に直接の束縛が無い（ヘルパー経由・部分オブジェクト等）場合、ルールの
-  // 対象タイプが 1 つに定まるときだけそれを使う。複数タイプにまたがる場合は
-  // どのタイプのプロパティか決められないので断定しない。
-  if (ctx.ruleTypes.length === 1) return ctx.ruleTypes[0];
-  return null;
+  for (const v of conflicted) types.delete(v);
+  return types;
 }
 
 // ------------------------------------------------------------- rego parse ----
@@ -819,6 +832,31 @@ const OVAL_RE = /^_pf_oval\(\s*(.+?)\s*,\s*"([^"]+)"\s*\)$/;
 const GET_RE = /^object\.get\(\s*(.+?)\s*,\s*"([^"]+)"\s*(?:,\s*(.+?))?\s*\)$/;
 const TONUM_RE = /^(?:_pf_tonum|to_number)\(\s*([\w.\[\]]+)\s*\)$/;
 
+// _lib value-read helpers modelled by name. Every name below was verified
+// against its definition in rules/_lib (2026-12-09) to have exactly the
+// modelled shape; a helper whose definition changes shape must be dropped
+// from these lists in the same change.
+// Two-argument literal reads: resolve(V, "P") restricted to literal strings.
+const LIT2_HELPERS = new Set([
+  '_pf_lit', '_pf_s3xlib_lit', '_pf_docdb_lit', '_pf_iotlib_lit',
+  '_pf_nfwlib_lit', '_pf_waflib_lit',
+]);
+// Object-form getters: object.get(o, "K", "__pf_absent") != "__pf_absent"
+// (the _pf_cplib_get variant goes through its not-absent predicate and
+// object.get(o, k, null); the returned value is the same).
+const OGET_HELPERS = new Set([
+  '_pf_batch_oget', '_pf_ecs_oget', '_pf_ekslib_oget', '_pf_elb_oget',
+  '_pf_galib_oget', '_pf_bklib_get', '_pf_cplib_get', '_pf_ecrlib_get',
+  '_pf_r53lib_get', '_pf_r53r_get', '_pf_r53z_get', '_pf_sd_get',
+]);
+// Resource-form getters: the same read through _pf_*_props(name), i.e. the
+// value of Properties.K of the named resource.
+const RGET_HELPERS = new Set([
+  '_pf_batch_get', '_pf_docdb_get', '_pf_ecs_get', '_pf_ekslib_get',
+  '_pf_elb_get', '_pf_galib_get', '_pf_gluelib_get', '_pf_lam_get',
+  '_pf_neptunelib_get', '_pf_rds_get', '_pf_redshiftlib_get', '_pf_rsslib_get',
+]);
+
 // operand descriptor: ('value', objkey) | ('num', objkey) | ('free', name) | ('coll', name)
 type Operand =
   | { readonly kind: 'lit'; readonly lit: Literal }
@@ -858,16 +896,22 @@ class Alternative {
     const expr = exprRaw.trim();
     const lit = parseLiteral(expr);
     if (lit) return { kind: 'lit', lit };
-    // literal extraction helpers: _pf_s3xlib_lit(V, "P") / _pf_lit(V, "P")
-    // are resolve(V, "P") restricted to literal values; _pf_s3lib_lit(EXPR)
-    // is the identity on EXPR's literal value. All three are modelled as
-    // the underlying value operand (see the header note on the logical-id
-    // guard). Forms whose inner expression does not resolve to a value
-    // operand (sprintf-built paths, collections, ...) stay unmodelled.
-    let m = /^_pf_(?:s3xlib_lit|lit)\(\s*([\w.]+)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
-    if (m) {
+    // literal extraction helpers: _pf_lit(V, "P") and the per-service
+    // two-argument _pf_*_lit(V, "P") helpers are resolve(V, "P") restricted
+    // to literal values; _pf_s3lib_lit(EXPR) is the identity on EXPR's
+    // literal value. All are modelled as the underlying value operand (see
+    // the header note on the logical-id guard). The two-argument names are
+    // an allowlist: every listed helper was verified to have the identical
+    // definition shape (resolve + is_string + not-a-logical-id) in
+    // rules/_lib (value / s3express / docdb / iot / networkfirewall / wafv2).
+    // _pf_has_lit / _pf_is_lit are predicates, not value functions, and are
+    // deliberately NOT in the list. Forms whose inner expression does not
+    // resolve to a value operand (sprintf-built paths, collections, ...)
+    // stay unmodelled.
+    let m = /^(_pf_\w*lit)\(\s*([\w.]+)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
+    if (m && LIT2_HELPERS.has(m[1])) {
       this.noteLitModelled();
-      return { kind: 'value', key: this.valueKey(m[1], m[2]) };
+      return { kind: 'value', key: this.valueKey(m[2], m[3]) };
     }
     m = /^_pf_s3lib_lit\((.*)\)$/.exec(expr);
     if (m) {
@@ -878,6 +922,33 @@ class Alternative {
       }
       return null;
     }
+    // _pf_num(V, "P") (rules/_lib/lists.rego): the numeric read of
+    // resolve(V, "P") through _pf_tonum. Same key as _pf_tonum(resolve(...)).
+    m = /^_pf_num\(\s*([\w.]+)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
+    if (m) return { kind: 'num', key: this.valueKey(m[1], m[2]) };
+    // _pf_onum(o, "K") (rules/_lib/value.rego): _pf_tonum(o[K]). Same key
+    // as _pf_tonum(object.get(o, "K")).
+    m = /^_pf_onum\(\s*(.+?)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
+    if (m) return { kind: 'num', key: this.valueKey(m[1], m[2]) };
+    // object-form getters: _pf_*_oget(o, "K") and the (o, k) *_get helpers
+    // are _pf_oval under a per-service name: object.get(o, "K",
+    // "__pf_absent") required to differ from the sentinel. Allowlist of
+    // names verified to have exactly that definition in rules/_lib.
+    m = /^(_pf_\w+)\(\s*(.+?)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
+    if (m && OGET_HELPERS.has(m[1])) {
+      return { kind: 'value', key: this.valueKey(m[2], m[3]) };
+    }
+    // resource-form getters: _pf_*_get(name, "K") defined via
+    // _pf_*_props(name) = input.resources[name].properties, i.e. the value
+    // of Properties.K of the named resource. Keyed like
+    // resolve(name, "Properties.K") so constraints on the same property
+    // through different read paths share one Z3 variable.
+    if (m && RGET_HELPERS.has(m[1])) {
+      return { kind: 'value', key: this.valueKey(m[2], `Properties.${m[3]}`) };
+    }
+    // _pf_ecs_cget(c, "K") is _pf_ecs_oget(c.value, "K").
+    m = /^_pf_ecs_cget\(\s*([\w.]+)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
+    if (m) return { kind: 'value', key: this.valueKey(`${m[1]}.value`, m[2]) };
     m = RESOLVE_RE.exec(expr);
     if (m) return { kind: 'value', key: this.valueKey(m[1], m[2]) };
     m = OVAL_RE.exec(expr);
@@ -1063,11 +1134,13 @@ class Z3Model {
   private readonly boolVars = new Map<string, BoolExpr>();
   private readonly intVars = new Map<string, ArithExpr>();
   private readonly presentVars = new Map<string, BoolExpr>();
-  private readonly enumConstrained = new Set<string>();
   private readonly skippedChecks = new Set<string>();
   readonly reasons: string[] = [];
 
-  constructor(private readonly ctx: RuleContext) {
+  constructor(
+    private readonly schemas: Map<string, TypeSchema>,
+    private readonly varTypes: Map<string, string>,
+  ) {
     this.solver = new Z3!.Solver();
     this.solver.set('timeout', SOLVER_TIMEOUT_MS);
   }
@@ -1106,18 +1179,18 @@ class Z3Model {
   private schemaFor(key: string): { type: string; schema: TypeSchema } | null {
     if (!key.includes('|')) return null;
     const obj = key.split('|')[0];
-    const type = typeForVar(this.ctx, obj);
+    const type = this.varTypes.get(obj) ?? null;
     if (type === null) {
-      const note = `existence/enum check skipped for ${key}: resource type of '${obj}' could not be determined`;
+      const note = `existence check skipped for ${key}: resource type of '${obj}' could not be determined`;
       if (!this.skippedChecks.has(note)) {
         this.skippedChecks.add(note);
         this.reasons.push(note);
       }
       return null;
     }
-    const schema = this.ctx.schemas.get(type);
+    const schema = this.schemas.get(type);
     if (!schema) {
-      const note = `existence/enum check skipped for ${key}: no provider schema snapshot for ${type}`;
+      const note = `existence check skipped for ${key}: no provider schema snapshot for ${type}`;
       if (!this.skippedChecks.has(note)) {
         this.skippedChecks.add(note);
         this.reasons.push(note);
@@ -1141,11 +1214,19 @@ class Z3Model {
     }
   }
 
-  private applyEnum(key: string): void {
-    if (this.enumConstrained.has(key)) return;
+  /**
+   * enum の値集合は制約として課さない（ヘッダー参照: テンプレートには
+   * enum 外のリテラルを書け、ルールはその値で発火するので、課すと
+   * pf-s3-website-protocol-enum のような正当なルールを誤って DEAD に
+   * する）。ここでは、比較相手のリテラルのうち enum の外にあるものを
+   * notes に残すだけにする。その場合ルールはスキーマ不正な値でのみ
+   * 発火するが、それは矛盾ではない。
+   */
+  private noteEnumOutside(key: string, lits: string[]): void {
+    if (!key.includes('|') || lits.length === 0) return;
     const found = this.schemaFor(key);
     if (found === null) return;
-    const raw = key.includes('|') ? key.split('|')[1] : key;
+    const raw = key.split('|')[1];
     // resolve() のフルパスが分かる場合はパス単位で引く。それ以外（部分
     // オブジェクト経由でパスが失われている場合）はリーフ名の和集合で引く。
     let vals: string[] | undefined;
@@ -1153,10 +1234,16 @@ class Z3Model {
       vals = found.schema.enumsByPath.get(raw.slice('Properties.'.length));
     }
     if (vals === undefined) vals = found.schema.enumsByLeaf.get(Z3Model.propName(key));
-    if (vals !== undefined) {
-      this.enumConstrained.add(key);
-      this.solver.add(Z3!.Or(...vals.map((v) => this.svar(key).eq(Z3!.String.val(v)))));
-      this.reasons.push(`enum applied for ${Z3Model.propName(key)} (${found.type}): ${JSON.stringify(vals)}`);
+    if (vals === undefined) return;
+    const set = new Set(vals);
+    const outside = lits.filter((v) => !set.has(v));
+    if (outside.length === 0) return;
+    const note = `literal(s) ${JSON.stringify(outside)} are outside the ${found.type} schema enum `
+      + `for ${Z3Model.propName(key)} ${JSON.stringify(vals)}: the rule can still fire on such `
+      + 'template values (a schema enum constrains deploys, not template contents), so this is not a contradiction';
+    if (!this.skippedChecks.has(note)) {
+      this.skippedChecks.add(note);
+      this.reasons.push(note);
     }
   }
 
@@ -1267,12 +1354,12 @@ class Z3Model {
         if (oe.kind === 'str') {
           if (c.op.kind === 'value') {
             this.checkPropertyExists(c.op.key);
-            this.applyEnum(c.op.key);
             this.solver.add(this.pvar(c.op.key).eq(Z3!.Bool.val(true)));
           }
           const strs = c.vals
             .filter((v) => v.t === 'str')
             .map((v) => (v as { v: string }).v);
+          if (c.op.kind === 'value') this.noteEnumOutside(c.op.key, strs);
           if (c.type === 'in') {
             const eqs = strs.map((v) => oe.expr.eq(Z3!.String.val(v)));
             if (eqs.length) this.solver.add(Z3!.Or(...eqs));
@@ -1317,12 +1404,16 @@ class Z3Model {
     if (roE.kind === 'str' && ro.kind === 'value') this.checkPropertyExists(ro.key);
     if (loE.kind === 'str' && roE.kind === 'str') {
       if (lo.kind === 'value') {
-        this.applyEnum(lo.key);
         this.solver.add(this.pvar(lo.key).eq(Z3!.Bool.val(true)));
       }
       if (ro.kind === 'value') {
-        this.applyEnum(ro.key);
         this.solver.add(this.pvar(ro.key).eq(Z3!.Bool.val(true)));
+      }
+      if (lo.kind === 'value' && ro.kind === 'lit' && ro.lit.t === 'str') {
+        this.noteEnumOutside(lo.key, [ro.lit.v]);
+      }
+      if (ro.kind === 'value' && lo.kind === 'lit' && lo.lit.t === 'str') {
+        this.noteEnumOutside(ro.key, [lo.lit.v]);
       }
       if (op === '==') this.solver.add(loE.expr.eq(roE.expr));
       else if (op === '!=') this.solver.add(loE.expr.neq(roE.expr));
@@ -1412,7 +1503,7 @@ function linearExpr(expr: string, alt: Alternative, model: Z3Model): ArithExpr |
 
 function extractAlternative(
   body: string[],
-  ctx: RuleContext,
+  schemas: Map<string, TypeSchema>,
   setConsts: Map<string, Literal['v'][]> = new Map(),
 ): { alt: Alternative; model: Z3Model; ignored: string[] } {
   const alt = new Alternative(setConsts);
@@ -1422,7 +1513,7 @@ function extractAlternative(
     alt.parseLine(line);
     if (alt.ignored.length > before) deferred.push(line);
   }
-  const model = new Z3Model(ctx);
+  const model = new Z3Model(schemas, varTypesOf(body));
   model.add(alt);
   // retry deferred lines as linear-arithmetic comparisons
   const stillIgnored: string[] = [];
@@ -1472,9 +1563,6 @@ interface RuleResult {
 
 async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Promise<RuleResult> {
   const rego = fs.readFileSync(path.join(ruleDir, 'rule.rego'), 'utf8');
-  const metaPath = path.join(ruleDir, 'meta.yaml');
-  const meta = fs.existsSync(metaPath) ? fs.readFileSync(metaPath, 'utf8') : null;
-  const ctx = parseRuleContext(rego, meta, schemas);
   const { blocks, setConsts } = parseRego(rego);
   const helpers = new Map<string, Block[]>();
   const violations: Block[] = [];
@@ -1491,7 +1579,7 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
     const { alts, notes } = expandAlternatives(violations[vi].body, helpers, setConsts);
     const altResults: AltResult[] = [];
     for (const body of alts) {
-      const { alt, model, ignored } = extractAlternative(body, ctx, setConsts);
+      const { alt, model, ignored } = extractAlternative(body, schemas, setConsts);
       const res = await model.solver.check();
       const solverNotes: string[] = [];
       if (res === 'unknown') {
