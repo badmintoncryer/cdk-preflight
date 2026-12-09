@@ -24,6 +24,9 @@ importers:
         specifier: ^3.1152.0
         version: 3.1187.0
     devDependencies:
+      '@aws-sdk/client-cognito-identity-provider':
+        specifier: ^3
+        version: 3.1187.0
       '@aws-sdk/client-glue':
         specifier: ^3
         version: 3.1187.0
@@ -139,6 +142,10 @@ packages:
 
   '@aws-sdk/client-cloudformation@3.1187.0':
     resolution: {integrity: sha512-rbsFWjWHttRc7ISWF6NnlRI6iQ7ujKzJpyPIP2+BpDaiNQ9Gc5l03hfgeElkMHhT9XcWWYNxhR4su5OXsytQEw==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-cognito-identity-provider@3.1187.0':
+    resolution: {integrity: sha512-vxj9kwVcUtqdU9aG3dwUNrO6uTstAPORY3CX6uA3gVaOIStZZCz0xKcx9R4UliCg4IOud+KFAi/K7Sf/qKPN/g==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-ec2@3.1187.0':
@@ -3370,6 +3377,17 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/client-cloudformation@3.1187.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.3
+      '@aws-sdk/credential-provider-node': 3.972.101
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-cognito-identity-provider@3.1187.0':
     dependencies:
       '@aws-sdk/core': 3.981.3
       '@aws-sdk/credential-provider-node': 3.972.101

@@ -49,6 +49,7 @@
     "organization": false
   },
   "devDependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3",
     "@aws-sdk/client-glue": "^3",
     "@aws-sdk/client-iam": "^3",
     "@aws-sdk/client-route-53": "^3",

@@ -1,0 +1,15 @@
+id: pf-cognito-schema-attr-datatype-enum
+service: cognito
+resourceTypes: [AWS::Cognito::UserPool]
+severity: ERROR
+title: "Schema AttributeDataType is String, Number, DateTime or Boolean"
+constraintSource: https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_CreateUserPool.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail template -> ROLLBACK_COMPLETE with \"1 validation error detected: Value 'string' at 'schema.1.member.attributeDataType' failed to satisfy constraint: Member must satisfy enum value set: [Boolean, Number, String, DateTime]\"; pass template -> CREATE_COMPLETE. Found by emulator-sweep (cognito-userpool family)."
+  expect: "Value 'string' at 'schema.1.member.attributeDataType' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-09
+variants:
+  - { path: "Schema.0.AttributeDataType", to: "*", why: "measured 2026-12-09 us-east-1: the API enum is closed (Boolean, Number, String, DateTime), so any other value is rejected by the same enum validation as the measured 'string' (and 'Json' by direct CreateUserPool); the API answer names the enum set, not the value" }
