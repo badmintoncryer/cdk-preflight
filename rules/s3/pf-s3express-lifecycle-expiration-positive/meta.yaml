@@ -1,0 +1,16 @@
+id: pf-s3express-lifecycle-expiration-positive
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3Express::DirectoryBucket]
+severity: ERROR
+title: Directory bucket ExpirationInDays must be a positive integer
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3express-directorybucket-rule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: directory bucket in use1-az4 with ExpirationInDays 0 -> ROLLBACK_COMPLETE \"'Days' for Expiration action must be a positive integer\"; fail.disabled (Status Disabled) -> ROLLBACK_COMPLETE, same message; pass ExpirationInDays 1 -> CREATE_COMPLETE. Found by the AWS Emulator sweep (#503); engine silent (no minimum in the registry schema)."
+  expect: "'Days' for Expiration action must be a positive integer"
+  expect-disabled: "'Days' for Expiration action must be a positive integer"
+addedOn: 2026-12-09
+variants:
+  - { path: "LifecycleConfiguration.Rules.0.Status", to: "Disabled", why: "measured by templates/fail.disabled.template.json, bench 2026-12-09 us-east-1: rejected with the same message" }

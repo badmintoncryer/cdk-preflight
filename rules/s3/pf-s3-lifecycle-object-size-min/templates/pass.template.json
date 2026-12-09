@@ -17,6 +17,12 @@
               "Status": "Enabled",
               "ExpirationInDays": 30,
               "ObjectSizeLessThan": "1"
+            },
+            {
+              "Id": "r3",
+              "Status": "Enabled",
+              "ExpirationInDays": 30,
+              "ObjectSizeGreaterThan": "1099511627776000"
             }
           ]
         }

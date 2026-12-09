@@ -9,7 +9,9 @@ import rego.v1
 #
 # Block 1 (ObjectSizeGreaterThan < 0) came from the AWS Emulator sweep (#503).
 # Block 2 (ObjectSizeLessThan < 1) is measured by fail.lt-zero. S3 states the
-# ranges as 0.. and 1..1099511627776000; the upper end is not checked here.
+# ranges as 0..1099511627776000 and 1..1099511627776000. Block 3 checks the upper
+# end of ObjectSizeGreaterThan (fail.gt-max); the S3 API accepted an
+# ObjectSizeLessThan above it on 2026-12-09, so that end is not checked.
 
 _pf_s3osnn_url := "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-filters.html"
 
@@ -35,4 +37,16 @@ violation contains make_diag_full("pf-s3-lifecycle-object-size-min", "ERROR", na
 	is_object(r.value)
 	lt := _pf_onum(r.value, "ObjectSizeLessThan")
 	lt <= 0
+}
+
+violation contains make_diag_full("pf-s3-lifecycle-object-size-min", "ERROR", name,
+	sprintf("Properties.LifecycleConfiguration.Rules.%d.ObjectSizeGreaterThan", [r.index]),
+	sprintf("ObjectSizeGreaterThan is %v; S3 accepts at most 1099511627776000 bytes", [gt]),
+	"Use an ObjectSizeGreaterThan of at most 1099511627776000 (bytes), or omit it",
+	_pf_s3osnn_url) if {
+	some name in resources_of_type("AWS::S3::Bucket")
+	some r in flatten_list(name, "Properties.LifecycleConfiguration.Rules")
+	is_object(r.value)
+	gt := _pf_onum(r.value, "ObjectSizeGreaterThan")
+	gt > 1099511627776000
 }

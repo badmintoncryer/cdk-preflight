@@ -220,6 +220,19 @@
         }
       ]
     },
+    "emulator-sweep": {
+      "name": "emulator-sweep",
+      "description": "Mutation sweep against a pinned local AWS Emulator (qualify|mutate|sweep|finish|all); report-only, writes bench/out/emulator-*.jsonl",
+      "steps": [
+        {
+          "spawn": "bundle-rules"
+        },
+        {
+          "exec": "ts-node --project test/tsconfig.json scripts/emulator-sweep.ts",
+          "receiveArgs": true
+        }
+      ]
+    },
     "eslint": {
       "name": "eslint",
       "description": "Runs eslint against the codebase",
