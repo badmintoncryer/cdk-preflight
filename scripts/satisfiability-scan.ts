@@ -29,8 +29,8 @@
  *   satisfiability-scan --samples    同梱サンプル（scripts/satisfiability-samples/）も対象に足す
  *   satisfiability-scan --scan <dir> --glob <pat> [--scan ... --glob ...]
  *                                    対象を差し替える（--scan と --glob は組で繰り返す）
- *   satisfiability-scan --self-test  正解検証: ライフサイクル系 14 件は DEAD 0 件
- *                                    （SAT 13 / UNKNOWN 1）で、合成 dead サンプルは
+ *   satisfiability-scan --self-test  正解検証: ライフサイクル系 17 件は DEAD 0 件
+ *                                    （SAT 16 / UNKNOWN 1）で、合成 dead サンプルは
  *                                    全件 DEAD、合成 live サンプルは全件 SAT で
  *                                    なければならない。こちらは検証なので失敗したら exit 1
  *
@@ -1044,10 +1044,13 @@ const DEFAULT_SCANS: [string, string][] = [[path.join(ROOT, 'rules', 's3'), 'pf-
 const SAMPLE_SCANS: [string, string][] = [[path.join(HERE, 'satisfiability-samples'), 'pf-synthetic-*']];
 
 // --self-test の期待値。SAT は過大近似の上の判定なので、ライフサイクル系は
-// 「DEAD でないこと」に加えて内訳（SAT 13 / UNKNOWN 1）まで固定する。
+// 「DEAD でないこと」に加えて内訳（SAT 16 / UNKNOWN 1）まで固定する。
+// 件数は現在のライフサイクル系インベントリ（17 件）に追随する: 元の 14 件に
+// #507 で実機検証済みの 3 件（abort-mpu-days-positive / date-order /
+// object-size-min）が増えた分で、3 件とも SAT が正解。
 // UNKNOWN の 1 件は pf-s3-lifecycle-date-midnight-utc: 条件の本体が文字列
 // サフィックス検査（endswith）で、抜き出し対象が 1 つも無いため。
-const EXPECTED_LIFECYCLE = { SAT: 13, UNKNOWN: 1, DEAD: 0 };
+const EXPECTED_LIFECYCLE = { SAT: 16, UNKNOWN: 1, DEAD: 0 };
 const EXPECTED_UNKNOWN = new Set(['pf-s3-lifecycle-date-midnight-utc']);
 
 function fnmatchToRegExp(pattern: string): RegExp {
@@ -1083,7 +1086,7 @@ async function selfTest(): Promise<number> {
   const failures: string[] = [];
 
   const lifecycle = new Map([...byName].filter(([k]) => k.startsWith('pf-s3-lifecycle-')));
-  if (lifecycle.size !== 14) failures.push(`expected 14 lifecycle rules, got ${lifecycle.size}`);
+  if (lifecycle.size !== 17) failures.push(`expected 17 lifecycle rules, got ${lifecycle.size}`);
   const counts = { SAT: 0, UNKNOWN: 0, DEAD: 0 };
   for (const v of lifecycle.values()) {
     if (v === 'SAT' || v === 'UNKNOWN' || v === 'DEAD') counts[v] += 1;
