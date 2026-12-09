@@ -1,0 +1,34 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "B": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "WebsiteConfiguration": {
+          "RedirectAllRequestsTo": {
+            "HostName": "example.com"
+          }
+        }
+      }
+    },
+    "B2": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "WebsiteConfiguration": {
+          "IndexDocument": "index.html",
+          "RoutingRules": [
+            {
+              "RedirectRule": {
+                "HostName": "example.com",
+                "ReplaceKeyWith": "index.html"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p0/"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

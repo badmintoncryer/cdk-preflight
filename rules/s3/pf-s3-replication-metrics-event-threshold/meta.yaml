@@ -1,0 +1,17 @@
+id: pf-s3-replication-metrics-event-threshold
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "Metrics.EventThreshold goes with ReplicationTime: required when it is Enabled, rejected when it is absent"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-metrics.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: ReplicationTime Enabled + Metrics {Status: Enabled} without EventThreshold -> ROLLBACK_COMPLETE \"ReplicationMetrics must contain an event threshold\" (InvalidRequest); fail.no-rtc (no ReplicationTime, Metrics Enabled with EventThreshold 15) -> ROLLBACK_COMPLETE \"Metrics cannot contain an event threshold when ReplicationTime is not specified or Disabled\"; pass (ReplicationTime Enabled + Metrics Enabled with EventThreshold 15) -> CREATE_COMPLETE. api 2026-12-09 us-east-1 PutBucketReplication over ReplicationTime {absent, Enabled, Disabled} x Metrics.Status {Enabled, Disabled} x threshold {yes, no}: RTC Enabled without threshold -> must contain an event threshold (both Metrics statuses, also with rule Status Disabled); no RTC with threshold -> cannot contain (both Metrics statuses); RTC Disabled cells are mixed (Metrics Disabled needs a threshold, Metrics Enabled rejects one) and the rule does not judge them."
+  expect: "ReplicationMetrics must contain an event threshold"
+  expect-no-rtc: "Metrics cannot contain an event threshold when ReplicationTime is not specified or Disabled"
+addedOn: 2026-12-09
+variants:
+  - { path: "ReplicationConfiguration.Rules.0.Status", to: "Disabled", why: "bench 2026-12-09 us-east-1: the fail template with Rules.0.Status Disabled -> ROLLBACK_COMPLETE ReplicationMetrics must contain an event threshold (S3 validates disabled rules too)" }
+  - { path: "VersioningConfiguration.Status", to: "Suspended", why: "bench 2026-12-09 us-east-1: the fail template with source versioning Suspended -> ROLLBACK_COMPLETE VersioningConfiguration Status must be 'Enabled' to specify ReplicationConfiguration (the template still fails to deploy; pf-s3-versioning-suspended-with-replication names that cause)" }

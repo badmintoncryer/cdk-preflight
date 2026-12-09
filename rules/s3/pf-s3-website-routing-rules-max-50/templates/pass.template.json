@@ -1,0 +1,415 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "B": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "WebsiteConfiguration": {
+          "IndexDocument": "index.html",
+          "RoutingRules": [
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p0/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p1/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p2/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p3/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p4/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p5/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p6/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p7/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p8/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p9/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p10/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p11/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p12/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p13/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p14/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p15/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p16/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p17/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p18/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p19/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p20/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p21/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p22/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p23/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p24/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p25/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p26/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p27/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p28/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p29/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p30/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p31/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p32/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p33/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p34/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p35/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p36/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p37/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p38/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p39/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p40/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p41/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p42/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p43/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p44/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p45/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p46/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p47/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p48/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p49/"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "B": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "NotificationConfiguration": {
+          "TopicConfigurations": [
+            {
+              "Event": "s3:ObjectRemoved:*",
+              "Topic": {
+                "Ref": "PfTopic"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "PfTopic": {
+      "Type": "AWS::SNS::Topic"
+    }
+  }
+}

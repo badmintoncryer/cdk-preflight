@@ -1,13 +1,14 @@
 id: pf-s3-notification-fifo-queue
 service: s3
 benchRegion: us-east-1
-resourceTypes: [AWS::S3::Bucket]
+resourceTypes: [AWS::S3::Bucket, AWS::SQS::Queue]
 severity: ERROR
 title: "S3 event notifications cannot target a FIFO SQS queue"
 constraintSource: https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketNotificationConfiguration.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"FIFO SQS queues are not supported.\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"FIFO SQS queues are not supported.\"; pass template -> CREATE_COMPLETE; bench 2026-12-09 us-east-1: fail.in-template (in-template AWS::SQS::Queue FifoQueue true via Fn::GetAtt Arn, with QueuePolicy and DependsOn) -> ROLLBACK_COMPLETE \"FIFO SQS queues are not supported.\""
   expect: "FIFO SQS queues are not supported"
+  expect-in-template: "FIFO SQS queues are not supported"
 addedOn: 2026-09-06

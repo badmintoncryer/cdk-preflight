@@ -1,0 +1,16 @@
+id: pf-s3-replication-v1-prefix-overlap
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "Replication rules without a Filter (V1) must not have overlapping prefixes"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-replicationrule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: two V1 rules (no Filter) with Prefix logs/ and logs/a -> ROLLBACK_COMPLETE \"Found overlapping prefixes 'logs/' and 'logs/a'\" (InvalidRequest); pass logs/ and logt/ -> CREATE_COMPLETE. api 2026-12-09 us-east-1 PutBucketReplication: ''+'', ''+dup/, a+ab, logs/+logs/ and logs/ with a Disabled logs/x all -> InvalidRequest Found overlapping prefixes; a/+b/ and A+a accepted; two V2 rules with Filter.Prefix '' accepted (Priority decides). Emulator lead: bench/out/emulator-suspects.jsonl (pf-s3-replication-dest-versioning#43/#44). Through CloudFormation two identical rules stop earlier at the raw schema (array items are not unique)."
+  expect: "Found overlapping prefixes 'logs/' and 'logs/a'"
+addedOn: 2026-12-09
+variants:
+  - { path: "ReplicationConfiguration.Rules.0.Status", to: "Disabled", why: "bench 2026-12-09 us-east-1: the fail template with Rules.0.Status Disabled -> ROLLBACK_COMPLETE Found overlapping prefixes 'logs/' and 'logs/a' (S3 validates disabled rules too)" }
+  - { path: "VersioningConfiguration.Status", to: "Suspended", why: "bench 2026-12-09 us-east-1: the fail template with source versioning Suspended -> ROLLBACK_COMPLETE VersioningConfiguration Status must be 'Enabled' to specify ReplicationConfiguration (the template still fails to deploy; pf-s3-versioning-suspended-with-replication names that cause)" }

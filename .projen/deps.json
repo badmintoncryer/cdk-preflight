@@ -6,6 +6,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-iam",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-route-53",
       "version": "^3",
       "type": "build"
@@ -17,6 +22,16 @@
     },
     {
       "name": "@aws-sdk/client-sesv2",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-sns",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-sqs",
       "version": "^3",
       "type": "build"
     },

@@ -1,0 +1,14 @@
+id: pf-s3-website-protocol-enum
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "A website redirect Protocol must be lower-case http or https"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-redirectrule.html
+upstream: pending-engine
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail RedirectRule.Protocol \"HTTP\" -> ROLLBACK_COMPLETE \"Validation failed with 1 error(s). Call DescribeEvents to retrieve the full list of issues with resource and property details, resolve each error, then retry the operation. [DescribeEvents: PROPERTY_VALIDATION B /Resources/B/Properties/WebsiteConfiguration/RoutingRules/0/RedirectRule/Protocol: HTTP is not a valid enum value. Supported values: [http, https]]\"; fail.redirect-all RedirectAllRequestsTo.Protocol \"HTTPS\" -> ROLLBACK_COMPLETE \"[DescribeEvents: PROPERTY_VALIDATION B /Resources/B/Properties/WebsiteConfiguration/RedirectAllRequestsTo/Protocol: HTTPS is not a valid enum value. Supported values: [http, https]]\"; pass http, https -> CREATE_COMPLETE. The bundled engine reports both only as W3030/WARN (\"'HTTP' is not one of ['http', 'https']\") -> upstream: pending-engine."
+  expect: "HTTP is not a valid enum value. Supported values: [http, https]"
+  expect-redirect-all: "HTTPS is not a valid enum value. Supported values: [http, https]"
+addedOn: 2026-12-09

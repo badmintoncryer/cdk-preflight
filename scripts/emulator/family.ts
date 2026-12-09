@@ -74,6 +74,11 @@ export interface ApiFamily {
    * fail プローブが受理されてもエミュレータの盲目ではないので、理由つきで not-qualified にする。
    */
   readonly translationLoss: Readonly<Record<string, string>>;
+  /**
+   * API を 1 回叩いて受理/拒否を見るという形そのものが当てはまらないルール（id -> 理由）。fail がデプロイ後の
+   * 実行でしか起きない（プローブのカスタムリソースが要る）など。資格判定ではエミュレータを呼ばずに out-of-scope にする。
+   */
+  readonly notApplicable?: Readonly<Record<string, string>>;
   readonly knownGaps: readonly KnownGap[];
   /** 対象ルール（BUNDLED_RULES の id から選ぶ）。 */
   selectRules(ids: readonly string[]): string[];

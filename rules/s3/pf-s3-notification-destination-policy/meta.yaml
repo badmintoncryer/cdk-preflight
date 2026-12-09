@@ -1,0 +1,15 @@
+id: pf-s3-notification-destination-policy
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket, AWS::SQS::Queue, AWS::SNS::Topic, AWS::Lambda::Function, AWS::SQS::QueuePolicy, AWS::SQS::QueueInlinePolicy, AWS::SNS::TopicPolicy, AWS::SNS::TopicInlinePolicy, AWS::Lambda::Permission]
+severity: ERROR
+title: "An in-template notification destination needs a resource policy for S3"
+constraintSource: https://docs.aws.amazon.com/AmazonS3/latest/userguide/grant-destinations-permissions-to-s3.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail template (in-template SQS queue, no QueuePolicy) -> ROLLBACK_COMPLETE \"Unable to validate the following destination configurations\"; fail.topic (in-template SNS topic, no TopicPolicy) -> ROLLBACK_COMPLETE \"Unable to validate the following destination configurations\"; fail.function (in-template Lambda function, no Lambda::Permission) -> ROLLBACK_COMPLETE \"Unable to validate the following destination configurations\"; pass template (all three with policy and DependsOn) -> CREATE_COMPLETE; 2026-12-09 us-east-1 the same with the policy but no DependsOn on it: queue x2, topic, function all CREATE_COMPLETE, so missing ordering is not a rule"
+  expect: "Unable to validate the following destination configurations"
+  expect-topic: "Unable to validate the following destination configurations"
+  expect-function: "Unable to validate the following destination configurations"
+addedOn: 2026-12-09
