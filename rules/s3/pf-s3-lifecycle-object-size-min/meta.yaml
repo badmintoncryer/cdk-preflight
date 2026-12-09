@@ -1,0 +1,15 @@
+id: pf-s3-lifecycle-object-size-min
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: Lifecycle ObjectSizeGreaterThan must be at least 0 and ObjectSizeLessThan at least 1
+constraintSource: https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-filters.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 48272550127 2026-12-09 us-east-1: fail ObjectSizeGreaterThan -1 -> ROLLBACK_COMPLETE \"'ObjectSizeGreaterThan' should be between 0 and 1099511627776000.\"; fail.lt-zero ObjectSizeLessThan 0 -> ROLLBACK_COMPLETE \"'ObjectSizeLessThan' should be between 1 and 1099511627776000.\"; pass not deployed. Found by the AWS Emulator sweep (#503). Duplication guard 2026-12-09: ObjectSizeGreaterThan -1 (string or number) and ObjectSizeLessThan 0 / -1 -> engine clean (schema pattern [0-9]+ is unanchored); abc -> F3031. Fixtures: fail GT -1, fail.lt-zero LT 0, pass GT 0 and LT 1."
+  expect: "ObjectSizeGreaterThan' should be between 0 and"
+  expect-lt-zero: "ObjectSizeLessThan' should be between 1 and"
+  expect-disabled: "ObjectSizeGreaterThan' should be between 0 and"
+addedOn: 2026-12-09

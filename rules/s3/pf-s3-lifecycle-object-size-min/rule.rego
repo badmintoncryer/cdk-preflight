@@ -7,14 +7,13 @@ import rego.v1
 # and the bundled engine is silent (measured 2026-12-09). S3 reads both as a
 # size in bytes. A fixed API bound, not a quota.
 #
-# Block 1 (ObjectSizeGreaterThan < 0) is the emulator-sweep suspect of #503.
-# Block 2 (ObjectSizeLessThan <= 0, measured by fail.lt-zero) is a hypothesis
-# from the same reading: a maximum of 0 bytes matches no object. Drop block 2
-# if its fail template deploys.
+# Block 1 (ObjectSizeGreaterThan < 0) came from the AWS Emulator sweep (#503).
+# Block 2 (ObjectSizeLessThan < 1) is measured by fail.lt-zero. S3 states the
+# ranges as 0.. and 1..1099511627776000; the upper end is not checked here.
 
 _pf_s3osnn_url := "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-filters.html"
 
-violation contains make_diag_full("pf-s3-lifecycle-object-size-non-negative", "ERROR", name,
+violation contains make_diag_full("pf-s3-lifecycle-object-size-min", "ERROR", name,
 	sprintf("Properties.LifecycleConfiguration.Rules.%d.ObjectSizeGreaterThan", [r.index]),
 	sprintf("ObjectSizeGreaterThan is %v; S3 rejects a negative object size", [gt]),
 	"Use an ObjectSizeGreaterThan of 0 or more (bytes), or omit it",
@@ -26,7 +25,7 @@ violation contains make_diag_full("pf-s3-lifecycle-object-size-non-negative", "E
 	gt < 0
 }
 
-violation contains make_diag_full("pf-s3-lifecycle-object-size-non-negative", "ERROR", name,
+violation contains make_diag_full("pf-s3-lifecycle-object-size-min", "ERROR", name,
 	sprintf("Properties.LifecycleConfiguration.Rules.%d.ObjectSizeLessThan", [r.index]),
 	sprintf("ObjectSizeLessThan is %v; S3 rejects a maximum object size that is not greater than 0", [lt]),
 	"Use an ObjectSizeLessThan of 1 or more (bytes), or omit it",

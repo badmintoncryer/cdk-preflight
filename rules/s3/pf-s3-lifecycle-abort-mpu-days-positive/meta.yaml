@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING real-deploy (emulator sweep suspect, issue #503). Duplication guard 2026-12-09: DaysAfterInitiation 0 -> engine clean; -1 -> F3034 (registry schema minimum 0), so the rule only adds 0. Fixtures: fail 0, pass 1."
-  expect: "must be a positive integer"
+  evidence: "monthly-verify 48272550127 2026-12-09 us-east-1: fail DaysAfterInitiation 0 -> ROLLBACK_COMPLETE \"'DaysAfterInitiation' for AbortIncompleteMultipartUpload action must be a positive integer\"; pass not deployed. Found by the AWS Emulator sweep (#503). Duplication guard 2026-12-09: DaysAfterInitiation 0 -> engine clean; -1 -> F3034 (registry schema minimum 0), so the rule only adds 0. Fixtures: fail 0, pass 1."
+  expect: "DaysAfterInitiation' for AbortIncompleteMultipartUpload action must be a positive integer"
+  expect-disabled: "DaysAfterInitiation' for AbortIncompleteMultipartUpload action must be a positive integer"
 addedOn: 2026-12-09

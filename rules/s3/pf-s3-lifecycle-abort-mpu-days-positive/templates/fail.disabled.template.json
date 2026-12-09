@@ -8,9 +8,10 @@
           "Rules": [
             {
               "Id": "r1",
-              "Status": "Enabled",
-              "ExpiredObjectDeleteMarker": false,
-              "ExpirationInDays": 30
+              "Status": "Disabled",
+              "AbortIncompleteMultipartUpload": {
+                "DaysAfterInitiation": 0
+              }
             }
           ]
         }

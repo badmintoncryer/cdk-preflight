@@ -8,7 +8,8 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING real-deploy (emulator sweep suspect, issue #503)"
-  expect: "Date' in the Expiration action for filter '(prefix=)' must be later than 'Date' in the Transition action for StorageClass 'GLACIER"
-  expect-transition-singular: "Date' in the Expiration action for filter '(prefix=)' must be later than 'Date' in the Transition action for StorageClass 'GLACIER"
+  evidence: "monthly-verify 48272550127 2026-12-09 us-east-1: fail ExpirationDate = TransitionDate 2030-01-01T00:00:00Z (Transitions) -> ROLLBACK_COMPLETE \"'Date' in the Expiration action for filter '(prefix=)' must be later than 'Date' in the Transition action\"; fail.transition-singular (Transition) -> ROLLBACK_COMPLETE, same message; pass not deployed. Found by the AWS Emulator sweep (#503)."
+  expect: "Date' in the Expiration action for filter '(prefix=)' must be later than 'Date' in the Transition action"
+  expect-transition-singular: "Date' in the Expiration action for filter '(prefix=)' must be later than 'Date' in the Transition action"
+  expect-disabled: "Date' in the Expiration action for filter '(prefix=)' must be later than 'Date' in the Transition action"
 addedOn: 2026-12-09
