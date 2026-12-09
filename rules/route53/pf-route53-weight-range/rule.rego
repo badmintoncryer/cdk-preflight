@@ -15,3 +15,15 @@ violation contains make_diag_full("pf-route53-weight-range", "ERROR", name,
 	n := _pf_tonum(w)
 	n > 255
 }
+
+# 負の Weight も API の検証で落ちる（"Member must have value greater than or equal to 0"、2026-12-09 実測）。
+violation contains make_diag_full("pf-route53-weight-range", "ERROR", name,
+	"Properties.Weight",
+	sprintf("Weight must be at least 0, got %v", [n]),
+	"Set Weight to a value in [0, 255]; 0 sends no traffic to this record set",
+	"https://docs.aws.amazon.com/Route53/latest/APIReference/API_ChangeResourceRecordSets.html") if {
+	some name in resources_of_type("AWS::Route53::RecordSet")
+	w := resolve(name, "Properties.Weight")
+	n := _pf_tonum(w)
+	n < 0
+}

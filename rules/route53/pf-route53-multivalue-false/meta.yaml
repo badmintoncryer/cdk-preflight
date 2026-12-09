@@ -1,0 +1,14 @@
+id: pf-route53-multivalue-false
+service: route53
+benchRegion: us-east-1
+resourceTypes: [AWS::Route53::RecordSet, AWS::Route53::RecordSetGroup]
+severity: ERROR
+title: "MultiValueAnswer must be omitted, not set to false"
+constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_ResourceRecordSet.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail (SetIdentifier + MultiValueAnswer: false) -> ROLLBACK_COMPLETE, \"Resource handler returned message: \"[The MultiRecordAnswer boolean may not be false if present. No changes made., The MultiRecordAnswer boolean may not be false if present. No changes made.] (Service: Route53, Status Code: 400, ...)\"; fail.record-set-group (second item MultiValueAnswer: false) -> ROLLBACK_COMPLETE, \"[The MultiRecordAnswer boolean may not be false if present. No changes made.]\"; pass (MultiValueAnswer: true) -> CREATE_COMPLETE. Same day, CloudFormation forwards the false in the other combinations too: MultiValueAnswer: false alone -> \"Missing field 'SetIdentifier'\", with Weight -> \"Expected exactly one of [...] but found more than one\" (both ROLLBACK_COMPLETE). Engine silent (bare engine guard clean). Found by the emulator sweep (route53-recordset family, emulator 1.0.1111): the emulator rejects the false-without-SetIdentifier and false-plus-another-policy cases as real AWS does, but accepts SetIdentifier + false alone, so this rule is not qualified there."
+  expect: "The MultiRecordAnswer boolean may not be false if present"
+  expect-record-set-group: "The MultiRecordAnswer boolean may not be false if present"
+addedOn: 2026-12-09

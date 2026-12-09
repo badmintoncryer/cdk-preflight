@@ -1,0 +1,13 @@
+id: pf-route53-recordsetgroup-empty
+service: route53
+benchRegion: us-east-1
+resourceTypes: [AWS::Route53::RecordSetGroup]
+severity: ERROR
+title: "RecordSetGroup.RecordSets must not be empty"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-route53-recordsetgroup.html
+upstream: pending-engine
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail (RecordSets: []) -> ROLLBACK_COMPLETE, \"Property RecordSets cannot be empty.\"; pass (one record set) -> CREATE_COMPLETE. The schema has no minItems and the bare engine is silent -> upstream: pending-engine."
+  expect: "Property RecordSets cannot be empty."
+addedOn: 2026-12-09

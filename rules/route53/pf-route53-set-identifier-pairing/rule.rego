@@ -22,9 +22,11 @@ _pf_r53_sidp_has_policy(name) if {
 	_pf_r53_sidp_present(name, p)
 }
 
+# MultiValueAnswer counts whatever its value: CloudFormation forwards false, and false without
+# SetIdentifier is rejected with "Missing field 'SetIdentifier'" (measured 2026-12-09). With
+# SetIdentifier, false is pf-route53-multivalue-false's ("may not be false if present").
 _pf_r53_sidp_has_policy(name) if {
 	_pf_r53_sidp_present(name, "MultiValueAnswer")
-	not resolve(name, "Properties.MultiValueAnswer") in {false, "false"}
 }
 
 violation contains make_diag_full("pf-route53-set-identifier-pairing", "ERROR", name,
