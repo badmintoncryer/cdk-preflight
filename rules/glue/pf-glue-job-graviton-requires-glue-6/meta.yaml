@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/glue/latest/dg/worker-types.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-09 us-east-1: fail template (GlueVersion 5.0, WorkerType G.1X.GRAVITON) -> \"Worker type G.1X.GRAVITON is not supported for Glue Version 5.0\" (InvalidRequest, ROLLBACK_COMPLETE); pass template (GlueVersion 6.0, same worker type) -> CREATE_COMPLETE. A same-day probe with GlueVersion 6.0, ExecutionClass FLEX and G.1X.GRAVITON was rejected with \"only [G.1X, G.2X] worker types are supported for Flex jobs\", so pf-glue-job-flex-worker-type stays as is."
+  expect: "is not supported for Glue Version 5.0"
 addedOn: 2026-12-07
