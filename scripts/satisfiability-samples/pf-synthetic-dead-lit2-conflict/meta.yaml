@@ -1,0 +1,6 @@
+id: pf-synthetic-dead-lit2-conflict
+service: docdb
+resourceTypes: [AWS::DocDB::DBCluster]
+severity: ERROR
+title: synthetic sample for dead-rule prototype (not a real preflight rule)
+upstream: none

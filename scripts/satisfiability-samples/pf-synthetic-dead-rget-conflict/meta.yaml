@@ -1,0 +1,6 @@
+id: pf-synthetic-dead-rget-conflict
+service: rds
+resourceTypes: [AWS::RDS::DBInstance]
+severity: ERROR
+title: synthetic sample for dead-rule prototype (not a real preflight rule)
+upstream: none

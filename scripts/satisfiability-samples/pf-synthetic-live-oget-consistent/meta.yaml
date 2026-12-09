@@ -1,0 +1,6 @@
+id: pf-synthetic-live-oget-consistent
+service: elbv2
+resourceTypes: [AWS::ElasticLoadBalancingV2::Listener]
+severity: ERROR
+title: synthetic sample for dead-rule prototype (not a real preflight rule)
+upstream: none

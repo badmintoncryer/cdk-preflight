@@ -19,7 +19,15 @@
  *   （not X in {...} / not <集合定数>[X] は ≠ の連言として正確に写す）、
  *   _pf_tonum 経由の線形数値比較、
  *   変数同士の等値。not helper(...) はヘルパーが存在チェックの選言だけの場合に限り
- *   「全キーの不在」として扱う。リテラル取り出しヘルパー
+ *   「全キーの不在」として扱う。_lib の値読みヘルパーは、定義の形が
+ *   検証できたものだけ名前で写す: 2 引数の _pf_*_lit(V, "P")
+ *   （_pf_lit / _pf_s3xlib_lit / _pf_docdb_lit / _pf_iotlib_lit /
+ *   _pf_nfwlib_lit / _pf_waflib_lit: いずれも resolve(V, "P") を確定文字列に
+ *   限る同形の定義）は resolve() と同じ value オペランド、_pf_num(V, "P") は
+ *   その数値読み、_pf_onum(o, "K") は object.get(o, "K") の数値読み、
+ *   *_oget / *_get(o, "K")（object.get の "__pf_absent" イディオムと同形）は
+ *   _pf_oval と同じ value オペランド、*_get(name, "K")（*_props(name) 経由）は
+ *   resolve(name, "Properties.K") と同じ value オペランドとして写す。リテラル取り出しヘルパー
  *   （_pf_s3lib_lit(EXPR) / _pf_s3xlib_lit(V, "P") / _pf_lit(V, "P")) は、
  *   中身の値そのものを表す value オペランドとして写す: 実物は「解決した値が
  *   ユーザーの書いたリテラル文字列である場合に限りその値自体を返す」恒等関数で、
@@ -829,6 +837,31 @@ const OVAL_RE = /^_pf_oval\(\s*(.+?)\s*,\s*"([^"]+)"\s*\)$/;
 const GET_RE = /^object\.get\(\s*(.+?)\s*,\s*"([^"]+)"\s*(?:,\s*(.+?))?\s*\)$/;
 const TONUM_RE = /^(?:_pf_tonum|to_number)\(\s*([\w.\[\]]+)\s*\)$/;
 
+// _lib value-read helpers modelled by name. Every name below was verified
+// against its definition in rules/_lib (2026-12-09) to have exactly the
+// modelled shape; a helper whose definition changes shape must be dropped
+// from these lists in the same change.
+// Two-argument literal reads: resolve(V, "P") restricted to literal strings.
+const LIT2_HELPERS = new Set([
+  '_pf_lit', '_pf_s3xlib_lit', '_pf_docdb_lit', '_pf_iotlib_lit',
+  '_pf_nfwlib_lit', '_pf_waflib_lit',
+]);
+// Object-form getters: object.get(o, "K", "__pf_absent") != "__pf_absent"
+// (the _pf_cplib_get variant goes through its not-absent predicate and
+// object.get(o, k, null); the returned value is the same).
+const OGET_HELPERS = new Set([
+  '_pf_batch_oget', '_pf_ecs_oget', '_pf_ekslib_oget', '_pf_elb_oget',
+  '_pf_galib_oget', '_pf_bklib_get', '_pf_cplib_get', '_pf_ecrlib_get',
+  '_pf_r53lib_get', '_pf_r53r_get', '_pf_r53z_get', '_pf_sd_get',
+]);
+// Resource-form getters: the same read through _pf_*_props(name), i.e. the
+// value of Properties.K of the named resource.
+const RGET_HELPERS = new Set([
+  '_pf_batch_get', '_pf_docdb_get', '_pf_ecs_get', '_pf_ekslib_get',
+  '_pf_elb_get', '_pf_galib_get', '_pf_gluelib_get', '_pf_lam_get',
+  '_pf_neptunelib_get', '_pf_rds_get', '_pf_redshiftlib_get', '_pf_rsslib_get',
+]);
+
 // operand descriptor: ('value', objkey) | ('num', objkey) | ('free', name) | ('coll', name)
 type Operand =
   | { readonly kind: 'lit'; readonly lit: Literal }
@@ -868,16 +901,22 @@ class Alternative {
     const expr = exprRaw.trim();
     const lit = parseLiteral(expr);
     if (lit) return { kind: 'lit', lit };
-    // literal extraction helpers: _pf_s3xlib_lit(V, "P") / _pf_lit(V, "P")
-    // are resolve(V, "P") restricted to literal values; _pf_s3lib_lit(EXPR)
-    // is the identity on EXPR's literal value. All three are modelled as
-    // the underlying value operand (see the header note on the logical-id
-    // guard). Forms whose inner expression does not resolve to a value
-    // operand (sprintf-built paths, collections, ...) stay unmodelled.
-    let m = /^_pf_(?:s3xlib_lit|lit)\(\s*([\w.]+)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
-    if (m) {
+    // literal extraction helpers: _pf_lit(V, "P") and the per-service
+    // two-argument _pf_*_lit(V, "P") helpers are resolve(V, "P") restricted
+    // to literal values; _pf_s3lib_lit(EXPR) is the identity on EXPR's
+    // literal value. All are modelled as the underlying value operand (see
+    // the header note on the logical-id guard). The two-argument names are
+    // an allowlist: every listed helper was verified to have the identical
+    // definition shape (resolve + is_string + not-a-logical-id) in
+    // rules/_lib (value / s3express / docdb / iot / networkfirewall / wafv2).
+    // _pf_has_lit / _pf_is_lit are predicates, not value functions, and are
+    // deliberately NOT in the list. Forms whose inner expression does not
+    // resolve to a value operand (sprintf-built paths, collections, ...)
+    // stay unmodelled.
+    let m = /^(_pf_\w*lit)\(\s*([\w.]+)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
+    if (m && LIT2_HELPERS.has(m[1])) {
       this.noteLitModelled();
-      return { kind: 'value', key: this.valueKey(m[1], m[2]) };
+      return { kind: 'value', key: this.valueKey(m[2], m[3]) };
     }
     m = /^_pf_s3lib_lit\((.*)\)$/.exec(expr);
     if (m) {
@@ -888,6 +927,33 @@ class Alternative {
       }
       return null;
     }
+    // _pf_num(V, "P") (rules/_lib/lists.rego): the numeric read of
+    // resolve(V, "P") through _pf_tonum. Same key as _pf_tonum(resolve(...)).
+    m = /^_pf_num\(\s*([\w.]+)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
+    if (m) return { kind: 'num', key: this.valueKey(m[1], m[2]) };
+    // _pf_onum(o, "K") (rules/_lib/value.rego): _pf_tonum(o[K]). Same key
+    // as _pf_tonum(object.get(o, "K")).
+    m = /^_pf_onum\(\s*(.+?)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
+    if (m) return { kind: 'num', key: this.valueKey(m[1], m[2]) };
+    // object-form getters: _pf_*_oget(o, "K") and the (o, k) *_get helpers
+    // are _pf_oval under a per-service name: object.get(o, "K",
+    // "__pf_absent") required to differ from the sentinel. Allowlist of
+    // names verified to have exactly that definition in rules/_lib.
+    m = /^(_pf_\w+)\(\s*(.+?)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
+    if (m && OGET_HELPERS.has(m[1])) {
+      return { kind: 'value', key: this.valueKey(m[2], m[3]) };
+    }
+    // resource-form getters: _pf_*_get(name, "K") defined via
+    // _pf_*_props(name) = input.resources[name].properties, i.e. the value
+    // of Properties.K of the named resource. Keyed like
+    // resolve(name, "Properties.K") so constraints on the same property
+    // through different read paths share one Z3 variable.
+    if (m && RGET_HELPERS.has(m[1])) {
+      return { kind: 'value', key: this.valueKey(m[2], `Properties.${m[3]}`) };
+    }
+    // _pf_ecs_cget(c, "K") is _pf_ecs_oget(c.value, "K").
+    m = /^_pf_ecs_cget\(\s*([\w.]+)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
+    if (m) return { kind: 'value', key: this.valueKey(`${m[1]}.value`, m[2]) };
     m = RESOLVE_RE.exec(expr);
     if (m) return { kind: 'value', key: this.valueKey(m[1], m[2]) };
     m = OVAL_RE.exec(expr);
