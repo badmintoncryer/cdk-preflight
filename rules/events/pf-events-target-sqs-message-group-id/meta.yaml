@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-12-09 us-east-1 (verify-rule.sh): MessageGroupId of 101 characters -> \"1 validation error detected: Value 'ggg...' at 'targets.1.member.sqsParameters.messageGroupId' failed to satisfy constraint: Member must have length less than or equal to 100\" (ROLLBACK_COMPLETE); pass 100 characters -> CREATE_COMPLETE (found by the emulator sweep, #503)."
   expect: "Member must have length less than or equal to 100"
 addedOn: 2026-12-09
+variants:
+  - { path: "State", to: "ENABLED", why: "reviewed 2026-12-09 against https://docs.aws.amazon.com/eventbridge/latest/APIReference/API_SqsParameters.html: the rule never reads State and the PutTargets check it measured does not depend on it; with 'ENABLED' the same template is still rejected" }
+  - { path: "State", to: "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS", why: "reviewed 2026-12-09 against https://docs.aws.amazon.com/eventbridge/latest/APIReference/API_SqsParameters.html: the rule never reads State and the PutTargets check it measured does not depend on it; with 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS' the same template is still rejected" }

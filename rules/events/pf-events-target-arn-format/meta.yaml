@@ -12,3 +12,6 @@ repro:
   expect: "Provided Arn is not in correct format"
   expect-target-arn-too-short: "Provided Arn is not in correct format"
 addedOn: 2026-12-09
+variants:
+  - { path: "State", to: "ENABLED", why: "reviewed 2026-12-09 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-events-rule-target.html: the rule never reads State and the PutTargets check it measured does not depend on it; with 'ENABLED' the same template is still rejected" }
+  - { path: "State", to: "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS", why: "reviewed 2026-12-09 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-events-rule-target.html: the rule never reads State and the PutTargets check it measured does not depend on it; with 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS' the same template is still rejected" }
