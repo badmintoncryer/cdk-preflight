@@ -3024,13 +3024,16 @@
 | `pf-s3-encryption-kms-key-with-aes256` | AWS::S3::Bucket | KMSMasterKeyID is only valid with a KMS server-side encryption algorithm | ERROR | none |
 | `pf-s3-intelligent-tiering-archive-before-deep` | AWS::S3::Bucket | ARCHIVE_ACCESS must come before DEEP_ARCHIVE_ACCESS | ERROR | none |
 | `pf-s3-intelligent-tiering-duplicate-tier` | AWS::S3::Bucket | An Intelligent-Tiering configuration must not repeat an access tier | ERROR | none |
+| `pf-s3-lifecycle-abort-mpu-days-positive` | AWS::S3::Bucket | AbortIncompleteMultipartUpload.DaysAfterInitiation must be a positive integer | ERROR | none |
 | `pf-s3-lifecycle-abort-mpu-with-tag-filter` | AWS::S3::Bucket | AbortIncompleteMultipartUpload cannot be used in a tag-filtered rule | ERROR | none |
 | `pf-s3-lifecycle-date-days-mix` | AWS::S3::Bucket | A lifecycle rule must not mix day-based and date-based schedules | ERROR | none |
 | `pf-s3-lifecycle-date-midnight-utc` | AWS::S3::Bucket | Lifecycle dates must be UTC midnight | ERROR | none |
+| `pf-s3-lifecycle-date-order` | AWS::S3::Bucket | Lifecycle ExpirationDate must be later than every TransitionDate | ERROR | none |
 | `pf-s3-lifecycle-days-order` | AWS::S3::Bucket | Lifecycle archive transitions must come 30+ days after IA, and expiration after every transition | ERROR | none |
 | `pf-s3-lifecycle-delete-marker-exclusive` | AWS::S3::Bucket | ExpiredObjectDeleteMarker cannot be combined with an expiration or a tag filter | ERROR | none |
 | `pf-s3-lifecycle-expiration-positive` | AWS::S3::Bucket | ExpirationInDays must be a positive integer | ERROR | pending-engine |
 | `pf-s3-lifecycle-min-storage-duration-chain` | AWS::S3::Bucket | A transition must wait out the minimum storage duration of the class it leaves | ERROR | none |
+| `pf-s3-lifecycle-object-size-min` | AWS::S3::Bucket | Lifecycle ObjectSizeGreaterThan must be at least 0 and ObjectSizeLessThan at least 1 | ERROR | none |
 | `pf-s3-lifecycle-object-size-order` | AWS::S3::Bucket | ObjectSizeGreaterThan must be smaller than ObjectSizeLessThan | ERROR | none |
 | `pf-s3-lifecycle-rule-id-duplicate` | AWS::S3::Bucket | Lifecycle rule ids must be unique within a bucket | ERROR | none |
 | `pf-s3-lifecycle-rule-no-action` | AWS::S3::Bucket | A lifecycle rule needs at least one action | ERROR | none |
