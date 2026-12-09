@@ -6,8 +6,12 @@
  * 形の条件だけを抜き出して Z3 に渡し、全ての選択肢が UNSAT のときだけ DEAD とする。
  * SAT は「モデル化できた部分に矛盾がない」であって完全な証明ではない（過大近似）:
  * テーブル参照（_pf_s3lib_rank 等）は自由変数として扱い、モデル化できない行
- * （regex、sprintf、文字列関数など）は無視して ignored_lines に数える。制約を 1 つも
+ * （sprintf など）は無視して ignored_lines に数える。制約を 1 つも
  * 抜き出せなかったブロックは SAT と偽らず UNKNOWN に倒す。
+ * 文字列述語（contains / startswith / endswith、相手は文字列リテラル）と
+ * regex.match は Z3 の文字列理論・正規表現で写す（詳細は下記）。オペランドの
+ * 文字列変数は resolve() 等が返す「ユーザーの書いたリテラル」を抽象化したもので、
+ * 全文字列にわたって量化する点は等値制約の場合と同じ抽象である。
  *
  * 抜き出す条件の形:
  *   resolve(V, "Properties....") == / != リテラル、_pf_oval(obj, "Key")、object.get の
@@ -24,6 +28,18 @@
  *   抽象化しているため、その除外はモデル化した制約の充足可能性を変えない
  *   （モデルは実物より広い側 = 過大近似に倒れる）。中身が value オペランドに
  *   写せない形（sprintf で組み立てたパス等）は従来通り無視する。
+ *   文字列述語 contains / startswith / endswith（相手は文字列リテラル、否定形を含む）は
+ *   Z3 の str.contains / str.prefixof / str.suffixof でそのまま写す。regex.match は
+ *   RE2 の部分集合（リテラル文字、文字クラスとその否定、`.`、量指定子 * + ? {n,m}、
+ *   グループ、選択、先頭 ^ / 末尾 $ アンカー）だけを Z3 の正規表現に翻訳し、
+ *   regex.match の検索意味論（アンカーが無い側は任意文字列で前後を埋める）まで再現する。
+ *   RE2 の `.` は改行以外の 1 文字、否定クラスは改行を含む 1 文字として写す（Z3 の
+ *   AllChar と補集合の積）。部分集合に収まらないパターン（\b、後方参照、POSIX クラス、
+ *   非 BMP 文字など）は翻訳せず従来通り無視する。文字列述語・regex には enum 照合を
+ *   適用しない: 文字列の形を判定する条件は、スキーマ enum の外側の値こそ判定対象で
+ *   あり、enum を前提に否定条件と組み合わせると「enum 外の値で発火する」ルールを
+ *   誤って DEAD と判定しかねないため（プロパティ存在チェックと presence の扱いは
+ *   等値の場合と同じ）。
  *   enum 照合と resolve() パスの先頭セグメントの存在
  *   チェックにはプロバイダスキーマのスナップショット（scripts/satisfiability-enums.json、
  *   出典は同ファイルの source 欄）を使うが、**リソースタイプ別**に適用する:
@@ -41,7 +57,7 @@
  *   satisfiability-scan --scan <dir> --glob <pat> [--scan ... --glob ...]
  *                                    対象を差し替える（--scan と --glob は組で繰り返す）
  *   satisfiability-scan --self-test  正解検証: ライフサイクル系 17 件は DEAD 0 件
- *                                    （SAT 16 / UNKNOWN 1）で、合成 dead サンプルは
+ *                                    （SAT 17 / UNKNOWN 0）で、合成 dead サンプルは
  *                                    全件 DEAD、合成 live サンプルは全件 SAT で
  *                                    なければならない。こちらは検証なので失敗したら exit 1
  *
@@ -52,12 +68,14 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { init } from 'z3-solver';
-import type { Arith, Bool, Context, Expr } from 'z3-solver';
+import type { Arith, Bool, Context, Expr, Re, Seq } from 'z3-solver';
 
 type Z3Ctx = Context<'main'>;
 type BoolExpr = Bool<'main'>;
 type ArithExpr = Arith<'main'>;
 type StrExpr = Expr<'main'>;
+type SeqExpr = Seq<'main'>;
+type ReExpr = Re<'main'>;
 
 // Z3 の初期化は非同期（WASM）。main() で一度だけ初期化してここに入れる。
 // 初期化できなかった環境では null のままにし、報告系を落とさない（redundancy-scan が
@@ -66,6 +84,11 @@ let Z3: Z3Ctx | null = null;
 
 const HERE = __dirname;
 const ABSENT = '__pf_absent';
+
+// Z3 の 1 回の check() の上限。文字列・正規表現の判定は稀に重くなるため、
+// 打ち切られた場合は check() が unknown を返し、その alternative は UNKNOWN に
+// 倒れる（理由は notes に残る）。通常の判定は 1 秒未満で終わる。
+const SOLVER_TIMEOUT_MS = 10_000;
 
 // ------------------------------------------------------- schema snapshot ---
 /** 1 リソースタイプ分のプロバイダスキーマ抜粋。 */
@@ -202,6 +225,10 @@ function parseLiteral(tok: string): Literal | null {
     } catch {
       return null;
     }
+  }
+  // rego raw string (backtick): no escape processing
+  if (t.startsWith('`') && t.endsWith('`') && t.length >= 2) {
+    return { t: 'str', v: t.slice(1, -1) };
   }
   if (t === 'true') return { t: 'bool', v: true };
   if (t === 'false') return { t: 'bool', v: false };
@@ -545,6 +572,247 @@ function presenceAtoms(body: string[]): [string, string][] | null {
   return atoms;
 }
 
+// ------------------------------------------------------- regex modelling ---
+// regex.match（RE2）の部分集合を Z3 の正規表現に翻訳するための AST とパーサ。
+// 対応する形: リテラル文字、文字クラス（範囲・否定・\d \w \s とその否定を含む）、
+// `.`、量指定子 * + ? {n} {n,} {n,m}（lazy 形は言語が変わらないので同じ扱い）、
+// グループ（(...) と (?:...)）、選択 |、先頭の ^ と末尾の $ のアンカー。
+// それ以外（\b 等の表明、後方参照、POSIX クラス、非 BMP 文字、{1001} 超の繰り返し）は
+// null を返して呼び出し側で従来通り無視させる（UNKNOWN 側に倒す）。
+type ReAst =
+  | { readonly k: 'char'; readonly c: string }
+  | { readonly k: 'class'; readonly ranges: readonly (readonly [string, string])[]; readonly negated: boolean }
+  | { readonly k: 'any' }
+  | { readonly k: 'concat'; readonly parts: readonly ReAst[] }
+  | { readonly k: 'alt'; readonly options: readonly ReAst[] }
+  | { readonly k: 'star' | 'plus' | 'opt'; readonly inner: ReAst }
+  | { readonly k: 'repeat'; readonly inner: ReAst; readonly lo: number; readonly hi: number | null };
+
+interface ParsedRegex {
+  readonly ast: ReAst;
+  readonly anchoredStart: boolean;
+  readonly anchoredEnd: boolean;
+}
+
+const MAX_REPEAT = 1000;
+
+type EscapeResult =
+  | { readonly kind: 'char'; readonly c: string }
+  | { readonly kind: 'class'; readonly ranges: readonly (readonly [string, string])[]; readonly negated: boolean };
+
+function escapeClassRanges(e: string): readonly (readonly [string, string])[] | null {
+  if (e === 'd') return [['0', '9']];
+  if (e === 'w') return [['0', '9'], ['A', 'Z'], ['_', '_'], ['a', 'z']];
+  // RE2 の \s は [\t\n\f\r ]（\v を含まない）
+  if (e === 's') return [['\t', '\t'], ['\n', '\n'], ['\f', '\f'], ['\r', '\r'], [' ', ' ']];
+  return null;
+}
+
+function parseRegexEscape(e: string): EscapeResult | null {
+  const ranges = escapeClassRanges(e.toLowerCase());
+  if (ranges !== null && (e === 'd' || e === 'w' || e === 's' || e === 'D' || e === 'W' || e === 'S')) {
+    return { kind: 'class', ranges, negated: e !== e.toLowerCase() };
+  }
+  const singles: Record<string, string> = {
+    n: '\n', t: '\t', r: '\r', f: '\f', v: '\v', a: '\x07', '0': '\0',
+  };
+  if (Object.prototype.hasOwnProperty.call(singles, e)) return { kind: 'char', c: singles[e] };
+  // escaped punctuation is the literal character itself; any other escaped
+  // letter (RE2 would reject it as an invalid escape) is outside the subset
+  if (e.length === 1 && !/[A-Za-z0-9]/.test(e) && e.toLowerCase() === e.toUpperCase()) {
+    return { kind: 'char', c: e };
+  }
+  return null;
+}
+
+function parseRegexPattern(src: string): ParsedRegex | null {
+  const chars = Array.from(src);
+  let pos = 0;
+  let anchoredStart = false;
+  let anchoredEnd = false;
+  if (chars[0] === '^') {
+    anchoredStart = true;
+    pos = 1;
+  }
+  const peek = (): string | null => (pos < chars.length ? chars[pos] : null);
+
+  function parseClass(): ReAst | null {
+    pos += 1; // consume '['
+    let negated = false;
+    if (peek() === '^') {
+      negated = true;
+      pos += 1;
+    }
+    const ranges: [string, string][] = [];
+    let first = true;
+    for (;;) {
+      const c = peek();
+      if (c === null) return null;
+      if (c === ']' && !first) {
+        pos += 1;
+        break;
+      }
+      first = false;
+      let lo: string;
+      if (c === '\\') {
+        pos += 1;
+        const e = pos < chars.length ? parseRegexEscape(chars[pos]) : null;
+        if (e === null) return null;
+        pos += 1;
+        if (e.kind === 'class') {
+          // a negated class escape (\D 等) cannot be merged into a union
+          if (e.negated) return null;
+          for (const r of e.ranges) ranges.push([r[0], r[1]]);
+          continue;
+        }
+        lo = e.c;
+      } else if (c === '[' && chars[pos + 1] === ':') {
+        return null; // POSIX class [:alpha:] is outside the subset
+      } else {
+        if (c.length !== 1) return null;
+        lo = c;
+        pos += 1;
+      }
+      // range: '-' followed by something other than the closing ']'
+      if (peek() === '-' && pos + 1 < chars.length && chars[pos + 1] !== ']') {
+        pos += 1;
+        let hi: string;
+        const hc = peek();
+        if (hc === '\\') {
+          pos += 1;
+          const e = pos < chars.length ? parseRegexEscape(chars[pos]) : null;
+          if (e === null || e.kind !== 'char') return null;
+          pos += 1;
+          hi = e.c;
+        } else if (hc !== null && hc.length === 1) {
+          hi = hc;
+          pos += 1;
+        } else {
+          return null;
+        }
+        if (hi < lo) return null;
+        ranges.push([lo, hi]);
+      } else {
+        ranges.push([lo, lo]);
+      }
+    }
+    if (ranges.length === 0) return null;
+    return { k: 'class', ranges, negated };
+  }
+
+  function parseAtom(): ReAst | null {
+    const c = peek();
+    if (c === null) return null;
+    if (c === '(') {
+      pos += 1;
+      if (peek() === '?') {
+        if (chars[pos + 1] !== ':') return null; // (?=...) (?!...) (?P...) etc.
+        pos += 2;
+      }
+      const inner = parseAlt();
+      if (inner === null || peek() !== ')') return null;
+      pos += 1;
+      return inner;
+    }
+    if (c === '[') return parseClass();
+    if (c === '.') {
+      pos += 1;
+      return { k: 'any' };
+    }
+    if (c === '\\') {
+      pos += 1;
+      if (pos >= chars.length) return null;
+      const e = parseRegexEscape(chars[pos]);
+      if (e === null) return null;
+      pos += 1;
+      return e.kind === 'char' ? { k: 'char', c: e.c } : { k: 'class', ranges: e.ranges, negated: e.negated };
+    }
+    if (c === '^' || c === '$' || c === '*' || c === '+' || c === '?') return null;
+    if (c.length !== 1) return null; // astral-plane char: outside the verified Z3 range
+    pos += 1;
+    return { k: 'char', c };
+  }
+
+  function parseRepeat(): ReAst | null {
+    let atom = parseAtom();
+    if (atom === null) return null;
+    for (;;) {
+      const c = peek();
+      if (c === '*') {
+        pos += 1;
+        atom = { k: 'star', inner: atom };
+      } else if (c === '+') {
+        pos += 1;
+        atom = { k: 'plus', inner: atom };
+      } else if (c === '?') {
+        pos += 1;
+        atom = { k: 'opt', inner: atom };
+      } else if (c === '{') {
+        let j = pos + 1;
+        let loStr = '';
+        while (j < chars.length && /[0-9]/.test(chars[j])) {
+          loStr += chars[j];
+          j += 1;
+        }
+        if (loStr === '') return null;
+        const lo = parseInt(loStr, 10);
+        let hi: number | null = lo;
+        if (chars[j] === ',') {
+          j += 1;
+          let hiStr = '';
+          while (j < chars.length && /[0-9]/.test(chars[j])) {
+            hiStr += chars[j];
+            j += 1;
+          }
+          hi = hiStr === '' ? null : parseInt(hiStr, 10);
+        }
+        if (chars[j] !== '}') return null;
+        if (lo > MAX_REPEAT || (hi !== null && (hi > MAX_REPEAT || hi < lo))) return null;
+        pos = j + 1;
+        atom = { k: 'repeat', inner: atom, lo, hi };
+      } else {
+        break;
+      }
+      // a '?' directly after a quantifier is the lazy marker; the language is the same
+      if (peek() === '?') pos += 1;
+    }
+    return atom;
+  }
+
+  function parseConcat(): ReAst | null {
+    const parts: ReAst[] = [];
+    while (pos < chars.length && chars[pos] !== '|' && chars[pos] !== ')') {
+      if (chars[pos] === '$' && pos === chars.length - 1) {
+        anchoredEnd = true;
+        pos += 1;
+        break;
+      }
+      const atom = parseRepeat();
+      if (atom === null) return null;
+      parts.push(atom);
+    }
+    return { k: 'concat', parts };
+  }
+
+  function parseAlt(): ReAst | null {
+    const options: ReAst[] = [];
+    const first = parseConcat();
+    if (first === null) return null;
+    options.push(first);
+    while (peek() === '|') {
+      pos += 1;
+      const nxt = parseConcat();
+      if (nxt === null) return null;
+      options.push(nxt);
+    }
+    return options.length === 1 ? options[0] : { k: 'alt', options };
+  }
+
+  const ast = parseAlt();
+  if (ast === null || pos !== chars.length) return null;
+  return { ast, anchoredStart, anchoredEnd };
+}
+
 // ---------------------------------------------------- constraint extraction --
 const RESOLVE_RE = /^resolve\(\s*([\w.]+)\s*,\s*"([^"]+)"\s*\)$/;
 const OVAL_RE = /^_pf_oval\(\s*(.+?)\s*,\s*"([^"]+)"\s*\)$/;
@@ -560,7 +828,9 @@ type Constraint =
   | { readonly type: 'present'; readonly key: string; readonly isPresent: boolean }
   | { readonly type: 'in'; readonly op: Operand; readonly vals: Literal[] }
   | { readonly type: 'notin'; readonly op: Operand; readonly vals: Literal[] }
-  | { readonly type: 'cmp'; readonly lo: Operand; readonly op: string; readonly ro: Operand; readonly line: string };
+  | { readonly type: 'cmp'; readonly lo: Operand; readonly op: string; readonly ro: Operand; readonly line: string }
+  | { readonly type: 'strpred'; readonly op: Operand; readonly fn: 'contains' | 'startswith' | 'endswith'; readonly arg: string; readonly negated: boolean; readonly line: string }
+  | { readonly type: 'regex'; readonly op: Operand; readonly parsed: ParsedRegex; readonly negated: boolean; readonly line: string };
 
 class Alternative {
   readonly bindings = new Map<string, Operand>();
@@ -626,6 +896,12 @@ class Alternative {
     if (m) return { kind: 'free', key: `table:${expr}` };
     if (/^[\w.\[\]]+$/.test(expr)) {
       if (this.bindings.has(expr)) return this.bindings.get(expr)!;
+      // The value of a flatten_list element itself (`c.value` for
+      // `some c in flatten_list(...)`) is the template value written at that
+      // path: the same abstraction already used when it appears as the
+      // object of an object.get, so treat it as a value operand keyed by the
+      // element expression.
+      if (/\.value$/.test(expr)) return { kind: 'value', key: expr };
       return { kind: 'free', key: expr };
     }
     return null;
@@ -667,6 +943,44 @@ class Alternative {
     let m = /^([\w]+)\s*:=\s*(.+)$/.exec(line);
     if (m) {
       if (!this.addBinding(m[1], m[2])) this.ignored.push(line);
+      return;
+    }
+    // string predicates:  [not] contains|startswith|endswith(operand, "lit")
+    // (checked before the comparison branch: a literal containing an operator
+    // character would otherwise be misparsed as a comparison)
+    m = /^(not\s+)?(contains|startswith|endswith)\(\s*(.+?)\s*,\s*("(?:[^"\\]|\\.)*")\s*\)$/.exec(line);
+    if (m) {
+      const op = this.resolveOperand(m[3]);
+      const arg = parseLiteral(m[4]);
+      if (op && arg && arg.t === 'str'
+        && (op.kind === 'value' || op.kind === 'free' || (op.kind === 'lit' && op.lit.t === 'str'))) {
+        this.constraints.push({
+          type: 'strpred',
+          op,
+          fn: m[2] as 'contains' | 'startswith' | 'endswith',
+          arg: arg.v,
+          negated: m[1] !== undefined,
+          line,
+        });
+      } else {
+        this.ignored.push(line);
+      }
+      return;
+    }
+    // regex match:  [not] regex.match("pattern", operand) — the pattern may
+    // also be a rego raw string (backticks). Patterns outside the supported
+    // RE2 subset parse to null and the line stays unmodelled.
+    m = /^(not\s+)?regex\.match\(\s*("(?:[^"\\]|\\.)*"|`[^`]*`)\s*,\s*(.+?)\s*\)$/.exec(line);
+    if (m) {
+      const pat = parseLiteral(m[2]);
+      const op = this.resolveOperand(m[3]);
+      const parsed = pat && pat.t === 'str' ? parseRegexPattern(pat.v) : null;
+      if (op && parsed
+        && (op.kind === 'value' || op.kind === 'free' || (op.kind === 'lit' && op.lit.t === 'str'))) {
+        this.constraints.push({ type: 'regex', op, parsed, negated: m[1] !== undefined, line });
+      } else {
+        this.ignored.push(line);
+      }
       return;
     }
     // negated membership:  not operand in { ... } / [ ... ]
@@ -755,6 +1069,7 @@ class Z3Model {
 
   constructor(private readonly ctx: RuleContext) {
     this.solver = new Z3!.Solver();
+    this.solver.set('timeout', SOLVER_TIMEOUT_MS);
   }
 
   private svar(key: string): StrExpr {
@@ -845,6 +1160,88 @@ class Z3Model {
     }
   }
 
+  private allCharRe(): ReExpr {
+    return Z3!.AllChar(Z3!.Re.sort(Z3!.String.sort()));
+  }
+
+  /** Build the Z3 regex for a parsed RE2-subset pattern (see parseRegexPattern). */
+  private buildRe(ast: ReAst): ReExpr {
+    switch (ast.k) {
+      case 'char':
+        return Z3!.Re.toRe(ast.c);
+      case 'any':
+        // RE2 `.` is any single character except '\n'
+        return this.allCharRe().intersect(Z3!.Re.toRe('\n').complement());
+      case 'class': {
+        let u: ReExpr | null = null;
+        for (const [lo, hi] of ast.ranges) {
+          const r = lo === hi ? Z3!.Re.toRe(lo) : Z3!.Range(lo, hi);
+          u = u === null ? r : u.union(r);
+        }
+        const base = u!;
+        // A negated class is a single character outside the set (RE2 negated
+        // classes do match '\n', unlike `.`): AllChar fixes the length to 1.
+        return ast.negated ? this.allCharRe().intersect(base.complement()) : base;
+      }
+      case 'concat': {
+        if (ast.parts.length === 0) return Z3!.Re.toRe('');
+        return ast.parts.map((p) => this.buildRe(p)).reduce((a, b) => a.concat(b));
+      }
+      case 'alt':
+        return ast.options.map((o) => this.buildRe(o)).reduce((a, b) => a.union(b));
+      case 'star':
+        return this.buildRe(ast.inner).star();
+      case 'plus':
+        return this.buildRe(ast.inner).plus();
+      case 'opt':
+        return this.buildRe(ast.inner).option();
+      case 'repeat': {
+        if (ast.lo === 0 && ast.hi === 0) return Z3!.Re.toRe('');
+        const inner = this.buildRe(ast.inner);
+        if (ast.hi === null) return ast.lo === 0 ? inner.star() : inner.loop(ast.lo, 0);
+        return inner.loop(ast.lo, ast.hi);
+      }
+      default:
+        throw new Error('unreachable ReAst');
+    }
+  }
+
+  private addStrPred(c: Extract<Constraint, { type: 'strpred' } | { type: 'regex' }>): void {
+    const oe = this.operandExpr(c.op);
+    let s: SeqExpr | null = null;
+    if (oe.kind === 'str') s = oe.expr as SeqExpr;
+    else if (oe.kind === 'free') s = this.svar(`free:${oe.key}`) as SeqExpr;
+    if (s === null) {
+      this.reasons.push(`string predicate on non-string operand not modelled: ${c.line}`);
+      return;
+    }
+    if (c.op.kind === 'value') {
+      this.checkPropertyExists(c.op.key);
+      // The predicate line can only succeed when the value is present (an
+      // absent resolve() is undefined; a non-string default fails the
+      // builtin), so presence is asserted exactly as for string comparisons.
+      // No applyEnum here, by design (see the header note): string-shape
+      // conditions judge values outside the schema enum.
+      this.solver.add(this.pvar(c.op.key).eq(Z3!.Bool.val(true)));
+    }
+    let pred: BoolExpr;
+    if (c.type === 'strpred') {
+      const arg = Z3!.String.val(c.arg);
+      pred = c.fn === 'contains' ? s.contains(c.arg)
+        : c.fn === 'startswith' ? arg.prefixOf(s)
+          : arg.suffixOf(s);
+    } else {
+      // regex.match is an unanchored search: pad the side(s) without an
+      // anchor with (any char)* to reproduce the search semantics.
+      let re = this.buildRe(c.parsed.ast);
+      const anyStar = this.allCharRe().star();
+      if (!c.parsed.anchoredStart) re = anyStar.concat(re);
+      if (!c.parsed.anchoredEnd) re = re.concat(anyStar);
+      pred = Z3!.InRe(s, re);
+    }
+    this.solver.add(c.negated ? Z3!.Not(pred) : pred);
+  }
+
   private operandExpr(operand: Operand): OperandExpr {
     if (operand.kind === 'lit') {
       const lit = operand.lit;
@@ -892,6 +1289,10 @@ class Z3Model {
         } else {
           this.reasons.push(`membership on non-string operand ignored: ${JSON.stringify(c.op)}`);
         }
+        continue;
+      }
+      if (c.type === 'strpred' || c.type === 'regex') {
+        this.addStrPred(c);
         continue;
       }
       this.addCmp(c.lo, c.op, c.ro, c.line);
@@ -1092,6 +1493,14 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
     for (const body of alts) {
       const { alt, model, ignored } = extractAlternative(body, ctx, setConsts);
       const res = await model.solver.check();
+      const solverNotes: string[] = [];
+      if (res === 'unknown') {
+        try {
+          solverNotes.push(`solver returned unknown: ${model.solver.reasonUnknown()}`);
+        } catch {
+          solverNotes.push('solver returned unknown');
+        }
+      }
       let verdict = res === 'sat' ? 'SAT' : res === 'unsat' ? 'UNSAT' : 'UNKNOWN';
       if (verdict === 'SAT' && alt.constraints.length === 0) {
         // Nothing was modelled: an empty constraint set is trivially
@@ -1110,7 +1519,7 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
         verdict,
         n_constraints: alt.constraints.length,
         ignored_lines: ignored,
-        notes: [...notes, ...alt.notes, ...model.reasons],
+        notes: [...notes, ...alt.notes, ...model.reasons, ...solverNotes],
         model: modelStr,
       });
     }
@@ -1135,14 +1544,17 @@ const DEFAULT_SCANS: [string, string][] = [[path.join(ROOT, 'rules', 's3'), 'pf-
 const SAMPLE_SCANS: [string, string][] = [[path.join(HERE, 'satisfiability-samples'), 'pf-synthetic-*']];
 
 // --self-test の期待値。SAT は過大近似の上の判定なので、ライフサイクル系は
-// 「DEAD でないこと」に加えて内訳（SAT 16 / UNKNOWN 1）まで固定する。
+// 「DEAD でないこと」に加えて内訳（SAT 17 / UNKNOWN 0）まで固定する。
 // 件数は現在のライフサイクル系インベントリ（17 件）に追随する: 元の 14 件に
 // #507 で実機検証済みの 3 件（abort-mpu-days-positive / date-order /
 // object-size-min）が増えた分で、3 件とも SAT が正解。
-// UNKNOWN の 1 件は pf-s3-lifecycle-date-midnight-utc: 条件の本体が文字列
-// サフィックス検査（endswith）で、抜き出し対象が 1 つも無いため。
-const EXPECTED_LIFECYCLE = { SAT: 16, UNKNOWN: 1, DEAD: 0 };
-const EXPECTED_UNKNOWN = new Set(['pf-s3-lifecycle-date-midnight-utc']);
+// UNKNOWN は 0 件。かつて唯一の UNKNOWN だった pf-s3-lifecycle-date-midnight-utc は、
+// 条件の本体である否定 endswith（"T00:00:00Z" / "T00:00:00.000Z" で終わらない）を
+// 文字列述語として正確に写せるようになったため SAT になった。真夜中でない日付
+// （例: 2030-01-01T01:00:00Z）が発火の実例になるので SAT が正解であり、判定を
+// 弱めた結果ではない（述語を読めずに落としていたのを、読んで写すようにした）。
+const EXPECTED_LIFECYCLE = { SAT: 17, UNKNOWN: 0, DEAD: 0 };
+const EXPECTED_UNKNOWN = new Set<string>();
 
 function fnmatchToRegExp(pattern: string): RegExp {
   const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\*/g, '.*').replace(/\\\?/g, '.');

@@ -1,0 +1,6 @@
+id: pf-synthetic-live-string-suffix-regex
+service: s3
+resourceTypes: [AWS::S3Express::AccessPoint]
+severity: ERROR
+title: synthetic sample for dead-rule prototype (not a real preflight rule)
+upstream: none
