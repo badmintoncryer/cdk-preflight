@@ -1,0 +1,13 @@
+id: pf-cloudwatch-alarm-ec2-action-metric-math
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Alarm]
+severity: ERROR
+title: "An alarm with an EC2 action cannot have more than one metric query"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/UsingAlarmActions.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: AlarmActions ec2:stop on Metrics [MetricStat m1 with InstanceId, expression m1 * 2] -> \"EC2 actions are not available for Metric Math monitors.\" (ROLLBACK_COMPLETE); pass, one MetricStat query with InstanceId and the ec2:stop action, next to the math alarm with an SNS action -> CREATE_COMPLETE. api 2026-12-09 us-east-1 PutMetricAlarm (emulator-sweep #503 triage): two MetricStat queries with ec2:stop, and ec2:stop in OKActions of a math alarm, are rejected with the same message; one MetricStat query is accepted."
+  expect: "EC2 actions are not available for Metric Math monitors."
+addedOn: 2026-12-09
+benchRegion: us-east-1

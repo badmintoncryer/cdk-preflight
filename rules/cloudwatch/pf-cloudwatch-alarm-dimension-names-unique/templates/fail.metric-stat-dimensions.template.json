@@ -1,0 +1,37 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "A": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "ComparisonOperator": "GreaterThanThreshold",
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "Metrics": [
+          {
+            "Id": "m1",
+            "ReturnData": true,
+            "MetricStat": {
+              "Metric": {
+                "Namespace": "AWS/EC2",
+                "MetricName": "CPUUtilization",
+                "Dimensions": [
+                  {
+                    "Name": "d",
+                    "Value": "a"
+                  },
+                  {
+                    "Name": "d",
+                    "Value": "b"
+                  }
+                ]
+              },
+              "Period": 60,
+              "Stat": "Average"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
