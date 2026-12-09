@@ -6,7 +6,13 @@ import rego.v1
 # PROVISIONED, so the absent case fires too; a Ref/If BillingMode stays silent.
 _pf_ddbvod_url := "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-dynamodb-table.html"
 
-_pf_ddbvod_billing_present(name) if resolve(name, "Properties.BillingMode")
+# Presence is read from the raw document: resolve() comes back empty for a Ref
+# to a parameter without a default, which must not count as "left out".
+_pf_ddbvod_billing_present(name) if {
+	p := input.resources[name].properties
+	is_object(p)
+	object.get(p, "BillingMode", "__pf_absent") != "__pf_absent"
+}
 
 _pf_ddbvod_provisioned(name) if resolve(name, "Properties.BillingMode") == "PROVISIONED"
 
