@@ -229,32 +229,44 @@ const variantSweep = project.addTask('variant-sweep', {
 });
 variantSweep.spawn(bundleRules);
 variantSweep.exec('ts-node --project test/tsconfig.json scripts/variant-sweep.ts --check --changed');
-project.github!.tryFindWorkflow('build')!.addJob('corpus', {
-  runsOn: ['ubuntu-latest'],
-  permissions: { contents: github.workflows.JobPermission.READ },
-  steps: [
-    github.WorkflowSteps.checkout({
-      with: {
-        ref: '${{ github.event.pull_request.head.ref }}',
-        repository: '${{ github.event.pull_request.head.repo.full_name }}',
-      },
-    }),
-    {
-      name: 'Setup Node.js',
-      uses: 'actions/setup-node@v7.0.0',
-      with: { 'node-version': '24' },
+// sweep 系は性質の違うチェックの直列だった corpus ジョブを、チェックごとに
+// 並列ジョブへ割る (壁時間は最長の reference-sweep で決まっていた)。
+// setup (checkout / node / pnpm / install) はジョブごとに約40秒増えるが、
+// 直列分の短縮が勝つ。スクリプト側は無改修で、タスクを1つずつ呼ぶだけ。
+const sweepJobSteps = (steps: github.workflows.Step[]): github.workflows.Step[] => [
+  github.WorkflowSteps.checkout({
+    with: {
+      ref: '${{ github.event.pull_request.head.ref }}',
+      repository: '${{ github.event.pull_request.head.repo.full_name }}',
     },
-    // このジョブは projen 管理外のカスタムジョブなので、生成ジョブに自動で付く
-    // Setup pnpm は付かない。install の前に自分で入れる (版は packageManager と揃える)。
-    {
-      name: 'Setup pnpm',
-      uses: 'pnpm/action-setup@v4',
-      with: { version: '10.33.0' },
-    },
-    { name: 'Install dependencies', run: 'pnpm install --frozen-lockfile' },
+  }),
+  {
+    name: 'Setup Node.js',
+    uses: 'actions/setup-node@v7.0.0',
+    with: { 'node-version': '24' },
+  },
+  // このジョブは projen 管理外のカスタムジョブなので、生成ジョブに自動で付く
+  // Setup pnpm は付かない。install の前に自分で入れる (版は packageManager と揃える)。
+  {
+    name: 'Setup pnpm',
+    uses: 'pnpm/action-setup@v4',
+    with: { version: '10.33.0' },
+  },
+  { name: 'Install dependencies', run: 'pnpm install --frozen-lockfile' },
+  ...steps,
+];
+const buildWorkflow = project.github!.tryFindWorkflow('build')!;
+for (const [id, steps] of Object.entries({
+  corpus: [
     { name: 'Rules over the integ snapshots', run: 'npx projen corpus' },
+  ],
+  reference: [
     { name: 'Rules over references in place of literals', run: 'npx projen reference-sweep' },
+  ],
+  branch: [
     { name: 'Branches the fail template never reaches', run: 'npx projen branch-sweep' },
+  ],
+  variant: [
     {
       name: 'Kinds the fail template never measured',
       run: [
@@ -266,7 +278,13 @@ project.github!.tryFindWorkflow('build')!.addJob('corpus', {
       env: { CDKPF_SCHEMA_DIR: '/tmp/cfn-schema', CDKPF_VARIANT_BASE: 'FETCH_HEAD' },
     },
   ],
-});
+} as Record<string, github.workflows.Step[]>)) {
+  buildWorkflow.addJob(id, {
+    runsOn: ['ubuntu-latest'],
+    permissions: { contents: github.workflows.JobPermission.READ },
+    steps: sweepJobSteps(steps),
+  });
+}
 
 // ルール不要化（エンジンが追いついた）の検知。AWS 不要・完全ローカル。
 // src/rules.generated.ts は gitignore 済みの生成物なので、素の checkout（月次の report ジョブ）には無い。
