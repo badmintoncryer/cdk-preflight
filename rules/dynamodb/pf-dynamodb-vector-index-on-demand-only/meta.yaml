@@ -1,0 +1,16 @@
+id: pf-dynamodb-vector-index-on-demand-only
+service: dynamodb
+benchRegion: us-east-1
+resourceTypes: [AWS::DynamoDB::Table]
+severity: ERROR
+title: Vector indexes require an on-demand (PAY_PER_REQUEST) table
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-dynamodb-table.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail template (BillingMode PROVISIONED with one vector index) -> \"BillingMode PROVISIONED cannot be used with VectorIndexes.\" (InvalidRequest, ROLLBACK_COMPLETE); pass template (PAY_PER_REQUEST, same vector index) -> CREATE_COMPLETE."
+  expect: "BillingMode PROVISIONED cannot be used with VectorIndexes"
+addedOn: 2026-12-07
+variants:
+  - { path: "VectorIndexes.0.DistanceFunction", to: "DOT_PRODUCT", why: "reviewed 2026-12-09 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-dynamodb-table.html: the rule never reads DistanceFunction and the documented constraint (vector indexes only in on-demand capacity mode) does not depend on it; with 'DOT_PRODUCT' the same PROVISIONED table is still rejected" }
+  - { path: "VectorIndexes.0.DistanceFunction", to: "EUCLIDEAN", why: "reviewed 2026-12-09 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-dynamodb-table.html: the rule never reads DistanceFunction and the documented constraint (vector indexes only in on-demand capacity mode) does not depend on it; with 'EUCLIDEAN' the same PROVISIONED table is still rejected" }
