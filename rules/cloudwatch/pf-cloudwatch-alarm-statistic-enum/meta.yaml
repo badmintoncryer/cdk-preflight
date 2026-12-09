@@ -1,0 +1,15 @@
+id: pf-cloudwatch-alarm-statistic-enum
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Alarm]
+severity: ERROR
+title: "Statistic must be SampleCount, Average, Sum, Minimum or Maximum (exact case)"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+upstream: none
+variants:
+  - { path: Statistic, to: "*", why: "the API model closes Statistic with the enum [SampleCount, Average, Sum, Minimum, Maximum] (case-sensitive); api 2026-12-09 us-east-1 rejected average, Avg, p90 and the empty string with the same enum error" }
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: Statistic average -> \"1 validation error detected: Value 'average' at 'statistic' failed to satisfy constraint: Member must satisfy enum value set: [Maximum, SampleCount, Sum, Minimum, Average]\" (GeneralServiceException, ROLLBACK_COMPLETE); pass Average -> CREATE_COMPLETE. api 2026-12-09 us-east-1 PutMetricAlarm (emulator-sweep #503 triage): Avg, p90 and the empty string are rejected with the same enum error."
+  expect: "1 validation error detected: Value 'average' at 'statistic' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-09
+benchRegion: us-east-1

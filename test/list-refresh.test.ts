@@ -10,6 +10,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { ComparisonOperator, StandardUnit, Statistic } from '@aws-sdk/client-cloudwatch';
 import { Compatibility } from '@aws-sdk/client-glue';
 import { Runtime } from '@aws-sdk/client-lambda';
 import { HealthCheckRegion, HealthCheckType, ResourceRecordSetRegion, RRType } from '@aws-sdk/client-route-53';
@@ -58,6 +59,9 @@ test.each([
   ['_lib/route53.rego', '_pf_r53_regions', ResourceRecordSetRegion, []],
   ['_lib/ses.rego', '_pf_ses_event_types', EventType, []],
   ['glue/pf-glue-schema-compatibility/rule.rego', '_pf_glueschcompat_valid', Compatibility, []],
+  ['cloudwatch/pf-cloudwatch-alarm-unit-enum/rule.rego', '_pf_cwunitenum_units', StandardUnit, []],
+  ['cloudwatch/pf-cloudwatch-alarm-statistic-enum/rule.rego', '_pf_cwstatenum_values', Statistic, []],
+  ['cloudwatch/pf-cloudwatch-alarm-comparison-operator-enum/rule.rego', '_pf_cwcmpenum_values', ComparisonOperator, []],
 ] as const)('%s %s carries every value of the service model', (file, name, model, retired) => {
   expect(missing(file, name, model as Record<string, string>, retired)).toEqual([]);
 });

@@ -1,0 +1,13 @@
+id: pf-cloudwatch-alarm-action-region
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Alarm]
+severity: ERROR
+title: "SNS, Lambda, Systems Manager and Auto Scaling alarm actions must be in the alarm's Region"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: AlarmActions arn:aws:sns:eu-west-1:123456789012:pf-topic -> \"Invalid region eu-west-1 specified. Only us-east-1 is supported.\" (ROLLBACK_COMPLETE); pass the same topic in us-east-1 -> CREATE_COMPLETE. api 2026-12-09 us-east-1 PutMetricAlarm (emulator-sweep #503 triage): a Lambda function, an SSM OpsItem and an Auto Scaling policy ARN in eu-west-1, and an SNS ARN in OKActions, all get the same message; another account in the same Region is accepted."
+  expect: "Invalid region eu-west-1 specified. Only us-east-1 is supported."
+addedOn: 2026-12-09
+benchRegion: us-east-1

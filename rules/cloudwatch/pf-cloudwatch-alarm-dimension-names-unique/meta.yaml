@@ -1,0 +1,14 @@
+id: pf-cloudwatch-alarm-dimension-names-unique
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Alarm]
+severity: ERROR
+title: "Dimension names of one alarm metric must be unique"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: Dimensions d=a, d=b -> \"Dimension names must be unique (duplicate: d)\" (ROLLBACK_COMPLETE); fail.metric-stat-dimensions, the same two dimensions on a MetricStat -> the same message (ROLLBACK_COMPLETE); pass d/e on both -> CREATE_COMPLETE."
+  expect: "Dimension names must be unique (duplicate: d)"
+  expect-metric-stat-dimensions: "Dimension names must be unique (duplicate: d)"
+addedOn: 2026-12-09
+benchRegion: us-east-1

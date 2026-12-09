@@ -434,3 +434,8 @@ lists:
     name: _pf_r53_ebz_table
     kind: deny
     growth: grows
+  - file: cloudwatch/pf-cloudwatch-alarm-unit-enum/rule.rego
+    name: _pf_cwunitenum_units
+    kind: allow
+    growth: grows
+    refresh: test/list-refresh.test.ts

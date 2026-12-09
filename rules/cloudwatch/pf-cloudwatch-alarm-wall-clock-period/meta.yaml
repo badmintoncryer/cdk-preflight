@@ -1,0 +1,14 @@
+id: pf-cloudwatch-alarm-wall-clock-period
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Alarm]
+severity: ERROR
+title: "An alarm with a WallClockWindow needs a period of 1 minute, 5 minutes, 1 hour, 1 day or 1 week"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: EvaluationWindow.WallClockWindow with Period 120 -> \"Wall Clock evaluation period must be 1 minute, 5 minutes, 1 hour, 1 day or 1 week.\" (ROLLBACK_COMPLETE); fail.metric-stat-period, MetricStat.Period 120 -> the same message (ROLLBACK_COMPLETE); pass 300 on both -> CREATE_COMPLETE. api 2026-12-09 us-east-1 PutMetricAlarm (emulator-sweep #503 triage): 30 and 600 are rejected; 60, 300, 3600 and 86400 are accepted."
+  expect: "Wall Clock evaluation period must be 1 minute, 5 minutes, 1 hour, 1 day or 1 week."
+  expect-metric-stat-period: "Wall Clock evaluation period must be 1 minute, 5 minutes, 1 hour, 1 day or 1 week."
+addedOn: 2026-12-09
+benchRegion: us-east-1
