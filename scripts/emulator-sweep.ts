@@ -66,6 +66,7 @@ import { BUNDLED_LIBS, BUNDLED_RULES } from '../src/rules.generated';
 import { cloudwatchAlarm } from './emulator/cloudwatch-alarm';
 import { ApiFamily, diffPaths, EmulatorConnection, EmulatorOutcome, MapperError } from './emulator/family';
 import { dynamodbTable } from './emulator/dynamodb-table';
+import { route53HealthCheck } from './emulator/route53-healthcheck';
 import { s3Lifecycle } from './emulator/s3-lifecycle';
 import { s3Notification } from './emulator/s3-notification';
 import { s3Replication } from './emulator/s3-replication';
@@ -73,7 +74,7 @@ import { s3Website } from './emulator/s3-website';
 
 /** 資格判定をコミットした版。起動中の版が違えば警告する。 */
 export const EMULATOR_VERSION = '1.0.1111';
-const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable];
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck];
 /** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
 let ACTIVE: ApiFamily[] = FAMILIES;
 

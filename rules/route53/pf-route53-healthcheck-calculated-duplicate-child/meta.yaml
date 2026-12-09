@@ -1,0 +1,13 @@
+id: pf-route53-healthcheck-calculated-duplicate-child
+service: route53
+benchRegion: us-east-1
+resourceTypes: [AWS::Route53::HealthCheck]
+severity: ERROR
+title: "A CALCULATED health check cannot list the same child health check twice"
+constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail template (ChildHealthChecks [Ref Child, Ref Child]) -> ROLLBACK_COMPLETE with \"Resource handler returned message: \\\"Calculated health checks must not have duplicate child health check IDs. (Service: Route53, Status Code: 400 ...)\\\"\"; pass template (two distinct children) -> CREATE_COMPLETE. api 2026-12-09 us-east-1: CreateHealthCheck CALCULATED with the same live child id twice answers InvalidInput with the same sentence, with and without HealthThreshold. Found by the emulator sweep (#503): AWS Emulator 1.0.1111 rejects it with the same text."
+  expect: "Calculated health checks must not have duplicate child health check IDs."
+addedOn: 2026-12-09

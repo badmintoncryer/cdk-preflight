@@ -1,0 +1,18 @@
+id: pf-route53-healthcheck-fqdn-empty
+service: route53
+benchRegion: us-east-1
+resourceTypes: [AWS::Route53::HealthCheck]
+severity: ERROR
+title: "An endpoint health check cannot have an empty FullyQualifiedDomainName"
+constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail template (HTTP, FullyQualifiedDomainName \"\") -> ROLLBACK_COMPLETE with \"Resource handler returned message: \\\"FATAL problem: DomainNameEmpty (Domain name is empty) encountered with '' (Service: Route53, Status Code: 400 ...)\\\"\"; pass template (example.com) -> CREATE_COMPLETE. api 2026-12-09 us-east-1: CreateHealthCheck with FullyQualifiedDomainName \"\" answers InvalidInput \"FATAL problem: DomainNameEmpty (Domain name is empty) encountered with ''\" for HTTP, HTTPS, HTTP_STR_MATCH, HTTPS_STR_MATCH and TCP, and for HTTP with IPAddress 8.8.8.8 too. Found by the emulator sweep (#503)."
+  expect: "DomainNameEmpty (Domain name is empty)"
+addedOn: 2026-12-09
+variants:
+  - { path: "HealthCheckConfig.Type", to: "HTTPS", why: "api 2026-12-09 us-east-1: CreateHealthCheck HTTPS with FullyQualifiedDomainName '' -> InvalidInput DomainNameEmpty (Domain name is empty)" }
+  - { path: "HealthCheckConfig.Type", to: "HTTP_STR_MATCH", why: "api 2026-12-09 us-east-1: CreateHealthCheck HTTP_STR_MATCH (SearchString ok) with FullyQualifiedDomainName '' -> InvalidInput DomainNameEmpty (Domain name is empty)" }
+  - { path: "HealthCheckConfig.Type", to: "HTTPS_STR_MATCH", why: "api 2026-12-09 us-east-1: CreateHealthCheck HTTPS_STR_MATCH (SearchString ok) with FullyQualifiedDomainName '' -> InvalidInput DomainNameEmpty (Domain name is empty)" }
+  - { path: "HealthCheckConfig.Type", to: "TCP", why: "api 2026-12-09 us-east-1: CreateHealthCheck TCP with FullyQualifiedDomainName '' -> InvalidInput DomainNameEmpty (Domain name is empty)" }
