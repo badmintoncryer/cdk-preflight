@@ -55,3 +55,16 @@ violation contains make_diag_full("pf-ssm-parameter-name", "ERROR", name,
 	prefix := 36 + count(region)
 	count(bare) + prefix > 1011
 }
+
+# A name with a slash is hierarchical, and a hierarchical name must be fully qualified (start with /).
+# Measured 2026-12-09 us-east-1: PutParameter "cdkpf/x" -> ValidationException "Parameter name must be a fully qualified name."
+violation contains make_diag_full("pf-ssm-parameter-name", "ERROR", name,
+	"Properties.Name",
+	sprintf("'%s' contains a slash but does not start with one; PutParameter fails with \"Parameter name must be a fully qualified name.\"", [n]),
+	_pf_ssmpn_fix, _pf_ssmpn_url) if {
+	some name in resources_of_type("AWS::SSM::Parameter")
+	n := _pf_lit(name, "Properties.Name")
+	is_string(n)
+	contains(n, "/")
+	not startswith(n, "/")
+}

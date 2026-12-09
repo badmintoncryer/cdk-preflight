@@ -439,3 +439,7 @@ lists:
     kind: allow
     growth: grows
     refresh: test/list-refresh.test.ts
+  - file: ssm/pf-ssm-document-enums/rule.rego
+    name: _pf_ssmde_types
+    kind: deny
+    growth: grows
