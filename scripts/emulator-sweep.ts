@@ -79,7 +79,7 @@ import { sqsQueue } from './emulator/sqs-queue';
 
 /** 資格判定をコミットした版。起動中の版が違えば警告する。 */
 export const EMULATOR_VERSION = '1.0.1111';
-const FAMILIES: ApiFamily[] = [] = [] = [] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, ] = [s3Lifecycle, route53RecordSet, cognitoUserPoolClient];
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient];
 /** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
 let ACTIVE: ApiFamily[] = FAMILIES;
 
