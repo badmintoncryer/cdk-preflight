@@ -56,6 +56,12 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-iam@^3',
     '@aws-sdk/client-sns@^3',
     '@aws-sdk/client-sqs@^3',
+    // emulator-sweep の CloudWatch アラーム ファミリー（PutMetricAlarm / PutCompositeAlarm）。
+    '@aws-sdk/client-cloudwatch@^3',
+    // emulator-sweep の DynamoDB テーブル ファミリー（CreateTable / DescribeTable）。
+    '@aws-sdk/client-dynamodb@^3',
+    // emulator-sweep の Cognito ユーザープール ファミリーが CreateUserPool / CreateUserPoolClient を呼ぶ。
+    '@aws-sdk/client-cognito-identity-provider@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

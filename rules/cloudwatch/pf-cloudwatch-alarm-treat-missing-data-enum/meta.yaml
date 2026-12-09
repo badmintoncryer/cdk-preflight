@@ -1,0 +1,15 @@
+id: pf-cloudwatch-alarm-treat-missing-data-enum
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Alarm]
+severity: ERROR
+title: "TreatMissingData must be breaching, notBreaching, ignore or missing (exact case)"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+upstream: none
+variants:
+  - { path: TreatMissingData, to: "*", why: "the service lists the accepted values in its error (Supported values are [breaching, notBreaching, ignore, missing]); api 2026-12-09 us-east-1 rejected Ignore the same way as the deployed notbreaching" }
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: TreatMissingData notbreaching -> \"The value notbreaching is not supported for TreatMissingData parameter. Supported values are [breaching, notBreaching, ignore, missing].\" (ROLLBACK_COMPLETE); pass notBreaching -> CREATE_COMPLETE. api 2026-12-09 us-east-1 PutMetricAlarm (emulator-sweep #503 triage): Ignore is rejected the same way."
+  expect: "The value notbreaching is not supported for TreatMissingData parameter"
+addedOn: 2026-12-09
+benchRegion: us-east-1

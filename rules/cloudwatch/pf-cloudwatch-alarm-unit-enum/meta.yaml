@@ -1,0 +1,16 @@
+id: pf-cloudwatch-alarm-unit-enum
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Alarm]
+severity: ERROR
+title: "Unit must be a CloudWatch StandardUnit value (exact case)"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+upstream: none
+variants:
+  - { path: Unit, to: "*", why: "the API model closes Unit with the StandardUnit enum (test/list-refresh.test.ts keeps the rego in step); api 2026-12-09 us-east-1 rejected Bogus with the same enum error as the deployed percent" }
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: Unit percent -> \"1 validation error detected: Value 'percent' at 'unit' failed to satisfy constraint: Member must satisfy enum value set\" (ROLLBACK_COMPLETE); fail.metric-stat-unit, Metrics[0].MetricStat.Unit percent -> \"Value 'percent' at 'metrics.1.member.metricStat.unit' failed to satisfy constraint: Member must satisfy enum value set\" (ROLLBACK_COMPLETE); pass Percent on both -> CREATE_COMPLETE."
+  expect: "Value 'percent' at 'unit' failed to satisfy constraint: Member must satisfy enum value set"
+  expect-metric-stat-unit: "Value 'percent' at 'metrics.1.member.metricStat.unit' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-09
+benchRegion: us-east-1

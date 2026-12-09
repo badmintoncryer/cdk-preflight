@@ -1,0 +1,13 @@
+id: pf-cognito-threat-protection-tier
+service: cognito
+resourceTypes: [AWS::Cognito::UserPool]
+severity: ERROR
+title: "Threat protection (AdvancedSecurityMode AUDIT or ENFORCED) is not available on the ESSENTIALS tier"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpool.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail template -> ROLLBACK_COMPLETE with \"The following features need to be disabled for the ESSENTIALS pricing tier configured: Threat Protection\"; pass template -> CREATE_COMPLETE. Direct CreateUserPool 2026-12-09 us-east-1: ESSENTIALS + ENFORCED -> the same FeatureUnavailableInTierException; LITE + AUDIT and LITE + ENFORCED -> accepted (DescribeUserPool: UserPoolTier LITE, AdvancedSecurityMode kept); PLUS + ENFORCED -> accepted; no UserPoolTier + ENFORCED -> accepted as PLUS. Found by emulator-sweep (cognito-userpool family)."
+  expect: "The following features need to be disabled for the ESSENTIALS pricing tier configured: Threat Protection"
+addedOn: 2026-12-09

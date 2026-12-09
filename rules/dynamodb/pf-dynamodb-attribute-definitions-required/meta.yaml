@@ -1,0 +1,14 @@
+id: pf-dynamodb-attribute-definitions-required
+service: dynamodb
+resourceTypes: [AWS::DynamoDB::Table]
+severity: ERROR
+title: "A table needs AttributeDefinitions"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-dynamodb-table.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 ap-northeast-1 (lead: emulator sweep, dynamodb-table family): fail (pass template without AttributeDefinitions) -> ROLLBACK_COMPLETE, \"An attribute referenced in a KeySchema element is not defined in AttributeDefinitions\" (the CreateTable API itself answers \"Value null at 'attributeDefinitions' failed to satisfy constraint: Member must not be null\"); pass -> CREATE_COMPLETE"
+  expect: "An attribute referenced in a KeySchema element is not defined in AttributeDefinitions"
+addedOn: 2026-12-09
+omissionFails:
+  - "AWS::DynamoDB::Table.AttributeDefinitions"

@@ -1,0 +1,15 @@
+id: pf-cloudwatch-alarm-comparison-operator-enum
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Alarm]
+severity: ERROR
+title: "ComparisonOperator must be one of the API's operator values"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+upstream: none
+variants:
+  - { path: ComparisonOperator, to: "*", why: "the API model closes ComparisonOperator with a seven-value enum (test/list-refresh.test.ts keeps the rego in step); api 2026-12-09 us-east-1 rejected GreaterThan with the same enum error" }
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: ComparisonOperator GreaterThan -> \"1 validation error detected: Value 'GreaterThan' at 'comparisonOperator' failed to satisfy constraint: Member must satisfy enum value set\" (ROLLBACK_COMPLETE); pass GreaterThanThreshold -> CREATE_COMPLETE."
+  expect: "Value 'GreaterThan' at 'comparisonOperator' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-09
+benchRegion: us-east-1

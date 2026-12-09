@@ -1,6 +1,21 @@
 {
   "dependencies": [
     {
+      "name": "@aws-sdk/client-cloudwatch",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-cognito-identity-provider",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-dynamodb",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-glue",
       "version": "^3",
       "type": "build"

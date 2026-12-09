@@ -1,0 +1,15 @@
+id: pf-cloudwatch-alarm-low-sample-enum
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Alarm]
+severity: ERROR
+title: "EvaluateLowSampleCountPercentile must be evaluate or ignore (lower case)"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+upstream: none
+variants:
+  - { path: EvaluateLowSampleCountPercentile, to: "*", why: "the service lists the accepted values in its error (Supported options ... are evaluate and ignore); api 2026-12-09 us-east-1 rejected Evaluate and other the same way as the deployed Ignore" }
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: EvaluateLowSampleCountPercentile Ignore (with ExtendedStatistic p90) -> \"Option Ignore is not supported. Supported options for parameter EvaluateLowSampleCountPercentile are evaluate and ignore.\" (ROLLBACK_COMPLETE); pass ignore -> CREATE_COMPLETE. api 2026-12-09 us-east-1 PutMetricAlarm (emulator-sweep #503 triage): Evaluate and other are rejected the same way."
+  expect: "Option Ignore is not supported. Supported options for parameter EvaluateLowSampleCountPercentile are evaluate and ignore."
+addedOn: 2026-12-09
+benchRegion: us-east-1

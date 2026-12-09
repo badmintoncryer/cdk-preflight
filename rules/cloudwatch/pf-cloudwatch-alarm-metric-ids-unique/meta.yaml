@@ -1,0 +1,13 @@
+id: pf-cloudwatch-alarm-metric-ids-unique
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Alarm]
+severity: ERROR
+title: "Each query in an alarm's Metrics needs a unique Id"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: Metrics with a MetricStat m1 and an expression RATE(m1) also named m1 -> \"Invalid metrics list\" (ROLLBACK_COMPLETE); pass with the expression renamed e1 -> CREATE_COMPLETE."
+  expect: "Invalid metrics list"
+addedOn: 2026-12-09
+benchRegion: us-east-1

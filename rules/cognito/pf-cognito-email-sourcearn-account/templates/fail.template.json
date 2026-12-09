@@ -1,0 +1,14 @@
+{
+  "Resources": {
+    "X": {
+      "Type": "AWS::Cognito::UserPool",
+      "Properties": {
+        "UserPoolName": "pfprobe",
+        "EmailConfiguration": {
+          "EmailSendingAccount": "DEVELOPER",
+          "SourceArn": "arn:aws:ses:us-east-1:210987654321:identity/pf@example.com"
+        }
+      }
+    }
+  }
+}
