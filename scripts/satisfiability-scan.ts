@@ -51,11 +51,14 @@
  *   enum 照合と resolve() パスの先頭セグメントの存在
  *   チェックにはプロバイダスキーマのスナップショット（scripts/satisfiability-enums.json、
  *   出典は同ファイルの source 欄）を使うが、**リソースタイプ別**に適用する:
- *   対象変数がどのタイプの資源を指すかは rego 内の resources_of_type 束縛と
- *   meta.yaml の resourceTypes から決め、決められない場合やそのタイプのスキーマが
- *   スナップショットに無い場合は、存在しないと断定せずチェック自体を付けずに
- *   notes に記録する（保守側）。かつて Bucket のスキーマを全ルールに適用して
- *   DirectoryBucket の DataRedundancy を「存在しない」と誤判定した反省による。
+ *   対象変数がどのタイプの資源を指すかは、その選択肢自身の行にある
+ *   resources_of_type 束縛から選択肢ごとに決め、決められない場合やその
+ *   タイプのスキーマがスナップショットに無い場合は、存在しないと断定せず
+ *   チェック自体を付けずに notes に記録する（保守側）。かつて Bucket の
+ *   スキーマを全ルールに適用して DirectoryBucket の DataRedundancy を
+ *   「存在しない」と誤判定した反省による。タイプ帰属の詳細（ルール単位で
+ *   引かない理由、単一タイプでの推定をしない理由）は varTypesOf の
+ *   コメントを参照。
  *
  *   ただし enum の値集合は**制約として課さない**。かつては「値は enum の
  *   いずれか」という制約を課していたが、それは unsound だと判明した:
@@ -143,44 +146,36 @@ function loadSchemas(): SchemaSnapshot {
 }
 
 /**
- * ルール 1 件分のタイプ文脈。存在チェックと enum 照合は、オペランドの対象変数が
- * どのリソースタイプを指すかをここから引いて、そのタイプのスキーマでのみ行う。
- * 引けない場合は null（= チェックを付けない。notes に理由が残る）。
+ * 変数 -> リソースタイプの対応は、選択肢（alternatives）ごとに、その
+ * 選択肢自身の行にある `x in resources_of_type("T")` 束縛から引く。
+ * ルール単位で引いてはいけない: Rego の変数スコープはブロック単位で、
+ * 同じ変数名が別のブロックでは別のタイプを指すことがある（実例:
+ * pf-wafv2-association-resource-arn は x を LoadBalancer と Stage の
+ * 両方に使い、ルール単位の対応では後者が前者を上書きして、LoadBalancer
+ * の Properties.Type を Stage のスキーマで「存在しない」と誤判定した）。
+ * また、ルールの対象タイプが 1 つでも、それで変数のタイプを推定しては
+ * いけない: 参照先の別リソースの ID が _lib ヘルパー経由で変数に入る
+ * クロスリソースルールでは、その推定が相手側リソースにまで及んでしまう
+ * （実例: pf-elbv2-lb-sg-vpc-match の sg は SecurityGroup の ID だが、
+ * meta の単一タイプ LoadBalancer で推定され、VpcId が「存在しない」と
+ * 誤判定されて DEAD になった。ルール自体は実デプロイ証拠付き）。
+ * 選択肢の中に束縛が見えない変数（_lib 内で束縛される変数など）は
+ * タイプ不明として扱い、存在チェックも enum 照合も付けず notes に残す。
+ * 1 つの選択肢の中で同じ変数が複数のタイプに束縛される場合も同様に
+ * タイプ不明に倒す。
  */
-interface RuleContext {
-  readonly schemas: Map<string, TypeSchema>;
-  /** rego 内の `some x in resources_of_type("T")` から得た変数 -> タイプ */
-  readonly varTypes: Map<string, string>;
-  /** meta.yaml の resourceTypes と rego 内の全 resources_of_type の和集合 */
-  readonly ruleTypes: string[];
-}
-
-function parseRuleContext(regoText: string, metaText: string | null, schemas: Map<string, TypeSchema>): RuleContext {
-  const varTypes = new Map<string, string>();
-  const types = new Set<string>();
-  for (const m of regoText.matchAll(/(\w+)\s+in\s+resources_of_type\("([^"]+)"\)/g)) {
-    varTypes.set(m[1], m[2]);
-    types.add(m[2]);
-  }
-  for (const m of regoText.matchAll(/resources_of_type\("([^"]+)"\)/g)) types.add(m[1]);
-  if (metaText) {
-    const mm = /resourceTypes:\s*\[([^\]]*)\]/.exec(metaText);
-    if (mm) {
-      for (const t of mm[1].split(',').map((s) => s.trim()).filter((s) => s.length > 0)) types.add(t);
+function varTypesOf(body: string[]): Map<string, string> {
+  const types = new Map<string, string>();
+  const conflicted = new Set<string>();
+  for (const line of body) {
+    for (const m of line.matchAll(/(\w+)\s+in\s+resources_of_type\("([^"]+)"\)/g)) {
+      const prev = types.get(m[1]);
+      if (prev !== undefined && prev !== m[2]) conflicted.add(m[1]);
+      else types.set(m[1], m[2]);
     }
   }
-  return { schemas, varTypes, ruleTypes: [...types] };
-}
-
-/** オペランドの対象変数名からリソースタイプを決める。決められなければ null。 */
-function typeForVar(ctx: RuleContext, obj: string): string | null {
-  const direct = ctx.varTypes.get(obj);
-  if (direct) return direct;
-  // 変数に直接の束縛が無い（ヘルパー経由・部分オブジェクト等）場合、ルールの
-  // 対象タイプが 1 つに定まるときだけそれを使う。複数タイプにまたがる場合は
-  // どのタイプのプロパティか決められないので断定しない。
-  if (ctx.ruleTypes.length === 1) return ctx.ruleTypes[0];
-  return null;
+  for (const v of conflicted) types.delete(v);
+  return types;
 }
 
 // ------------------------------------------------------------- rego parse ----
@@ -1142,7 +1137,10 @@ class Z3Model {
   private readonly skippedChecks = new Set<string>();
   readonly reasons: string[] = [];
 
-  constructor(private readonly ctx: RuleContext) {
+  constructor(
+    private readonly schemas: Map<string, TypeSchema>,
+    private readonly varTypes: Map<string, string>,
+  ) {
     this.solver = new Z3!.Solver();
     this.solver.set('timeout', SOLVER_TIMEOUT_MS);
   }
@@ -1181,7 +1179,7 @@ class Z3Model {
   private schemaFor(key: string): { type: string; schema: TypeSchema } | null {
     if (!key.includes('|')) return null;
     const obj = key.split('|')[0];
-    const type = typeForVar(this.ctx, obj);
+    const type = this.varTypes.get(obj) ?? null;
     if (type === null) {
       const note = `existence check skipped for ${key}: resource type of '${obj}' could not be determined`;
       if (!this.skippedChecks.has(note)) {
@@ -1190,7 +1188,7 @@ class Z3Model {
       }
       return null;
     }
-    const schema = this.ctx.schemas.get(type);
+    const schema = this.schemas.get(type);
     if (!schema) {
       const note = `existence check skipped for ${key}: no provider schema snapshot for ${type}`;
       if (!this.skippedChecks.has(note)) {
@@ -1505,7 +1503,7 @@ function linearExpr(expr: string, alt: Alternative, model: Z3Model): ArithExpr |
 
 function extractAlternative(
   body: string[],
-  ctx: RuleContext,
+  schemas: Map<string, TypeSchema>,
   setConsts: Map<string, Literal['v'][]> = new Map(),
 ): { alt: Alternative; model: Z3Model; ignored: string[] } {
   const alt = new Alternative(setConsts);
@@ -1515,7 +1513,7 @@ function extractAlternative(
     alt.parseLine(line);
     if (alt.ignored.length > before) deferred.push(line);
   }
-  const model = new Z3Model(ctx);
+  const model = new Z3Model(schemas, varTypesOf(body));
   model.add(alt);
   // retry deferred lines as linear-arithmetic comparisons
   const stillIgnored: string[] = [];
@@ -1565,9 +1563,6 @@ interface RuleResult {
 
 async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Promise<RuleResult> {
   const rego = fs.readFileSync(path.join(ruleDir, 'rule.rego'), 'utf8');
-  const metaPath = path.join(ruleDir, 'meta.yaml');
-  const meta = fs.existsSync(metaPath) ? fs.readFileSync(metaPath, 'utf8') : null;
-  const ctx = parseRuleContext(rego, meta, schemas);
   const { blocks, setConsts } = parseRego(rego);
   const helpers = new Map<string, Block[]>();
   const violations: Block[] = [];
@@ -1584,7 +1579,7 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
     const { alts, notes } = expandAlternatives(violations[vi].body, helpers, setConsts);
     const altResults: AltResult[] = [];
     for (const body of alts) {
-      const { alt, model, ignored } = extractAlternative(body, ctx, setConsts);
+      const { alt, model, ignored } = extractAlternative(body, schemas, setConsts);
       const res = await model.solver.check();
       const solverNotes: string[] = [];
       if (res === 'unknown') {
