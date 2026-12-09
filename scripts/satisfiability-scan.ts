@@ -1719,6 +1719,9 @@ async function main(): Promise<number> {
   let out = path.join(ROOT, 'bench', 'out', 'satisfiability.jsonl');
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+    // projen タスク経由（`npx projen satisfiability-scan -- ...`）では区切りの
+    // `--` がそのまま渡ってくるので読み飛ばす（reference-sweep の作法）。
+    if (a === '--') continue;
     if (a === '--self-test') selfTestFlag = true;
     else if (a === '--samples') samples = true;
     else if (a === '--scan' && i + 1 < argv.length) scanArgs.push(argv[++i]);
