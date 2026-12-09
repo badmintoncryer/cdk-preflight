@@ -103,7 +103,7 @@ describe('emulator-sweep CloudWatch alarm mapper', () => {
 
   test('round trip compares everything but Tags (DescribeAlarms has none; they are read with ListTagsForResource)', () => {
     const [c] = toCalls(tpl({ A: metric({ Tags: [{ Key: 'k', Value: 'v' }] }) }));
-    const described = { ...c.input, StateValue: 'OK' };
+    const described: Record<string, unknown> = { ...c.input, StateValue: 'OK' };
     delete described.Tags;
     expect(subsetMismatches(canonicalJson(roundTripView(c.input)), canonicalJson(described))).toEqual([]);
     expect(c.input.Tags).toEqual([{ Key: 'k', Value: 'v' }]); // the view does not change what is sent
