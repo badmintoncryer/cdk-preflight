@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: fail template (FileSystemLocations Location fs-01234567.efs.us-east-1.amazonaws.com, no colon, with PrivilegedMode true) -> \"Invalid Input: File System Location is invalid, should be in the form 'FileSystemDNS':'FileSystemDirectory'\" (ROLLBACK_COMPLETE); pass template (PrivilegedMode true and no FileSystemLocations) -> CREATE_COMPLETE. The format is checked before the PrivilegedMode and VpcConfig requirements, and a fake file system id passes it, so no EFS file system is created. A pass carrying a well-formed location would need VpcConfig as well."
   expect: "Invalid Input: File System Location is invalid, should be in the form 'FileSystemDNS':'FileSystemDirectory"
 addedOn: 2026-09-14
+variants:
+  - { path: "FileSystemLocations.0.Location", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-codebuild-project-projectfilesystemlocation.html: PfOtherValue is not a value Location accepts, so the deploy is rejected as it is for the measured 'fs-01234567.efs.us-east-1.amazonaws.com'" }

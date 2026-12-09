@@ -11,3 +11,5 @@ repro:
   evidence: "real-deploy 2026-09-12 us-east-1: Property validation failure: [Value for property {/EnhancedMetricsConfig/DataSourceLevelMetricsBehavior} does not match pattern {(FULL_REQUEST_DATA_SOURCE_METRICS|PER_DATA_SOURCE_METRICS)}]; monthly 2026-12-04 us-east-1 (#463): the same fail template -> Invalid dataSourceLevelMetricsBehavior given. (the handler, no longer the CloudFormation schema)"
   expect: "Invalid dataSourceLevelMetricsBehavior given"
 addedOn: 2026-09-12
+variants:
+  - { path: "EnhancedMetricsConfig.DataSourceLevelMetricsBehavior", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-appsync-graphqlapi-enhancedmetricsconfig.html: PfOtherValue is not a value DataSourceLevelMetricsBehavior accepts, so the deploy is rejected as it is for the measured 'ALL'" }

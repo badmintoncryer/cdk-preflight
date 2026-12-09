@@ -13,5 +13,5 @@ violation contains make_diag_full("pf-ecs-svc-ebs-iops-unsupported-type", "ERROR
 	_pf_ecs_ohas(eb, "Iops")
 	vt := _pf_ecs_oget(eb, "VolumeType")
 	_pf_ecs_lit(vt)
-	not vt in {"io1", "io2", "gp3"}
+	vt in {"gp2", "st1", "sc1", "standard"}
 }

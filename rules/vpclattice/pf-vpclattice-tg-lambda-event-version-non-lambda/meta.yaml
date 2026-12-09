@@ -11,3 +11,9 @@ repro:
   evidence: "bench 2026-10-17 us-east-1 (#363 c1/verify.sh): fail IP TG with LambdaEventStructureVersion V2 -> ROLLBACK_COMPLETE (IP Target Group does not support lambda event structure version); pass LAMBDA TG with V2 -> CREATE_COMPLETE."
   expect: "does not support lambda event structure version"
 addedOn: 2026-10-17
+variants:
+  - { path: "Config.Protocol", to: "HTTPS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'HTTPS' the same template is still rejected" }
+  - { path: "Config.Protocol", to: "TCP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: the rule never reads Protocol and the constraint it measured does not depend on it; with 'TCP' the same template is still rejected" }
+  - { path: "Config.LambdaEventStructureVersion", to: "V1", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: the rejection does not depend on LambdaEventStructureVersion being 'V2'; with 'V1' the same template is still rejected" }
+  - { path: "Type", to: "ALB", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: the rejection does not depend on Type being 'IP'; with 'ALB' the same template is still rejected" }
+  - { path: "Type", to: "INSTANCE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: the rejection does not depend on Type being 'IP'; with 'INSTANCE' the same template is still rejected" }

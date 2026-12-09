@@ -13,3 +13,5 @@ repro:
   expect-pre-parse-wrong-field: "Error reason: PreParseTextTransformations is only supported for SingleQueryArgument and AllQueryArguments field to match types., field: PRE_PARSE_TEXT_TRANSFORMATION, parameter: PreParseTextTransformation"
   expect-pre-parse-bad-type: "No enum constant software.amazon.awssdk.services.wafv2.model.PreParseTextTransformationType.LOWERCASE"
 addedOn: 2026-09-05
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-preparse-transformation.html: the rule never reads Scope and the constraint it measured does not depend on it; with 'CLOUDFRONT' the same template is still rejected" }

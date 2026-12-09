@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-09-06
 omissionFails:
   - "AWS::ECR::Repository.ImageTagMutabilityExclusionFilters"
+variants:
+  - { path: "ImageTagMutability", to: "MUTABLE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ecr-repository.html: the rejection does not depend on ImageTagMutability being 'IMMUTABLE'; with 'MUTABLE' the same template is still rejected" }

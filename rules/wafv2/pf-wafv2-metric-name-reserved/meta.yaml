@@ -11,3 +11,5 @@ repro:
   expect: "Error reason: The metric name is not valid., field: METRIC_NAME, parameter: Default_Action"
   expect-web-acl-metric: "Error reason: The metric name is not valid., field: METRIC_NAME, parameter: Default_Action"
 addedOn: 2026-09-05
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/APIReference/API_VisibilityConfig.html: the rule never reads Scope and the constraint it measured does not depend on it; with 'CLOUDFRONT' the same template is still rejected" }

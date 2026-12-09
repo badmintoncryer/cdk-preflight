@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-10 us-east-1: fail template -> CREATE_FAILED, but the CloudFormation handler for AWS::Route53::HealthCheck only says \"Invalid request provided: AWS::Route53::HealthCheck\"; the same HealthCheckConfig put straight to CreateHealthCheck answers InvalidInput: \"Invalid parameter : Health checks with HTTP type must not enable SNI support.\" (ROLLBACK_COMPLETE)"
   expect: "Invalid parameter : Health checks with HTTP type must not enable SNI support."
 addedOn: 2026-09-10
+variants:
+  - { path: "HealthCheckConfig.Type", to: "HTTP_STR_MATCH", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html: the rejection does not depend on Type being 'HTTP'; with 'HTTP_STR_MATCH' the same template is still rejected" }
+  - { path: "HealthCheckConfig.Type", to: "TCP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html: the rejection does not depend on Type being 'HTTP'; with 'TCP' the same template is still rejected" }

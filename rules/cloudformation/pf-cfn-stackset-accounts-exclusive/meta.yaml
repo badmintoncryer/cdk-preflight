@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-25 us-east-1: DeploymentTargets carrying both Accounts and AccountsUrl -> \"Resource handler returned message: \\\"Exactly one of Accounts or AccountsURL must be specified (Service: CloudFormation, Status Code: 400)\\\" (HandlerErrorCode: InvalidRequest)\". The stack ends ROLLBACK_FAILED because the StackSet delete handler re-validates the same value; the pass fixture deploys CREATE_COMPLETE."
   expect: "Exactly one of Accounts or AccountsURL must be specified"
 addedOn: 2026-09-25
+variants:
+  - { path: "PermissionModel", to: "SERVICE_MANAGED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudformation-stackset-deploymenttargets.html: the rule never reads PermissionModel and the constraint it measured does not depend on it; with 'SERVICE_MANAGED' the same template is still rejected" }

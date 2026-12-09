@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"AbortIncompleteMultipartUpload cannot be specified with Tags.\"; pass template -> CREATE_COMPLETE"
   expect: "AbortIncompleteMultipartUpload cannot be specified with Tags"
 addedOn: 2026-09-06
+variants:
+  - { path: "LifecycleConfiguration.Rules.0.Status", to: "Disabled", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html: the rule never reads Status and the constraint it measured does not depend on it; with 'Disabled' the same template is still rejected" }

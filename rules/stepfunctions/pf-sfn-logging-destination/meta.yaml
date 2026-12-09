@@ -16,3 +16,6 @@ addedOn: 2026-09-05
 omissionFails:
   - "AWS::StepFunctions::StateMachine.LoggingConfiguration.Destinations"
   - "AWS::StepFunctions::StateMachine.LoggingConfiguration.Destinations.*.CloudWatchLogsLogGroup"
+variants:
+  - { path: "LoggingConfiguration.Level", to: "ERROR", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-stepfunctions-statemachine-loggingconfiguration.html: the rejection does not depend on Level being 'ALL'; with 'ERROR' the same template is still rejected" }
+  - { path: "LoggingConfiguration.Level", to: "FATAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-stepfunctions-statemachine-loggingconfiguration.html: the rejection does not depend on Level being 'ALL'; with 'FATAL' the same template is still rejected" }

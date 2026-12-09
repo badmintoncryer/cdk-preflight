@@ -15,3 +15,5 @@ omissionFails:
   - "AWS::NetworkFirewall::RuleGroup.RuleGroup.RuleVariables"
   - "AWS::NetworkFirewall::RuleGroup.RuleGroup.RuleVariables.IPSets"
   - "AWS::NetworkFirewall::RuleGroup.RuleGroup.RuleVariables.PortSets"
+variants:
+  - { path: "Type", to: "STATELESS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/network-firewall/latest/developerguide/suricata-limitations-caveats.html: the rule never reads Type and the constraint it measured does not depend on it; with 'STATELESS' the same template is still rejected" }

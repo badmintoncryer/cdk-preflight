@@ -13,3 +13,6 @@ repro:
 addedOn: 2026-09-26
 omissionFails:
   - "AWS::Grafana::Workspace.RoleArn"
+variants:
+  - { path: "AccountAccessType", to: "CURRENT_ACCOUNT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-grafana-workspace.html: the rejection does not depend on AccountAccessType being 'ORGANIZATION'; with 'CURRENT_ACCOUNT' the same template is still rejected" }
+  - { path: "PermissionType", to: "CUSTOMER_MANAGED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-grafana-workspace.html: the rejection does not depend on PermissionType being 'SERVICE_MANAGED'; with 'CUSTOMER_MANAGED' the same template is still rejected" }

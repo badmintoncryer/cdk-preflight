@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail -> ROLLBACK_COMPLETE, \"One or more parameter values were invalid: Index KeySchema does not have a range key for index: lsi1\"; pass -> CREATE_COMPLETE."
   expect: "One or more parameter values were invalid: Index KeySchema does not have a range key for index: lsi1"
 addedOn: 2026-09-08
+variants:
+  - { path: "LocalSecondaryIndexes.0.KeySchema.0.KeyType", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-dynamodb-globaltable-localsecondaryindex.html: PfOtherValue is not a value KeyType accepts, so the deploy is rejected as it is for the measured 'HASH'" }

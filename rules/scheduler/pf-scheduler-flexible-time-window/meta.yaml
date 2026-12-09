@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-07 us-east-1: Mode OFF with MaximumWindowInMinutes 15 -> ROLLBACK_COMPLETE \"MaximumWindowInMinutes must not be provided when FlexibleTimeWindowMode is set to OFF.\""
   expect: "MaximumWindowInMinutes must not be provided when FlexibleTimeWindowMode is set to OFF"
 addedOn: 2026-09-07
+variants:
+  - { path: "State", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-scheduler-schedule-flexibletimewindow.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }

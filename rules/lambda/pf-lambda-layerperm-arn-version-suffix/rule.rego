@@ -14,5 +14,7 @@ violation contains make_diag_full("pf-lambda-layerperm-arn-version-suffix", "ERR
 	v := resolve(name, "Properties.LayerVersionArn")
 	parts := _pf_lam_arn(v)
 	parts[2] == "lambda"
-	count(split(parts[5], ":")) < 3
+	# _pf_lam_arn splits on every ":", so a versioned ARN has 8 parts: arn:aws:lambda:<region>:<account>:layer:<name>:<version>
+	parts[5] == "layer"
+	count(parts) < 8
 }

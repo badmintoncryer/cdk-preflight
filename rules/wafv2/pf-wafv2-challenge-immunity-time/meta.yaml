@@ -11,3 +11,5 @@ repro:
   expect: "Error reason: The parameter value is out of bounds., field: CHALLENGE_CONFIG, parameter: 299"
   expect-rule-below-300: "Error reason: The parameter value is out of bounds., field: CHALLENGE_CONFIG, parameter: 299"
 addedOn: 2026-09-05
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/developerguide/waf-tokens-immunity-times.html: the rule never reads Scope and the constraint it measured does not depend on it; with 'CLOUDFRONT' the same template is still rejected" }

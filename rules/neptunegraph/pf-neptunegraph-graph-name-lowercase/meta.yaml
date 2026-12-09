@@ -11,3 +11,6 @@ repro:
   expect: "1 validation error detected: Value 'Pf66-name-upper' at 'graphName' failed to satisfy constraint: Member must satisfy regular expression pattern: (?!g-)[a-z][a-z0-9]*(-[a-z0-9]+)*"
 benchRegion: us-east-1
 addedOn: 2026-09-22
+variants:
+  - { path: "GraphName", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/neptune-analytics/latest/apiref/API_CreateGraph.html: PfOtherValue is not a value GraphName accepts, so the deploy is rejected as it is for the measured 'Pf66-name-upper'" }
+  - { path: "GraphName", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/neptune-analytics/latest/apiref/API_CreateGraph.html: PfOtherValue is not a value GraphName accepts, so the deploy is rejected as it is for the measured 'g-pf66-name'" }

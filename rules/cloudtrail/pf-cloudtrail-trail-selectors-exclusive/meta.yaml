@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-24 us-east-1: fail -> ROLLBACK_FAILED \"You can select events by using either EventSelectors or AdvancedEventSelectors, but not both.\"; pass -> CREATE_COMPLETE"
   expect: "You can select events by using either EventSelectors or AdvancedEventSelectors, but not both"
 addedOn: 2026-09-24
+variants:
+  - { path: "EventSelectors.0.ReadWriteType", to: "ReadOnly", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudtrail-trail.html: the rule never reads ReadWriteType and the constraint it measured does not depend on it; with 'ReadOnly' the same template is still rejected" }
+  - { path: "EventSelectors.0.ReadWriteType", to: "WriteOnly", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cloudtrail-trail.html: the rule never reads ReadWriteType and the constraint it measured does not depend on it; with 'WriteOnly' the same template is still rejected" }

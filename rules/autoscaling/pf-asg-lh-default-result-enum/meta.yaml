@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-09 us-east-1: 'DefaultResult' must be one of: CONTINUE, ABANDON -> ROLLBACK_COMPLETE. pass template CREATE_COMPLETE."
   expect: "DefaultResult' must be one of: CONTINUE, ABANDON"
 addedOn: 2026-09-09
+variants:
+  - { path: "DefaultResult", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutLifecycleHook.html: PfOtherValue is not a value DefaultResult accepts, so the deploy is rejected as it is for the measured 'TERMINATE'" }

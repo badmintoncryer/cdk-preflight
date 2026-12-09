@@ -14,6 +14,8 @@ _pf_snsfifo_maybe_fifo(name) if {
 	not v in {false, "false"}
 }
 
+_pf_snsfifo_maybe_fifo(name) if _pf_unknown(name, "Properties.FifoTopic")
+
 violation contains make_diag_full("pf-sns-fifo-topic-name", "ERROR", name,
 	"Properties.TopicName",
 	sprintf("FifoTopic is true but TopicName '%s' does not end with '.fifo'; SNS rejects the topic at deploy time", [tn]),

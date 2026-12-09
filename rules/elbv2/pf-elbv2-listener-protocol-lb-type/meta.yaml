@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-03 ap-northeast-1: application LB + TCP listener (e17) -> \"Listener protocol 'TCP' must be one of 'HTTP, HTTPS'\"; network LB + HTTP listener (e17b) -> \"Listener protocol 'HTTP' must be one of 'TCP, QUIC, TCP_QUIC, UDP, TCP_UDP, TLS'\". Both allow-sets are quoted verbatim from the service (QUIC and TCP_QUIC included). ROLLBACK_COMPLETE for both."
   expect: "Listener protocol 'TCP' must be one of 'HTTP, HTTPS'"
 addedOn: 2026-09-03
+variants:
+  - { path: "Protocol", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_CreateListener.html: PfOtherValue is not a value Protocol accepts, so the deploy is rejected as it is for the measured 'TCP'" }

@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"\"; the pass template reached CREATE_COMPLETE.; bench 2026-12-01 us-east-1 (#296): the fail template now names a trust store ARN in the deploy account; the earlier empty 403 came from the foreign account -> fail \"Mutual Authentication mode passthrough does not support trust store arn\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
   expect: "Mutual Authentication mode passthrough does not support trust store arn"
 addedOn: 2026-09-08
+variants:
+  - { path: "MutualAuthentication.Mode", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_MutualAuthenticationAttributes.html: PfOtherValue is not a value Mode accepts, so the deploy is rejected as it is for the measured 'passthrough'" }

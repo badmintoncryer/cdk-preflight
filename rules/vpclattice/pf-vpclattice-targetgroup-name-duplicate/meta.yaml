@@ -11,3 +11,7 @@ repro:
   evidence: "bench 2026-10-17 us-east-1 (#363 c1/verify.sh): fail two LAMBDA TGs with the same Name -> ROLLBACK_COMPLETE (Resource with name cdkpf-363-r05-f already exists in account 214794239830.); pass different Names -> CREATE_COMPLETE."
   expect: "already exists in account"
 addedOn: 2026-10-17
+variants:
+  - { path: "Type", to: "ALB", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateTargetGroup.html: the rule never reads Type and the constraint it measured does not depend on it; with 'ALB' the same template is still rejected" }
+  - { path: "Type", to: "INSTANCE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateTargetGroup.html: the rule never reads Type and the constraint it measured does not depend on it; with 'INSTANCE' the same template is still rejected" }
+  - { path: "Type", to: "IP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_CreateTargetGroup.html: the rule never reads Type and the constraint it measured does not depend on it; with 'IP' the same template is still rejected" }

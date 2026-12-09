@@ -11,3 +11,10 @@ repro:
   expect: "KeySpec ML_DSA_44 is not supported for Origin EXTERNAL"
   expect-cloudhsm: "Model validation failed (#/Origin: #: only 1 subschema matches out of 2)"
 addedOn: 2026-09-05
+variants:
+  - { path: "KeyUsage", to: "ENCAPSULATE_DECAPSULATE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-kms-key.html: the rule never reads KeyUsage and the constraint it measured does not depend on it; with 'ENCAPSULATE_DECAPSULATE' the same template is still rejected" }
+  - { path: "KeyUsage", to: "ENCRYPT_DECRYPT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-kms-key.html: the rule never reads KeyUsage and the constraint it measured does not depend on it; with 'ENCRYPT_DECRYPT' the same template is still rejected" }
+  - { path: "KeyUsage", to: "GENERATE_VERIFY_MAC", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-kms-key.html: the rule never reads KeyUsage and the constraint it measured does not depend on it; with 'GENERATE_VERIFY_MAC' the same template is still rejected" }
+  - { path: "KeyUsage", to: "KEY_AGREEMENT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-kms-key.html: the rule never reads KeyUsage and the constraint it measured does not depend on it; with 'KEY_AGREEMENT' the same template is still rejected" }
+  - { path: "KeySpec", to: "ML_DSA_65", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-kms-key.html: the rejection does not depend on KeySpec being 'ML_DSA_44'; with 'ML_DSA_65' the same template is still rejected" }
+  - { path: "KeySpec", to: "ML_DSA_87", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-kms-key.html: the rejection does not depend on KeySpec being 'ML_DSA_44'; with 'ML_DSA_87' the same template is still rejected" }

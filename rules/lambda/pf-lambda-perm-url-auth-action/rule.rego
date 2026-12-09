@@ -15,5 +15,6 @@ violation contains make_diag_full("pf-lambda-perm-url-auth-action", "ERROR", nam
 	_pf_lam_has_key(props, "FunctionUrlAuthType")
 	a := _pf_lit(name, "Properties.Action")
 	a != "lambda:InvokeFunctionUrl"
+	not contains(a, "*")
 	not _pf_lam_has_key(props, "InvokedViaFunctionUrl")
 }

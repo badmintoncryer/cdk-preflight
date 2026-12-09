@@ -10,3 +10,7 @@ repro:
   evidence: "bench 2026-09-10 ap-northeast-1: Cannot have more than 1 Lambda processor. -> ROLLBACK_COMPLETE. api 2026-09-10 us-east-1 CreateDeliveryStream: two Lambda processors with different LambdaArn values -> InvalidArgumentException \"Cannot have more than 1 Lambda processor.\" Identical processors are already caught by the engine (F3037, array items not unique); two different ones are not."
   expect: "Cannot have more than 1 Lambda processor"
 addedOn: 2026-09-10
+variants:
+  - { path: "DeliveryStreamType", to: "DatabaseAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_ProcessingConfiguration.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'DatabaseAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "KinesisStreamAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_ProcessingConfiguration.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'KinesisStreamAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "MSKAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_ProcessingConfiguration.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'MSKAsSource' the same template is still rejected" }

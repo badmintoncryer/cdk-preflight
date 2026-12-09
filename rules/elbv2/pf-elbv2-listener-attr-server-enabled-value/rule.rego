@@ -16,5 +16,6 @@ violation contains make_diag_full("pf-elbv2-listener-attr-server-enabled-value",
 	some p in _pf_elb_pairs(name, "ListenerAttributes")
 	p.key == "routing.http.response.server.enabled"
 	is_string(p.value)
+	p.value != ""
 	not p.value in elblase_allowed
 }

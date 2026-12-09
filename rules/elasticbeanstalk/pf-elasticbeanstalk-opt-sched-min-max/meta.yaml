@@ -11,3 +11,5 @@ repro:
   expect: "should follow the constraint MaxSize>=DesiredCapacity>=MinSize for scheduled action"
 addedOn: 2026-09-29
 fixtureRegion: ap-northeast-1
+variants:
+  - { path: "OptionSettings.0.OptionName", to: "*", why: "reviewed 2026-12-06: the variant only renames the first setting of each template; the claim comes from T2 and T3, which keep their DesiredCapacity-above-MaxSize ordering, and that ordering was measured rejected with 'should follow the constraint MaxSize>=DesiredCapacity>=MinSize for scheduled action'" }

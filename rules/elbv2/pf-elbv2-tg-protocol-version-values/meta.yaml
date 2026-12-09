@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"Target group protocol version 'HTTP/2' must be one of '[HTTP2, HTTP1, GRPC]'\"; the pass template reached CREATE_COMPLETE."
   expect: "Target group protocol version 'HTTP/2' must be one of '[HTTP2, HTTP1, GRPC"
 addedOn: 2026-09-08
+variants:
+  - { path: "ProtocolVersion", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_CreateTargetGroup.html: PfOtherValue is not a value ProtocolVersion accepts, so the deploy is rejected as it is for the measured 'HTTP/2'" }

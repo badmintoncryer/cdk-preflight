@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"Invalid request provided: VersioningConfiguration Status must be 'Enabled' to specify ReplicationConfiguration\"; pass template -> CREATE_COMPLETE"
   expect: "VersioningConfiguration Status must be 'Enabled' to specify ReplicationConfiguration"
 addedOn: 2026-09-06
+variants:
+  - { path: "ReplicationConfiguration.Rules.0.Status", to: "Disabled", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-add-config.html: the rejection does not depend on Status being 'Enabled'; with 'Disabled' the same template is still rejected" }

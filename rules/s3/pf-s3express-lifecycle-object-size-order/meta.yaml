@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: ObjectSizeGreaterThan 1000 with ObjectSizeLessThan 1000 on a directory bucket -> \"'ObjectSizeLessThan' has to be a value greater than 'ObjectSizeGreaterThan'.\" (ROLLBACK_COMPLETE); pass 999 / 1000 -> CREATE_COMPLETE."
   expect: "ObjectSizeLessThan' has to be a value greater than 'ObjectSizeGreaterThan"
 addedOn: 2026-09-06
+variants:
+  - { path: "DataRedundancy", to: "SingleLocalZone", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3express-directorybucket-rule.html: the rule never reads DataRedundancy and the constraint it measured does not depend on it; with 'SingleLocalZone' the same template is still rejected" }
+  - { path: "LifecycleConfiguration.Rules.0.Status", to: "Disabled", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3express-directorybucket-rule.html: the rule never reads Status and the constraint it measured does not depend on it; with 'Disabled' the same template is still rejected" }

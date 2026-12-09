@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-09-12
 omissionFails:
   - "AWS::Batch::ComputeEnvironment.ComputeResources.SecurityGroupIds"
+variants:
+  - { path: "ComputeResources.Type", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/batch/latest/APIReference/API_ComputeResource.html: PfOtherValue is not a value Type accepts, so the deploy is rejected as it is for the measured 'EC2'" }

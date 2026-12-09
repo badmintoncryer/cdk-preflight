@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: NetworkType DUAL -> \"Invalid NetworkType value in ConnectivityInfo. When creating a cluster, only IPV4 is supported. ... 'networkType'\" (ROLLBACK_COMPLETE); pass NetworkType IPV4 -> CREATE_COMPLETE"
   expect: "Invalid NetworkType value in ConnectivityInfo. When creating a cluster, only IPV4 is supported"
 addedOn: 2026-09-14
+variants:
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/mskp-choose-cluster-network-type.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'PLAINTEXT' the same template is still rejected" }
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "TLS_PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/mskp-choose-cluster-network-type.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'TLS_PLAINTEXT' the same template is still rejected" }

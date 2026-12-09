@@ -2,7 +2,7 @@ id: pf-route53-healthcheck-regions-enum
 service: route53
 benchRegion: us-east-1
 resourceTypes: [AWS::Route53::HealthCheck]
-severity: WARN
+severity: ERROR
 title: "Health checkers can only be placed in the eight regions Route 53 offers"
 constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html
 upstream: none
@@ -11,3 +11,11 @@ repro:
   evidence: "bench 2026-09-10 us-east-1: fail template -> CREATE_FAILED, but the CloudFormation handler for AWS::Route53::HealthCheck only says \"Invalid request provided: AWS::Route53::HealthCheck\"; the same HealthCheckConfig put straight to CreateHealthCheck answers InvalidInput: \"1 validation error detected: Value '[us-east-1, us-west-1, eu-central-1]' at 'healthCheckConfig.regions' failed to satisfy constraint: Member must satisfy constraint: [Member must have length less than or equal to 64, Member must have length greater than or equal to 1, Member must satisfy enum value set: [sa-east-1, us-west-1, us-west-2,\" (ROLLBACK_COMPLETE)"
   expect: "at 'healthCheckConfig.regions' failed to satisfy constraint: Member must satisfy constraint: [Member must have length less than or equal to"
 addedOn: 2026-09-10
+variants:
+  - { path: "HealthCheckConfig.Type", to: "CALCULATED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html: the rule never reads Type and the constraint it measured does not depend on it; with 'CALCULATED' the same template is still rejected" }
+  - { path: "HealthCheckConfig.Type", to: "CLOUDWATCH_METRIC", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html: the rule never reads Type and the constraint it measured does not depend on it; with 'CLOUDWATCH_METRIC' the same template is still rejected" }
+  - { path: "HealthCheckConfig.Type", to: "HTTPS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html: the rule never reads Type and the constraint it measured does not depend on it; with 'HTTPS' the same template is still rejected" }
+  - { path: "HealthCheckConfig.Type", to: "HTTPS_STR_MATCH", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html: the rule never reads Type and the constraint it measured does not depend on it; with 'HTTPS_STR_MATCH' the same template is still rejected" }
+  - { path: "HealthCheckConfig.Type", to: "HTTP_STR_MATCH", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html: the rule never reads Type and the constraint it measured does not depend on it; with 'HTTP_STR_MATCH' the same template is still rejected" }
+  - { path: "HealthCheckConfig.Type", to: "RECOVERY_CONTROL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html: the rule never reads Type and the constraint it measured does not depend on it; with 'RECOVERY_CONTROL' the same template is still rejected" }
+  - { path: "HealthCheckConfig.Type", to: "TCP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html: the rule never reads Type and the constraint it measured does not depend on it; with 'TCP' the same template is still rejected" }

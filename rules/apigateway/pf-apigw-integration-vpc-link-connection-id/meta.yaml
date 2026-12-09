@@ -11,3 +11,8 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail template -> \"ConnectionId should be set to the vpcLinkId or stage variable on connection type VPC_LINK\" (ROLLBACK_COMPLETE)"
   expect: "ConnectionId should be set to the vpcLinkId or stage variable on connection type VPC_LINK"
 addedOn: 2026-09-08
+variants:
+  - { path: "Integration.Type", to: "AWS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-apigateway-method-integration.html: the rejection does not depend on Type being 'HTTP_PROXY'; with 'AWS' the same template is still rejected" }
+  - { path: "Integration.Type", to: "AWS_PROXY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-apigateway-method-integration.html: the rejection does not depend on Type being 'HTTP_PROXY'; with 'AWS_PROXY' the same template is still rejected" }
+  - { path: "Integration.Type", to: "HTTP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-apigateway-method-integration.html: the rejection does not depend on Type being 'HTTP_PROXY'; with 'HTTP' the same template is still rejected" }
+  - { path: "Integration.Type", to: "MOCK", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-apigateway-method-integration.html: the rejection does not depend on Type being 'HTTP_PROXY'; with 'MOCK' the same template is still rejected" }

@@ -12,4 +12,5 @@ violation contains make_diag_full("pf-eks-podidentity-policy-requires-disable-se
 	some name in resources_of_type("AWS::EKS::PodIdentityAssociation")
 	_pf_ekslib_has(name, "Policy")
 	not _pf_ekslib_get(name, "DisableSessionTags") == true
+	not _pf_unknown(name, "Properties.DisableSessionTags")
 }

@@ -34,9 +34,17 @@ _pf_s3nev_events := {
 	"s3:LifecycleExpiration:DeleteMarkerCreated",
 	"s3:LifecycleTransition",
 	"s3:IntelligentTiering",
+	"s3:ObjectRetention:Put",
+	"s3:ObjectAnnotation:*",
+	"s3:ObjectAnnotation:Put",
+	"s3:ObjectAnnotation:Delete",
+	"s3:MultipartUpload:*",
+	"s3:MultipartUpload:PartUploaded",
+	"s3:MultipartUpload:PartCopied",
+	"s3:MultipartUpload:Aborted",
 }
 
-violation contains make_diag_full("pf-s3-notification-event-name", "WARN", name,
+violation contains make_diag_full("pf-s3-notification-event-name", "ERROR", name,
 	sprintf("Properties.NotificationConfiguration.%v.%d.Event", [c.k, c.i]),
 	sprintf("'%v' is not an S3 event type", [ev]),
 	_pf_s3nev_fix, _pf_s3nev_url) if {

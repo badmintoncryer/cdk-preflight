@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-11-25 us-east-1: 16-char ShortName ABCDEFGHIJKLMNOP -> \"Invalid directory short name. The short name must be between 1 and 15 characters ...\" (ROLLBACK_COMPLETE). Pass (15 chars) not deployed (30-min billed directory)."
   expect: "The short name must be between 1 and 15 characters"
 addedOn: 2026-11-25
+variants:
+  - { path: "Edition", to: "Enterprise", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-directoryservice-microsoftad.html: the rule never reads Edition and the constraint it measured does not depend on it; with 'Enterprise' the same template is still rejected" }

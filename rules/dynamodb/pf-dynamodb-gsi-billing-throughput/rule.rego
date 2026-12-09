@@ -11,7 +11,10 @@ _pf_ddbgbt_billing_present(name) if resolve(name, "Properties.BillingMode")
 
 _pf_ddbgbt_provisioned(name) if resolve(name, "Properties.BillingMode") == "PROVISIONED"
 
-_pf_ddbgbt_provisioned(name) if not _pf_ddbgbt_billing_present(name)
+_pf_ddbgbt_provisioned(name) if {
+	not _pf_ddbgbt_billing_present(name)
+	not _pf_unknown(name, "Properties.BillingMode")
+}
 
 violation contains make_diag_full("pf-dynamodb-gsi-billing-throughput", "ERROR", name,
 	sprintf("Properties.GlobalSecondaryIndexes.%d.ProvisionedThroughput", [g.index]),

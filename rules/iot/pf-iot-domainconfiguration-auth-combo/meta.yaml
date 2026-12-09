@@ -14,3 +14,10 @@ addedOn: 2026-09-25
 omissionFails:
   - "AWS::IoT::DomainConfiguration.ApplicationProtocol"
   - "AWS::IoT::DomainConfiguration.AuthorizerConfig"
+variants:
+  - { path: "ApplicationProtocol", to: "DEFAULT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/iot/latest/apireference/API_CreateDomainConfiguration.html: the rejection does not depend on ApplicationProtocol being 'SECURE_MQTT'; with 'DEFAULT' the same template is still rejected" }
+  - { path: "ApplicationProtocol", to: "HTTPS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/iot/latest/apireference/API_CreateDomainConfiguration.html: the rejection does not depend on ApplicationProtocol being 'SECURE_MQTT'; with 'HTTPS' the same template is still rejected" }
+  - { path: "ApplicationProtocol", to: "MQTT_WSS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/iot/latest/apireference/API_CreateDomainConfiguration.html: the rejection does not depend on ApplicationProtocol being 'SECURE_MQTT'; with 'MQTT_WSS' the same template is still rejected" }
+  - { path: "AuthenticationType", to: "AWS_SIGV4", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/iot/latest/apireference/API_CreateDomainConfiguration.html: the rejection does not depend on AuthenticationType being 'CUSTOM_AUTH'; with 'AWS_SIGV4' the same template is still rejected" }
+  - { path: "AuthenticationType", to: "AWS_X509", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/iot/latest/apireference/API_CreateDomainConfiguration.html: the rejection does not depend on AuthenticationType being 'CUSTOM_AUTH'; with 'AWS_X509' the same template is still rejected" }
+  - { path: "AuthenticationType", to: "CUSTOM_AUTH_X509", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/iot/latest/apireference/API_CreateDomainConfiguration.html: the rejection does not depend on AuthenticationType being 'CUSTOM_AUTH'; with 'CUSTOM_AUTH_X509' the same template is still rejected" }

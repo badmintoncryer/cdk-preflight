@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-11-25
 omissionFails:
   - "AWS::DirectoryService::MicrosoftAD.Password"
+variants:
+  - { path: "Edition", to: "Enterprise", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-directoryservice-microsoftad.html: the rule never reads Edition and the constraint it measured does not depend on it; with 'Enterprise' the same template is still rejected" }

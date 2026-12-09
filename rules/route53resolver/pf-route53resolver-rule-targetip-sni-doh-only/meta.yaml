@@ -11,3 +11,7 @@ repro:
   evidence: "bench 2026-09-11 us-east-1: fail template -> [RSLVR-00728] Cannot provide Server Name Indication for Resolver Rule Target that is not DoH (ROLLBACK_COMPLETE)"
   expect: "RSLVR-00728] Cannot provide Server Name Indication for Resolver Rule Target that is not DoH"
 addedOn: 2026-09-10
+variants:
+  - { path: "RuleType", to: "DELEGATE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_route53resolver_TargetAddress.html: the rule never reads RuleType and the constraint it measured does not depend on it; with 'DELEGATE' the same template is still rejected" }
+  - { path: "RuleType", to: "RECURSIVE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_route53resolver_TargetAddress.html: the rule never reads RuleType and the constraint it measured does not depend on it; with 'RECURSIVE' the same template is still rejected" }
+  - { path: "RuleType", to: "SYSTEM", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/Route53/latest/APIReference/API_route53resolver_TargetAddress.html: the rule never reads RuleType and the constraint it measured does not depend on it; with 'SYSTEM' the same template is still rejected" }

@@ -12,4 +12,5 @@ violation contains make_diag_full("pf-cognito-propagate-context-requires-secret"
 	some name in resources_of_type("AWS::Cognito::UserPoolClient")
 	resolve(name, "Properties.EnablePropagateAdditionalUserContextData") == true
 	not _pf_cgpcrs_secret(name)
+	not _pf_unknown(name, "Properties.GenerateSecret")
 }

@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail -> ROLLBACK_COMPLETE, \"Cannot target multiple regions with the same action\"; pass -> CREATE_COMPLETE. The service error is generic (\"Cannot target multiple regions with the same action\"); the pass control differs only in moving the witness to the third Region of the set and reaches CREATE_COMPLETE."
   expect: "Cannot target multiple regions with the same action"
 addedOn: 2026-09-08
+variants:
+  - { path: "MultiRegionConsistency", to: "EVENTUAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html: the rule never reads MultiRegionConsistency and the constraint it measured does not depend on it; with 'EVENTUAL' the same template is still rejected" }

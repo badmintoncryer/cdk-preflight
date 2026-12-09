@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-08 us-east-1: fail fixture -> \"Unsupported IAM Auth mode ENABLED, need to be in [DISABLED, REQUIRED]\" ROLLBACK_COMPLETE"
   expect: "Unsupported IAM Auth mode ENABLED, need to be in"
 addedOn: 2026-09-08
+variants:
+  - { path: "EngineFamily", to: "POSTGRESQL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-rds-dbproxy.html: the rejection does not depend on EngineFamily being 'MYSQL'; with 'POSTGRESQL' the same template is still rejected" }

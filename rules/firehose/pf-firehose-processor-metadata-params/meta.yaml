@@ -10,3 +10,7 @@ repro:
   evidence: "bench 2026-09-10 ap-northeast-1: MetaDataExtraction JSON Parsing Engine has to be one of JQ-1.6 -> ROLLBACK_COMPLETE. api 2026-09-10 us-east-1 CreateDeliveryStream: a MetadataExtraction processor without JsonParsingEngine, and one with JsonParsingEngine \"JQ-1.7\", both -> InvalidArgumentException \"MetaDataExtraction JSON Parsing Engine has to be one of JQ-1.6\"."
   expect: "MetaDataExtraction JSON Parsing Engine has to be one of JQ-1.6"
 addedOn: 2026-09-10
+variants:
+  - { path: "DeliveryStreamType", to: "DatabaseAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/dev/dynamic-partitioning-partitioning-keys.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'DatabaseAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "KinesisStreamAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/dev/dynamic-partitioning-partitioning-keys.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'KinesisStreamAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "MSKAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/dev/dynamic-partitioning-partitioning-keys.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'MSKAsSource' the same template is still rejected" }

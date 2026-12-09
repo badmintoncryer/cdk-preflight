@@ -10,6 +10,7 @@ violation contains make_diag_full("pf-kinesis-record-distribution-on-demand-only
 	"https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-kinesis-stream.html") if {
 	some name in resources_of_type("AWS::Kinesis::Stream")
 	resolve(name, "Properties.RecordDistributionStrategy") != null
+	not _pf_unknown(name, "Properties.StreamModeDetails.StreamMode")
 	mode := _pf_kinrd_mode(name)
 	is_string(mode)
 	_pf_is_lit(mode)

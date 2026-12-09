@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: VolumeThroughput 594 on kafka.m5.4xlarge -> \"For brokers of type m5.4xlarge, the maximum value for VolumeThroughput cannot exceed 593.75 MiB/s. ... 'volumeThroughput'\" (ROLLBACK_COMPLETE); pass VolumeThroughput 593 on the same kafka.m5.4xlarge -> CREATE_COMPLETE. Only the m5.4xlarge row of the ceiling table is measured; the other nine rows come from the user guide table of 2026-09-14"
   expect: "For brokers of type m5.4xlarge, the maximum value for VolumeThroughput cannot exceed 593.75 MiB/s"
 addedOn: 2026-09-14
+variants:
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/msk-provision-throughput-management.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'PLAINTEXT' the same template is still rejected" }
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "TLS_PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/msk-provision-throughput-management.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'TLS_PLAINTEXT' the same template is still rejected" }

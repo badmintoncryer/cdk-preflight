@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c4/verify.sh): fail SINGLE with ArnResource of a missing RDS instance -> ROLLBACK_COMPLETE (ARN resource can only be specified when the type is ARN); pass SINGLE with IpResource -> CREATE_COMPLETE."
   expect: "ARN resource can only be specified when the type is ARN"
 addedOn: 2026-10-18
+variants:
+  - { path: "ProtocolType", to: "TCP_UDP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/resource-configuration.html: the rule never reads ProtocolType and the constraint it measured does not depend on it; with 'TCP_UDP' the same template is still rejected" }

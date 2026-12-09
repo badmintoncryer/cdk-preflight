@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"The XML you provided was not well-formed or did not validate against our published schema\"; pass template -> CREATE_COMPLETE; bench 2026-11-16 us-east-1: pass template with a second bucket carrying Mode GOVERNANCE and DefaultEventHold {Days: 1} but neither Days nor Years (variable retention) -> CREATE_COMPLETE, fail still -> ROLLBACK_COMPLETE with the same message"
   expect: "The XML you provided was not well-formed or did not validate against our published schema"
 addedOn: 2026-09-06
+variants:
+  - { path: "VersioningConfiguration.Status", to: "Suspended", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-objectlockconfiguration.html: the rule never reads Status and the constraint it measured does not depend on it; with 'Suspended' the same template is still rejected" }

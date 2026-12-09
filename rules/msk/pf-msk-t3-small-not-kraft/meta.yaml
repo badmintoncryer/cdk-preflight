@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: kafka.t3.small on Apache Kafka 3.9.x.kraft -> \"Unsupported InstanceType specified. Valid values: [express.m7g.large ... kafka.m7g.xlarge]\" - a list of 22 broker sizes with no t3 entry (ROLLBACK_COMPLETE); pass the same kafka.t3.small cluster on 3.9.x -> CREATE_COMPLETE, so the .kraft suffix is the only difference between the two"
   expect: "Unsupported InstanceType specified. Valid values: [express.m7g"
 addedOn: 2026-09-14
+variants:
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-cluster-brokernodegroupinfo.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'PLAINTEXT' the same template is still rejected" }
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "TLS_PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-cluster-brokernodegroupinfo.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'TLS_PLAINTEXT' the same template is still rejected" }

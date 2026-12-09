@@ -23,4 +23,12 @@ violation contains make_diag_full("pf-aoss-collection-group-capacity-ocu-step", 
 	v := _pf_num(name, sprintf("Properties.CapacityLimits.%v", [f]))
 	not v in {0, 1, 2, 4, 8, 16}
 	v % 16 != 0
+	# measured on NEXTGEN only; a group of another generation is left to the service
+	not _pf_aoss_cgstep_other_gen(name)
+}
+
+_pf_aoss_cgstep_other_gen(name) if {
+	g := resolve(name, "Properties.Generation")
+	is_string(g)
+	g != "NEXTGEN"
 }

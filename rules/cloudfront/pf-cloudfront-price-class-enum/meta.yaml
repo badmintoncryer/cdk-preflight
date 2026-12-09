@@ -11,3 +11,5 @@ repro:
   expect: "1 validation error detected: Value 'PriceClass_150' at 'distributionConfigWithTags.distributionConfig.priceClass' failed to satisfy constraint: Member must satisfy enum value set"
 addedOn: 2026-09-08
 benchRegion: us-east-1
+variants:
+  - { path: "DistributionConfig.PriceClass", to: "*", why: "reviewed 2026-12-06: the allow-list now holds every value the API model enumerates for this field; PfOtherValue is none of them, so the deploy is rejected as it is for the measured 'PriceClass_150'" }

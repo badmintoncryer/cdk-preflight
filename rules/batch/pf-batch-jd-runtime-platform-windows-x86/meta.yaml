@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-12 us-east-1: fail template -> \"Windows supported only by X86_64 cpuArchitecture\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
   expect: "Windows supported only by X86_64 cpuArchitecture"
 addedOn: 2026-09-12
+variants:
+  - { path: "ContainerProperties.RuntimePlatform.CpuArchitecture", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/batch/latest/APIReference/API_RuntimePlatform.html: PfOtherValue is not a value CpuArchitecture accepts, so the deploy is rejected as it is for the measured 'ARM64'" }

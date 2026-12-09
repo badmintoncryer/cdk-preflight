@@ -13,3 +13,8 @@ repro:
 addedOn: 2026-09-13
 omissionFails:
   - "AWS::MSK::Replicator.KafkaClusters.*.AmazonMskCluster"
+variants:
+  - { path: "ReplicationInfoList.0.TargetCompressionType", to: "GZIP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-replicator-replicationinfo.html: the rule never reads TargetCompressionType and the constraint it measured does not depend on it; with 'GZIP' the same template is still rejected" }
+  - { path: "ReplicationInfoList.0.TargetCompressionType", to: "LZ4", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-replicator-replicationinfo.html: the rule never reads TargetCompressionType and the constraint it measured does not depend on it; with 'LZ4' the same template is still rejected" }
+  - { path: "ReplicationInfoList.0.TargetCompressionType", to: "SNAPPY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-replicator-replicationinfo.html: the rule never reads TargetCompressionType and the constraint it measured does not depend on it; with 'SNAPPY' the same template is still rejected" }
+  - { path: "ReplicationInfoList.0.TargetCompressionType", to: "ZSTD", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-replicator-replicationinfo.html: the rule never reads TargetCompressionType and the constraint it measured does not depend on it; with 'ZSTD' the same template is still rejected" }

@@ -10,3 +10,7 @@ repro:
   evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Error reason: EXACTLY_ONE_CONDITION_REQUIRED, field: FILTER_CONDITION, parameter: Condition\"; pass template -> CREATE_COMPLETE"
   expect: "Error reason: EXACTLY_ONE_CONDITION_REQUIRED, field: FILTER_CONDITION, parameter: Condition"
 addedOn: 2026-09-05
+variants:
+  - { path: "LoggingFilter.DefaultBehavior", to: "DROP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/APIReference/API_Condition.html: the rule never reads DefaultBehavior and the constraint it measured does not depend on it; with 'DROP' the same template is still rejected" }
+  - { path: "LoggingFilter.Filters.0.Behavior", to: "DROP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/APIReference/API_Condition.html: the rule never reads Behavior and the constraint it measured does not depend on it; with 'DROP' the same template is still rejected" }
+  - { path: "LoggingFilter.Filters.0.Requirement", to: "MEETS_ANY", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/APIReference/API_Condition.html: the rule never reads Requirement and the constraint it measured does not depend on it; with 'MEETS_ANY' the same template is still rejected" }

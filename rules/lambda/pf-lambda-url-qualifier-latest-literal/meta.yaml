@@ -11,3 +11,5 @@ repro:
   evidence: 'CreateFunctionUrlConfig (us-east-1, 2026-09-07): "Internal error occurred." CONFOUND: the service answers with an opaque internal error rather than naming the qualifier.'
   expect: "Internal error occurred"
 addedOn: 2026-09-07
+variants:
+  - { path: "AuthType", to: "NONE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-lambda-url.html: the rule never reads AuthType and the constraint it measured does not depend on it; with 'NONE' the same template is still rejected" }

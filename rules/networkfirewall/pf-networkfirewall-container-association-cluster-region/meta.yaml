@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-03 us-east-1 (account workload-dev): fail, ClusterArn of an ECS cluster in eu-west-1, the deploy account -> Cluster ARN region 'eu-west-1' does not match the API region 'us-east-1' (Service: Network Firewall) (ROLLBACK_COMPLETE); pass, the stack's own us-east-1 ECS cluster -> CREATE_COMPLETE. The same ARN in us-east-1 for a cluster that does not exist answers Given cluster ARN is inaccessible instead (probe 2026-12-03), so the Region is what Network Firewall objects to."
   expect: "Cluster ARN region 'eu-west-1' does not match the API region 'us-east-1'"
 addedOn: 2026-12-03
+variants:
+  - { path: "Type", to: "EKS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-networkfirewall-containerassociation-containermonitoringconfiguration.html: the rule never reads Type and the constraint it measured does not depend on it; with 'EKS' the same template is still rejected" }

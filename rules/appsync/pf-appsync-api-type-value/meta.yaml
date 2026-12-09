@@ -11,3 +11,5 @@ repro:
   evidence: "real-deploy 2026-09-12 us-east-1: Property validation failure: [Value for property {/ApiType} does not match pattern {(GRAPHQL|MERGED)}]; monthly 2026-12-04 us-east-1 (#463): the same fail template -> Invalid API type specified. (the handler, no longer the CloudFormation schema)"
   expect: "Invalid API type specified"
 addedOn: 2026-09-12
+variants:
+  - { path: "ApiType", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-appsync-graphqlapi.html: PfOtherValue is not a value ApiType accepts, so the deploy is rejected as it is for the measured 'GRAPHQL_MERGED'" }

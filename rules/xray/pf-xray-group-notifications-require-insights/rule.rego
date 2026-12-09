@@ -13,4 +13,5 @@ violation contains make_diag_full("pf-xray-group-notifications-require-insights"
 	_pf_xraylib_true(object.get(ic, "NotificationsEnabled", null))
 	ie := object.get(ic, "InsightsEnabled", null)
 	not _pf_xraylib_true(ie)
+	not _pf_marker(ie)
 }

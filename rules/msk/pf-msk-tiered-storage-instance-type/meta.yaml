@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-09-14 us-east-1: StorageMode TIERED on kafka.t3.small -> \"Tiered storage is not supported for the specified broker type. ... 'instanceType'\" (ROLLBACK_COMPLETE); pass the same StorageMode TIERED on kafka.m5.large -> CREATE_COMPLETE"
   expect: "Tiered storage is not supported for the specified broker type"
 addedOn: 2026-09-14
+variants:
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/msk-tiered-storage.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'PLAINTEXT' the same template is still rejected" }
+  - { path: "EncryptionInfo.EncryptionInTransit.ClientBroker", to: "TLS_PLAINTEXT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/msk/latest/developerguide/msk-tiered-storage.html: the rule never reads ClientBroker and the constraint it measured does not depend on it; with 'TLS_PLAINTEXT' the same template is still rejected" }

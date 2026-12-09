@@ -15,3 +15,5 @@ repro:
 addedOn: 2026-09-05
 omissionFails:
   - "AWS::SSM::Association.Targets"
+variants:
+  - { path: "Targets.0.Key", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_CreateAssociation.html: PfOtherValue is not a value Key accepts, so the deploy is rejected as it is for the measured 'foo'" }

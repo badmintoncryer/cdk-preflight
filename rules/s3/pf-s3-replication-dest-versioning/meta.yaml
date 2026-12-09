@@ -12,3 +12,6 @@ repro:
 addedOn: 2026-09-02
 omissionFails:
   - "AWS::S3::Bucket.VersioningConfiguration"
+variants:
+  - { path: "ReplicationConfiguration.Rules.0.Status", to: "Disabled", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html: the rejection does not depend on Status being 'Enabled'; with 'Disabled' the same template is still rejected" }
+  - { path: "VersioningConfiguration.Status", to: "Suspended", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html: the rejection does not depend on Status being 'Enabled'; with 'Suspended' the same template is still rejected" }

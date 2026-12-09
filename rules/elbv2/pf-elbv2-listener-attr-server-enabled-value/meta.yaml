@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"The value of 'routing.http.response.server.enabled' must be 'true' or 'false', but was 'on'\"; the pass template reached CREATE_COMPLETE."
   expect: "The value of 'routing.http.response.server.enabled' must be 'true' or 'false', but was 'on"
 addedOn: 2026-09-08
+variants:
+  - { path: "ListenerAttributes.0.Value", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_ListenerAttribute.html: PfOtherValue is not a value Value accepts, so the deploy is rejected as it is for the measured 'on'" }

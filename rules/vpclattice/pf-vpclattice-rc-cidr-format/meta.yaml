@@ -11,3 +11,9 @@ repro:
   evidence: "bench 2026-10-18 us-east-1 (#363 c5/verify.sh): fail CIDR CidrRanges 10.200.<n>.0/33 -> ROLLBACK_COMPLETE (Invalid CIDR format: 10.200.104.0/33); pass CidrRanges 10.200.<n>.0/32 -> CREATE_COMPLETE. /32 is accepted, so the limit is a prefix length of 32."
   expect: "Invalid CIDR format"
 addedOn: 2026-10-18
+variants:
+  - { path: "ProtocolType", to: "TCP_UDP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/resource-configuration.html: the rule never reads ProtocolType and the constraint it measured does not depend on it; with 'TCP_UDP' the same template is still rejected" }
+  - { path: "ResourceConfigurationType", to: "ARN", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/resource-configuration.html: the rule never reads ResourceConfigurationType and the constraint it measured does not depend on it; with 'ARN' the same template is still rejected" }
+  - { path: "ResourceConfigurationType", to: "CHILD", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/resource-configuration.html: the rule never reads ResourceConfigurationType and the constraint it measured does not depend on it; with 'CHILD' the same template is still rejected" }
+  - { path: "ResourceConfigurationType", to: "GROUP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/resource-configuration.html: the rule never reads ResourceConfigurationType and the constraint it measured does not depend on it; with 'GROUP' the same template is still rejected" }
+  - { path: "ResourceConfigurationType", to: "SINGLE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/vpc-lattice/latest/ug/resource-configuration.html: the rule never reads ResourceConfigurationType and the constraint it measured does not depend on it; with 'SINGLE' the same template is still rejected" }

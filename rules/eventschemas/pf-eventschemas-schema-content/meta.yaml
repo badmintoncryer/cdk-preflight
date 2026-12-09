@@ -13,3 +13,5 @@ repro:
   expect-not-json: "Content is not valid JSON: unexpected end of JSON input at offset 21"
   expect-openapi-with-schema-key: "Content is not valid OpenAPI 3.0: additionalProperties '$schema' not allowed"
 addedOn: 2026-09-07
+variants:
+  - { path: "Content", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-schema-create.html: PfOtherValue is not a value Content accepts, so the deploy is rejected as it is for the measured '{\"openapi\": \"2.0\", \"info\": {\"version\": \"1.0.0\", \"title\": \"t\"}, \"paths\": {}, \"components\": {\"schemas\": {\"E\": {\"type\": \"object\"}}}}'" }

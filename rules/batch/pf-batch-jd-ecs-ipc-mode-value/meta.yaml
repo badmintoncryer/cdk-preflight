@@ -10,3 +10,5 @@ repro:
   evidence: "bench 2026-09-12 us-east-1: fail template -> \"ipcMode private is not valid. Valid values are: [host, task, none]\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
   expect: "ipcMode private is not valid. Valid values are"
 addedOn: 2026-09-12
+variants:
+  - { path: "EcsProperties.TaskProperties.0.IpcMode", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/batch/latest/APIReference/API_EcsTaskProperties.html: PfOtherValue is not a value IpcMode accepts, so the deploy is rejected as it is for the measured 'private'" }

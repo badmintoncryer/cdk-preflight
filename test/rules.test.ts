@@ -4595,3 +4595,139 @@ describe('pf-ssm-parameter-tier does not read an omitted Tier as Standard (#461)
     expect(found(param({ Tier: 'Intelligent-Tiering', Value: 'x'.repeat(8192) }))).toEqual([]);
   });
 });
+
+describe('variant review 2026-12-06: values the API accepts that the rules used to reject', () => {
+  const R = 'us-east-1';
+  const ids = (ds: Diagnostic[]) => ds.filter((d) => d.source === 'CUSTOM').map((d) => d.ruleId);
+  const fires = (tpl: unknown, id: string) => expect(ids(diagnoseTemplate(tpl, R))).toContain(id);
+  const silent = (tpl: unknown, id: string) => expect(ids(diagnoseTemplate(tpl, R))).not.toContain(id);
+  const one = (Type: string, Properties: Record<string, unknown>) => ({ Resources: { X: { Type, Properties } } });
+
+  test('Athena engine versions that ListEngineVersions returns', () => {
+    const wg = (v: string) => one('AWS::Athena::WorkGroup', { Name: 'w', WorkGroupConfiguration: { EngineVersion: { SelectedEngineVersion: v } } });
+    for (const v of ['Apache Spark version 3.5', 'DuckDB', 'AUTO']) silent(wg(v), 'pf-athena-wg-engine-version-enum');
+    fires(wg('Athena engine version 9'), 'pf-athena-wg-engine-version-enum');
+  });
+
+  test('RDS event source types from the RDS API model', () => {
+    const es = (v: string) => one('AWS::RDS::EventSubscription', { SnsTopicArn: 'arn:aws:sns:us-east-1:123456789012:t', SourceType: v });
+    for (const v of ['zero-etl', 'db-shard-group', 'integration-s3tables']) silent(es(v), 'pf-rds-event-subscription-source-type-values');
+    fires(es('db-nothing'), 'pf-rds-event-subscription-source-type-values');
+  });
+
+  test('S3 event names added in 2025', () => {
+    const b = (e: string) => one('AWS::S3::Bucket', { NotificationConfiguration: { QueueConfigurations: [{ Event: e, Queue: 'arn:aws:sqs:us-east-1:123456789012:q' }] } });
+    for (const e of ['s3:ObjectRetention:Put', 's3:ObjectAnnotation:*', 's3:MultipartUpload:Aborted']) silent(b(e), 'pf-s3-notification-event-name');
+    fires(b('s3:ObjectCreated:Nope'), 'pf-s3-notification-event-name');
+  });
+
+  test('CloudFront PriceClass None', () => {
+    const d = (pc: string) => one('AWS::CloudFront::Distribution', { DistributionConfig: { Enabled: true, PriceClass: pc, DefaultCacheBehavior: { TargetOriginId: 'o', ViewerProtocolPolicy: 'allow-all', CachePolicyId: '658327ea-f89d-4fab-a63d-7e88639e58f6' }, Origins: [{ Id: 'o', DomainName: 'example.com', CustomOriginConfig: { OriginProtocolPolicy: 'https-only' } }] } });
+    silent(d('None'), 'pf-cloudfront-price-class-enum');
+    fires(d('PriceClass_300'), 'pf-cloudfront-price-class-enum');
+  });
+
+  test('review 2: values the bot found the rules still rejected', () => {
+    const brand = (cat: string) => one('AWS::Cognito::ManagedLoginBranding', { UserPoolId: 'p', Assets: [{ Category: cat, ColorMode: 'LIGHT', Extension: 'ICO', Bytes: 'AA==' }] });
+    silent(brand('IDP_BUTTON_ICON'), 'pf-cognito-managed-login-branding-asset-extension');
+    fires(brand('FORM_LOGO'), 'pf-cognito-managed-login-branding-asset-extension');
+    const ca = (r: string) => one('AWS::CloudWatch::CompositeAlarm', { AlarmName: 'a', AlarmRule: r });
+    for (const r of ['TRUE OR ALARM(x)', 'FALSE AND OK(y)', 'TRUE']) silent(ca(r), 'pf-cloudwatch-composite-alarm-rule-syntax');
+    fires(ca('TRUEISH(x)'), 'pf-cloudwatch-composite-alarm-rule-syntax');
+    const ls = (key: string, value: string) => one('AWS::ElasticLoadBalancingV2::Listener', { LoadBalancerArn: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/a/1', Port: 80, Protocol: 'HTTP', DefaultActions: [{ Type: 'fixed-response', FixedResponseConfig: { StatusCode: '200' } }], ListenerAttributes: [{ Key: key, Value: value }] });
+    silent(ls('routing.http.response.x_content_type_options.header_value', ''), 'pf-elbv2-listener-attr-x-content-type-options-value');
+    silent(ls('routing.http.response.x_frame_options.header_value', ''), 'pf-elbv2-listener-attr-x-frame-options-value');
+    fires(ls('routing.http.response.x_content_type_options.header_value', 'sniff'), 'pf-elbv2-listener-attr-x-content-type-options-value');
+    const rts = (t: string) => one('AWS::Backup::RestoreTestingSelection', { RestoreTestingPlanName: 'p', RestoreTestingSelectionName: 's', IamRoleArn: 'arn:aws:iam::123456789012:role/r', ProtectedResourceType: t, ProtectedResourceArns: ['*'] });
+    silent(rts('REDSHIFT'), 'pf-backup-restore-testing-selection-protected-resource-type');
+    fires(rts('LAMBDA'), 'pf-backup-restore-testing-selection-protected-resource-type');
+    const inst = (it: string, ssm: string) => one('AWS::EC2::Instance', { InstanceType: it, ImageId: `{{resolve:ssm:${ssm}}}` });
+    silent(inst('p6e-gb200.36xlarge', '/aws/service/al2023/arm64'), 'pf-ec2-instance-ami-arch');
+    fires(inst('p6e-gb200.36xlarge', '/aws/service/al2023/x86_64'), 'pf-ec2-instance-ami-arch');
+  });
+
+  test('VPC Lattice target group VpcIdentifier from a parameter without a default', () => {
+    const tpl = (vpc: unknown) => ({ Parameters: { V: { Type: 'String' } }, Resources: { X: { Type: 'AWS::VpcLattice::TargetGroup', Properties: { Name: 't', Type: 'IP', Config: { Port: 80, Protocol: 'HTTP', VpcIdentifier: vpc } } } } });
+    silent(tpl({ Ref: 'V' }), 'pf-vpclattice-tg-vpc-required');
+    fires({ Resources: { X: { Type: 'AWS::VpcLattice::TargetGroup', Properties: { Name: 't', Type: 'IP', Config: { Port: 80, Protocol: 'HTTP' } } } } }, 'pf-vpclattice-tg-vpc-required');
+  });
+
+  test('a parameter without a default is unknown, not omitted', () => {
+    const withParam = (Type: string, Properties: Record<string, unknown>) => ({ Parameters: { P: { Type: 'String' } }, Resources: { X: { Type, Properties } } });
+    const P = { Ref: 'P' };
+    silent(withParam('AWS::DynamoDB::Table', { KeySchema: [{ AttributeName: 'id', KeyType: 'HASH' }], AttributeDefinitions: [{ AttributeName: 'id', AttributeType: 'S' }], BillingMode: P }), 'pf-dynamodb-billing-throughput');
+    fires(one('AWS::DynamoDB::Table', { KeySchema: [{ AttributeName: 'id', KeyType: 'HASH' }], AttributeDefinitions: [{ AttributeName: 'id', AttributeType: 'S' }] }), 'pf-dynamodb-billing-throughput');
+    silent(withParam('AWS::SNS::Topic', { TopicName: 't.fifo', FifoTopic: P }), 'pf-sns-fifo-topic-name');
+    silent(withParam('AWS::S3::Bucket', { WebsiteConfiguration: { IndexDocument: P, RoutingRules: [{ RedirectRule: { HostName: 'example.com' } }] } }), 'pf-s3-website-routing-rules-need-index');
+    const rds = (p: Record<string, unknown>) => withParam('AWS::RDS::DBCluster', { Engine: 'aurora-postgresql', DatabaseInsightsMode: 'advanced', ...p });
+    fires(rds({ PerformanceInsightsEnabled: false, PerformanceInsightsRetentionPeriod: P }), 'pf-rds-database-insights-advanced');
+    fires(rds({ PerformanceInsightsEnabled: P, PerformanceInsightsRetentionPeriod: 7 }), 'pf-rds-database-insights-advanced');
+    silent(rds({ PerformanceInsightsEnabled: P, PerformanceInsightsRetentionPeriod: 465 }), 'pf-rds-database-insights-advanced');
+    const cat = (cp: Record<string, unknown>) => withParam('AWS::CodePipeline::CustomActionType', { Category: 'Build', Provider: 'p', Version: '1', InputArtifactDetails: { MinimumCount: 0, MaximumCount: 1 }, OutputArtifactDetails: { MinimumCount: 0, MaximumCount: 1 }, ConfigurationProperties: [{ Name: 'a', Key: true, Queryable: true, ...cp }] });
+    fires(cat({ Secret: true, Required: P }), 'pf-codepipeline-cat-queryable-not-secret');
+    fires(cat({ Secret: P, Required: false }), 'pf-codepipeline-cat-queryable-not-secret');
+    silent(cat({ Secret: P, Required: true }), 'pf-codepipeline-cat-queryable-not-secret');
+    const rec = (all: unknown) => ({ Parameters: { P: { Type: 'String', Default: 'false' } }, Resources: { X: { Type: 'AWS::Config::ConfigurationRecorder', Properties: { RoleARN: 'arn:aws:iam::123456789012:role/r', RecordingGroup: { AllSupported: all, RecordingStrategy: { UseOnly: 'ALL_SUPPORTED_RESOURCE_TYPES' } } } } } });
+    fires(rec({ Ref: 'P' }), 'pf-config-recorder-strategy-all-supported-requires-all-supported');
+    const recTrue = { ...rec({ Ref: 'P' }), Parameters: { P: { Type: 'String', Default: 'true' } } };
+    silent(recTrue, 'pf-config-recorder-strategy-all-supported-requires-all-supported');
+    silent(withParam('AWS::Cognito::UserPoolClient', { UserPoolId: 'p', EnablePropagateAdditionalUserContextData: true, GenerateSecret: P }), 'pf-cognito-propagate-context-requires-secret');
+  });
+
+  test('CloudFormation reference examples that the rules misread', () => {
+    const perm = (LayerVersionArn: string) => one('AWS::Lambda::LayerVersionPermission', { Action: 'lambda:GetLayerVersion', LayerVersionArn, Principal: '*' });
+    silent(perm('arn:aws:lambda:us-west-2:123456789012:layer:my-layer:1'), 'pf-lambda-layerperm-arn-version-suffix');
+    fires(perm('arn:aws:lambda:us-west-2:123456789012:layer:my-layer'), 'pf-lambda-layerperm-arn-version-suffix');
+    const pol = (SelectionCriteria: string) => one('AWS::Logs::AccountPolicy', { PolicyName: 'p', PolicyDocument: '{"Fields":["RequestId"]}', PolicyType: 'FIELD_INDEX_POLICY', Scope: 'ALL', SelectionCriteria });
+    silent(pol('LogGroupNamePrefix="/aws/"'), 'pf-logs-account-policy-selection-criteria-prefix');
+    silent(pol('LogGroupNamePrefix = "/aws/"'), 'pf-logs-account-policy-selection-criteria-prefix');
+    fires(pol('LogGroupName NOT IN ["x"]'), 'pf-logs-account-policy-selection-criteria-prefix');
+    const domain = (Iops: unknown) => one('AWS::OpenSearchService::Domain', { EngineVersion: 'OpenSearch_2.11', ClusterConfig: { InstanceType: 't3.small.search', InstanceCount: 1 }, EBSOptions: { EBSEnabled: true, VolumeType: 'gp2', VolumeSize: 10, Iops } });
+    silent(domain('0'), 'pf-opensearch-ebs-iops-only-gp3-io1');
+    silent(domain(0), 'pf-opensearch-ebs-iops-only-gp3-io1');
+    fires(domain(3000), 'pf-opensearch-ebs-iops-only-gp3-io1');
+  });
+
+  test('EBS gp3a / io2a are left to the service', () => {
+    const v = (p: Record<string, unknown>) => one('AWS::EC2::Volume', { AvailabilityZone: 'us-east-1a', Size: 100, ...p });
+    for (const t of ['gp3a', 'io2a']) {
+      silent(v({ VolumeType: t, Throughput: 500 }), 'pf-ec2-volume-throughput-type');
+      silent(v({ VolumeType: t, Throughput: 500 }), 'pf-ec2-volume-iops');
+      silent(v({ VolumeType: t, MultiAttachEnabled: true, Iops: 3000 }), 'pf-ec2-volume-multi-attach-type');
+    }
+    fires(v({ VolumeType: 'gp2', Throughput: 500 }), 'pf-ec2-volume-throughput-type');
+    fires(v({ VolumeType: 'gp3', MultiAttachEnabled: true }), 'pf-ec2-volume-multi-attach-type');
+  });
+
+  test('Glue Flex on the Graviton variants of G.1X / G.2X is left to the service', () => {
+    const job = (wt: string) => one('AWS::Glue::Job', { Role: 'arn:aws:iam::123456789012:role/r', Command: { Name: 'glueetl', ScriptLocation: 's3://b/s.py' }, GlueVersion: '5.0', ExecutionClass: 'FLEX', WorkerType: wt, NumberOfWorkers: 2 });
+    for (const wt of ['G.1X.GRAVITON', 'G.2X.GRAVITON', 'G.1X']) silent(job(wt), 'pf-glue-job-flex-worker-type');
+    fires(job('G.4X'), 'pf-glue-job-flex-worker-type');
+  });
+
+  test('rules narrowed to the kind they measured', () => {
+    const cg = (g: string) => one('AWS::OpenSearchServerless::CollectionGroup', { Name: 'g', Generation: g, StandbyReplicas: 'ENABLED', CapacityLimits: { MaxIndexingCapacityInOcu: 3 } });
+    fires(cg('NEXTGEN'), 'pf-aoss-collection-group-capacity-ocu-step');
+    silent(cg('CLASSIC'), 'pf-aoss-collection-group-capacity-ocu-step');
+    const ks = (et: string) => ({
+      Resources: {
+        K: { Type: 'AWS::KMS::Key', Properties: { KeySpec: 'RSA_2048', KeyUsage: 'ENCRYPT_DECRYPT', KeyPolicy: {} } },
+        T: { Type: 'AWS::Cassandra::Table', Properties: { KeyspaceName: 'k', PartitionKeyColumns: [{ ColumnName: 'id', ColumnType: 'text' }], EncryptionSpecification: { EncryptionType: et, KmsKeyIdentifier: { Ref: 'K' } } } },
+      },
+    });
+    fires(ks('CUSTOMER_MANAGED_KMS_KEY'), 'pf-cassandra-encryption-kms-key-symmetric');
+    silent(ks('AWS_OWNED_KMS_KEY'), 'pf-cassandra-encryption-kms-key-symmetric');
+    const cd = (t: string) => one('AWS::CloudFront::ContinuousDeploymentPolicy', { ContinuousDeploymentPolicyConfig: { Enabled: true, StagingDistributionDnsNames: ['d.cloudfront.net'], TrafficConfig: { Type: t, SingleHeaderConfig: { Header: 'x-my-header', Value: 'a' }, SingleWeightConfig: { Weight: 0.5 } } } });
+    fires(cd('SingleHeader'), 'pf-cloudfront-continuous-deployment-header-prefix');
+    silent(cd('SingleWeight'), 'pf-cloudfront-continuous-deployment-header-prefix');
+    fires(cd('SingleWeight'), 'pf-cloudfront-continuous-deployment-weight-range');
+    silent(cd('SingleHeader'), 'pf-cloudfront-continuous-deployment-weight-range');
+  });
+
+  test('API Gateway mutual TLS with an enhanced security policy', () => {
+    const dn = (p: Record<string, unknown>) => one('AWS::ApiGateway::DomainName', { DomainName: 'a.example.com', RegionalCertificateArn: 'arn:aws:acm:us-east-1:123456789012:certificate/x', EndpointConfiguration: { Types: ['REGIONAL'] }, MutualTlsAuthentication: { TruststoreUri: 's3://b/ca.pem' }, ...p });
+    silent(dn({ SecurityPolicy: 'SecurityPolicy_TLS13_1_3_2025_09', EndpointAccessMode: 'STRICT' }), 'pf-apigw-mutual-tls-security-policy');
+    fires(dn({ SecurityPolicy: 'TLS_1_0' }), 'pf-apigw-mutual-tls-security-policy');
+    fires(dn({}), 'pf-apigw-mutual-tls-security-policy');
+  });
+});

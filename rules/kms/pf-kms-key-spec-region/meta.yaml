@@ -10,3 +10,8 @@ repro:
   evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"KeySpec SM2 is not supported in this Region\"; pass template -> CREATE_COMPLETE"
   expect: "KeySpec SM2 is not supported in this Region"
 addedOn: 2026-09-05
+variants:
+  - { path: "KeyUsage", to: "ENCAPSULATE_DECAPSULATE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/kms/latest/APIReference/API_CreateKey.html: the rule never reads KeyUsage and the constraint it measured does not depend on it; with 'ENCAPSULATE_DECAPSULATE' the same template is still rejected" }
+  - { path: "KeyUsage", to: "ENCRYPT_DECRYPT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/kms/latest/APIReference/API_CreateKey.html: the rule never reads KeyUsage and the constraint it measured does not depend on it; with 'ENCRYPT_DECRYPT' the same template is still rejected" }
+  - { path: "KeyUsage", to: "GENERATE_VERIFY_MAC", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/kms/latest/APIReference/API_CreateKey.html: the rule never reads KeyUsage and the constraint it measured does not depend on it; with 'GENERATE_VERIFY_MAC' the same template is still rejected" }
+  - { path: "KeyUsage", to: "KEY_AGREEMENT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/kms/latest/APIReference/API_CreateKey.html: the rule never reads KeyUsage and the constraint it measured does not depend on it; with 'KEY_AGREEMENT' the same template is still rejected" }

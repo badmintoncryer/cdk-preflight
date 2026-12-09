@@ -11,3 +11,5 @@ repro:
   evidence: 'CreateFunction (us-east-1, 2026-09-07): "Runtime Enum python3.12 does not support specified feature: Lambda Managed Instances"'
   expect: "Runtime Enum python3.12 does not support specified feature: Lambda Managed Instances"
 addedOn: 2026-09-07
+variants:
+  - { path: "Runtime", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances-runtimes.html: PfOtherValue is not a value Runtime accepts, so the deploy is rejected as it is for the measured 'python3.12'" }

@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-24 us-east-1: Code.S3Bucket cdkpf-bench-layers with no Code.S3Key -> \"Resource handler returned message: \"Invalid request provided: Missing S3 Key (Service: Synthetics, Status Code: 400, Request ID: d1e4eda5-1b97-4aff-b23b-2f3b448088c4) (SDK Attempt Count: 1)\" (RequestToken: 320807da-c558-87f4-c0de-68eacbd894a5, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass Code.Script -> CREATE_COMPLETE"
   expect: "Missing S3 Key"
 addedOn: 2026-09-24
+variants:
+  - { path: "ProvisionedResourceCleanup", to: "OFF", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-synthetics-canary-code.html: the rule never reads ProvisionedResourceCleanup and the constraint it measured does not depend on it; with 'OFF' the same template is still rejected" }

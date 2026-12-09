@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-09-22
 omissionFails:
   - "AWS::ServiceDiscovery::Service.DnsConfig.RoutingPolicy"
+variants:
+  - { path: "DnsConfig.RoutingPolicy", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/cloud-map/latest/api/API_DnsConfig.html: PfOtherValue is not a value RoutingPolicy accepts, so the deploy is rejected as it is for the measured 'MULTIVALUE'" }

@@ -11,3 +11,5 @@ repro:
   expect: "Error reason: You haven't met a minimum requirement for a threshold setting. Examples include a rule group capacity setting that's too low and an OR statement with only one nested statement., field: AND_STATEMENT, parameter: AndStatement"
   expect-managed-inside-not: "Error reason: A reference in your rule statement is not valid., field: MANAGED_RULE_SET_STATEMENT, parameter: ManagedRuleSetStatement"
 addedOn: 2026-09-05
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statements-logical.html: the rule never reads Scope and the constraint it measured does not depend on it; with 'CLOUDFRONT' the same template is still rejected" }

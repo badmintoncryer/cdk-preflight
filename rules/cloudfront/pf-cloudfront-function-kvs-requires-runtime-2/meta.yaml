@@ -11,3 +11,5 @@ repro:
   expect: "AWS::CloudFront::Function: The parameter KeyValueStoreAssociations is invalid; 'cloudfront-js-2.0' runtime and later support KeyValueStore associations"
 addedOn: 2026-09-08
 benchRegion: us-east-1
+variants:
+  - { path: "FunctionConfig.Runtime", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-cloudfront-function.html: PfOtherValue is not a value Runtime accepts, so the deploy is rejected as it is for the measured 'cloudfront-js-1.0'" }

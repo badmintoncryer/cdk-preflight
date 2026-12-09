@@ -12,3 +12,5 @@ repro:
   expect: "No changes made., Cannot find location: 'country = CA subdivision = ON"
   expect-record-set-group: "[Cannot find location: 'country = CA subdivision = ON'.  No changes made.]"
 addedOn: 2026-09-10
+variants:
+  - { path: "GeoLocation.CountryCode", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-values-geo.html: PfOtherValue is not a value CountryCode accepts, so the deploy is rejected as it is for the measured 'CA'" }

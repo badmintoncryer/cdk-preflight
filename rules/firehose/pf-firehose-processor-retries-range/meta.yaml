@@ -10,3 +10,7 @@ repro:
   evidence: "bench 2026-09-13 us-east-1: NumberOfRetries 301 -> \"Number of retries for lambda must be between 0 and 300.\" ROLLBACK_COMPLETE; pass 300 and 0 -> CREATE_COMPLETE. api 2026-09-13 us-east-1 CreateDeliveryStream: 301 and -1 are rejected with that message, 300 and 0 are accepted."
   expect: "Number of retries for lambda must be between 0 and 300"
 addedOn: 2026-09-10
+variants:
+  - { path: "DeliveryStreamType", to: "DatabaseAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_ProcessorParameter.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'DatabaseAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "KinesisStreamAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_ProcessorParameter.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'KinesisStreamAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "MSKAsSource", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_ProcessorParameter.html: the rule never reads DeliveryStreamType and the constraint it measured does not depend on it; with 'MSKAsSource' the same template is still rejected" }

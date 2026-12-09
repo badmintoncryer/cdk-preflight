@@ -12,4 +12,6 @@ violation contains make_diag_full("pf-route53-healthcheck-regions-endpoint-types
 	_pf_r53z_has(cfg, "Regions")
 	t := _pf_r53z_str(cfg, "Type")
 	not t in _pf_r53z_endpoint_types
+	# Only CALCULATED was seen rejecting Regions; the other non-endpoint types are left to the service.
+	t == "CALCULATED"
 }

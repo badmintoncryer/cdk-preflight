@@ -14,3 +14,8 @@ addedOn: 2026-09-25
 omissionFails:
   - "AWS::IoT::Certificate.CertificateMode"
   - "AWS::IoT::Certificate.CertificatePem"
+variants:
+  - { path: "Status", to: "ACTIVE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-iot-certificate.html: the rule never reads Status and the constraint it measured does not depend on it; with 'ACTIVE' the same template is still rejected" }
+  - { path: "Status", to: "PENDING_ACTIVATION", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-iot-certificate.html: the rule never reads Status and the constraint it measured does not depend on it; with 'PENDING_ACTIVATION' the same template is still rejected" }
+  - { path: "Status", to: "PENDING_TRANSFER", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-iot-certificate.html: the rule never reads Status and the constraint it measured does not depend on it; with 'PENDING_TRANSFER' the same template is still rejected" }
+  - { path: "Status", to: "REVOKED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-iot-certificate.html: the rule never reads Status and the constraint it measured does not depend on it; with 'REVOKED' the same template is still rejected" }

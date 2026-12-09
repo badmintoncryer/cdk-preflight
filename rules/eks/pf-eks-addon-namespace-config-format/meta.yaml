@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-25 us-east-1: NamespaceConfig.Namespace \"bad_ns\" -> ROLLBACK_COMPLETE, \"Provided namespace value is not a valid RFC 1123 DNS label\" (HandlerErrorCode: InvalidRequest). fail-only, and the fixture builds its own EKS cluster: CreateAddon reads this only after it has found the cluster, so a fixture pointing at a literal probe cluster would go INCONCLUSIVE the day that cluster is deleted."
   expect: "Provided namespace value is not a valid RFC 1123 DNS label"
 addedOn: 2026-09-25
+variants:
+  - { path: "NamespaceConfig.Namespace", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eks-addon-namespaceconfig.html: PfOtherValue is not a value Namespace accepts, so the deploy is rejected as it is for the measured 'bad_ns'" }

@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-11-16 us-east-1: MaximumMessageSize 262145 with an https subscription (inline and as AWS::SNS::Subscription) -> \"Invalid parameter: MaximumMessageSize greater than 262144 bytes is not supported for the following protocol: [https]\" (ROLLBACK_COMPLETE); pass 262144 with the same https subscriptions -> CREATE_COMPLETE. The endpoint must resolve (https://example.com/): an .invalid host is rejected as Unreachable Endpoint regardless of size."
   expect: "MaximumMessageSize greater than 262144 bytes is not supported for the following protocol: [https]"
 addedOn: 2026-11-16
+variants:
+  - { path: "Protocol", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/sns/latest/dg/large-message-payloads.html: PfOtherValue is not a value Protocol accepts, so the deploy is rejected as it is for the measured 'https'" }
+  - { path: "Subscription.0.Protocol", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/sns/latest/dg/large-message-payloads.html: PfOtherValue is not a value Protocol accepts, so the deploy is rejected as it is for the measured 'https'" }

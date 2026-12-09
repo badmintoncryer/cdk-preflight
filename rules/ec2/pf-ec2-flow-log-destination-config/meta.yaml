@@ -14,3 +14,15 @@ addedOn: 2026-09-08
 omissionFails:
   - "AWS::EC2::FlowLog.LogDestinationType"
   - "AWS::EC2::FlowLog.LogDestination"
+variants:
+  - { path: "ResourceType", to: "CoreNetwork", why: "reviewed 2026-12-06 against the service documentation: the rule never reads ResourceType and the constraint it measured does not depend on it; with 'CoreNetwork' the same template is still rejected" }
+  - { path: "ResourceType", to: "CoreNetworkAttachment", why: "reviewed 2026-12-06 against the service documentation: the rule never reads ResourceType and the constraint it measured does not depend on it; with 'CoreNetworkAttachment' the same template is still rejected" }
+  - { path: "ResourceType", to: "CoreNetworkEdge", why: "reviewed 2026-12-06 against the service documentation: the rule never reads ResourceType and the constraint it measured does not depend on it; with 'CoreNetworkEdge' the same template is still rejected" }
+  - { path: "ResourceType", to: "NetworkInterface", why: "reviewed 2026-12-06 against the service documentation: the rule never reads ResourceType and the constraint it measured does not depend on it; with 'NetworkInterface' the same template is still rejected" }
+  - { path: "ResourceType", to: "RegionalNatGateway", why: "reviewed 2026-12-06 against the service documentation: the rule never reads ResourceType and the constraint it measured does not depend on it; with 'RegionalNatGateway' the same template is still rejected" }
+  - { path: "ResourceType", to: "Subnet", why: "reviewed 2026-12-06 against the service documentation: the rule never reads ResourceType and the constraint it measured does not depend on it; with 'Subnet' the same template is still rejected" }
+  - { path: "ResourceType", to: "TransitGateway", why: "reviewed 2026-12-06 against the service documentation: the rule never reads ResourceType and the constraint it measured does not depend on it; with 'TransitGateway' the same template is still rejected" }
+  - { path: "ResourceType", to: "TransitGatewayAttachment", why: "reviewed 2026-12-06 against the service documentation: the rule never reads ResourceType and the constraint it measured does not depend on it; with 'TransitGatewayAttachment' the same template is still rejected" }
+  - { path: "TrafficType", to: "ACCEPT", why: "reviewed 2026-12-06 against the service documentation: the rule never reads TrafficType and the constraint it measured does not depend on it; with 'ACCEPT' the same template is still rejected" }
+  - { path: "TrafficType", to: "REJECT", why: "reviewed 2026-12-06 against the service documentation: the rule never reads TrafficType and the constraint it measured does not depend on it; with 'REJECT' the same template is still rejected" }
+  - { path: "LogDestinationType", to: "cloud-watch-logs", why: "reviewed 2026-12-06 against the service documentation: the rejection does not depend on LogDestinationType being 's3'; with 'cloud-watch-logs' the same template is still rejected" }

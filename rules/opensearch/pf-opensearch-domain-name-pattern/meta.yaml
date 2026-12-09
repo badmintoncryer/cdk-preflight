@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-25 us-east-1: fail (DomainName 'PF-Probe-Domain') -> \"Value 'PF-Probe-Domain' at 'domainName' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-z][a-z0-9\\\\-]+\" (ROLLBACK_COMPLETE); pass ('pf-probe-domain') not deployed (--fail-only). The bundled engine's schema carries neither the pattern nor the length, so both templates are clean under the duplicate guard."
   expect: "Value 'PF-Probe-Domain' at 'domainName' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-z][a-z0-9"
 addedOn: 2026-09-25
+variants:
+  - { path: "DomainName", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/opensearch-service/latest/APIReference/API_CreateDomain.html: PfOtherValue is not a value DomainName accepts, so the deploy is rejected as it is for the measured 'PF-Probe-Domain'" }

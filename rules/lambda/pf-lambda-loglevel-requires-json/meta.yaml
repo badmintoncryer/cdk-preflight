@@ -13,3 +13,9 @@ repro:
 addedOn: 2026-09-07
 omissionFails:
   - "AWS::Lambda::Function.LoggingConfig.LogFormat"
+variants:
+  - { path: "LoggingConfig.ApplicationLogLevel", to: "DEBUG", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-log-level.html: the rejection does not depend on ApplicationLogLevel being 'INFO'; with 'DEBUG' the same template is still rejected" }
+  - { path: "LoggingConfig.ApplicationLogLevel", to: "ERROR", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-log-level.html: the rejection does not depend on ApplicationLogLevel being 'INFO'; with 'ERROR' the same template is still rejected" }
+  - { path: "LoggingConfig.ApplicationLogLevel", to: "FATAL", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-log-level.html: the rejection does not depend on ApplicationLogLevel being 'INFO'; with 'FATAL' the same template is still rejected" }
+  - { path: "LoggingConfig.ApplicationLogLevel", to: "TRACE", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-log-level.html: the rejection does not depend on ApplicationLogLevel being 'INFO'; with 'TRACE' the same template is still rejected" }
+  - { path: "LoggingConfig.ApplicationLogLevel", to: "WARN", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-log-level.html: the rejection does not depend on ApplicationLogLevel being 'INFO'; with 'WARN' the same template is still rejected" }

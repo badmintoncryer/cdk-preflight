@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-09-06 us-east-1 (API/CFN probe): Input node with an extra output 'extra' -> CloudFormation CREATE_FAILED: Prepare of AWS::Bedrock::Flow failed to stabilize. Validation messages: [The node 'FlowInputNode' has an unknown output 'extra' that is not supported by this node type…]; verify-rule.sh 2026-09-06 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-bedrock-flow-input-node-output.log"
   expect: "failed to stabilize. Validation messages: [The node 'FlowInputNode' has an unknown output 'extra' that is not supported by this node type"
 addedOn: 2026-09-06
+variants:
+  - { path: "Definition.Connections.0.Type", to: "Conditional", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/userguide/flows-nodes.html: the rejection does not depend on Type being 'Data'; with 'Conditional' the same template is still rejected" }

@@ -13,3 +13,6 @@ repro:
 addedOn: 2026-09-25
 omissionFails:
   - "AWS::OpenSearchServerless::SecurityConfig.Name"
+variants:
+  - { path: "Type", to: "iamfederation", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/opensearch-service/latest/ServerlessAPIReference/API_CreateSecurityConfig.html: the rule never reads Type and the constraint it measured does not depend on it; with 'iamfederation' the same template is still rejected" }
+  - { path: "Type", to: "iamidentitycenter", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/opensearch-service/latest/ServerlessAPIReference/API_CreateSecurityConfig.html: the rule never reads Type and the constraint it measured does not depend on it; with 'iamidentitycenter' the same template is still rejected" }
