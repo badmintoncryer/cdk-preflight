@@ -1,4 +1,4 @@
-import { awscdk, DependencyType, github, JsonPatch } from 'projen';
+import { awscdk, DependencyType, github, javascript, JsonPatch } from 'projen';
 const project = new awscdk.AwsCdkConstructLibrary({
   author: 'Kazuho CryerShinozuka',
   authorAddress: 'malaysia.cryer@gmail.com',
@@ -11,6 +11,17 @@ const project = new awscdk.AwsCdkConstructLibrary({
   jsiiVersion: '~6.0.0',
   name: 'cdk-preflight',
   projenrcTs: true,
+  // Yarn Classic (v1) はメンテナンスモードのため pnpm に移行する (#504)。
+  // バージョンは projen 既定のままにし、package.json の packageManager で固定する。
+  packageManager: javascript.NodePackageManager.PNPM,
+  pnpmOptions: {
+    workspaceYamlOptions: {
+      // jsii の bundledDeps (@aws-sdk 群) は `pnpm pack` が isolated 配置では
+      // 扱えない (ERR_PNPM_BUNDLED_DEPENDENCIES_WITHOUT_HOISTED) ため、
+      // node_modules 配置だけ hoisted に倒す。依存の解決自体は lockfile で固定される。
+      nodeLinker: javascript.PnpmWorkspaceYamlSchemaNodeLinker.HOISTED,
+    },
+  },
   repositoryUrl: 'https://github.com/badmintoncryer/cdk-preflight.git',
   description: 'Catch deploy-time CloudFormation failures at synth time: a Rego rule pack for constraints that resource schemas miss, injected into the AWS CDK built-in validator',
   keywords: [
@@ -233,7 +244,14 @@ project.github!.tryFindWorkflow('build')!.addJob('corpus', {
       uses: 'actions/setup-node@v7.0.0',
       with: { 'node-version': '24' },
     },
-    { name: 'Install dependencies', run: 'yarn install --check-files --frozen-lockfile' },
+    // このジョブは projen 管理外のカスタムジョブなので、生成ジョブに自動で付く
+    // Setup pnpm は付かない。install の前に自分で入れる (版は packageManager と揃える)。
+    {
+      name: 'Setup pnpm',
+      uses: 'pnpm/action-setup@v4',
+      with: { version: '10.33.0' },
+    },
+    { name: 'Install dependencies', run: 'pnpm install --frozen-lockfile' },
     { name: 'Rules over the integ snapshots', run: 'npx projen corpus' },
     { name: 'Rules over references in place of literals', run: 'npx projen reference-sweep' },
     { name: 'Branches the fail template never reaches', run: 'npx projen branch-sweep' },
@@ -399,7 +417,13 @@ monthlyVerify.addJob('report', {
       uses: 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020',
       with: { 'node-version': '24' }, // workflowNodeVersion と揃える。20 のままだと node>=22 を要求する依存（stream-chain 4.x）で Install が落ちる
     },
-    { name: 'Install', run: 'yarn install --check-files --frozen-lockfile' },
+    // monthly-verify も projen 管理外のカスタムワークフローなので Setup pnpm を自分で入れる。
+    {
+      name: 'Setup pnpm',
+      uses: 'pnpm/action-setup@v4',
+      with: { version: '10.33.0' },
+    },
+    { name: 'Install', run: 'pnpm install --frozen-lockfile' },
     // 不要化スキャン: 実機ではなく同梱エンジンに fail テンプレートを掛け直し、
     // 組み込みが止めるようになったルール（＝退役候補）を洗い出す
     { name: 'Redundancy scan', run: 'npx projen redundancy-scan | tee bench/out/redundancy.log' },
