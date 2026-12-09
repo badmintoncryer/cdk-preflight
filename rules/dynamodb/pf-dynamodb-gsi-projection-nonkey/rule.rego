@@ -34,3 +34,18 @@ violation contains make_diag_full("pf-dynamodb-gsi-projection-nonkey", "ERROR", 
 	count(object.get(proj, "NonKeyAttributes", [])) > 0
 	iname := object.get(g.value, "IndexName", "<unnamed>")
 }
+
+violation contains make_diag_full("pf-dynamodb-gsi-projection-nonkey", "ERROR", name,
+	sprintf("Properties.GlobalSecondaryIndexes.%d.Projection", [g.index]),
+	sprintf("GSI '%s' combines ProjectionType KEYS_ONLY with NonKeyAttributes; CreateTable fails with \"ProjectionType is KEYS_ONLY, but NonKeyAttributes is specified\"", [iname]),
+	"Drop NonKeyAttributes, or switch ProjectionType to INCLUDE",
+	_pf_ddbgpn_url) if {
+	some name in resources_of_type("AWS::DynamoDB::Table")
+	some g in flatten_list(name, "Properties.GlobalSecondaryIndexes")
+	proj := object.get(g.value, "Projection", null)
+	is_object(proj)
+	object.get(proj, "ProjectionType", null) == "KEYS_ONLY"
+	_pf_unconditional_items(object.get(proj, "NonKeyAttributes", []))
+	count(object.get(proj, "NonKeyAttributes", [])) > 0
+	iname := object.get(g.value, "IndexName", "<unnamed>")
+}

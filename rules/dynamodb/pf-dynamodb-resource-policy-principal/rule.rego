@@ -8,7 +8,7 @@ import rego.v1
 violation contains make_diag_full("pf-dynamodb-resource-policy-principal", "ERROR", name,
 	sprintf("Properties.ResourcePolicy.PolicyDocument.Statement.%d", [s.index]),
 	sprintf("Resource policy statement %d has no Principal; PutResourcePolicy fails with \"Invalid policy document: Missing required field Principal\"", [s.index]),
-	"Add a Principal (or NotPrincipal) to every statement of the table's resource policy",
+	"Add a Principal to every statement of the table's resource policy (DynamoDB refuses NotPrincipal: pf-dynamodb-resource-policy-statement)",
 	"https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/rbac-considerations.html") if {
 	some name in resources_of_type("AWS::DynamoDB::Table")
 	some s in flatten_list(name, "Properties.ResourcePolicy.PolicyDocument.Statement")

@@ -315,6 +315,30 @@ describe('dynamodb rules', () => {
     });
   });
 
+  describe('pf-dynamodb-resource-policy-statement', () => {
+    const withAction = (action: unknown) => diagnoseTemplate(table({
+      AttributeDefinitions: AD('pk'),
+      KeySchema: KS(['pk', 'HASH']),
+      BillingMode: 'PAY_PER_REQUEST',
+      ResourcePolicy: {
+        PolicyDocument: {
+          Version: '2012-10-17',
+          Statement: [{ Effect: 'Allow', Principal: { AWS: 'arn:aws:iam::111111111111:root' }, Action: action, Resource: '*' }],
+        },
+      },
+    }));
+
+    test('fires on a foreign action inside an Action list', () => {
+      expect(ids(withAction(['dynamodb:GetItem', 'sqs:SendMessage']))).toContain('pf-dynamodb-resource-policy-statement');
+    });
+
+    test('stays silent on dynamodb actions in any case, on a wildcard and on a reference', () => {
+      for (const a of [['dynamodb:GetItem', 'DynamoDB:PutItem'], 'dynamodb:*', '*', { 'Fn::ImportValue': 'Actions' }]) {
+        expect(ids(withAction(a))).not.toContain('pf-dynamodb-resource-policy-statement');
+      }
+    });
+  });
+
   describe('pf-dynamodb-lsi-shape', () => {
     test('fires when the LSI hash key differs from the table hash key', () => {
       const ds = diagnoseTemplate(table({

@@ -1,0 +1,13 @@
+id: pf-dynamodb-ttl-attribute-name-length
+service: dynamodb
+resourceTypes: [AWS::DynamoDB::Table]
+severity: ERROR
+title: "TTL AttributeName must be 1 to 255 characters"
+constraintSource: https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TimeToLiveSpecification.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 ap-northeast-1 (lead: emulator sweep, dynamodb-table family): fail -> ROLLBACK_COMPLETE, \"1 validation error detected: Value '<256 t>' at 'timeToLiveSpecification.attributeName' failed to satisfy constraint: Member must have length less than or equal to 255\"; branch fail template empty -> ROLLBACK_COMPLETE, \"1 validation error detected: Value '' at 'timeToLiveSpecification.attributeName' failed to satisfy constraint: Member must have length greater than or equal to 1\"; pass -> CREATE_COMPLETE"
+  expect: "at 'timeToLiveSpecification.attributeName' failed to satisfy constraint: Member must have length less than or equal to 255"
+  expect-empty: "at 'timeToLiveSpecification.attributeName' failed to satisfy constraint: Member must have length greater than or equal to 1"
+addedOn: 2026-12-09

@@ -1,0 +1,14 @@
+id: pf-dynamodb-billing-mode-value
+service: dynamodb
+resourceTypes: [AWS::DynamoDB::Table]
+severity: ERROR
+title: "BillingMode must be PROVISIONED or PAY_PER_REQUEST"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-dynamodb-table.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 ap-northeast-1 (lead: emulator sweep, dynamodb-table family): fail -> ROLLBACK_COMPLETE, \"The only valid values for BillingMode property are PROVISIONED and PAY_PER_REQUEST\"; pass -> CREATE_COMPLETE"
+  expect: "The only valid values for BillingMode property are PROVISIONED and PAY_PER_REQUEST"
+addedOn: 2026-12-09
+variants:
+  - { path: "BillingMode", to: "*", why: "bench 2026-12-09: the CloudFormation handler answers \"The only valid values for BillingMode property are PROVISIONED and PAY_PER_REQUEST\" and the CreateTable model closes billingMode with the enum [PROVISIONED, PAY_PER_REQUEST], so any other value is rejected as the measured provisioned was" }

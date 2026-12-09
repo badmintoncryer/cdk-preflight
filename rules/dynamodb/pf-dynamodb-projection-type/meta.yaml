@@ -1,0 +1,18 @@
+id: pf-dynamodb-projection-type
+service: dynamodb
+resourceTypes: [AWS::DynamoDB::Table]
+severity: ERROR
+title: "Index ProjectionType must be ALL, KEYS_ONLY or INCLUDE"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-dynamodb-table-projection.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 ap-northeast-1 (lead: emulator sweep, dynamodb-table family): fail -> ROLLBACK_COMPLETE, \"1 validation error detected: Value 'all' at 'globalSecondaryIndexes.1.member.projection.projectionType' failed to satisfy constraint: Member must satisfy enum value set: [ALL, INCLUDE, KEYS_ONLY]\"; branch fail template lsi -> ROLLBACK_COMPLETE, \"1 validation error detected: Value 'keys_only' at 'localSecondaryIndexes.1.member.projection.projectionType' failed to satisfy constraint: Member must satisfy enum value set: [ALL, INCLUDE, KEYS_ONLY]\"; branch fail template missing-type -> ROLLBACK_COMPLETE, \"One or more parameter values were invalid: Unknown ProjectionType: null\". The missing-type template is the pass template without GlobalSecondaryIndexes.0.Projection.ProjectionType (the omission claim below); pass -> CREATE_COMPLETE"
+  expect: "failed to satisfy constraint: Member must satisfy enum value set: [ALL, INCLUDE, KEYS_ONLY]"
+  expect-lsi: "at 'localSecondaryIndexes.1.member.projection.projectionType' failed to satisfy constraint"
+  expect-missing-type: "One or more parameter values were invalid: Unknown ProjectionType: null"
+addedOn: 2026-12-09
+omissionFails:
+  - "AWS::DynamoDB::Table.GlobalSecondaryIndexes.*.Projection.ProjectionType"
+variants:
+  - { path: "GlobalSecondaryIndexes.0.Projection.ProjectionType", to: "*", why: "bench 2026-12-09: CreateTable rejects all and keys_only with Member must satisfy enum value set: [ALL, INCLUDE, KEYS_ONLY], so any value outside that set is rejected the same way" }
