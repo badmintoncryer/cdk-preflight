@@ -16,6 +16,8 @@
  *
  *   npx ts-node --transpile-only --project test/tsconfig.json scripts/reference-sweep.ts          （全行を出す）
  *   ... scripts/reference-sweep.ts --check   （CI: rules/_reference-baseline.txt と突き合わせる）
+ *   ... scripts/reference-sweep.ts --check s3 lambda   （サービスを絞る。CI の matrix 分割用。
+ *        ベースラインのラチェット判定もそのサービスのルール分だけになる）
  *
  * 出力: <rule-id> <Ref|GetAtt> <ResourceType>.<property path> <message>
  */
@@ -61,12 +63,13 @@ function setPath(o: any, p: string[], v: unknown): void {
   cur[p[p.length - 1]] = v;
 }
 
-export function referenceHits(log: (s: string) => void = () => {}, kinds: readonly RefKind[] = REF_KINDS): ReferenceHit[] {
+export function referenceHits(log: (s: string) => void = () => {}, kinds: readonly RefKind[] = REF_KINDS, onlyServices?: readonly string[]): ReferenceHit[] {
   const engine = loadEngine();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdkpf-refs-'));
   const file = path.join(tmp, 'm.json');
   const out: ReferenceHit[] = [];
-  const services = [...new Set(BUNDLED_RULES.map((r) => r.service))].sort();
+  const services = [...new Set(BUNDLED_RULES.map((r) => r.service))].sort()
+    .filter((s) => !onlyServices || onlyServices.includes(s));
   for (const service of services) {
     log(service);
     const rules = BUNDLED_RULES.filter((r) => r.service === service);
@@ -136,8 +139,9 @@ export function readBaseline(file = BASELINE): Set<string> {
     .map((l) => l.split(/\s+/).slice(0, 3).join(' ')));
 }
 
-/** 評価エラー、ベースラインに無い発火、もう鳴らないベースライン行（ラチェット）が問題。 */
-export function referenceProblems(hits: ReferenceHit[], baseline: Set<string>): string[] {
+/** 評価エラー、ベースラインに無い発火、もう鳴らないベースライン行（ラチェット）が問題。
+ * onlyRules を渡したときは、そのルール集合に対するラチェットだけを見る（サービス絞り込み実行用）。 */
+export function referenceProblems(hits: ReferenceHit[], baseline: Set<string>, onlyRules?: ReadonlySet<string>): string[] {
   const problems: string[] = [];
   const found = new Set<string>();
   for (const h of hits) {
@@ -152,6 +156,7 @@ export function referenceProblems(hits: ReferenceHit[], baseline: Set<string>): 
     }
   }
   for (const k of baseline) {
+    if (onlyRules && !onlyRules.has(k.split(' ')[0])) continue;
     if (!found.has(k)) problems.push(`${k} no longer fires: remove it from rules/_reference-baseline.txt`);
   }
   return problems;
@@ -159,10 +164,15 @@ export function referenceProblems(hits: ReferenceHit[], baseline: Set<string>): 
 
 if (require.main === module) {
   const only = process.env.CDKPF_REF_KINDS?.split(',') as RefKind[] | undefined;
-  const hits = referenceHits((s) => process.stderr.write(`${s} `), only ?? REF_KINDS);
+  // omission-sweep と同じ作法: -- で始まらない引数はサービスの絞り込み。
+  const filters = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+  const hits = referenceHits((s) => process.stderr.write(`${s} `), only ?? REF_KINDS, filters.length ? filters : undefined);
   process.stderr.write('\n');
   if (process.argv.includes('--check')) {
-    const problems = referenceProblems(hits, readBaseline());
+    const onlyRules = filters.length
+      ? new Set(BUNDLED_RULES.filter((r) => filters.includes(r.service)).map((r) => r.id))
+      : undefined;
+    const problems = referenceProblems(hits, readBaseline(), onlyRules);
     for (const p of problems) console.log(p);
     console.error(`-- ${problems.length} problem(s)`);
     process.exitCode = problems.length ? 1 : 0;

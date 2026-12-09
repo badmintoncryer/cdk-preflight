@@ -213,7 +213,7 @@ const referenceSweep = project.addTask('reference-sweep', {
   description: 'Replace each string a rule reads with a Ref / GetAtt and compare the firings with rules/_reference-baseline.txt',
 });
 referenceSweep.spawn(bundleRules);
-referenceSweep.exec('ts-node --project test/tsconfig.json scripts/reference-sweep.ts --check');
+referenceSweep.exec('ts-node --project test/tsconfig.json scripts/reference-sweep.ts --check', { receiveArgs: true });
 // 分岐スイープ（scripts/branch-sweep.ts）。violation ブロックを 1 つずつ残した変異体を fail テンプレートに掛け、
 // 実機ゲートで一度も測られない分岐を数える。rules/_branch-baseline.txt より増えたら落とす（新しいルールは 0）。
 const branchSweep = project.addTask('branch-sweep', {
@@ -260,9 +260,6 @@ for (const [id, steps] of Object.entries({
   corpus: [
     { name: 'Rules over the integ snapshots', run: 'npx projen corpus' },
   ],
-  reference: [
-    { name: 'Rules over references in place of literals', run: 'npx projen reference-sweep' },
-  ],
   branch: [
     { name: 'Branches the fail template never reaches', run: 'npx projen branch-sweep' },
   ],
@@ -285,6 +282,29 @@ for (const [id, steps] of Object.entries({
     steps: sweepJobSteps(steps),
   });
 }
+// reference-sweep は sweep 群で最長 (379〜478s) なので、サービスをルール数で
+// 均等化した4グループに割り、matrix で並列に回す。絞り込みはスクリプト側の
+// 引数 (サービス名) で、ベースラインのラチェットもグループの分だけを見る。
+// グループの再配分はルール数の増減に合わせてこの表を組み替えるだけ。
+const referenceGroups: Record<string, string> = {
+  'reference-1': 'batch autoscaling s3 cloudwatch glue apigateway dynamodb iam backup aoss codepipeline cloudformation cloudtrail ssm athena codecommit directoryservice memorydb acm mediatailor budgets fsx',
+  'reference-2': 'elbv2 appsync bedrock-agentcore bedrock opensearch route53resolver applicationautoscaling mediaconvert aps iot cassandra stepfunctions docdb kinesis ecr efs kms pipes eventschemas neptunegraph transfer',
+  'reference-3': 'route53 cognito cloudfront ec2 firehose verifiedpermissions msk codebuild events logs redshift ses config sns scheduler redshiftserverless secretsmanager globalaccelerator route53profiles transcribe codestarnotifications',
+  'reference-4': 'lambda ecs vpclattice eks rds networkfirewall apigatewayv2 servicediscovery elasticbeanstalk codedeploy wafv2 kinesisanalytics elasticache synthetics neptune sqs xray docdbelastic grafana tags bcm dms',
+};
+buildWorkflow.addJob('reference', {
+  runsOn: ['ubuntu-latest'],
+  permissions: { contents: github.workflows.JobPermission.READ },
+  strategy: {
+    matrix: {
+      include: Object.entries(referenceGroups).map(([name, services]) => ({ name, services })),
+    },
+    failFast: false,
+  },
+  steps: sweepJobSteps([
+    { name: 'Rules over references in place of literals', run: 'npx projen reference-sweep -- ${{ matrix.services }}' },
+  ]),
+});
 
 // ルール不要化（エンジンが追いついた）の検知。AWS 不要・完全ローカル。
 // src/rules.generated.ts は gitignore 済みの生成物なので、素の checkout（月次の report ジョブ）には無い。

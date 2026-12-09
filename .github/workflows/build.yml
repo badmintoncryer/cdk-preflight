@@ -262,33 +262,6 @@ jobs:
       - name: Rules over the integ snapshots
         id: rules_over_the_integ_snapshots
         run: npx projen corpus
-  reference:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        id: checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.event.pull_request.head.ref }}
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
-      - name: Setup Node.js
-        id: setup_node_js
-        uses: actions/setup-node@v7.0.0
-        with:
-          node-version: "24"
-      - name: Setup pnpm
-        id: setup_pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10.33.0
-      - name: Install dependencies
-        id: install_dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Rules over references in place of literals
-        id: rules_over_references_in_place_of_literals
-        run: npx projen reference-sweep
   branch:
     runs-on: ubuntu-latest
     permissions:
@@ -350,3 +323,42 @@ jobs:
           unzip -q -d /tmp/cfn-schema /tmp/cfn-schema.zip
           git fetch -q --depth=1 "https://github.com/${GITHUB_REPOSITORY}" main
           npx projen variant-sweep
+  reference:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+      - name: Setup Node.js
+        id: setup_node_js
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version: "24"
+      - name: Setup pnpm
+        id: setup_pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - name: Install dependencies
+        id: install_dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Rules over references in place of literals
+        id: rules_over_references_in_place_of_literals
+        run: npx projen reference-sweep -- ${{ matrix.services }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: reference-1
+            services: batch autoscaling s3 cloudwatch glue apigateway dynamodb iam backup aoss codepipeline cloudformation cloudtrail ssm athena codecommit directoryservice memorydb acm mediatailor budgets fsx
+          - name: reference-2
+            services: elbv2 appsync bedrock-agentcore bedrock opensearch route53resolver applicationautoscaling mediaconvert aps iot cassandra stepfunctions docdb kinesis ecr efs kms pipes eventschemas neptunegraph transfer
+          - name: reference-3
+            services: route53 cognito cloudfront ec2 firehose verifiedpermissions msk codebuild events logs redshift ses config sns scheduler redshiftserverless secretsmanager globalaccelerator route53profiles transcribe codestarnotifications
+          - name: reference-4
+            services: lambda ecs vpclattice eks rds networkfirewall apigatewayv2 servicediscovery elasticbeanstalk codedeploy wafv2 kinesisanalytics elasticache synthetics neptune sqs xray docdbelastic grafana tags bcm dms
