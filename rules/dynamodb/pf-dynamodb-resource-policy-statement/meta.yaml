@@ -1,0 +1,14 @@
+id: pf-dynamodb-resource-policy-statement
+service: dynamodb
+resourceTypes: [AWS::DynamoDB::Table]
+severity: ERROR
+title: "Resource policy statements need Action, only dynamodb actions, and no NotPrincipal"
+constraintSource: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/rbac-considerations.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 ap-northeast-1 (lead: emulator sweep, dynamodb-table family): fail (statement without Action) -> ROLLBACK_COMPLETE, \"One or more parameter values were invalid: Invalid policy document: Missing required field Action\"; branch fail template not-principal (Deny with NotPrincipal) -> ROLLBACK_COMPLETE, \"One or more parameter values were invalid: Invalid policy document: Has prohibited field NotPrincipal\"; branch fail template foreign-action (s3:GetObject) -> ROLLBACK_COMPLETE, \"One or more parameter values were invalid: Invalid policy document: Action field includes AWS services that are inconsistent with specified vendor\"; pass -> CREATE_COMPLETE"
+  expect: "Invalid policy document: Missing required field Action"
+  expect-not-principal: "Invalid policy document: Has prohibited field NotPrincipal"
+  expect-foreign-action: "Action field includes AWS services that are inconsistent with specified vendor"
+addedOn: 2026-12-09

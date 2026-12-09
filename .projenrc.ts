@@ -58,6 +58,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-sqs@^3',
     // emulator-sweep の CloudWatch アラーム ファミリー（PutMetricAlarm / PutCompositeAlarm）。
     '@aws-sdk/client-cloudwatch@^3',
+    // emulator-sweep の DynamoDB テーブル ファミリー（CreateTable / DescribeTable）。
+    '@aws-sdk/client-dynamodb@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
