@@ -64,6 +64,11 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-cognito-identity-provider@^3',
     // emulator-sweep の EventBridge ルール ファミリー（PutRule / PutTargets / DescribeRule / ListTargetsByRule）。
     '@aws-sdk/client-eventbridge@^3',
+    // emulator-sweep の CloudWatch Logs ファミリー（CreateLogGroup / PutMetricFilter / PutSubscriptionFilter）と、
+    // サブスクリプションの送り先（Kinesis ストリーム / Firehose 配信ストリーム）を先に作るためのクライアント。
+    '@aws-sdk/client-cloudwatch-logs@^3',
+    '@aws-sdk/client-kinesis@^3',
+    '@aws-sdk/client-firehose@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

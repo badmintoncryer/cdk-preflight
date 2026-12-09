@@ -1,0 +1,12 @@
+id: pf-logs-metric-name-charset
+service: logs
+resourceTypes: [AWS::Logs::MetricFilter]
+severity: ERROR
+title: "A metric filter's metric name cannot contain ':', '*' or '$'"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_MetricTransformation.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 ap-northeast-1: fail (MetricName pf:errors) -> ROLLBACK_COMPLETE with \"Invalid request provided: AWS::Logs::MetricFilter. 1 validation error detected: Value at 'metricTransformations.1.member.metricName' failed to satisfy constraint: Member must satisfy regular expression pattern: [^:*$]*\"; pass (pf-errors) -> CREATE_COMPLETE. api probe 2026-12-09 us-east-1: a$b, a:b and pf*x rejected with the same sentence. Found by the emulator sweep (logs family); bare engine clean for a name whose first character is allowed, because the registry pattern has no end anchor."
+  expect: "Member must satisfy regular expression pattern: [^:*$]*"
+addedOn: 2026-12-09

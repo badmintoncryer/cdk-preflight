@@ -1,0 +1,14 @@
+{
+  "Resources": {
+    "LG": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "FieldIndexPolicies": [
+          {
+            "Fields": []
+          }
+        ]
+      }
+    }
+  }
+}

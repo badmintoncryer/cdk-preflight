@@ -1,0 +1,17 @@
+{
+  "Resources": {
+    "LG": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupClass": "STANDARD",
+        "FieldIndexPolicies": [
+          {
+            "Fields": [
+              "requestId"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

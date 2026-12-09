@@ -1,0 +1,12 @@
+id: pf-logs-field-index-fields-empty
+service: logs
+resourceTypes: [AWS::Logs::LogGroup]
+severity: ERROR
+title: "A field index policy must list at least one field"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatchLogs-Field-Indexing.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 ap-northeast-1: fail (FieldIndexPolicies [{Fields: []}]) -> ROLLBACK_COMPLETE with \"Policy document should contain at least 1 field.\"; pass (Fields [requestId]) -> CREATE_COMPLETE. api probe 2026-12-09 us-east-1: {\"Fields\":[]} and {} -> \"Policy document should contain at least 1 field.\" (only the empty list is judged here). Found by the emulator sweep (logs family); bare engine clean (the policy is typed as Json)."
+  expect: "Policy document should contain at least 1 field"
+addedOn: 2026-12-09

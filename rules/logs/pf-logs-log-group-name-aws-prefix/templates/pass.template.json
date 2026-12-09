@@ -1,0 +1,10 @@
+{
+  "Resources": {
+    "LG": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/cdkpf-reserved"
+      }
+    }
+  }
+}
