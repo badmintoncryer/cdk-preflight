@@ -1,76 +1,720 @@
 {
-  "source": "AWS::S3::Bucket provider (registry) schema, local clone of aws-cloudformation/resource-provider-enhanced-schemas at ~/workspace/es-pr-review/repo: schemas/providers/us-east-1.json maps AWS::S3::Bucket -> schemas/resources/e026d4cbcccccb11.json. Enums taken from definitions.Transition.properties.StorageClass.enum and properties.AccessControl.enum. Rule.Status enum (Enabled/Disabled) and VersioningConfiguration.Status enum (Enabled/Suspended) share the property name 'Status' with different values, so 'Status' is deliberately NOT in enums_by_property (name-only matching would be unsound).",
-  "enums_by_property": {
-    "StorageClass": [
-      "DEEP_ARCHIVE",
-      "GLACIER",
-      "Glacier",
-      "GLACIER_IR",
-      "INTELLIGENT_TIERING",
-      "ONEZONE_IA",
-      "STANDARD_IA"
-    ],
-    "AccessControl": [
-      "AuthenticatedRead",
-      "AwsExecRead",
-      "BucketOwnerFullControl",
-      "BucketOwnerRead",
-      "LogDeliveryWrite",
-      "Private",
-      "PublicRead",
-      "PublicReadWrite"
-    ]
-  },
-  "bucket_properties": [
-    "AbacStatus",
-    "AccelerateConfiguration",
-    "AccessControl",
-    "AnalyticsConfigurations",
-    "Arn",
-    "BucketEncryption",
-    "BucketName",
-    "BucketNamePrefix",
-    "BucketNamespace",
-    "CorsConfiguration",
-    "DefaultStorageClass",
-    "DomainName",
-    "DualStackDomainName",
-    "IntelligentTieringConfigurations",
-    "InventoryConfigurations",
-    "LifecycleConfiguration",
-    "LoggingConfiguration",
-    "MetadataConfiguration",
-    "MetadataTableConfiguration",
-    "MetricsConfigurations",
-    "NotificationConfiguration",
-    "ObjectLockConfiguration",
-    "ObjectLockEnabled",
-    "OwnershipControls",
-    "PublicAccessBlockConfiguration",
-    "RegionalDomainName",
-    "ReplicationConfiguration",
-    "Tags",
-    "VersioningConfiguration",
-    "WebsiteConfiguration",
-    "WebsiteURL"
-  ],
-  "also_seen_but_unused": {
-    "Rule.Status": [
-      "Enabled",
-      "Disabled"
-    ],
-    "VersioningConfiguration.Status": [
-      "Enabled",
-      "Suspended"
-    ],
-    "NoncurrentVersionTransition.StorageClass": [
-      "DEEP_ARCHIVE",
-      "GLACIER",
-      "Glacier",
-      "GLACIER_IR",
-      "INTELLIGENT_TIERING",
-      "ONEZONE_IA",
-      "STANDARD_IA"
-    ]
+  "source": "Per-resource-type provider (registry) schema snapshot. Source: local clone of aws-cloudformation/resource-provider-enhanced-schemas at ~/workspace/es-pr-review/repo; schemas/providers/us-east-1.json maps each type to schemas/resources/<hash>.json ({\n \"AWS::S3::Bucket\": \"schemas/resources/e026d4cbcccccb11.json\",\n \"AWS::S3::BucketPolicy\": \"schemas/resources/052a5ef1e32d1349.json\",\n \"AWS::S3::AccessPoint\": \"schemas/resources/c288ed9eb2603132.json\",\n \"AWS::S3::StorageLens\": \"schemas/resources/09251579aedd1bcb.json\",\n \"AWS::S3::StorageLensGroup\": \"schemas/resources/d23c3f365473628a.json\",\n \"AWS::S3Express::DirectoryBucket\": \"schemas/resources/20641bfafad17253.json\",\n \"AWS::S3Express::AccessPoint\": \"schemas/resources/1630a3ec0eb47930.json\",\n \"AWS::IAM::Role\": \"schemas/resources/cb3d29b2519cf7a0.json\"\n}). For each type: properties = top-level property names; enums_by_path = string enums found by walking properties and following $ref into definitions (path = chain of property names); enums_by_property = leaf-name enums formed as the UNION of all per-path value sets for that leaf in the type (the scanner cannot recover which path a sub-object value came from, so a single path's set would be unsound; a value outside the union is invalid in every context). Leaves whose per-path sets differ are listed under ambiguous_leaf_enums for transparency (e.g. 'Status' and 'StorageClass' in AWS::S3::Bucket). Regenerate with generate-satisfiability-schemas.py (kept with the measurement reports in ~/workspace/preflight-sat-expansion/).",
+  "schemas": {
+    "AWS::S3::Bucket": {
+      "properties": [
+        "AbacStatus",
+        "AccelerateConfiguration",
+        "AccessControl",
+        "AnalyticsConfigurations",
+        "Arn",
+        "BucketEncryption",
+        "BucketName",
+        "BucketNamePrefix",
+        "BucketNamespace",
+        "CorsConfiguration",
+        "DefaultStorageClass",
+        "DomainName",
+        "DualStackDomainName",
+        "IntelligentTieringConfigurations",
+        "InventoryConfigurations",
+        "LifecycleConfiguration",
+        "LoggingConfiguration",
+        "MetadataConfiguration",
+        "MetadataTableConfiguration",
+        "MetricsConfigurations",
+        "NotificationConfiguration",
+        "ObjectLockConfiguration",
+        "ObjectLockEnabled",
+        "OwnershipControls",
+        "PublicAccessBlockConfiguration",
+        "RegionalDomainName",
+        "ReplicationConfiguration",
+        "Tags",
+        "VersioningConfiguration",
+        "WebsiteConfiguration",
+        "WebsiteURL"
+      ],
+      "enums_by_path": {
+        "AbacStatus": [
+          "Enabled",
+          "Disabled"
+        ],
+        "AccelerateConfiguration.AccelerationStatus": [
+          "Enabled",
+          "Suspended"
+        ],
+        "AccessControl": [
+          "AuthenticatedRead",
+          "AwsExecRead",
+          "BucketOwnerFullControl",
+          "BucketOwnerRead",
+          "LogDeliveryWrite",
+          "Private",
+          "PublicRead",
+          "PublicReadWrite"
+        ],
+        "AnalyticsConfigurations.StorageClassAnalysis.DataExport.Destination.Format": [
+          "CSV",
+          "ORC",
+          "Parquet"
+        ],
+        "BucketEncryption.ServerSideEncryptionConfiguration.BlockedEncryptionTypes.EncryptionType": [
+          "NONE",
+          "SSE-C"
+        ],
+        "BucketEncryption.ServerSideEncryptionConfiguration.ServerSideEncryptionByDefault.SSEAlgorithm": [
+          "aws:kms",
+          "AES256",
+          "aws:kms:dsse"
+        ],
+        "BucketNamespace": [
+          "global",
+          "account-regional"
+        ],
+        "CorsConfiguration.CorsRules.AllowedMethods": [
+          "GET",
+          "PUT",
+          "HEAD",
+          "POST",
+          "DELETE"
+        ],
+        "DefaultStorageClass": [
+          "STANDARD",
+          "INTELLIGENT_TIERING"
+        ],
+        "IntelligentTieringConfigurations.Status": [
+          "Disabled",
+          "Enabled"
+        ],
+        "IntelligentTieringConfigurations.Tierings.AccessTier": [
+          "ARCHIVE_ACCESS",
+          "DEEP_ARCHIVE_ACCESS"
+        ],
+        "InventoryConfigurations.Destination.Format": [
+          "CSV",
+          "ORC",
+          "Parquet"
+        ],
+        "InventoryConfigurations.IncludedObjectVersions": [
+          "All",
+          "Current"
+        ],
+        "InventoryConfigurations.OptionalFields": [
+          "Size",
+          "LastModifiedDate",
+          "StorageClass",
+          "ETag",
+          "IsMultipartUploaded",
+          "ReplicationStatus",
+          "EncryptionStatus",
+          "ObjectLockRetainUntilDate",
+          "ObjectLockMode",
+          "ObjectLockLegalHoldStatus",
+          "ObjectLockEventHoldStatus",
+          "ObjectLockEventHoldDuration",
+          "IntelligentTieringAccessTier",
+          "BucketKeyStatus",
+          "ChecksumAlgorithm",
+          "ObjectAccessControlList",
+          "ObjectOwner",
+          "LifecycleExpirationDate",
+          "IntelligentTieringReferenceDate"
+        ],
+        "InventoryConfigurations.ScheduleFrequency": [
+          "Daily",
+          "Weekly"
+        ],
+        "LifecycleConfiguration.Rules.NoncurrentVersionTransition.StorageClass": [
+          "DEEP_ARCHIVE",
+          "GLACIER",
+          "Glacier",
+          "GLACIER_IR",
+          "INTELLIGENT_TIERING",
+          "ONEZONE_IA",
+          "STANDARD_IA"
+        ],
+        "LifecycleConfiguration.Rules.NoncurrentVersionTransitions.StorageClass": [
+          "DEEP_ARCHIVE",
+          "GLACIER",
+          "Glacier",
+          "GLACIER_IR",
+          "INTELLIGENT_TIERING",
+          "ONEZONE_IA",
+          "STANDARD_IA"
+        ],
+        "LifecycleConfiguration.Rules.Status": [
+          "Enabled",
+          "Disabled"
+        ],
+        "LifecycleConfiguration.Rules.Transition.StorageClass": [
+          "DEEP_ARCHIVE",
+          "GLACIER",
+          "Glacier",
+          "GLACIER_IR",
+          "INTELLIGENT_TIERING",
+          "ONEZONE_IA",
+          "STANDARD_IA"
+        ],
+        "LifecycleConfiguration.Rules.Transitions.StorageClass": [
+          "DEEP_ARCHIVE",
+          "GLACIER",
+          "Glacier",
+          "GLACIER_IR",
+          "INTELLIGENT_TIERING",
+          "ONEZONE_IA",
+          "STANDARD_IA"
+        ],
+        "LifecycleConfiguration.TransitionDefaultMinimumObjectSize": [
+          "varies_by_storage_class",
+          "all_storage_classes_128K"
+        ],
+        "LoggingConfiguration.TargetObjectKeyFormat.PartitionedPrefix.PartitionDateSource": [
+          "EventTime",
+          "DeliveryTime"
+        ],
+        "MetadataConfiguration.AnnotationTableConfiguration.ConfigurationState": [
+          "ENABLED",
+          "DISABLED"
+        ],
+        "MetadataConfiguration.AnnotationTableConfiguration.EncryptionConfiguration.SseAlgorithm": [
+          "aws:kms",
+          "AES256"
+        ],
+        "MetadataConfiguration.Destination.TableBucketType": [
+          "aws",
+          "customer"
+        ],
+        "MetadataConfiguration.InventoryTableConfiguration.ConfigurationState": [
+          "ENABLED",
+          "DISABLED"
+        ],
+        "MetadataConfiguration.InventoryTableConfiguration.EncryptionConfiguration.SseAlgorithm": [
+          "aws:kms",
+          "AES256"
+        ],
+        "MetadataConfiguration.JournalTableConfiguration.EncryptionConfiguration.SseAlgorithm": [
+          "aws:kms",
+          "AES256"
+        ],
+        "MetadataConfiguration.JournalTableConfiguration.RecordExpiration.Expiration": [
+          "ENABLED",
+          "DISABLED"
+        ],
+        "ObjectLockConfiguration.Rule.DefaultRetention.Mode": [
+          "COMPLIANCE",
+          "GOVERNANCE"
+        ],
+        "OwnershipControls.Rules.ObjectOwnership": [
+          "ObjectWriter",
+          "BucketOwnerPreferred",
+          "BucketOwnerEnforced"
+        ],
+        "ReplicationConfiguration.Rules.DeleteMarkerReplication.Status": [
+          "Disabled",
+          "Enabled"
+        ],
+        "ReplicationConfiguration.Rules.Destination.Metrics.Status": [
+          "Disabled",
+          "Enabled"
+        ],
+        "ReplicationConfiguration.Rules.Destination.ReplicationTime.Status": [
+          "Disabled",
+          "Enabled"
+        ],
+        "ReplicationConfiguration.Rules.Destination.StorageClass": [
+          "DEEP_ARCHIVE",
+          "GLACIER",
+          "GLACIER_IR",
+          "INTELLIGENT_TIERING",
+          "ONEZONE_IA",
+          "REDUCED_REDUNDANCY",
+          "STANDARD",
+          "STANDARD_IA"
+        ],
+        "ReplicationConfiguration.Rules.SourceSelectionCriteria.ReplicaModifications.Status": [
+          "Enabled",
+          "Disabled"
+        ],
+        "ReplicationConfiguration.Rules.SourceSelectionCriteria.SseKmsEncryptedObjects.Status": [
+          "Disabled",
+          "Enabled"
+        ],
+        "ReplicationConfiguration.Rules.Status": [
+          "Disabled",
+          "Enabled"
+        ],
+        "VersioningConfiguration.Status": [
+          "Enabled",
+          "Suspended"
+        ],
+        "WebsiteConfiguration.RedirectAllRequestsTo.Protocol": [
+          "http",
+          "https"
+        ],
+        "WebsiteConfiguration.RoutingRules.RedirectRule.Protocol": [
+          "http",
+          "https"
+        ]
+      },
+      "enums_by_property": {
+        "AbacStatus": [
+          "Disabled",
+          "Enabled"
+        ],
+        "AccelerationStatus": [
+          "Enabled",
+          "Suspended"
+        ],
+        "AccessControl": [
+          "AuthenticatedRead",
+          "AwsExecRead",
+          "BucketOwnerFullControl",
+          "BucketOwnerRead",
+          "LogDeliveryWrite",
+          "Private",
+          "PublicRead",
+          "PublicReadWrite"
+        ],
+        "AccessTier": [
+          "ARCHIVE_ACCESS",
+          "DEEP_ARCHIVE_ACCESS"
+        ],
+        "AllowedMethods": [
+          "DELETE",
+          "GET",
+          "HEAD",
+          "POST",
+          "PUT"
+        ],
+        "BucketNamespace": [
+          "account-regional",
+          "global"
+        ],
+        "ConfigurationState": [
+          "DISABLED",
+          "ENABLED"
+        ],
+        "DefaultStorageClass": [
+          "INTELLIGENT_TIERING",
+          "STANDARD"
+        ],
+        "EncryptionType": [
+          "NONE",
+          "SSE-C"
+        ],
+        "Expiration": [
+          "DISABLED",
+          "ENABLED"
+        ],
+        "Format": [
+          "CSV",
+          "ORC",
+          "Parquet"
+        ],
+        "IncludedObjectVersions": [
+          "All",
+          "Current"
+        ],
+        "Mode": [
+          "COMPLIANCE",
+          "GOVERNANCE"
+        ],
+        "ObjectOwnership": [
+          "BucketOwnerEnforced",
+          "BucketOwnerPreferred",
+          "ObjectWriter"
+        ],
+        "OptionalFields": [
+          "BucketKeyStatus",
+          "ChecksumAlgorithm",
+          "ETag",
+          "EncryptionStatus",
+          "IntelligentTieringAccessTier",
+          "IntelligentTieringReferenceDate",
+          "IsMultipartUploaded",
+          "LastModifiedDate",
+          "LifecycleExpirationDate",
+          "ObjectAccessControlList",
+          "ObjectLockEventHoldDuration",
+          "ObjectLockEventHoldStatus",
+          "ObjectLockLegalHoldStatus",
+          "ObjectLockMode",
+          "ObjectLockRetainUntilDate",
+          "ObjectOwner",
+          "ReplicationStatus",
+          "Size",
+          "StorageClass"
+        ],
+        "PartitionDateSource": [
+          "DeliveryTime",
+          "EventTime"
+        ],
+        "Protocol": [
+          "http",
+          "https"
+        ],
+        "SSEAlgorithm": [
+          "AES256",
+          "aws:kms",
+          "aws:kms:dsse"
+        ],
+        "ScheduleFrequency": [
+          "Daily",
+          "Weekly"
+        ],
+        "SseAlgorithm": [
+          "AES256",
+          "aws:kms"
+        ],
+        "Status": [
+          "Disabled",
+          "Enabled",
+          "Suspended"
+        ],
+        "StorageClass": [
+          "DEEP_ARCHIVE",
+          "GLACIER",
+          "GLACIER_IR",
+          "Glacier",
+          "INTELLIGENT_TIERING",
+          "ONEZONE_IA",
+          "REDUCED_REDUNDANCY",
+          "STANDARD",
+          "STANDARD_IA"
+        ],
+        "TableBucketType": [
+          "aws",
+          "customer"
+        ],
+        "TransitionDefaultMinimumObjectSize": [
+          "all_storage_classes_128K",
+          "varies_by_storage_class"
+        ]
+      },
+      "ambiguous_leaf_enums": {
+        "Status": {
+          "IntelligentTieringConfigurations.Status": [
+            "Disabled",
+            "Enabled"
+          ],
+          "LifecycleConfiguration.Rules.Status": [
+            "Enabled",
+            "Disabled"
+          ],
+          "ReplicationConfiguration.Rules.DeleteMarkerReplication.Status": [
+            "Disabled",
+            "Enabled"
+          ],
+          "ReplicationConfiguration.Rules.Destination.Metrics.Status": [
+            "Disabled",
+            "Enabled"
+          ],
+          "ReplicationConfiguration.Rules.Destination.ReplicationTime.Status": [
+            "Disabled",
+            "Enabled"
+          ],
+          "ReplicationConfiguration.Rules.SourceSelectionCriteria.ReplicaModifications.Status": [
+            "Enabled",
+            "Disabled"
+          ],
+          "ReplicationConfiguration.Rules.SourceSelectionCriteria.SseKmsEncryptedObjects.Status": [
+            "Disabled",
+            "Enabled"
+          ],
+          "ReplicationConfiguration.Rules.Status": [
+            "Disabled",
+            "Enabled"
+          ],
+          "VersioningConfiguration.Status": [
+            "Enabled",
+            "Suspended"
+          ]
+        },
+        "StorageClass": {
+          "LifecycleConfiguration.Rules.NoncurrentVersionTransition.StorageClass": [
+            "DEEP_ARCHIVE",
+            "GLACIER",
+            "Glacier",
+            "GLACIER_IR",
+            "INTELLIGENT_TIERING",
+            "ONEZONE_IA",
+            "STANDARD_IA"
+          ],
+          "LifecycleConfiguration.Rules.NoncurrentVersionTransitions.StorageClass": [
+            "DEEP_ARCHIVE",
+            "GLACIER",
+            "Glacier",
+            "GLACIER_IR",
+            "INTELLIGENT_TIERING",
+            "ONEZONE_IA",
+            "STANDARD_IA"
+          ],
+          "LifecycleConfiguration.Rules.Transition.StorageClass": [
+            "DEEP_ARCHIVE",
+            "GLACIER",
+            "Glacier",
+            "GLACIER_IR",
+            "INTELLIGENT_TIERING",
+            "ONEZONE_IA",
+            "STANDARD_IA"
+          ],
+          "LifecycleConfiguration.Rules.Transitions.StorageClass": [
+            "DEEP_ARCHIVE",
+            "GLACIER",
+            "Glacier",
+            "GLACIER_IR",
+            "INTELLIGENT_TIERING",
+            "ONEZONE_IA",
+            "STANDARD_IA"
+          ],
+          "ReplicationConfiguration.Rules.Destination.StorageClass": [
+            "DEEP_ARCHIVE",
+            "GLACIER",
+            "GLACIER_IR",
+            "INTELLIGENT_TIERING",
+            "ONEZONE_IA",
+            "REDUCED_REDUNDANCY",
+            "STANDARD",
+            "STANDARD_IA"
+          ]
+        }
+      }
+    },
+    "AWS::S3::BucketPolicy": {
+      "properties": [
+        "Bucket",
+        "PolicyDocument"
+      ],
+      "enums_by_path": {},
+      "enums_by_property": {},
+      "ambiguous_leaf_enums": {}
+    },
+    "AWS::S3::AccessPoint": {
+      "properties": [
+        "Alias",
+        "Arn",
+        "Bucket",
+        "BucketAccountId",
+        "Name",
+        "NetworkOrigin",
+        "Policy",
+        "PublicAccessBlockConfiguration",
+        "Tags",
+        "VpcConfiguration"
+      ],
+      "enums_by_path": {
+        "NetworkOrigin": [
+          "Internet",
+          "VPC"
+        ]
+      },
+      "enums_by_property": {
+        "NetworkOrigin": [
+          "Internet",
+          "VPC"
+        ]
+      },
+      "ambiguous_leaf_enums": {}
+    },
+    "AWS::S3::StorageLens": {
+      "properties": [
+        "StorageLensConfiguration",
+        "Tags"
+      ],
+      "enums_by_path": {
+        "StorageLensConfiguration.DataExport.S3BucketDestination.Format": [
+          "CSV",
+          "Parquet"
+        ],
+        "StorageLensConfiguration.DataExport.S3BucketDestination.OutputSchemaVersion": [
+          "V_1"
+        ],
+        "StorageLensConfiguration.ExpandedPrefixesDataExport.S3BucketDestination.Format": [
+          "CSV",
+          "Parquet"
+        ],
+        "StorageLensConfiguration.ExpandedPrefixesDataExport.S3BucketDestination.OutputSchemaVersion": [
+          "V_1"
+        ]
+      },
+      "enums_by_property": {
+        "Format": [
+          "CSV",
+          "Parquet"
+        ],
+        "OutputSchemaVersion": [
+          "V_1"
+        ]
+      },
+      "ambiguous_leaf_enums": {}
+    },
+    "AWS::S3::StorageLensGroup": {
+      "properties": [
+        "Filter",
+        "Name",
+        "StorageLensGroupArn",
+        "Tags"
+      ],
+      "enums_by_path": {},
+      "enums_by_property": {},
+      "ambiguous_leaf_enums": {}
+    },
+    "AWS::S3Express::DirectoryBucket": {
+      "properties": [
+        "Arn",
+        "AvailabilityZoneName",
+        "BucketEncryption",
+        "BucketName",
+        "DataRedundancy",
+        "InventoryConfigurations",
+        "LifecycleConfiguration",
+        "LocationName",
+        "MetricsConfigurations",
+        "Tags"
+      ],
+      "enums_by_path": {
+        "BucketEncryption.ServerSideEncryptionConfiguration.ServerSideEncryptionByDefault.SSEAlgorithm": [
+          "aws:kms",
+          "AES256"
+        ],
+        "DataRedundancy": [
+          "SingleAvailabilityZone",
+          "SingleLocalZone"
+        ],
+        "InventoryConfigurations.Destination.Format": [
+          "CSV",
+          "ORC",
+          "Parquet"
+        ],
+        "InventoryConfigurations.IncludedObjectVersions": [
+          "All",
+          "Current"
+        ],
+        "InventoryConfigurations.OptionalFields": [
+          "Size",
+          "LastModifiedDate",
+          "StorageClass",
+          "ETag",
+          "IsMultipartUploaded",
+          "EncryptionStatus",
+          "BucketKeyStatus",
+          "ChecksumAlgorithm",
+          "LifecycleExpirationDate"
+        ],
+        "InventoryConfigurations.ScheduleFrequency": [
+          "Daily",
+          "Weekly"
+        ],
+        "LifecycleConfiguration.Rules.Status": [
+          "Enabled",
+          "Disabled"
+        ]
+      },
+      "enums_by_property": {
+        "DataRedundancy": [
+          "SingleAvailabilityZone",
+          "SingleLocalZone"
+        ],
+        "Format": [
+          "CSV",
+          "ORC",
+          "Parquet"
+        ],
+        "IncludedObjectVersions": [
+          "All",
+          "Current"
+        ],
+        "OptionalFields": [
+          "BucketKeyStatus",
+          "ChecksumAlgorithm",
+          "ETag",
+          "EncryptionStatus",
+          "IsMultipartUploaded",
+          "LastModifiedDate",
+          "LifecycleExpirationDate",
+          "Size",
+          "StorageClass"
+        ],
+        "SSEAlgorithm": [
+          "AES256",
+          "aws:kms"
+        ],
+        "ScheduleFrequency": [
+          "Daily",
+          "Weekly"
+        ],
+        "Status": [
+          "Disabled",
+          "Enabled"
+        ]
+      },
+      "ambiguous_leaf_enums": {}
+    },
+    "AWS::S3Express::AccessPoint": {
+      "properties": [
+        "Arn",
+        "Bucket",
+        "BucketAccountId",
+        "Name",
+        "NetworkOrigin",
+        "Policy",
+        "PublicAccessBlockConfiguration",
+        "Scope",
+        "Tags",
+        "VpcConfiguration"
+      ],
+      "enums_by_path": {
+        "NetworkOrigin": [
+          "Internet",
+          "VPC"
+        ],
+        "Scope.Permissions": [
+          "GetObject",
+          "GetObjectAttributes",
+          "ListMultipartUploadParts",
+          "ListBucket",
+          "ListBucketMultipartUploads",
+          "PutObject",
+          "DeleteObject",
+          "AbortMultipartUpload"
+        ]
+      },
+      "enums_by_property": {
+        "NetworkOrigin": [
+          "Internet",
+          "VPC"
+        ],
+        "Permissions": [
+          "AbortMultipartUpload",
+          "DeleteObject",
+          "GetObject",
+          "GetObjectAttributes",
+          "ListBucket",
+          "ListBucketMultipartUploads",
+          "ListMultipartUploadParts",
+          "PutObject"
+        ]
+      },
+      "ambiguous_leaf_enums": {}
+    },
+    "AWS::IAM::Role": {
+      "properties": [
+        "Arn",
+        "AssumeRolePolicyDocument",
+        "Description",
+        "ManagedPolicyArns",
+        "MaxSessionDuration",
+        "Path",
+        "PermissionsBoundary",
+        "Policies",
+        "RoleId",
+        "RoleName",
+        "Tags"
+      ],
+      "enums_by_path": {},
+      "enums_by_property": {},
+      "ambiguous_leaf_enums": {}
+    }
   }
 }

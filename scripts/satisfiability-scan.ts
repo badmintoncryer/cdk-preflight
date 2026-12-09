@@ -13,20 +13,26 @@
  *   resolve(V, "Properties....") == / != リテラル、_pf_oval(obj, "Key")、object.get の
  *   "__pf_absent" による存在/不在、集合所属（in {...}）、_pf_tonum 経由の線形数値比較、
  *   変数同士の等値。not helper(...) はヘルパーが存在チェックの選言だけの場合に限り
- *   「全キーの不在」として扱う。enum 照合（StorageClass / AccessControl）と
- *   resolve() パスの先頭セグメントの存在チェックには AWS::S3::Bucket のプロバイダ
- *   スキーマのスナップショット（scripts/satisfiability-enums.json、出典は同ファイルの
- *   source 欄）を使う。Status のように同名で値の違うプロパティは名前照合しない。
+ *   「全キーの不在」として扱う。enum 照合と resolve() パスの先頭セグメントの存在
+ *   チェックにはプロバイダスキーマのスナップショット（scripts/satisfiability-enums.json、
+ *   出典は同ファイルの source 欄）を使うが、**リソースタイプ別**に適用する:
+ *   対象変数がどのタイプの資源を指すかは rego 内の resources_of_type 束縛と
+ *   meta.yaml の resourceTypes から決め、決められない場合やそのタイプのスキーマが
+ *   スナップショットに無い場合は、存在しないと断定せずチェック自体を付けずに
+ *   notes に記録する（保守側）。かつて Bucket のスキーマを全ルールに適用して
+ *   DirectoryBucket の DataRedundancy を「存在しない」と誤判定した反省による。
+ *   enum の名前照合は、タイプ内で同名プロパティの値集合が食い違う場合に備え、
+ *   パス単位の値集合の和集合を使う（和集合の外の値はどの文脈でもあり得ない）。
  *
  *   satisfiability-scan              既定の対象（rules/s3 の pf-s3-lifecycle-*）を走査。
  *                                    報告のみで exit は常に 0（Z3 を初期化できない環境でも 0）
  *   satisfiability-scan --samples    同梱サンプル（scripts/satisfiability-samples/）も対象に足す
  *   satisfiability-scan --scan <dir> --glob <pat> [--scan ... --glob ...]
  *                                    対象を差し替える（--scan と --glob は組で繰り返す）
- *   satisfiability-scan --self-test  正解検証: ライフサイクル系 14 件は DEAD 0 件
- *                                    （SAT 13 / UNKNOWN 1）で、合成 dead サンプル 4 件は
- *                                    全件 DEAD、生存対照は SAT でなければならない。
- *                                    こちらは検証なので失敗したら exit 1
+ *   satisfiability-scan --self-test  正解検証: ライフサイクル系 17 件は DEAD 0 件
+ *                                    （SAT 16 / UNKNOWN 1）で、合成 dead サンプルは
+ *                                    全件 DEAD、合成 live サンプルは全件 SAT で
+ *                                    なければならない。こちらは検証なので失敗したら exit 1
  *
  * Z3 は npm の z3-solver（WASM、devDependency）を使う。init() が非同期なので
  * エントリポイント全体を async にしてある。
@@ -50,25 +56,79 @@ let Z3: Z3Ctx | null = null;
 const HERE = __dirname;
 const ABSENT = '__pf_absent';
 
-// ---------------------------------------------------------------- enums ----
-interface Enums {
-  readonly enumsByProperty: Record<string, string[]>;
-  readonly bucketProperties: Set<string>;
+// ------------------------------------------------------- schema snapshot ---
+/** 1 リソースタイプ分のプロバイダスキーマ抜粋。 */
+interface TypeSchema {
+  readonly topProps: Set<string>;
+  readonly enumsByPath: Map<string, string[]>;
+  readonly enumsByLeaf: Map<string, string[]>;
+}
+
+interface SchemaSnapshot {
+  readonly schemas: Map<string, TypeSchema>;
   readonly source: string;
 }
 
-function loadEnums(): Enums {
+function loadSchemas(): SchemaSnapshot {
   const snap = path.join(HERE, 'satisfiability-enums.json');
   const data = JSON.parse(fs.readFileSync(snap, 'utf8')) as {
-    enums_by_property: Record<string, string[]>;
-    bucket_properties: string[];
+    schemas: Record<string, {
+      properties: string[];
+      enums_by_path: Record<string, string[]>;
+      enums_by_property: Record<string, string[]>;
+    }>;
     source: string;
   };
-  return {
-    enumsByProperty: data.enums_by_property,
-    bucketProperties: new Set(data.bucket_properties),
-    source: data.source,
-  };
+  const schemas = new Map<string, TypeSchema>();
+  for (const [type, s] of Object.entries(data.schemas)) {
+    schemas.set(type, {
+      topProps: new Set(s.properties),
+      enumsByPath: new Map(Object.entries(s.enums_by_path)),
+      enumsByLeaf: new Map(Object.entries(s.enums_by_property)),
+    });
+  }
+  return { schemas, source: data.source };
+}
+
+/**
+ * ルール 1 件分のタイプ文脈。存在チェックと enum 照合は、オペランドの対象変数が
+ * どのリソースタイプを指すかをここから引いて、そのタイプのスキーマでのみ行う。
+ * 引けない場合は null（= チェックを付けない。notes に理由が残る）。
+ */
+interface RuleContext {
+  readonly schemas: Map<string, TypeSchema>;
+  /** rego 内の `some x in resources_of_type("T")` から得た変数 -> タイプ */
+  readonly varTypes: Map<string, string>;
+  /** meta.yaml の resourceTypes と rego 内の全 resources_of_type の和集合 */
+  readonly ruleTypes: string[];
+}
+
+function parseRuleContext(regoText: string, metaText: string | null, schemas: Map<string, TypeSchema>): RuleContext {
+  const varTypes = new Map<string, string>();
+  const types = new Set<string>();
+  for (const m of regoText.matchAll(/(\w+)\s+in\s+resources_of_type\("([^"]+)"\)/g)) {
+    varTypes.set(m[1], m[2]);
+    types.add(m[2]);
+  }
+  for (const m of regoText.matchAll(/resources_of_type\("([^"]+)"\)/g)) types.add(m[1]);
+  if (metaText) {
+    const mm = /resourceTypes:\s*\[([^\]]*)\]/.exec(metaText);
+    if (mm) {
+      for (const t of mm[1].split(',').map((s) => s.trim()).filter((s) => s.length > 0)) types.add(t);
+    }
+  }
+  return { schemas, varTypes, ruleTypes: [...types] };
+}
+
+/** オペランドの対象変数名からリソースタイプを決める。決められなければ null。 */
+function typeForVar(ctx: RuleContext, obj: string): string | null {
+  const direct = ctx.varTypes.get(obj);
+  if (direct) return direct;
+  // 変数に直接の束縛が無い（ヘルパー経由・部分オブジェクト等）場合、ルールの
+  // 対象タイプが 1 つに定まるときだけそれを使う。複数タイプにまたがる場合は
+  // どのタイプのプロパティか決められないので断定しない。
+  if (ctx.ruleTypes.length === 1) return ctx.ruleTypes[0];
+  return null;
 }
 
 // ------------------------------------------------------------- rego parse ----
@@ -612,12 +672,10 @@ class Z3Model {
   private readonly intVars = new Map<string, ArithExpr>();
   private readonly presentVars = new Map<string, BoolExpr>();
   private readonly enumConstrained = new Set<string>();
+  private readonly skippedChecks = new Set<string>();
   readonly reasons: string[] = [];
 
-  constructor(
-    private readonly enums: Record<string, string[]>,
-    private readonly topProps: Set<string>,
-  ) {
+  constructor(private readonly ctx: RuleContext) {
     this.solver = new Z3!.Solver();
   }
 
@@ -647,25 +705,65 @@ class Z3Model {
     return parts[parts.length - 1];
   }
 
+  /**
+   * オペランドキー（`対象変数|パス`）から、その変数が指すリソースタイプの
+   * スキーマを引く。タイプが決められない／スナップショットに無い場合は
+   * チェックを付けず、理由を 1 回だけ notes に残して null を返す。
+   */
+  private schemaFor(key: string): { type: string; schema: TypeSchema } | null {
+    if (!key.includes('|')) return null;
+    const obj = key.split('|')[0];
+    const type = typeForVar(this.ctx, obj);
+    if (type === null) {
+      const note = `existence/enum check skipped for ${key}: resource type of '${obj}' could not be determined`;
+      if (!this.skippedChecks.has(note)) {
+        this.skippedChecks.add(note);
+        this.reasons.push(note);
+      }
+      return null;
+    }
+    const schema = this.ctx.schemas.get(type);
+    if (!schema) {
+      const note = `existence/enum check skipped for ${key}: no provider schema snapshot for ${type}`;
+      if (!this.skippedChecks.has(note)) {
+        this.skippedChecks.add(note);
+        this.reasons.push(note);
+      }
+      return null;
+    }
+    return { type, schema };
+  }
+
   private checkPropertyExists(key: string): void {
     if (!key.includes('|')) return;
     const raw = key.split('|')[1];
     if (raw.startsWith('Properties.')) {
+      const found = this.schemaFor(key);
+      if (found === null) return;
       const first = raw.slice('Properties.'.length).split('.')[0];
-      if (!this.topProps.has(first)) {
+      if (!found.schema.topProps.has(first)) {
         this.solver.add(Z3!.Bool.val(false));
-        this.reasons.push(`property path Properties.${first}... does not exist in AWS::S3::Bucket schema`);
+        this.reasons.push(`property path Properties.${first}... does not exist in ${found.type} schema`);
       }
     }
   }
 
   private applyEnum(key: string): void {
-    const name = Z3Model.propName(key);
-    if (name in this.enums && !this.enumConstrained.has(key)) {
+    if (this.enumConstrained.has(key)) return;
+    const found = this.schemaFor(key);
+    if (found === null) return;
+    const raw = key.includes('|') ? key.split('|')[1] : key;
+    // resolve() のフルパスが分かる場合はパス単位で引く。それ以外（部分
+    // オブジェクト経由でパスが失われている場合）はリーフ名の和集合で引く。
+    let vals: string[] | undefined;
+    if (raw.startsWith('Properties.')) {
+      vals = found.schema.enumsByPath.get(raw.slice('Properties.'.length));
+    }
+    if (vals === undefined) vals = found.schema.enumsByLeaf.get(Z3Model.propName(key));
+    if (vals !== undefined) {
       this.enumConstrained.add(key);
-      const vals = this.enums[name];
       this.solver.add(Z3!.Or(...vals.map((v) => this.svar(key).eq(Z3!.String.val(v)))));
-      this.reasons.push(`enum applied for ${name}: ${JSON.stringify(vals)}`);
+      this.reasons.push(`enum applied for ${Z3Model.propName(key)} (${found.type}): ${JSON.stringify(vals)}`);
     }
   }
 
@@ -823,8 +921,7 @@ function linearExpr(expr: string, alt: Alternative, model: Z3Model): ArithExpr |
 
 function extractAlternative(
   body: string[],
-  enums: Record<string, string[]>,
-  topProps: Set<string>,
+  ctx: RuleContext,
 ): { alt: Alternative; model: Z3Model; ignored: string[] } {
   const alt = new Alternative();
   const deferred: string[] = [];
@@ -833,7 +930,7 @@ function extractAlternative(
     alt.parseLine(line);
     if (alt.ignored.length > before) deferred.push(line);
   }
-  const model = new Z3Model(enums, topProps);
+  const model = new Z3Model(ctx);
   model.add(alt);
   // retry deferred lines as linear-arithmetic comparisons
   const stillIgnored: string[] = [];
@@ -881,8 +978,11 @@ interface RuleResult {
   dir?: string;
 }
 
-async function checkRule(ruleDir: string, enums: Record<string, string[]>, topProps: Set<string>): Promise<RuleResult> {
+async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Promise<RuleResult> {
   const rego = fs.readFileSync(path.join(ruleDir, 'rule.rego'), 'utf8');
+  const metaPath = path.join(ruleDir, 'meta.yaml');
+  const meta = fs.existsSync(metaPath) ? fs.readFileSync(metaPath, 'utf8') : null;
+  const ctx = parseRuleContext(rego, meta, schemas);
   const { blocks, setConsts } = parseRego(rego);
   const helpers = new Map<string, Block[]>();
   const violations: Block[] = [];
@@ -899,7 +999,7 @@ async function checkRule(ruleDir: string, enums: Record<string, string[]>, topPr
     const { alts, notes } = expandAlternatives(violations[vi].body, helpers, setConsts);
     const altResults: AltResult[] = [];
     for (const body of alts) {
-      const { alt, model, ignored } = extractAlternative(body, enums, topProps);
+      const { alt, model, ignored } = extractAlternative(body, ctx);
       const res = await model.solver.check();
       let verdict = res === 'sat' ? 'SAT' : res === 'unsat' ? 'UNSAT' : 'UNKNOWN';
       if (verdict === 'SAT' && alt.constraints.length === 0) {
@@ -944,10 +1044,13 @@ const DEFAULT_SCANS: [string, string][] = [[path.join(ROOT, 'rules', 's3'), 'pf-
 const SAMPLE_SCANS: [string, string][] = [[path.join(HERE, 'satisfiability-samples'), 'pf-synthetic-*']];
 
 // --self-test の期待値。SAT は過大近似の上の判定なので、ライフサイクル系は
-// 「DEAD でないこと」に加えて内訳（SAT 13 / UNKNOWN 1）まで固定する。
+// 「DEAD でないこと」に加えて内訳（SAT 16 / UNKNOWN 1）まで固定する。
+// 件数は現在のライフサイクル系インベントリ（17 件）に追随する: 元の 14 件に
+// #507 で実機検証済みの 3 件（abort-mpu-days-positive / date-order /
+// object-size-min）が増えた分で、3 件とも SAT が正解。
 // UNKNOWN の 1 件は pf-s3-lifecycle-date-midnight-utc: 条件の本体が文字列
 // サフィックス検査（endswith）で、抜き出し対象が 1 つも無いため。
-const EXPECTED_LIFECYCLE = { SAT: 13, UNKNOWN: 1, DEAD: 0 };
+const EXPECTED_LIFECYCLE = { SAT: 16, UNKNOWN: 1, DEAD: 0 };
 const EXPECTED_UNKNOWN = new Set(['pf-s3-lifecycle-date-midnight-utc']);
 
 function fnmatchToRegExp(pattern: string): RegExp {
@@ -956,7 +1059,7 @@ function fnmatchToRegExp(pattern: string): RegExp {
 }
 
 async function runScans(scans: [string, string][]): Promise<{ results: RuleResult[]; source: string }> {
-  const { enumsByProperty, bucketProperties, source } = loadEnums();
+  const { schemas, source } = loadSchemas();
   const results: RuleResult[] = [];
   for (const [parent, pattern] of scans) {
     const re = fnmatchToRegExp(pattern);
@@ -964,7 +1067,7 @@ async function runScans(scans: [string, string][]): Promise<{ results: RuleResul
     for (const name of names) {
       const d = path.join(parent, name);
       if (fs.existsSync(path.join(d, 'rule.rego'))) {
-        const r = await checkRule(d, enumsByProperty, bucketProperties);
+        const r = await checkRule(d, schemas);
         r.dir = d;
         results.push(r);
       }
@@ -983,7 +1086,7 @@ async function selfTest(): Promise<number> {
   const failures: string[] = [];
 
   const lifecycle = new Map([...byName].filter(([k]) => k.startsWith('pf-s3-lifecycle-')));
-  if (lifecycle.size !== 14) failures.push(`expected 14 lifecycle rules, got ${lifecycle.size}`);
+  if (lifecycle.size !== 17) failures.push(`expected 17 lifecycle rules, got ${lifecycle.size}`);
   const counts = { SAT: 0, UNKNOWN: 0, DEAD: 0 };
   for (const v of lifecycle.values()) {
     if (v === 'SAT' || v === 'UNKNOWN' || v === 'DEAD') counts[v] += 1;
@@ -999,9 +1102,9 @@ async function selfTest(): Promise<number> {
     if (name.startsWith('pf-synthetic-dead-') && verdict !== 'DEAD') {
       failures.push(`MISS: ${name} expected DEAD, got ${verdict}`);
     }
-  }
-  if (byName.get('pf-synthetic-live-control') !== 'SAT') {
-    failures.push(`pf-synthetic-live-control expected SAT, got ${byName.get('pf-synthetic-live-control')}`);
+    if (name.startsWith('pf-synthetic-live-') && verdict !== 'SAT') {
+      failures.push(`MISS: ${name} expected SAT, got ${verdict}`);
+    }
   }
 
   if (failures.length) {
@@ -1009,8 +1112,10 @@ async function selfTest(): Promise<number> {
     for (const f of failures) console.log(' -', f);
     return 1;
   }
+  const nDeadSamples = [...byName.keys()].filter((k) => k.startsWith('pf-synthetic-dead-')).length;
+  const nLiveSamples = [...byName.keys()].filter((k) => k.startsWith('pf-synthetic-live-')).length;
   console.log(`satisfiability-scan --self-test OK: lifecycle ${JSON.stringify(counts)} `
-    + `(UNKNOWN = ${JSON.stringify([...EXPECTED_UNKNOWN].sort())}), synthetic dead 4/4 DEAD, live control SAT`);
+    + `(UNKNOWN = ${JSON.stringify([...EXPECTED_UNKNOWN].sort())}), synthetic dead ${nDeadSamples}/${nDeadSamples} DEAD, synthetic live ${nLiveSamples}/${nLiveSamples} SAT`);
   return 0;
 }
 
