@@ -15,6 +15,21 @@
     ],
     "ScheduleExpression": "cron(0 20 * * ? *)"
    }
+  },
+  "R2": {
+   "Type": "AWS::Events::Rule",
+   "Properties": {
+    "State": "DISABLED",
+    "Targets": [
+     {
+      "Id": "t1",
+      "Arn": {
+       "Fn::Sub": "arn:aws:lambda:us-east-1:${AWS::AccountId}:function:F"
+      }
+     }
+    ],
+    "ScheduleExpression": "cron(0 20 ? * 2#5 *)"
+   }
   }
  }
 }

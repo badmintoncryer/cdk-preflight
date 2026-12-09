@@ -1,0 +1,47 @@
+{
+  "Resources": {
+    "P": {
+      "Type": "AWS::Cognito::UserPool",
+      "Properties": {
+        "UserPoolName": "pfprobe"
+      }
+    },
+    "X": {
+      "Type": "AWS::Cognito::UserPoolClient",
+      "Properties": {
+        "UserPoolId": {
+          "Ref": "P"
+        },
+        "ClientName": "pfprobe",
+        "AllowedOAuthFlowsUserPoolClient": true,
+        "AllowedOAuthFlows": [
+          "code"
+        ],
+        "AllowedOAuthScopes": [
+          "openid",
+          "pf-api/read"
+        ],
+        "CallbackURLs": [
+          "https://example.com/cb"
+        ]
+      },
+      "DependsOn": "RS"
+    },
+    "RS": {
+      "Type": "AWS::Cognito::UserPoolResourceServer",
+      "Properties": {
+        "UserPoolId": {
+          "Ref": "P"
+        },
+        "Identifier": "pf-api",
+        "Name": "api",
+        "Scopes": [
+          {
+            "ScopeName": "read",
+            "ScopeDescription": "r"
+          }
+        ]
+      }
+    }
+  }
+}

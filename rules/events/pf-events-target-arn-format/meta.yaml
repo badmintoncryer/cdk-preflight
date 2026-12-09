@@ -1,0 +1,17 @@
+id: pf-events-target-arn-format
+service: events
+resourceTypes: [AWS::Events::Rule]
+severity: ERROR
+title: "A target's Arn, RoleArn and dead-letter Arn must be ARNs"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-events-rule-target.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1 (verify-rule.sh): DeadLetterConfig.Arn 'my-dlq' -> \"Parameter my-dlq is not valid. Reason: Provided Arn is not in correct format.\" (ROLLBACK_COMPLETE); pass (full lambda ARN, same-Region DLQ ARN) -> CREATE_COMPLETE; branch fail template target-arn-too-short: Arn 'arn:aws:lambda' -> \"Parameter arn:aws:lambda is not valid. Reason: Provided Arn is not in correct format.\" (ROLLBACK_COMPLETE). events:PutTargets the same day: a role name, a queue name, a queue URL and 'ARN:aws:...' are refused the same way (found by the emulator sweep, #503)."
+  expect: "Provided Arn is not in correct format"
+  expect-target-arn-too-short: "Provided Arn is not in correct format"
+addedOn: 2026-12-09
+variants:
+  - { path: "State", to: "ENABLED", why: "reviewed 2026-12-09 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-events-rule-target.html: the rule never reads State and the PutTargets check it measured does not depend on it; with 'ENABLED' the same template is still rejected" }
+  - { path: "State", to: "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS", why: "reviewed 2026-12-09 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-events-rule-target.html: the rule never reads State and the PutTargets check it measured does not depend on it; with 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS' the same template is still rejected" }

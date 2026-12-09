@@ -52,3 +52,36 @@ violation contains make_diag_full("pf-events-rule-cron-fields", "ERROR", name,
 	v := _pf_tonum(f[i])
 	not _pf_evcron_in_range(v, r)
 }
+
+# Day-of-month and day-of-week cannot both be '?': one of them must say which
+# days. Measured 2026-12-09, events:PutRule, us-east-1: cron(0 20 ? * ? *) ->
+# "Parameter ScheduleExpression is not valid." (one '?' with the other '*' is
+# the normal form and deploys).
+violation contains make_diag_full("pf-events-rule-cron-fields", "ERROR", name,
+	"Properties.ScheduleExpression",
+	"cron() has '?' in both day-of-month and day-of-week; one of them must name the days, and PutRule fails with \"Parameter ScheduleExpression is not valid\"",
+	"Put '*' (or the days) in one of the two day fields and keep '?' in the other",
+	_pf_evcron_url) if {
+	some name in resources_of_type("AWS::Events::Rule")
+	f := _pf_evcron_fields(name)
+	f[2] == "?"
+	f[4] == "?"
+}
+
+# The '#' in day-of-week picks the nth weekday of the month, and a month has at
+# most five of each. Measured 2026-12-09, events:PutRule, us-east-1:
+# cron(0 0 ? * 2#6 *) -> "Parameter ScheduleExpression is not valid.", while
+# 2#5 deploys. (The weekday before the '#' is not range-checked by the service:
+# 8#1 is accepted, so it is not reported.)
+violation contains make_diag_full("pf-events-rule-cron-fields", "ERROR", name,
+	"Properties.ScheduleExpression",
+	sprintf("cron() day-of-week '%s' asks for occurrence %d of a weekday, but a month has at most 5; PutRule fails with \"Parameter ScheduleExpression is not valid\"", [f[4], n]),
+	"Use an occurrence from 1 to 5 after the '#', or L for the last one",
+	_pf_evcron_url) if {
+	some name in resources_of_type("AWS::Events::Rule")
+	f := _pf_evcron_fields(name)
+	parts := split(f[4], "#")
+	count(parts) == 2
+	n := _pf_tonum(parts[1])
+	not _pf_evcron_in_range(n, [1, 5])
+}

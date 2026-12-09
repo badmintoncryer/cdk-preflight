@@ -2,15 +2,16 @@ id: pf-events-input-transformer-limits
 service: events
 resourceTypes: [AWS::Events::Rule]
 severity: ERROR
-title: InputPathsMap is capped at 100 entries and its keys must match [A-Za-z0-9_-]+
+title: InputPathsMap is capped at 100 entries of up to 256-character paths, and its keys must match [A-Za-z0-9_-]+
 constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-events-rule-inputtransformer.html
 upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-07 us-east-1: an InputPathsMap with 101 entries -> ROLLBACK_COMPLETE, the PutTargets request model reporting \"1 validation error detected\"; 100 entries deploy. Measured the same day via events:PutTargets: a key of \"aws.events.rule-name\" is refused the same way. A key merely starting with \"AWS\" (\"AWSthing\") is accepted, so the documented AWS-prefix restriction is NOT reported (BROKEN-EXPECTATION).; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: reserved-key (reserved key) -> 1 validation error detected: Value '{aws.events.rule-arn=$.detail}' at 'targets.1.member.inputTransformer.inputPathsMap' failed to satisfy constraint: Map keys must satisfy constraint: [Member must have length less than or equal to 256, Member must have length greater than or equal to 1, Member must satisfy regular expression pattern: [A-Za-z0-9\\_\\-]+]"
+  evidence: "bench 2026-09-07 us-east-1: an InputPathsMap with 101 entries -> ROLLBACK_COMPLETE, the PutTargets request model reporting \"1 validation error detected\"; 100 entries deploy. Measured the same day via events:PutTargets: a key of \"aws.events.rule-name\" is refused the same way. A key merely starting with \"AWS\" (\"AWSthing\") is accepted, so the documented AWS-prefix restriction is NOT reported (BROKEN-EXPECTATION).; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: reserved-key (reserved key) -> 1 validation error detected: Value '{aws.events.rule-arn=$.detail}' at 'targets.1.member.inputTransformer.inputPathsMap' failed to satisfy constraint: Map keys must satisfy constraint: [Member must have length less than or equal to 256, Member must have length greater than or equal to 1, Member must satisfy regular expression pattern: [A-Za-z0-9\\_\\-]+]; branch fail template 2026-12-09 us-east-1 (CDKPF_FAIL_VARIANT, bench account) ROLLBACK_COMPLETE: path-too-long (a 257-character InputPathsMap value) -> 1 validation error detected: ... at 'targets.1.member.inputTransformer.inputPathsMap' failed to satisfy constraint: Map value must satisfy constraint: [Member must have length less than or equal to 256, Member must have length greater than or equal to 0]; pass now carries a 256-character value -> CREATE_COMPLETE (found by the emulator sweep, #503)"
   expect: "1 validation error detected"
   expect-reserved-key: "failed to satisfy constraint: Map keys must satisfy constraint"
+  expect-path-too-long: "Map value must satisfy constraint"
 addedOn: 2026-09-07
 variants:
   - { path: "State", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-events-rule-inputtransformer.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }

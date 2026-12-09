@@ -2,15 +2,17 @@ id: pf-events-rule-cron-fields
 service: events
 resourceTypes: [AWS::Events::Rule]
 severity: ERROR
-title: cron() fields must stay in range and keep # in day-of-week
+title: "cron() fields must stay in range, keep # (1 to 5) in day-of-week and not leave both day fields at ?"
 constraintSource: https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-rule-schedule.html
 upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-07 us-east-1: cron(75 20 * * ? *) -> ROLLBACK_COMPLETE \"Parameter ScheduleExpression is not valid.\" Measured the same day via events:PutRule: cron(0 20 3#1 * ? *) gives the same error while cron(0 20 * * ? *) deploys. The engine's E3027 covers rate() and the cron() basics but passes both of these (confirmed against the bare engine). The year field is deliberately not checked: cron(0 20 * * ? 2500) deploys, so the documented 1970-2199 range is not enforced (BROKEN-EXPECTATION).; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: hash-outside-day-of-week (hash outside day of week) -> Parameter ScheduleExpression is not valid."
+  evidence: "bench 2026-09-07 us-east-1: cron(75 20 * * ? *) -> ROLLBACK_COMPLETE \"Parameter ScheduleExpression is not valid.\" Measured the same day via events:PutRule: cron(0 20 3#1 * ? *) gives the same error while cron(0 20 * * ? *) deploys. The engine's E3027 covers rate() and the cron() basics but passes both of these (confirmed against the bare engine). The year field is deliberately not checked: cron(0 20 * * ? 2500) deploys, so the documented 1970-2199 range is not enforced (BROKEN-EXPECTATION).; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: hash-outside-day-of-week (hash outside day of week) -> Parameter ScheduleExpression is not valid.; branch fail templates 2026-12-09 us-east-1 (CDKPF_FAIL_VARIANT, bench account), each ROLLBACK_COMPLETE: both-days-unspecified cron(0 20 ? * ? *) -> Parameter ScheduleExpression is not valid.; nth-weekday-above-five cron(0 20 ? * 2#6 *) -> Parameter ScheduleExpression is not valid.; pass now also carries cron(0 20 ? * 2#5 *) -> CREATE_COMPLETE (found by the emulator sweep, #503)"
   expect: "Parameter ScheduleExpression is not valid"
   expect-hash-outside-day-of-week: "Parameter ScheduleExpression is not valid"
+  expect-both-days-unspecified: "Parameter ScheduleExpression is not valid"
+  expect-nth-weekday-above-five: "Parameter ScheduleExpression is not valid"
 addedOn: 2026-09-07
 variants:
   - { path: "State", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-rule-schedule.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }

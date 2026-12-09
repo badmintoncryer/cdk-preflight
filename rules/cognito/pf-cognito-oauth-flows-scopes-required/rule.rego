@@ -10,6 +10,13 @@ _pf_cogofs_absent(name, key) if {
 	object.get(props, key, "__pf_absent") == "__pf_absent"
 }
 
+# 空のリテラル リスト（[]）も書いていないのと同じに拒否される（2026-12-09 us-east-1 の fail.empty-* で実測）。
+_pf_cogofs_absent(name, key) if {
+	props := input.resources[name].properties
+	is_object(props)
+	props[key] == []
+}
+
 _pf_cogofs_url := "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpoolclient.html"
 
 _pf_cogofs_msg := "the client create fails with \"AllowedOAuthFlows and AllowedOAuthScopes are required if user pool client is allowed to use OAuth flows.\""

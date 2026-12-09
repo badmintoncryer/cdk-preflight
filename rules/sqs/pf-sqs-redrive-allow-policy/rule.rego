@@ -69,3 +69,39 @@ violation contains make_diag_full("pf-sqs-redrive-allow-policy", "ERROR", name,
 	perm in {"allowAll", "denyAll"}
 	object.get(pol, "sourceQueueArns", "__pf_absent") != "__pf_absent"
 }
+
+# A JSON string that does not parse to an object (a typo, a cut-off string, a list) is relayed as is.
+_pf_sqsrap_json_object(raw) if {
+	json.is_valid(raw)
+	is_object(json.unmarshal(raw))
+}
+
+violation contains make_diag_full("pf-sqs-redrive-allow-policy", "ERROR", name,
+	"Properties.RedriveAllowPolicy",
+	sprintf("RedriveAllowPolicy is a string that is not a JSON object; CreateQueue fails with \"%s, as it's in an unsupported format.\"", [_pf_sqsrap_msg]),
+	_pf_sqsrap_fix, _pf_sqsrap_url) if {
+	some name in resources_of_type("AWS::SQS::Queue")
+	raw := object.get(input.resources[name].properties, "RedriveAllowPolicy", null)
+	is_string(raw)
+	not _pf_sqsrap_json_object(raw)
+}
+
+# sourceQueueArns given as one string (a literal, a Fn::Sub or a Fn::Join) instead of a list of ARNs.
+_pf_sqsrap_single(v) if is_string(v)
+
+_pf_sqsrap_single(v) if {
+	is_object(v)
+	count(v) == 1
+	some k in object.keys(v)
+	k in {"Fn::Sub", "Fn::Join"}
+}
+
+violation contains make_diag_full("pf-sqs-redrive-allow-policy", "ERROR", name,
+	"Properties.RedriveAllowPolicy.sourceQueueArns",
+	sprintf("sourceQueueArns is a single string, not a list of queue ARNs; CreateQueue fails with \"%s, as it's in an unsupported format.\"", [_pf_sqsrap_msg]),
+	_pf_sqsrap_fix, _pf_sqsrap_url) if {
+	some name in resources_of_type("AWS::SQS::Queue")
+	pol := _pf_sqsrap_pol(name)
+	object.get(pol, "redrivePermission", null) == "byQueue"
+	_pf_sqsrap_single(object.get(pol, "sourceQueueArns", null))
+}

@@ -1,0 +1,15 @@
+id: pf-cognito-oauth-scope-not-in-resource-server
+service: cognito
+resourceTypes: [AWS::Cognito::UserPoolClient, AWS::Cognito::UserPoolResourceServer]
+severity: ERROR
+title: "A resource-server OAuth scope must be one of that server's Scopes"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpoolclient.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail template -> ROLLBACK_COMPLETE with \"Invalid scope requested: pf-api/write (Service: CognitoIdentityProvider, Status Code: 400)\"; pass template -> CREATE_COMPLETE. Found by emulator-sweep (cognito-userpoolclient) as a false-negative suspect; the direct CreateUserPoolClient call rejected it the same way; omission bench 2026-12-09 us-east-1: pass template without AWS::Cognito::UserPoolResourceServer.Scopes -> ROLLBACK_COMPLETE with \"Invalid scope requested: pf-api/read (Service: CognitoIdentityProvider, Status Code: 400)\""
+  expect: "Invalid scope requested: pf-api/write"
+addedOn: 2026-12-09
+omissionFails:
+  - "AWS::Cognito::UserPoolResourceServer.Scopes"

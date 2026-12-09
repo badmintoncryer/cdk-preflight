@@ -16,6 +16,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-eventbridge",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-glue",
       "version": "^3",
       "type": "build"

@@ -1,0 +1,31 @@
+{
+  "Resources": {
+    "Zone": {
+      "Type": "AWS::Route53::HostedZone",
+      "Properties": {
+        "Name": "cdkpf-coordfmt.example."
+      }
+    },
+    "Rec": {
+      "Type": "AWS::Route53::RecordSet",
+      "Properties": {
+        "HostedZoneId": {
+          "Ref": "Zone"
+        },
+        "Name": "www.cdkpf-coordfmt.example",
+        "Type": "A",
+        "TTL": "60",
+        "ResourceRecords": [
+          "192.0.2.1"
+        ],
+        "SetIdentifier": "s1",
+        "GeoProximityLocation": {
+          "Coordinates": {
+            "Latitude": "47.611",
+            "Longitude": "-122.33"
+          }
+        }
+      }
+    }
+  }
+}
