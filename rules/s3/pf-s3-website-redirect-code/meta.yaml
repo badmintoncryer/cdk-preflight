@@ -1,0 +1,15 @@
+id: pf-s3-website-redirect-code
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "A routing rule's HttpRedirectCode must be one S3 accepts (301-305, 307, 308)"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-redirectrule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail HttpRedirectCode \"300\" -> ROLLBACK_COMPLETE \"The provided HTTP redirect code (300) is not valid. Valid codes are 3XX except 300.\"; fail.above \"309\" -> ROLLBACK_COMPLETE \"The provided HTTP redirect code (309) is not valid. Valid codes are 3XX except 300.\"; fail.unused \"306\" -> ROLLBACK_COMPLETE \"The provided HTTP redirect code (306) is not valid. Valid codes are 3XX except 300.\"; pass 301, 305, 307, 308 -> CREATE_COMPLETE. API sweep 2026-12-09 us-east-1 (PutBucketWebsite, every value 300-399): accepted exactly 301-305, 307, 308; \"0301\" accepted; probe stacks: integer 300 and \"200\" -> same rejection (CloudFormation forwards the number)."
+  expect: "Valid codes are 3XX except 300"
+  expect-above: "Valid codes are 3XX except 300"
+  expect-unused: "Valid codes are 3XX except 300"
+addedOn: 2026-12-09

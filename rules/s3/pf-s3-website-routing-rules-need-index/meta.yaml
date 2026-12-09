@@ -3,13 +3,14 @@ service: s3
 benchRegion: us-east-1
 resourceTypes: [AWS::S3::Bucket]
 severity: ERROR
-title: "RoutingRules require an IndexDocument"
+title: "A website configuration needs an IndexDocument unless it redirects all requests"
 constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-routingrule.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"Invalid request provided: Property IndexDocument cannot be empty.\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 us-east-1: pass template without AWS::S3::Bucket.WebsiteConfiguration.IndexDocument -> ROLLBACK_COMPLETE with \"Invalid request provided: Property IndexDocument cannot be empty.\""
+  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"Invalid request provided: Property IndexDocument cannot be empty.\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 us-east-1: pass template without AWS::S3::Bucket.WebsiteConfiguration.IndexDocument -> ROLLBACK_COMPLETE with \"Invalid request provided: Property IndexDocument cannot be empty.\"; bench 2026-12-09 us-east-1: fail template -> ROLLBACK_COMPLETE \"Invalid request provided: Property IndexDocument cannot be empty.\"; pass -> CREATE_COMPLETE; fail.no-index (WebsiteConfiguration with only ErrorDocument) -> ROLLBACK_COMPLETE \"Invalid request provided: Property IndexDocument cannot be empty.\"; probe stack WebsiteConfiguration {} -> same rejection"
   expect: "Property IndexDocument cannot be empty"
+  expect-no-index: "Property IndexDocument cannot be empty"
 addedOn: 2026-09-06
 omissionFails:
   - "AWS::S3::Bucket.WebsiteConfiguration.IndexDocument"

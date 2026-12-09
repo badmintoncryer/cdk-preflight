@@ -1,0 +1,16 @@
+id: pf-s3-replication-acl-translation-account-mismatch
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "With AccessControlTranslation, Account must be the owner of the in-template destination bucket"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-replicationdestination.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: in-template destination bucket, AccessControlTranslation Owner Destination, Account 111122223333 -> ROLLBACK_COMPLETE \"The destination bucket owner is different from the one specified in Account\" (InvalidRequest); pass (Account Ref AWS::AccountId) -> CREATE_COMPLETE. api 2026-12-09 us-east-1: Account 111122223333 or not-an-account without AccessControlTranslation is accepted, so the rule requires AccessControlTranslation. Needs a concrete deploy account (silent in environment-agnostic apps) and an in-template destination bucket."
+  expect: "The destination bucket owner is different from the one specified in Account"
+addedOn: 2026-12-09
+variants:
+  - { path: "ReplicationConfiguration.Rules.0.Status", to: "Disabled", why: "bench 2026-12-09 us-east-1: the fail template with Rules.0.Status Disabled -> ROLLBACK_COMPLETE The destination bucket owner is different from the one specified in Account (S3 validates disabled rules too)" }
+  - { path: "VersioningConfiguration.Status", to: "Suspended", why: "bench 2026-12-09 us-east-1: the fail template with source versioning Suspended -> ROLLBACK_COMPLETE VersioningConfiguration Status must be 'Enabled' to specify ReplicationConfiguration (the template still fails to deploy; pf-s3-versioning-suspended-with-replication names that cause)" }

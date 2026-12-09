@@ -1,0 +1,13 @@
+id: pf-s3-website-routing-rules-max-50
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "A website configuration holds at most 50 routing rules"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-websiteconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail 51 routing rules -> ROLLBACK_COMPLETE \"51 routing rules provided, the number of routing rules in a website configuration is limited to 50.\"; pass 50 routing rules -> CREATE_COMPLETE. Error class InvalidRequest; Service Quotas (s3, 2026-12-09) has no routing-rule quota."
+  expect: "the number of routing rules in a website configuration is limited to 50"
+addedOn: 2026-12-09

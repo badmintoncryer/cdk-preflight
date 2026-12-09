@@ -1,0 +1,13 @@
+id: pf-s3-notification-filter-rule-name
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "A notification filter rule must be named prefix or suffix"
+constraintSource: https://docs.aws.amazon.com/AmazonS3/latest/API/API_FilterRule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail template (Rules Name other) -> ROLLBACK_COMPLETE \"filter rule name must be either prefix or suffix\"; pass template (Name Prefix and SUFFIX) -> CREATE_COMPLETE; PutBucketNotificationConfiguration 2026-12-09 us-east-1 stores them as Prefix / Suffix (case ignored)"
+  expect: "filter rule name must be either prefix or suffix"
+addedOn: 2026-12-09

@@ -52,6 +52,10 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-route-53@^3',
     '@aws-sdk/client-s3@^3',
     '@aws-sdk/client-sesv2@^3',
+    // emulator-sweep の S3 通知ファミリーが、エミュレータの中に通知先（SNS / SQS / Lambda の実行ロール）を作る。
+    '@aws-sdk/client-iam@^3',
+    '@aws-sdk/client-sns@^3',
+    '@aws-sdk/client-sqs@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

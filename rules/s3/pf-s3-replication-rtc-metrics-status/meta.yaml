@@ -1,0 +1,16 @@
+id: pf-s3-replication-rtc-metrics-status
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "Metrics must be Enabled when ReplicationTime is Enabled"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-replicationtime.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: ReplicationTime Enabled + Metrics {Status: Disabled, EventThreshold 15} -> ROLLBACK_COMPLETE \"ReplicationTime and ReplicationMetrics should have the same status\" (InvalidRequest); pass (Metrics Enabled) -> CREATE_COMPLETE. api 2026-12-09 us-east-1: same with rule Status Disabled -> same message; ReplicationTime Disabled + Metrics Enabled without threshold accepted, so only the Enabled/Disabled direction is checked. The emulator words it as Metrics must be enabled when ReplicationTime is enabled."
+  expect: "ReplicationTime and ReplicationMetrics should have the same status"
+addedOn: 2026-12-09
+variants:
+  - { path: "ReplicationConfiguration.Rules.0.Status", to: "Disabled", why: "bench 2026-12-09 us-east-1: the fail template with Rules.0.Status Disabled -> ROLLBACK_COMPLETE ReplicationTime and ReplicationMetrics should have the same status (S3 validates disabled rules too)" }
+  - { path: "VersioningConfiguration.Status", to: "Suspended", why: "bench 2026-12-09 us-east-1: the fail template with source versioning Suspended -> ROLLBACK_COMPLETE VersioningConfiguration Status must be 'Enabled' to specify ReplicationConfiguration (the template still fails to deploy; pf-s3-versioning-suspended-with-replication names that cause)" }

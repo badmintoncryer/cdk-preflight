@@ -1,0 +1,15 @@
+id: pf-s3-replication-rules-empty
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "ReplicationConfiguration.Rules must not be empty"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-replicationconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: ReplicationConfiguration.Rules [] -> ROLLBACK_COMPLETE \"The XML you provided was not well-formed or did not validate against our published schema\" (GeneralServiceException); pass (one rule) -> CREATE_COMPLETE. api 2026-12-09 us-east-1: PutBucketReplication with Rules [] -> MalformedXML. Bare engine and CloudFormation pre-deploy validation are silent."
+  expect: "The XML you provided was not well-formed or did not validate against our published schema"
+addedOn: 2026-12-09
+variants:
+  - { path: "VersioningConfiguration.Status", to: "Suspended", why: "bench 2026-12-09 us-east-1: the fail template with source versioning Suspended -> ROLLBACK_COMPLETE VersioningConfiguration Status must be 'Enabled' to specify ReplicationConfiguration (the template still fails to deploy; pf-s3-versioning-suspended-with-replication names that cause)" }

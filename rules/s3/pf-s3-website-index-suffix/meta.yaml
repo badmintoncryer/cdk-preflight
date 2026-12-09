@@ -1,0 +1,14 @@
+id: pf-s3-website-index-suffix
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "The website IndexDocument must be a non-empty suffix without a slash"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-websiteconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail IndexDocument \"a/index.html\" -> ROLLBACK_COMPLETE \"The IndexDocument Suffix is not well formed\"; fail.empty \"\" -> ROLLBACK_COMPLETE \"The IndexDocument Suffix is not well formed\"; pass \"index.html\" -> CREATE_COMPLETE. Probe stacks 2026-12-09: \"/index.html\" rejected the same way, \" \" -> CREATE_COMPLETE (so a blank is not judged)."
+  expect: "The IndexDocument Suffix is not well formed"
+  expect-empty: "The IndexDocument Suffix is not well formed"
+addedOn: 2026-12-09

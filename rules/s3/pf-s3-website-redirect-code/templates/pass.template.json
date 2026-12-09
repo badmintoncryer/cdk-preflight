@@ -1,0 +1,51 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "B": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "WebsiteConfiguration": {
+          "IndexDocument": "index.html",
+          "RoutingRules": [
+            {
+              "RedirectRule": {
+                "HostName": "example.com",
+                "HttpRedirectCode": "301"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p0/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com",
+                "HttpRedirectCode": "305"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p1/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com",
+                "HttpRedirectCode": "307"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p2/"
+              }
+            },
+            {
+              "RedirectRule": {
+                "HostName": "example.com",
+                "HttpRedirectCode": "308"
+              },
+              "RoutingRuleCondition": {
+                "KeyPrefixEquals": "p3/"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

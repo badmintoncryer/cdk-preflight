@@ -1,0 +1,15 @@
+id: pf-s3-website-error-code
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "A routing condition's HttpErrorCodeReturnedEquals must be one S3 accepts (400-417, 500-505)"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-routingrulecondition.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail HttpErrorCodeReturnedEquals \"399\" -> ROLLBACK_COMPLETE \"The provided HTTP error code (399) is not valid. Valid codes are 4XX or 5XX.\"; fail.gap \"418\"/\"499\" -> ROLLBACK_COMPLETE \"The provided HTTP error code (418) is not valid. Valid codes are 4XX or 5XX.\"; fail.above \"506\" -> ROLLBACK_COMPLETE \"The provided HTTP error code (506) is not valid. Valid codes are 4XX or 5XX.\"; pass 400, 417, 500, 505 -> CREATE_COMPLETE. API sweep 2026-12-09 us-east-1 (PutBucketWebsite, every value 400-599): accepted exactly 400-417 and 500-505; \"0404\" accepted (also as a stack); probe stacks: \"200\", integer 200, \"599\", \"600\" rejected the same way, \"\" -> \"The provided HTTP error code (0) is not valid\" (not judged by the rule)."
+  expect: "Valid codes are 4XX or 5XX"
+  expect-gap: "Valid codes are 4XX or 5XX"
+  expect-above: "Valid codes are 4XX or 5XX"
+addedOn: 2026-12-09

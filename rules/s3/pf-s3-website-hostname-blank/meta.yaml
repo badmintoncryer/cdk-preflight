@@ -1,0 +1,14 @@
+id: pf-s3-website-hostname-blank
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "A website redirect HostName must not be an empty string"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-redirectallrequeststo.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail RedirectAllRequestsTo.HostName \"\" -> ROLLBACK_COMPLETE \"A host name must be provided to redirect all requests (e.g. \"example.com\").\"; fail.routing-rule RedirectRule.HostName \"\" -> ROLLBACK_COMPLETE \"The HostName cannot be blank. To redirect within the same domain, the element should not be present.\"; pass HostName example.com in both -> CREATE_COMPLETE. API 2026-12-09: RedirectAllRequestsTo.HostName \" \" accepted."
+  expect: "A host name must be provided to redirect all requests"
+  expect-routing-rule: "The HostName cannot be blank"
+addedOn: 2026-12-09

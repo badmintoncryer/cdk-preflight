@@ -30,7 +30,10 @@
  *   起動:    EMULATOR_TELEMETRY=off nohup aws-emulator > /tmp/emu.log 2>&1 &
  *            -> https://127.0.0.1:9297。資格情報 ~/.aws/emulator/9297/emulator_credentials、CA は同じ場所の ca.pem。
  *            状態はメモリ上だけ（再起動で消えてよい）。
- *   実行:    npx projen emulator-sweep [qualify|mutate|sweep|finish|all] [--port 9297] [--write-qualification]
+ *   実行:    npx projen emulator-sweep [qualify|mutate|sweep|finish|all] [--port 9297] [--family s3-lifecycle,s3-replication]
+ *            [--write-qualification]
+ *            --family で回すファミリーを絞れる（既定は FAMILIES 全部）。--write-qualification は回したファミリーの行だけを
+ *            書き換え、ほかのファミリーの行はコミット済みのまま残す。
  *
  * 接続先・資格情報・CA はこのスクリプトが ~/.aws/emulator/<port>/ から明示的に読む。シェルの
  * AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_CA_BUNDLE / HTTPS_PROXY は使わない。送信直前に宛先が
@@ -62,10 +65,15 @@ import {
 import { BUNDLED_LIBS, BUNDLED_RULES } from '../src/rules.generated';
 import { ApiFamily, diffPaths, EmulatorConnection, EmulatorOutcome, MapperError } from './emulator/family';
 import { s3Lifecycle } from './emulator/s3-lifecycle';
+import { s3Notification } from './emulator/s3-notification';
+import { s3Replication } from './emulator/s3-replication';
+import { s3Website } from './emulator/s3-website';
 
 /** 資格判定をコミットした版。起動中の版が違えば警告する。 */
 export const EMULATOR_VERSION = '1.0.1111';
-const FAMILIES: ApiFamily[] = [s3Lifecycle];
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website];
+/** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
+let ACTIVE: ApiFamily[] = FAMILIES;
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'bench', 'out');
@@ -209,7 +217,8 @@ interface Qualification {
   emulatorVersion: string;
   resourceType: string;
   expect: string;
-  qualification: 'gold' | 'silver' | 'not-qualified' | 'inconclusive';
+  /** out-of-scope = ファミリーの notApplicable（API 1 回では測れない形のルール。エミュレータは呼ばない）。 */
+  qualification: 'gold' | 'silver' | 'not-qualified' | 'inconclusive' | 'out-of-scope';
   reason: string;
   failProbe?: EmulatorOutcome;
   passProbe?: EmulatorOutcome;
@@ -235,7 +244,7 @@ function judge(fam: ApiFamily, ruleId: string, fail: EmulatorOutcome, pass: Emul
 
 async function qualify(conn: EmulatorConnection, version: string): Promise<Qualification[]> {
   const rows: Qualification[] = [];
-  for (const fam of FAMILIES) {
+  for (const fam of ACTIVE) {
     for (const ruleId of fam.selectRules(BUNDLED_RULES.map((r) => r.id))) {
       const meta = YAML.parse(fs.readFileSync(path.join(ruleDir(ruleId), 'meta.yaml'), 'utf8'));
       const failTpl = readTemplate(ruleId, 'fail');
@@ -256,8 +265,11 @@ async function qualify(conn: EmulatorConnection, version: string): Promise<Quali
           return (e as Error).message;
         }
       };
-      const mapErr = mapperError(failTpl) ?? mapperError(passTpl);
-      if (mapErr) {
+      const notApplicable = fam.notApplicable?.[ruleId];
+      const mapErr = notApplicable ? undefined : mapperError(failTpl) ?? mapperError(passTpl);
+      if (notApplicable) {
+        row = { ...base, qualification: 'out-of-scope', reason: `not applicable: ${notApplicable}` };
+      } else if (mapErr) {
         row = { ...base, qualification: 'inconclusive', reason: `mapper error: ${mapErr}` };
       } else {
         const fail = await fam.call(conn, failTpl);
@@ -279,7 +291,8 @@ function qualificationDiff(now: Qualification[], committedFile: string): string[
   const key = (q: Qualification) => JSON.stringify([
     q.qualification, q.failProbe?.outcome, q.failProbe?.errorCode, q.failProbe?.errorMessage, q.passProbe?.outcome,
   ]);
-  const before = new Map<string, Qualification>(readJsonl(committedFile).map((q) => [q.ruleId, q]));
+  const active = new Set(ACTIVE.map((f) => f.name));
+  const before = new Map<string, Qualification>(readJsonl(committedFile).filter((q) => active.has(q.family)).map((q) => [q.ruleId, q]));
   const lines: string[] = [];
   for (const q of now) {
     const b = before.get(q.ruleId);
@@ -517,10 +530,21 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const portAt = args.indexOf('--port');
   const port = portAt >= 0 ? Number(args[portAt + 1]) : 9297;
-  const phase = args.find((a, i) => !a.startsWith('--') && (portAt < 0 || i !== portAt + 1)) ?? 'all';
+  const familyAt = args.indexOf('--family');
+  const phase = args.find((a, i) => !a.startsWith('--') && (portAt < 0 || i !== portAt + 1) && (familyAt < 0 || i !== familyAt + 1)) ?? 'all';
+  const usage = 'usage: emulator-sweep.ts [qualify|mutate|sweep|finish|all] [--port 9297] [--family <name>[,<name>]] [--write-qualification]';
   if (!['qualify', 'mutate', 'sweep', 'finish', 'all'].includes(phase)) {
-    console.error('usage: emulator-sweep.ts [qualify|mutate|sweep|finish|all] [--port 9297] [--write-qualification]');
+    console.error(usage);
     return;
+  }
+  if (familyAt >= 0) {
+    const names = String(args[familyAt + 1] ?? '').split(',').filter(Boolean);
+    const unknown = names.filter((n) => !FAMILIES.some((f) => f.name === n));
+    if (!names.length || unknown.length) {
+      console.error(`emulator-sweep: unknown family ${unknown.join(', ') || '(none given)'}; known: ${FAMILIES.map((f) => f.name).join(', ')}\n${usage}`);
+      return;
+    }
+    ACTIVE = FAMILIES.filter((f) => names.includes(f.name));
   }
   const conn = connection(port);
   if (typeof conn === 'string') {
@@ -536,7 +560,7 @@ async function main(): Promise<void> {
     console.warn(`emulator-sweep: WARNING emulator ${version} is not the pinned ${EMULATOR_VERSION}: re-qualify before trusting a sweep (see the header of this script)`);
   }
   const emuVersion = version ?? EMULATOR_VERSION;
-  console.log(`emulator-sweep: emulator ${emuVersion} at ${conn.endpoint}, families ${FAMILIES.map((f) => f.name).join(', ')}`);
+  console.log(`emulator-sweep: emulator ${emuVersion} at ${conn.endpoint}, families ${ACTIVE.map((f) => f.name).join(', ')}`);
 
   if (phase === 'qualify' || phase === 'all') {
     const rows = await qualify(conn, emuVersion);
@@ -548,24 +572,31 @@ async function main(): Promise<void> {
       for (const l of diff) console.log(`  ${l}`);
     } else {console.log(`same as the committed ${path.relative(ROOT, COMMITTED_QUALIFICATION)}`);}
     if (args.includes('--write-qualification')) {
-      writeJsonl(COMMITTED_QUALIFICATION, rows);
+      // 回さなかったファミリーの行は残す（--family で 1 ファミリーだけ資格判定し直しても他を消さない）
+      const active = new Set(ACTIVE.map((f) => f.name));
+      const kept = fs.existsSync(COMMITTED_QUALIFICATION) ? readJsonl(COMMITTED_QUALIFICATION).filter((q) => !active.has(q.family)) : [];
+      const order = (q: Qualification) => FAMILIES.findIndex((f) => f.name === q.family);
+      writeJsonl(COMMITTED_QUALIFICATION, [...kept, ...rows].sort((a, b) => order(a) - order(b)));
       console.log(`wrote ${path.relative(ROOT, COMMITTED_QUALIFICATION)}`);
     }
   }
   if (phase === 'mutate' || phase === 'all') {
     const qual = readJsonl(out('qualification')) as Qualification[];
-    const qualified = qual.filter((q) => q.qualification === 'gold' || q.qualification === 'silver').map((q) => q.ruleId);
+    const active = new Set(ACTIVE.map((f) => f.name));
+    const qualified = qual.filter((q) => (q.qualification === 'gold' || q.qualification === 'silver') && active.has(familyOf(q.ruleId)?.name ?? ''))
+      .map((q) => q.ruleId);
     const mutants = mutate(qualified);
     writeJsonl(out('mutants'), mutants);
     console.log(`${mutants.length} mutants from ${qualified.length} qualified rules -> ${path.relative(ROOT, out('mutants'))}`);
   }
   if (phase === 'sweep' || phase === 'finish' || phase === 'all') {
-    const pf = new Preflight([...new Set(FAMILIES.flatMap((f) => f.resourceTypes))]);
+    const pf = new Preflight([...new Set(ACTIVE.flatMap((f) => f.resourceTypes))]);
     console.log(`preflight: engine ${pf.version}, ${pf.ruleCount} rules for the families' resource types + built-in rules`);
     try {
       if (phase === 'sweep' || phase === 'all') {
         const qual = new Map((readJsonl(out('qualification')) as Qualification[]).map((q) => [q.ruleId, q]));
-        const results = await sweep(conn, pf, readJsonl(out('mutants')), qual);
+        const active = new Set(ACTIVE.map((f) => f.name));
+        const results = await sweep(conn, pf, readJsonl(out('mutants')).filter((m) => active.has(m.family)), qual);
         writeJsonl(out('sweep'), results);
         console.log(`${results.length} results -> ${path.relative(ROOT, out('sweep'))}`);
       }

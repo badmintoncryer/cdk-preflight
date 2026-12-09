@@ -1,0 +1,13 @@
+id: pf-s3-website-error-document-empty
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: "The website ErrorDocument must not be an empty string"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-websiteconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: fail ErrorDocument \"\" -> ROLLBACK_COMPLETE \"The ErrorDocument Key is not well formed\"; pass 1-char \"e\" -> CREATE_COMPLETE. API 2026-12-09: \"/error.html\", \"a/error.html\" and \" \" accepted."
+  expect: "The ErrorDocument Key is not well formed"
+addedOn: 2026-12-09
