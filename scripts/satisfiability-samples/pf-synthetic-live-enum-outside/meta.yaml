@@ -1,4 +1,4 @@
-id: pf-synthetic-dead-enum-violation
+id: pf-synthetic-live-enum-outside
 service: s3
 resourceTypes: [AWS::S3::Bucket]
 severity: ERROR

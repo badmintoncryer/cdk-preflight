@@ -48,8 +48,18 @@
  *   スナップショットに無い場合は、存在しないと断定せずチェック自体を付けずに
  *   notes に記録する（保守側）。かつて Bucket のスキーマを全ルールに適用して
  *   DirectoryBucket の DataRedundancy を「存在しない」と誤判定した反省による。
- *   enum の名前照合は、タイプ内で同名プロパティの値集合が食い違う場合に備え、
- *   パス単位の値集合の和集合を使う（和集合の外の値はどの文脈でもあり得ない）。
+ *
+ *   ただし enum の値集合は**制約として課さない**。かつては「値は enum の
+ *   いずれか」という制約を課していたが、それは unsound だと判明した:
+ *   テンプレートには enum 外のリテラルを書け、ルールは synth 時にその値で
+ *   発火する（enum はデプロイ側の制約であってテンプレート内容の制約では
+ *   ない）。実例: pf-s3-website-protocol-enum は Protocol が {"http","https"}
+ *   の外にあるときに発火するルールで、実デプロイでも "HTTP" で発火が確認
+ *   されているが、enum 制約を課すと「enum 内の値しか取り得ない × enum 外を
+ *   要求」で UNSAT になり誤って DEAD と判定された。enum が効くのは
+ *   プロパティ**名**の存在チェックまでで、値については、比較相手のリテラルが
+ *   enum の外にあることを notes に残すだけにする（その場合ルールは
+ *   スキーマ不正な値でのみ発火するが、それは矛盾ではない）。
  *
  *   satisfiability-scan              既定の対象（rules/s3 の pf-s3-lifecycle-*）を走査。
  *                                    報告のみで exit は常に 0（Z3 を初期化できない環境でも 0）
@@ -1063,7 +1073,6 @@ class Z3Model {
   private readonly boolVars = new Map<string, BoolExpr>();
   private readonly intVars = new Map<string, ArithExpr>();
   private readonly presentVars = new Map<string, BoolExpr>();
-  private readonly enumConstrained = new Set<string>();
   private readonly skippedChecks = new Set<string>();
   readonly reasons: string[] = [];
 
@@ -1108,7 +1117,7 @@ class Z3Model {
     const obj = key.split('|')[0];
     const type = typeForVar(this.ctx, obj);
     if (type === null) {
-      const note = `existence/enum check skipped for ${key}: resource type of '${obj}' could not be determined`;
+      const note = `existence check skipped for ${key}: resource type of '${obj}' could not be determined`;
       if (!this.skippedChecks.has(note)) {
         this.skippedChecks.add(note);
         this.reasons.push(note);
@@ -1117,7 +1126,7 @@ class Z3Model {
     }
     const schema = this.ctx.schemas.get(type);
     if (!schema) {
-      const note = `existence/enum check skipped for ${key}: no provider schema snapshot for ${type}`;
+      const note = `existence check skipped for ${key}: no provider schema snapshot for ${type}`;
       if (!this.skippedChecks.has(note)) {
         this.skippedChecks.add(note);
         this.reasons.push(note);
@@ -1141,11 +1150,19 @@ class Z3Model {
     }
   }
 
-  private applyEnum(key: string): void {
-    if (this.enumConstrained.has(key)) return;
+  /**
+   * enum の値集合は制約として課さない（ヘッダー参照: テンプレートには
+   * enum 外のリテラルを書け、ルールはその値で発火するので、課すと
+   * pf-s3-website-protocol-enum のような正当なルールを誤って DEAD に
+   * する）。ここでは、比較相手のリテラルのうち enum の外にあるものを
+   * notes に残すだけにする。その場合ルールはスキーマ不正な値でのみ
+   * 発火するが、それは矛盾ではない。
+   */
+  private noteEnumOutside(key: string, lits: string[]): void {
+    if (!key.includes('|') || lits.length === 0) return;
     const found = this.schemaFor(key);
     if (found === null) return;
-    const raw = key.includes('|') ? key.split('|')[1] : key;
+    const raw = key.split('|')[1];
     // resolve() のフルパスが分かる場合はパス単位で引く。それ以外（部分
     // オブジェクト経由でパスが失われている場合）はリーフ名の和集合で引く。
     let vals: string[] | undefined;
@@ -1153,10 +1170,16 @@ class Z3Model {
       vals = found.schema.enumsByPath.get(raw.slice('Properties.'.length));
     }
     if (vals === undefined) vals = found.schema.enumsByLeaf.get(Z3Model.propName(key));
-    if (vals !== undefined) {
-      this.enumConstrained.add(key);
-      this.solver.add(Z3!.Or(...vals.map((v) => this.svar(key).eq(Z3!.String.val(v)))));
-      this.reasons.push(`enum applied for ${Z3Model.propName(key)} (${found.type}): ${JSON.stringify(vals)}`);
+    if (vals === undefined) return;
+    const set = new Set(vals);
+    const outside = lits.filter((v) => !set.has(v));
+    if (outside.length === 0) return;
+    const note = `literal(s) ${JSON.stringify(outside)} are outside the ${found.type} schema enum `
+      + `for ${Z3Model.propName(key)} ${JSON.stringify(vals)}: the rule can still fire on such `
+      + 'template values (a schema enum constrains deploys, not template contents), so this is not a contradiction';
+    if (!this.skippedChecks.has(note)) {
+      this.skippedChecks.add(note);
+      this.reasons.push(note);
     }
   }
 
@@ -1267,12 +1290,12 @@ class Z3Model {
         if (oe.kind === 'str') {
           if (c.op.kind === 'value') {
             this.checkPropertyExists(c.op.key);
-            this.applyEnum(c.op.key);
             this.solver.add(this.pvar(c.op.key).eq(Z3!.Bool.val(true)));
           }
           const strs = c.vals
             .filter((v) => v.t === 'str')
             .map((v) => (v as { v: string }).v);
+          if (c.op.kind === 'value') this.noteEnumOutside(c.op.key, strs);
           if (c.type === 'in') {
             const eqs = strs.map((v) => oe.expr.eq(Z3!.String.val(v)));
             if (eqs.length) this.solver.add(Z3!.Or(...eqs));
@@ -1317,12 +1340,16 @@ class Z3Model {
     if (roE.kind === 'str' && ro.kind === 'value') this.checkPropertyExists(ro.key);
     if (loE.kind === 'str' && roE.kind === 'str') {
       if (lo.kind === 'value') {
-        this.applyEnum(lo.key);
         this.solver.add(this.pvar(lo.key).eq(Z3!.Bool.val(true)));
       }
       if (ro.kind === 'value') {
-        this.applyEnum(ro.key);
         this.solver.add(this.pvar(ro.key).eq(Z3!.Bool.val(true)));
+      }
+      if (lo.kind === 'value' && ro.kind === 'lit' && ro.lit.t === 'str') {
+        this.noteEnumOutside(lo.key, [ro.lit.v]);
+      }
+      if (ro.kind === 'value' && lo.kind === 'lit' && lo.lit.t === 'str') {
+        this.noteEnumOutside(ro.key, [lo.lit.v]);
       }
       if (op === '==') this.solver.add(loE.expr.eq(roE.expr));
       else if (op === '!=') this.solver.add(loE.expr.neq(roE.expr));
