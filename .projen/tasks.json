@@ -374,7 +374,8 @@
           "spawn": "bundle-rules"
         },
         {
-          "exec": "ts-node --project test/tsconfig.json scripts/reference-sweep.ts --check"
+          "exec": "ts-node --project test/tsconfig.json scripts/reference-sweep.ts --check",
+          "receiveArgs": true
         }
       ]
     },

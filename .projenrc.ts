@@ -217,7 +217,7 @@ const referenceSweep = project.addTask('reference-sweep', {
   description: 'Replace each string a rule reads with a Ref / GetAtt and compare the firings with rules/_reference-baseline.txt',
 });
 referenceSweep.spawn(bundleRules);
-referenceSweep.exec('ts-node --project test/tsconfig.json scripts/reference-sweep.ts --check');
+referenceSweep.exec('ts-node --project test/tsconfig.json scripts/reference-sweep.ts --check', { receiveArgs: true });
 // 分岐スイープ（scripts/branch-sweep.ts）。violation ブロックを 1 つずつ残した変異体を fail テンプレートに掛け、
 // 実機ゲートで一度も測られない分岐を数える。rules/_branch-baseline.txt より増えたら落とす（新しいルールは 0）。
 const branchSweep = project.addTask('branch-sweep', {
@@ -233,32 +233,41 @@ const variantSweep = project.addTask('variant-sweep', {
 });
 variantSweep.spawn(bundleRules);
 variantSweep.exec('ts-node --project test/tsconfig.json scripts/variant-sweep.ts --check --changed');
-project.github!.tryFindWorkflow('build')!.addJob('corpus', {
-  runsOn: ['ubuntu-latest'],
-  permissions: { contents: github.workflows.JobPermission.READ },
-  steps: [
-    github.WorkflowSteps.checkout({
-      with: {
-        ref: '${{ github.event.pull_request.head.ref }}',
-        repository: '${{ github.event.pull_request.head.repo.full_name }}',
-      },
-    }),
-    {
-      name: 'Setup Node.js',
-      uses: 'actions/setup-node@v7.0.0',
-      with: { 'node-version': '24' },
+// sweep 系は性質の違うチェックの直列だった corpus ジョブを、チェックごとに
+// 並列ジョブへ割る (壁時間は最長の reference-sweep で決まっていた)。
+// setup (checkout / node / pnpm / install) はジョブごとに約40秒増えるが、
+// 直列分の短縮が勝つ。スクリプト側は無改修で、タスクを1つずつ呼ぶだけ。
+const sweepJobSteps = (steps: github.workflows.Step[]): github.workflows.Step[] => [
+  github.WorkflowSteps.checkout({
+    with: {
+      ref: '${{ github.event.pull_request.head.ref }}',
+      repository: '${{ github.event.pull_request.head.repo.full_name }}',
     },
-    // このジョブは projen 管理外のカスタムジョブなので、生成ジョブに自動で付く
-    // Setup pnpm は付かない。install の前に自分で入れる (版は packageManager と揃える)。
-    {
-      name: 'Setup pnpm',
-      uses: 'pnpm/action-setup@v4',
-      with: { version: '10.33.0' },
-    },
-    { name: 'Install dependencies', run: 'pnpm install --frozen-lockfile' },
+  }),
+  {
+    name: 'Setup Node.js',
+    uses: 'actions/setup-node@v7.0.0',
+    with: { 'node-version': '24' },
+  },
+  // このジョブは projen 管理外のカスタムジョブなので、生成ジョブに自動で付く
+  // Setup pnpm は付かない。install の前に自分で入れる (版は packageManager と揃える)。
+  {
+    name: 'Setup pnpm',
+    uses: 'pnpm/action-setup@v4',
+    with: { version: '10.33.0' },
+  },
+  { name: 'Install dependencies', run: 'pnpm install --frozen-lockfile' },
+  ...steps,
+];
+const buildWorkflow = project.github!.tryFindWorkflow('build')!;
+for (const [id, steps] of Object.entries({
+  corpus: [
     { name: 'Rules over the integ snapshots', run: 'npx projen corpus' },
-    { name: 'Rules over references in place of literals', run: 'npx projen reference-sweep' },
+  ],
+  branch: [
     { name: 'Branches the fail template never reaches', run: 'npx projen branch-sweep' },
+  ],
+  variant: [
     {
       name: 'Kinds the fail template never measured',
       run: [
@@ -270,6 +279,35 @@ project.github!.tryFindWorkflow('build')!.addJob('corpus', {
       env: { CDKPF_SCHEMA_DIR: '/tmp/cfn-schema', CDKPF_VARIANT_BASE: 'FETCH_HEAD' },
     },
   ],
+} as Record<string, github.workflows.Step[]>)) {
+  buildWorkflow.addJob(id, {
+    runsOn: ['ubuntu-latest'],
+    permissions: { contents: github.workflows.JobPermission.READ },
+    steps: sweepJobSteps(steps),
+  });
+}
+// reference-sweep は sweep 群で最長 (379〜478s) なので、サービスをルール数で
+// 均等化した4グループに割り、matrix で並列に回す。絞り込みはスクリプト側の
+// 引数 (サービス名) で、ベースラインのラチェットもグループの分だけを見る。
+// グループの再配分はルール数の増減に合わせてこの表を組み替えるだけ。
+const referenceGroups: Record<string, string> = {
+  'reference-1': 'batch autoscaling s3 cloudwatch glue apigateway dynamodb iam backup aoss codepipeline cloudformation cloudtrail ssm athena codecommit directoryservice memorydb acm mediatailor budgets fsx',
+  'reference-2': 'elbv2 appsync bedrock-agentcore bedrock opensearch route53resolver applicationautoscaling mediaconvert aps iot cassandra stepfunctions docdb kinesis ecr efs kms pipes eventschemas neptunegraph transfer',
+  'reference-3': 'route53 cognito cloudfront ec2 firehose verifiedpermissions msk codebuild events logs redshift ses config sns scheduler redshiftserverless secretsmanager globalaccelerator route53profiles transcribe codestarnotifications',
+  'reference-4': 'lambda ecs vpclattice eks rds networkfirewall apigatewayv2 servicediscovery elasticbeanstalk codedeploy wafv2 kinesisanalytics elasticache synthetics neptune sqs xray docdbelastic grafana tags bcm dms',
+};
+buildWorkflow.addJob('reference', {
+  runsOn: ['ubuntu-latest'],
+  permissions: { contents: github.workflows.JobPermission.READ },
+  strategy: {
+    matrix: {
+      include: Object.entries(referenceGroups).map(([name, services]) => ({ name, services })),
+    },
+    failFast: false,
+  },
+  steps: sweepJobSteps([
+    { name: 'Rules over references in place of literals', run: 'npx projen reference-sweep -- ${{ matrix.services }}' },
+  ]),
 });
 
 // ルール不要化（エンジンが追いついた）の検知。AWS 不要・完全ローカル。
