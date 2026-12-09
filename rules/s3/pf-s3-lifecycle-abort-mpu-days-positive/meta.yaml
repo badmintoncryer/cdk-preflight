@@ -1,0 +1,13 @@
+id: pf-s3-lifecycle-abort-mpu-days-positive
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: AbortIncompleteMultipartUpload.DaysAfterInitiation must be a positive integer
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-abortincompletemultipartupload.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING real-deploy (emulator sweep suspect, issue #503). Duplication guard 2026-12-09: DaysAfterInitiation 0 -> engine clean; -1 -> F3034 (registry schema minimum 0), so the rule only adds 0. Fixtures: fail 0, pass 1."
+  expect: "must be a positive integer"
+addedOn: 2026-12-09

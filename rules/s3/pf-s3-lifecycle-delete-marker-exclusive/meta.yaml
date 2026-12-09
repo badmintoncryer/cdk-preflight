@@ -8,8 +8,10 @@ constraintSource: https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-li
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"The XML you provided was not well-formed or did not validate against our published schema\"; pass template -> CREATE_COMPLETE"
+  evidence: "bench 2026-09-06 us-east-1: fail template -> ROLLBACK_COMPLETE \"The XML you provided was not well-formed or did not validate against our published schema\"; pass template -> CREATE_COMPLETE; branch fail templates false-with-days (ExpiredObjectDeleteMarker false + ExpirationInDays 30) and false-with-date (ExpiredObjectDeleteMarker false + ExpirationDate 2030-01-01T00:00:00Z): PENDING real-deploy (emulator sweep suspect, issue #503); predicted rejection: The XML you provided was not well-formed or did not validate against our published schema (MalformedXML)"
   expect: "The XML you provided was not well-formed or did not validate against our published schema"
+  expect-false-with-days: "The XML you provided was not well-formed or did not validate against our published schema"
+  expect-false-with-date: "The XML you provided was not well-formed or did not validate against our published schema"
 addedOn: 2026-09-06
 variants:
   - { path: "LifecycleConfiguration.Rules.0.Status", to: "Disabled", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html: the rule never reads Status and the constraint it measured does not depend on it; with 'Disabled' the same template is still rejected" }
