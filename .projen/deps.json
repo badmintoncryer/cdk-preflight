@@ -124,6 +124,11 @@
       "type": "build"
     },
     {
+      "name": "z3-solver",
+      "version": "^5.5.0",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-cloudformation",
       "type": "bundled"
     },

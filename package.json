@@ -33,6 +33,7 @@
     "redundancy-scan": "projen redundancy-scan",
     "reference-sweep": "projen reference-sweep",
     "release": "projen release",
+    "satisfiability-scan": "projen satisfiability-scan",
     "smoke": "projen smoke",
     "test": "projen test",
     "test:watch": "projen test:watch",
@@ -73,7 +74,8 @@
     "ts-jest": "^29.4.12",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
-    "yaml": "^2.9.0"
+    "yaml": "^2.9.0",
+    "z3-solver": "^5.5.0"
   },
   "peerDependencies": {
     "aws-cdk-lib": "^2.267.0",

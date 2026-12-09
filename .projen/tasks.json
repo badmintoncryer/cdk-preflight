@@ -390,6 +390,16 @@
         }
       ]
     },
+    "satisfiability-scan": {
+      "name": "satisfiability-scan",
+      "description": "List rules whose violation conditions can never fire (dead rules); needs z3-solver (WASM), report-only",
+      "steps": [
+        {
+          "exec": "ts-node --project test/tsconfig.json scripts/satisfiability-scan.ts",
+          "receiveArgs": true
+        }
+      ]
+    },
     "smoke": {
       "name": "smoke",
       "description": "Install the packed tarball into a scratch CDK app and check that enforce still fires",
