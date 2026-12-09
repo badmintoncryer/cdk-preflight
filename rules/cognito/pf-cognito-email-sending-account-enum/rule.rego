@@ -8,7 +8,7 @@ violation contains make_diag_full("pf-cognito-email-sending-account-enum", "ERRO
 	"Use COGNITO_DEFAULT or DEVELOPER",
 	"https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_EmailConfigurationType.html") if {
 	some name in resources_of_type("AWS::Cognito::UserPool")
-	v := resolve(name, "Properties.EmailConfiguration.EmailSendingAccount")
+	v := _pf_lit(name, "Properties.EmailConfiguration.EmailSendingAccount")
 	is_string(v)
 	not v in {"COGNITO_DEFAULT", "DEVELOPER"}
 }
