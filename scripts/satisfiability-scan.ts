@@ -6,8 +6,9 @@
  * 形の条件だけを抜き出して Z3 に渡し、全ての選択肢が UNSAT のときだけ DEAD とする。
  * SAT は「モデル化できた部分に矛盾がない」であって完全な証明ではない（過大近似）:
  * テーブル参照（_pf_s3lib_rank 等）は自由変数として扱い、モデル化できない行
- * （sprintf など）は無視して ignored_lines に数える。制約を 1 つも
- * 抜き出せなかったブロックは SAT と偽らず UNKNOWN に倒す。
+ * （sprintf など）は無視して ignored_lines に数える。式を 1 つも
+ * 符号化できなかったブロックは SAT と偽らず UNKNOWN に倒す（制約として
+ * 数えられても符号化に失敗する行があるため、基準は制約数ではなく式数）。
  * 文字列述語（contains / startswith / endswith、相手は文字列リテラル）と
  * regex.match は Z3 の文字列理論・正規表現で写す（詳細は下記）。オペランドの
  * 文字列変数は resolve() 等が返す「ユーザーの書いたリテラル」を抽象化したもので、
@@ -1136,6 +1137,13 @@ class Z3Model {
   private readonly presentVars = new Map<string, BoolExpr>();
   private readonly skippedChecks = new Set<string>();
   readonly reasons: string[] = [];
+  /**
+   * solver.add に渡した式の全記録。「モデル化できた」の基準は制約数では
+   * なく式数: 符号化に失敗した制約（文字列 vs 数値の比較など）は制約と
+   * して数えられても式を 1 つも生まず、その選択肢は空のソルバで SAT に
+   * なってしまう（pf-s3express-bucket-zone-mismatch が実例）。
+   */
+  readonly formulas: BoolExpr[] = [];
 
   constructor(
     private readonly schemas: Map<string, TypeSchema>,
@@ -1143,6 +1151,15 @@ class Z3Model {
   ) {
     this.solver = new Z3!.Solver();
     this.solver.set('timeout', SOLVER_TIMEOUT_MS);
+    // add を記録する（crossrule-scan が選択肢の式を再結合するためにも使う）。
+    const origAdd = this.solver.add.bind(this.solver);
+    (this.solver as unknown as { add: (...args: unknown[]) => void }).add = (...args: unknown[]) => {
+      for (const a of args) {
+        if (Array.isArray(a)) this.formulas.push(...(a as BoolExpr[]));
+        else this.formulas.push(a as BoolExpr);
+      }
+      return (origAdd as (...a: unknown[]) => void)(...args);
+    };
   }
 
   private svar(key: string): StrExpr {
@@ -1543,6 +1560,7 @@ function extractAlternative(
 interface AltResult {
   verdict: string;
   n_constraints: number;
+  n_formulas: number;
   ignored_lines: string[];
   notes: string[];
   model: string | null;
@@ -1590,13 +1608,17 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
         }
       }
       let verdict = res === 'sat' ? 'SAT' : res === 'unsat' ? 'UNSAT' : 'UNKNOWN';
-      if (verdict === 'SAT' && alt.constraints.length === 0) {
-        // Nothing was modelled: an empty constraint set is trivially
-        // SAT but proves nothing. Report UNKNOWN, never SAT.
+      if (verdict === 'SAT' && model.formulas.length === 0) {
+        // Nothing was actually modelled: a constraint that fails to encode
+        // (e.g. a string-vs-number comparison) counts as a constraint but
+        // asserts no formula, and an empty solver is trivially SAT without
+        // proving anything. Report UNKNOWN, never SAT. The criterion is the
+        // formula count, not the constraint count: pf-s3express-bucket-
+        // zone-mismatch has 1 constraint and 0 formulas and was reported SAT.
         verdict = 'UNKNOWN';
       }
       let modelStr: string | null = null;
-      if (verdict === 'SAT' && alt.constraints.length > 0) {
+      if (verdict === 'SAT' && model.formulas.length > 0) {
         try {
           modelStr = String(model.solver.model());
         } catch {
@@ -1606,6 +1628,7 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
       altResults.push({
         verdict,
         n_constraints: alt.constraints.length,
+        n_formulas: model.formulas.length,
         ignored_lines: ignored,
         notes: [...notes, ...alt.notes, ...model.reasons, ...solverNotes],
         model: modelStr,
