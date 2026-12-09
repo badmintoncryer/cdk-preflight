@@ -62,6 +62,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-dynamodb@^3',
     // emulator-sweep の Cognito ユーザープール ファミリーが CreateUserPool / CreateUserPoolClient を呼ぶ。
     '@aws-sdk/client-cognito-identity-provider@^3',
+    // emulator-sweep の EventBridge ルール ファミリー（PutRule / PutTargets / DescribeRule / ListTargetsByRule）。
+    '@aws-sdk/client-eventbridge@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
