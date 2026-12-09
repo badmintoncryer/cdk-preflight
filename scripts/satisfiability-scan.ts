@@ -11,9 +11,20 @@
  *
  * 抜き出す条件の形:
  *   resolve(V, "Properties....") == / != リテラル、_pf_oval(obj, "Key")、object.get の
- *   "__pf_absent" による存在/不在、集合所属（in {...}）、_pf_tonum 経由の線形数値比較、
+ *   "__pf_absent" による存在/不在、集合所属（in {...}）とその否定
+ *   （not X in {...} / not <集合定数>[X] は ≠ の連言として正確に写す）、
+ *   _pf_tonum 経由の線形数値比較、
  *   変数同士の等値。not helper(...) はヘルパーが存在チェックの選言だけの場合に限り
- *   「全キーの不在」として扱う。enum 照合と resolve() パスの先頭セグメントの存在
+ *   「全キーの不在」として扱う。リテラル取り出しヘルパー
+ *   （_pf_s3lib_lit(EXPR) / _pf_s3xlib_lit(V, "P") / _pf_lit(V, "P")) は、
+ *   中身の値そのものを表す value オペランドとして写す: 実物は「解決した値が
+ *   ユーザーの書いたリテラル文字列である場合に限りその値自体を返す」恒等関数で、
+ *   テンプレートの論理 ID である文字列を除くガードが付くが、論理 ID は有限個の
+ *   文字列に過ぎず、スキャナの resolve() オペランドは元々「書かれたリテラル」を
+ *   抽象化しているため、その除外はモデル化した制約の充足可能性を変えない
+ *   （モデルは実物より広い側 = 過大近似に倒れる）。中身が value オペランドに
+ *   写せない形（sprintf で組み立てたパス等）は従来通り無視する。
+ *   enum 照合と resolve() パスの先頭セグメントの存在
  *   チェックにはプロバイダスキーマのスナップショット（scripts/satisfiability-enums.json、
  *   出典は同ファイルの source 欄）を使うが、**リソースタイプ別**に適用する:
  *   対象変数がどのタイプの資源を指すかは rego 内の resources_of_type 束縛と
@@ -140,6 +151,14 @@ type Literal =
 
 function eqLiteral(a: Literal | null, b: Literal | null): boolean {
   return a !== null && b !== null && a.t === b.t && a.v === b.v;
+}
+
+function valueToLiteral(v: Literal['v']): Literal | null {
+  if (typeof v === 'string') return { t: 'str', v };
+  if (typeof v === 'boolean') return { t: 'bool', v };
+  if (typeof v === 'number' && Number.isInteger(v)) return { t: 'int', v };
+  if (v === null) return { t: 'null', v: null };
+  return null;
 }
 
 function stripComments(text: string): string {
@@ -540,6 +559,7 @@ type Operand =
 type Constraint =
   | { readonly type: 'present'; readonly key: string; readonly isPresent: boolean }
   | { readonly type: 'in'; readonly op: Operand; readonly vals: Literal[] }
+  | { readonly type: 'notin'; readonly op: Operand; readonly vals: Literal[] }
   | { readonly type: 'cmp'; readonly lo: Operand; readonly op: string; readonly ro: Operand; readonly line: string };
 
 class Alternative {
@@ -547,6 +567,17 @@ class Alternative {
   readonly constraints: Constraint[] = [];
   readonly ignored: string[] = [];
   readonly notes: string[] = [];
+  private litNoteRecorded = false;
+
+  constructor(private readonly setConsts: Map<string, Literal['v'][]> = new Map()) {}
+
+  /** _pf_*_lit をモデル化したことを 1 回だけ notes に残す。 */
+  private noteLitModelled(): void {
+    if (this.litNoteRecorded) return;
+    this.litNoteRecorded = true;
+    this.notes.push('_pf_*_lit modelled as the underlying value operand '
+      + '(the not-a-resource-logical-id guard is subsumed by the resolve() abstraction)');
+  }
 
   valueKey(obj: string, key: string): string {
     return `${obj.trim()}|${key}`;
@@ -557,7 +588,27 @@ class Alternative {
     const expr = exprRaw.trim();
     const lit = parseLiteral(expr);
     if (lit) return { kind: 'lit', lit };
-    let m = RESOLVE_RE.exec(expr);
+    // literal extraction helpers: _pf_s3xlib_lit(V, "P") / _pf_lit(V, "P")
+    // are resolve(V, "P") restricted to literal values; _pf_s3lib_lit(EXPR)
+    // is the identity on EXPR's literal value. All three are modelled as
+    // the underlying value operand (see the header note on the logical-id
+    // guard). Forms whose inner expression does not resolve to a value
+    // operand (sprintf-built paths, collections, ...) stay unmodelled.
+    let m = /^_pf_(?:s3xlib_lit|lit)\(\s*([\w.]+)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
+    if (m) {
+      this.noteLitModelled();
+      return { kind: 'value', key: this.valueKey(m[1], m[2]) };
+    }
+    m = /^_pf_s3lib_lit\((.*)\)$/.exec(expr);
+    if (m) {
+      const inner = this.resolveOperand(m[1]);
+      if (inner && (inner.kind === 'value' || (inner.kind === 'lit' && inner.lit.t === 'str'))) {
+        this.noteLitModelled();
+        return inner;
+      }
+      return null;
+    }
+    m = RESOLVE_RE.exec(expr);
     if (m) return { kind: 'value', key: this.valueKey(m[1], m[2]) };
     m = OVAL_RE.exec(expr);
     if (m) return { kind: 'value', key: this.valueKey(m[1], m[2]) };
@@ -616,6 +667,33 @@ class Alternative {
     let m = /^([\w]+)\s*:=\s*(.+)$/.exec(line);
     if (m) {
       if (!this.addBinding(m[1], m[2])) this.ignored.push(line);
+      return;
+    }
+    // negated membership:  not operand in { ... } / [ ... ]
+    // (an exact encoding for a finite literal set: a conjunction of !=)
+    m = /^not\s+(.+?)\s+in\s+(\{.*\}|\[.*\])$/.exec(line);
+    if (m) {
+      const op = this.resolveOperand(m[1]);
+      const vals = splitTop(m[2].slice(1, -1)).map((t) => parseLiteral(t)).filter((v): v is Literal => v !== null);
+      if (op && vals.some((v) => v.t === 'str')) {
+        this.constraints.push({ type: 'notin', op, vals });
+      } else {
+        this.ignored.push(line);
+      }
+      return;
+    }
+    // negated set-constant membership:  not _pf_set[operand]
+    m = /^not\s+(_pf_\w+)\[\s*(.+?)\s*\]$/.exec(line);
+    if (m && this.setConsts.has(m[1])) {
+      const op = this.resolveOperand(m[2]);
+      const vals = (this.setConsts.get(m[1]) ?? [])
+        .map((v) => valueToLiteral(v))
+        .filter((v): v is Literal => v !== null);
+      if (op && vals.some((v) => v.t === 'str')) {
+        this.constraints.push({ type: 'notin', op, vals });
+      } else {
+        this.ignored.push(line);
+      }
       return;
     }
     // membership:  operand in { ... } / [ ... ]
@@ -787,7 +865,7 @@ class Z3Model {
         this.solver.add(this.pvar(c.key).eq(Z3!.Bool.val(c.isPresent)));
         continue;
       }
-      if (c.type === 'in') {
+      if (c.type === 'in' || c.type === 'notin') {
         const oe = this.operandExpr(c.op);
         if (oe.kind === 'str') {
           if (c.op.kind === 'value') {
@@ -795,10 +873,22 @@ class Z3Model {
             this.applyEnum(c.op.key);
             this.solver.add(this.pvar(c.op.key).eq(Z3!.Bool.val(true)));
           }
-          const eqs = c.vals
+          const strs = c.vals
             .filter((v) => v.t === 'str')
-            .map((v) => oe.expr.eq(Z3!.String.val((v as { v: string }).v)));
-          if (eqs.length) this.solver.add(Z3!.Or(...eqs));
+            .map((v) => (v as { v: string }).v);
+          if (c.type === 'in') {
+            const eqs = strs.map((v) => oe.expr.eq(Z3!.String.val(v)));
+            if (eqs.length) this.solver.add(Z3!.Or(...eqs));
+          } else {
+            for (const v of strs) this.solver.add(oe.expr.neq(Z3!.String.val(v)));
+          }
+        } else if (oe.kind === 'free' && c.type === 'notin') {
+          // An unbound operand is an otherwise-unconstrained string, and the
+          // complement of a finite literal set is always non-empty, so a
+          // negated membership over it is satisfiable by construction and
+          // interacts with no other modelled constraint. Nothing is asserted;
+          // the constraint still counts, so the alternative is not UNKNOWN.
+          this.reasons.push(`negated membership on unbound operand ${JSON.stringify(c.op)}: satisfiable by construction (finite set complement)`);
         } else {
           this.reasons.push(`membership on non-string operand ignored: ${JSON.stringify(c.op)}`);
         }
@@ -922,8 +1012,9 @@ function linearExpr(expr: string, alt: Alternative, model: Z3Model): ArithExpr |
 function extractAlternative(
   body: string[],
   ctx: RuleContext,
+  setConsts: Map<string, Literal['v'][]> = new Map(),
 ): { alt: Alternative; model: Z3Model; ignored: string[] } {
-  const alt = new Alternative();
+  const alt = new Alternative(setConsts);
   const deferred: string[] = [];
   for (const line of body) {
     const before = alt.ignored.length;
@@ -999,7 +1090,7 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
     const { alts, notes } = expandAlternatives(violations[vi].body, helpers, setConsts);
     const altResults: AltResult[] = [];
     for (const body of alts) {
-      const { alt, model, ignored } = extractAlternative(body, ctx);
+      const { alt, model, ignored } = extractAlternative(body, ctx, setConsts);
       const res = await model.solver.check();
       let verdict = res === 'sat' ? 'SAT' : res === 'unsat' ? 'UNSAT' : 'UNKNOWN';
       if (verdict === 'SAT' && alt.constraints.length === 0) {
@@ -1019,7 +1110,7 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
         verdict,
         n_constraints: alt.constraints.length,
         ignored_lines: ignored,
-        notes: [...notes, ...model.reasons],
+        notes: [...notes, ...alt.notes, ...model.reasons],
         model: modelStr,
       });
     }
