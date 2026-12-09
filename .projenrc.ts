@@ -257,6 +257,14 @@ const redundancyScan = project.addTask('redundancy-scan', {
 });
 redundancyScan.spawn(bundleRules);
 redundancyScan.exec('ts-node --project test/tsconfig.json scripts/redundancy-scan.ts', { receiveArgs: true });
+// ルールの発火可能性（dead rule）の検知。条件のモデル化に Z3 が要る任意ツールなので
+// CI には載せない。実装は Python（scripts/plan-services.py の先例）: パーサと
+// エンコーダは正解検証済みのプロトタイプからの移植で、npm の z3-solver（WASM）への
+// 書き直しはしない。Z3 の無い環境ではスクリプト側が警告して exit 0 する。
+const satisfiabilityScan = project.addTask('satisfiability-scan', {
+  description: 'List rules whose violation conditions can never fire (dead rules); needs python3 + z3-solver, report-only',
+});
+satisfiabilityScan.exec('python3 scripts/satisfiability-scan.py', { receiveArgs: true });
 // サービス一覧とシャード数は scripts/plan-services.py に置き、plan ジョブが実行時に
 // rules/ を読んで組む。ここで焼き込むと全サービス名が workflow の 1 行に並ぶので、
 // サービスを足す PR が毎回その行で衝突する（2026-09-22、#66 の 4 本で踏んだ）。

@@ -33,6 +33,7 @@
     "redundancy-scan": "projen redundancy-scan",
     "reference-sweep": "projen reference-sweep",
     "release": "projen release",
+    "satisfiability-scan": "projen satisfiability-scan",
     "smoke": "projen smoke",
     "test": "projen test",
     "test:watch": "projen test:watch",

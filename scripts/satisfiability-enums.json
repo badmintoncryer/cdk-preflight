@@ -1,0 +1,76 @@
+{
+  "source": "AWS::S3::Bucket provider (registry) schema, local clone of aws-cloudformation/resource-provider-enhanced-schemas at ~/workspace/es-pr-review/repo: schemas/providers/us-east-1.json maps AWS::S3::Bucket -> schemas/resources/e026d4cbcccccb11.json. Enums taken from definitions.Transition.properties.StorageClass.enum and properties.AccessControl.enum. Rule.Status enum (Enabled/Disabled) and VersioningConfiguration.Status enum (Enabled/Suspended) share the property name 'Status' with different values, so 'Status' is deliberately NOT in enums_by_property (name-only matching would be unsound).",
+  "enums_by_property": {
+    "StorageClass": [
+      "DEEP_ARCHIVE",
+      "GLACIER",
+      "Glacier",
+      "GLACIER_IR",
+      "INTELLIGENT_TIERING",
+      "ONEZONE_IA",
+      "STANDARD_IA"
+    ],
+    "AccessControl": [
+      "AuthenticatedRead",
+      "AwsExecRead",
+      "BucketOwnerFullControl",
+      "BucketOwnerRead",
+      "LogDeliveryWrite",
+      "Private",
+      "PublicRead",
+      "PublicReadWrite"
+    ]
+  },
+  "bucket_properties": [
+    "AbacStatus",
+    "AccelerateConfiguration",
+    "AccessControl",
+    "AnalyticsConfigurations",
+    "Arn",
+    "BucketEncryption",
+    "BucketName",
+    "BucketNamePrefix",
+    "BucketNamespace",
+    "CorsConfiguration",
+    "DefaultStorageClass",
+    "DomainName",
+    "DualStackDomainName",
+    "IntelligentTieringConfigurations",
+    "InventoryConfigurations",
+    "LifecycleConfiguration",
+    "LoggingConfiguration",
+    "MetadataConfiguration",
+    "MetadataTableConfiguration",
+    "MetricsConfigurations",
+    "NotificationConfiguration",
+    "ObjectLockConfiguration",
+    "ObjectLockEnabled",
+    "OwnershipControls",
+    "PublicAccessBlockConfiguration",
+    "RegionalDomainName",
+    "ReplicationConfiguration",
+    "Tags",
+    "VersioningConfiguration",
+    "WebsiteConfiguration",
+    "WebsiteURL"
+  ],
+  "also_seen_but_unused": {
+    "Rule.Status": [
+      "Enabled",
+      "Disabled"
+    ],
+    "VersioningConfiguration.Status": [
+      "Enabled",
+      "Suspended"
+    ],
+    "NoncurrentVersionTransition.StorageClass": [
+      "DEEP_ARCHIVE",
+      "GLACIER",
+      "Glacier",
+      "GLACIER_IR",
+      "INTELLIGENT_TIERING",
+      "ONEZONE_IA",
+      "STANDARD_IA"
+    ]
+  }
+}

@@ -390,6 +390,16 @@
         }
       ]
     },
+    "satisfiability-scan": {
+      "name": "satisfiability-scan",
+      "description": "List rules whose violation conditions can never fire (dead rules); needs python3 + z3-solver, report-only",
+      "steps": [
+        {
+          "exec": "python3 scripts/satisfiability-scan.py",
+          "receiveArgs": true
+        }
+      ]
+    },
     "smoke": {
       "name": "smoke",
       "description": "Install the packed tarball into a scratch CDK app and check that enforce still fires",
