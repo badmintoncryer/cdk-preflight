@@ -230,11 +230,13 @@ describe('route53 rules', () => {
       expect(ids(ds)).toContain('pf-route53-set-identifier-pairing');
     });
 
-    test('MultiValueAnswer: false does not count as a routing policy', () => {
+    test('MultiValueAnswer: false counts as written: SetIdentifier + false is pf-route53-multivalue-false, not "no policy"', () => {
+      // CloudFormation forwards the false; Route 53 answers "The MultiRecordAnswer boolean may not be false if present" (2026-12-09)
       const ds = diagnoseTemplate(record({
         ResourceRecords: ['192.0.2.1'], TTL: '300', SetIdentifier: 'one', MultiValueAnswer: false,
       }));
-      expect(ids(ds)).toContain('pf-route53-set-identifier-pairing');
+      expect(ids(ds)).toContain('pf-route53-multivalue-false');
+      expect(ids(ds)).not.toContain('pf-route53-set-identifier-pairing');
       expect(ids(ds)).not.toContain('pf-route53-routing-policy-exclusive');
     });
   });
