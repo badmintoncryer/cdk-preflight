@@ -23,6 +23,7 @@
     "default": "projen default",
     "docgen": "projen docgen",
     "eject": "projen eject",
+    "emulator-sweep": "projen emulator-sweep",
     "eslint": "projen eslint",
     "package": "projen package",
     "package-all": "projen package-all",

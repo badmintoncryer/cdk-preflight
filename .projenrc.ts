@@ -265,6 +265,13 @@ const satisfiabilityScan = project.addTask('satisfiability-scan', {
   description: 'List rules whose violation conditions can never fire (dead rules); needs z3-solver (WASM), report-only',
 });
 satisfiabilityScan.exec('ts-node --project test/tsconfig.json scripts/satisfiability-scan.ts', { receiveArgs: true });
+// AWS Emulator（版固定、ローカル起動）を一次スクリーニングにした変異 sweep。エミュレータが要るので CI には載せない。
+// エミュレータが居なければスクリプト側が案内して exit 0 する（redundancy-scan の作法）。
+const emulatorSweep = project.addTask('emulator-sweep', {
+  description: 'Mutation sweep against a pinned local AWS Emulator (qualify|mutate|sweep|finish|all); report-only, writes bench/out/emulator-*.jsonl',
+});
+emulatorSweep.spawn(bundleRules);
+emulatorSweep.exec('ts-node --project test/tsconfig.json scripts/emulator-sweep.ts', { receiveArgs: true });
 // サービス一覧とシャード数は scripts/plan-services.py に置き、plan ジョブが実行時に
 // rules/ を読んで組む。ここで焼き込むと全サービス名が workflow の 1 行に並ぶので、
 // サービスを足す PR が毎回その行で衝突する（2026-09-22、#66 の 4 本で踏んだ）。
