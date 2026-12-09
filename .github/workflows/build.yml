@@ -362,3 +362,71 @@ jobs:
             services: route53 cognito cloudfront ec2 firehose verifiedpermissions msk codebuild events logs redshift ses config sns scheduler redshiftserverless secretsmanager globalaccelerator route53profiles transcribe codestarnotifications
           - name: reference-4
             services: lambda ecs vpclattice eks rds networkfirewall apigatewayv2 servicediscovery elasticbeanstalk codedeploy wafv2 kinesisanalytics elasticache synthetics neptune sqs xray docdbelastic grafana tags bcm dms
+  satisfiability:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+      - name: Setup Node.js
+        id: setup_node_js
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version: "24"
+      - name: Setup pnpm
+        id: setup_pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - name: Install dependencies
+        id: install_dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Scan every rule for dead conditions
+        id: scan_every_rule_for_dead_conditions
+        run: |-
+          for svc in ${{ matrix.services }}; do
+            npx projen satisfiability-scan -- --scan "rules/$svc" --glob 'pf-*' --out "bench/out/satisfiability-$svc.jsonl" || echo "::warning::satisfiability-scan failed for $svc"
+          done
+      - name: Summarize verdicts
+        id: summarize_verdicts
+        if: always()
+        run: |-
+          {
+            echo "### satisfiability-scan (${{ matrix.name }})"
+            echo ""
+            echo "| verdict | rules |"
+            echo "| --- | ---: |"
+            for v in SAT UNKNOWN DEAD; do
+              echo "| $v | $(jq -r .verdict bench/out/satisfiability-*.jsonl 2>/dev/null | grep -c "^$v$" || true) |"
+            done
+            dead=$(jq -r 'select(.verdict == "DEAD") | .rule' bench/out/satisfiability-*.jsonl 2>/dev/null || true)
+            if [ -n "$dead" ]; then
+              echo ""
+              echo "**DEAD candidates (report-only — triage required; scanner false positives have occurred):**"
+              echo "$dead" | while IFS= read -r r; do echo "- $r"; done
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload scan results
+        id: upload_scan_results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: satisfiability-${{ matrix.name }}
+          path: bench/out/satisfiability-*.jsonl
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: satisfiability-1
+            services: batch autoscaling bedrock-agentcore ec2 opensearch route53resolver apigatewayv2 events elasticbeanstalk aoss codepipeline ses config sns scheduler redshiftserverless secretsmanager globalaccelerator route53profiles transcribe codestarnotifications
+          - name: satisfiability-2
+            services: elbv2 appsync vpclattice bedrock firehose networkfirewall msk mediaconvert aps iot redshift kinesisanalytics elasticache synthetics neptune sqs xray docdbelastic grafana tags bcm dms
+          - name: satisfiability-3
+            services: route53 ecs cloudfront cloudwatch glue dynamodb applicationautoscaling iam backup codedeploy wafv2 cloudformation cloudtrail ssm athena codecommit directoryservice memorydb acm mediatailor budgets fsx
+          - name: satisfiability-4
+            services: lambda cognito s3 eks rds verifiedpermissions apigateway codebuild servicediscovery logs cassandra stepfunctions docdb kinesis ecr efs kms pipes eventschemas neptunegraph transfer

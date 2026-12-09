@@ -317,6 +317,69 @@ buildWorkflow.addJob('reference', {
     { name: 'Rules over references in place of literals', run: 'npx projen reference-sweep -- ${{ matrix.services }}' },
   ]),
 });
+// satisfiability-scan（dead rule 検知）の CI ジョブ。全ルール（3,511 件）を
+// 1 プロセスで回すと Z3 WASM の 2GB 上限で落ちるため、サービス単位の
+// プロセスに割り、reference と同じ作法でルール数均等の 4 グループを
+// matrix で並列に回す（拡大計測の実測: サービス別 86 プロセス合計 約541秒）。
+// report-only: スキャナは元々 exit 0 の設計で、DEAD が出てもジョブは落とさない。
+// 代わりにグループごとの集計をジョブサマリに出し、jsonl をアーティファクトに残す。
+// 落とさない理由: 拡大計測で検出された DEAD 候補は全件スキャナ側の誤判定で、
+// 本物の dead rule はゼロだった。落とす設計だとスキャナのバグで無関係な
+// ルール PR が止まる。現在の DEAD は 0 件（裏取り済み）なので、増えれば
+// サマリで即分かる。グループの再配分は reference と同様、この表を組み替える。
+const satisfiabilityGroups: Record<string, string> = {
+  'satisfiability-1': 'batch autoscaling bedrock-agentcore ec2 opensearch route53resolver apigatewayv2 events elasticbeanstalk aoss codepipeline ses config sns scheduler redshiftserverless secretsmanager globalaccelerator route53profiles transcribe codestarnotifications',
+  'satisfiability-2': 'elbv2 appsync vpclattice bedrock firehose networkfirewall msk mediaconvert aps iot redshift kinesisanalytics elasticache synthetics neptune sqs xray docdbelastic grafana tags bcm dms',
+  'satisfiability-3': 'route53 ecs cloudfront cloudwatch glue dynamodb applicationautoscaling iam backup codedeploy wafv2 cloudformation cloudtrail ssm athena codecommit directoryservice memorydb acm mediatailor budgets fsx',
+  'satisfiability-4': 'lambda cognito s3 eks rds verifiedpermissions apigateway codebuild servicediscovery logs cassandra stepfunctions docdb kinesis ecr efs kms pipes eventschemas neptunegraph transfer',
+};
+buildWorkflow.addJob('satisfiability', {
+  runsOn: ['ubuntu-latest'],
+  permissions: { contents: github.workflows.JobPermission.READ },
+  strategy: {
+    matrix: {
+      include: Object.entries(satisfiabilityGroups).map(([name, services]) => ({ name, services })),
+    },
+    failFast: false,
+  },
+  steps: sweepJobSteps([
+    {
+      name: 'Scan every rule for dead conditions',
+      run: [
+        'for svc in ${{ matrix.services }}; do',
+        '  npx projen satisfiability-scan -- --scan "rules/$svc" --glob \'pf-*\' --out "bench/out/satisfiability-$svc.jsonl" || echo "::warning::satisfiability-scan failed for $svc"',
+        'done',
+      ].join('\n'),
+    },
+    {
+      name: 'Summarize verdicts',
+      if: 'always()',
+      run: [
+        '{',
+        '  echo "### satisfiability-scan (${{ matrix.name }})"',
+        '  echo ""',
+        '  echo "| verdict | rules |"',
+        '  echo "| --- | ---: |"',
+        '  for v in SAT UNKNOWN DEAD; do',
+        '    echo "| $v | $(jq -r .verdict bench/out/satisfiability-*.jsonl 2>/dev/null | grep -c "^$v$" || true) |"',
+        '  done',
+        '  dead=$(jq -r \'select(.verdict == "DEAD") | .rule\' bench/out/satisfiability-*.jsonl 2>/dev/null || true)',
+        '  if [ -n "$dead" ]; then',
+        '    echo ""',
+        '    echo "**DEAD candidates (report-only — triage required; scanner false positives have occurred):**"',
+        '    echo "$dead" | while IFS= read -r r; do echo "- $r"; done',
+        '  fi',
+        '} | tee -a "$GITHUB_STEP_SUMMARY"',
+      ].join('\n'),
+    },
+    {
+      name: 'Upload scan results',
+      if: 'always()',
+      uses: 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a',
+      with: { name: 'satisfiability-${{ matrix.name }}', path: 'bench/out/satisfiability-*.jsonl' },
+    },
+  ]),
+});
 
 // ルール不要化（エンジンが追いついた）の検知。AWS 不要・完全ローカル。
 // src/rules.generated.ts は gitignore 済みの生成物なので、素の checkout（月次の report ジョブ）には無い。
@@ -327,7 +390,8 @@ const redundancyScan = project.addTask('redundancy-scan', {
 redundancyScan.spawn(bundleRules);
 redundancyScan.exec('ts-node --project test/tsconfig.json scripts/redundancy-scan.ts', { receiveArgs: true });
 // ルールの発火可能性（dead rule）の検知。条件のモデル化に Z3（npm の z3-solver、
-// WASM）が要る任意ツールなので CI には載せない。Z3 を初期化できない環境では
+// WASM）が要る。build ワークフローには下で report-only ジョブとして載せる
+// （落とさない理由はジョブ側のコメント参照）。Z3 を初期化できない環境では
 // スクリプト側が警告して exit 0 する（redundancy-scan の作法）。
 const satisfiabilityScan = project.addTask('satisfiability-scan', {
   description: 'List rules whose violation conditions can never fire (dead rules); needs z3-solver (WASM), report-only',
