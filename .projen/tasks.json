@@ -392,10 +392,10 @@
     },
     "satisfiability-scan": {
       "name": "satisfiability-scan",
-      "description": "List rules whose violation conditions can never fire (dead rules); needs python3 + z3-solver, report-only",
+      "description": "List rules whose violation conditions can never fire (dead rules); needs z3-solver (WASM), report-only",
       "steps": [
         {
-          "exec": "python3 scripts/satisfiability-scan.py",
+          "exec": "ts-node --project test/tsconfig.json scripts/satisfiability-scan.ts",
           "receiveArgs": true
         }
       ]

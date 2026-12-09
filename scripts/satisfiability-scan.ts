@@ -1,0 +1,1078 @@
+/**
+ * ルールの発火可能性（satisfiability）の検知。いわゆる dead rule —— 条件が構造的に
+ * 矛盾していて、どんなテンプレートでも絶対に発火しない violation ブロック —— を探す。
+ *
+ * 各 violation ブロック（同一ファイル内ヘルパーは選択肢に展開する）から、モデル化できる
+ * 形の条件だけを抜き出して Z3 に渡し、全ての選択肢が UNSAT のときだけ DEAD とする。
+ * SAT は「モデル化できた部分に矛盾がない」であって完全な証明ではない（過大近似）:
+ * テーブル参照（_pf_s3lib_rank 等）は自由変数として扱い、モデル化できない行
+ * （regex、sprintf、文字列関数など）は無視して ignored_lines に数える。制約を 1 つも
+ * 抜き出せなかったブロックは SAT と偽らず UNKNOWN に倒す。
+ *
+ * 抜き出す条件の形:
+ *   resolve(V, "Properties....") == / != リテラル、_pf_oval(obj, "Key")、object.get の
+ *   "__pf_absent" による存在/不在、集合所属（in {...}）、_pf_tonum 経由の線形数値比較、
+ *   変数同士の等値。not helper(...) はヘルパーが存在チェックの選言だけの場合に限り
+ *   「全キーの不在」として扱う。enum 照合（StorageClass / AccessControl）と
+ *   resolve() パスの先頭セグメントの存在チェックには AWS::S3::Bucket のプロバイダ
+ *   スキーマのスナップショット（scripts/satisfiability-enums.json、出典は同ファイルの
+ *   source 欄）を使う。Status のように同名で値の違うプロパティは名前照合しない。
+ *
+ *   satisfiability-scan              既定の対象（rules/s3 の pf-s3-lifecycle-*）を走査。
+ *                                    報告のみで exit は常に 0（Z3 を初期化できない環境でも 0）
+ *   satisfiability-scan --samples    同梱サンプル（scripts/satisfiability-samples/）も対象に足す
+ *   satisfiability-scan --scan <dir> --glob <pat> [--scan ... --glob ...]
+ *                                    対象を差し替える（--scan と --glob は組で繰り返す）
+ *   satisfiability-scan --self-test  正解検証: ライフサイクル系 14 件は DEAD 0 件
+ *                                    （SAT 13 / UNKNOWN 1）で、合成 dead サンプル 4 件は
+ *                                    全件 DEAD、生存対照は SAT でなければならない。
+ *                                    こちらは検証なので失敗したら exit 1
+ *
+ * Z3 は npm の z3-solver（WASM、devDependency）を使う。init() が非同期なので
+ * エントリポイント全体を async にしてある。
+ * 出力: bench/out/satisfiability.jsonl（1 ルール 1 行、--out で変更可）。
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { init } from 'z3-solver';
+import type { Arith, Bool, Context, Expr } from 'z3-solver';
+
+type Z3Ctx = Context<'main'>;
+type BoolExpr = Bool<'main'>;
+type ArithExpr = Arith<'main'>;
+type StrExpr = Expr<'main'>;
+
+// Z3 の初期化は非同期（WASM）。main() で一度だけ初期化してここに入れる。
+// 初期化できなかった環境では null のままにし、報告系を落とさない（redundancy-scan が
+// エンジンを解決できないときに exit 0 する作法と同じ）。
+let Z3: Z3Ctx | null = null;
+
+const HERE = __dirname;
+const ABSENT = '__pf_absent';
+
+// ---------------------------------------------------------------- enums ----
+interface Enums {
+  readonly enumsByProperty: Record<string, string[]>;
+  readonly bucketProperties: Set<string>;
+  readonly source: string;
+}
+
+function loadEnums(): Enums {
+  const snap = path.join(HERE, 'satisfiability-enums.json');
+  const data = JSON.parse(fs.readFileSync(snap, 'utf8')) as {
+    enums_by_property: Record<string, string[]>;
+    bucket_properties: string[];
+    source: string;
+  };
+  return {
+    enumsByProperty: data.enums_by_property,
+    bucketProperties: new Set(data.bucket_properties),
+    source: data.source,
+  };
+}
+
+// ------------------------------------------------------------- rego parse ----
+type Literal =
+  | { readonly t: 'str'; readonly v: string }
+  | { readonly t: 'bool'; readonly v: boolean }
+  | { readonly t: 'int'; readonly v: number }
+  | { readonly t: 'null'; readonly v: null };
+
+function eqLiteral(a: Literal | null, b: Literal | null): boolean {
+  return a !== null && b !== null && a.t === b.t && a.v === b.v;
+}
+
+function stripComments(text: string): string {
+  const outLines: string[] = [];
+  for (const line of text.split('\n')) {
+    const buf: string[] = [];
+    let inStr = false;
+    let i = 0;
+    while (i < line.length) {
+      const c = line[i];
+      if (inStr) {
+        buf.push(c);
+        if (c === '\\' && i + 1 < line.length) {
+          buf.push(line[i + 1]);
+          i += 2;
+          continue;
+        }
+        if (c === '"') inStr = false;
+      } else {
+        if (c === '"') {
+          inStr = true;
+          buf.push(c);
+        } else if (c === '#') {
+          break;
+        } else {
+          buf.push(c);
+        }
+      }
+      i += 1;
+    }
+    outLines.push(buf.join(''));
+  }
+  return outLines.join('\n');
+}
+
+function parseLiteral(tok: string): Literal | null {
+  const t = tok.trim();
+  if (t.startsWith('"') && t.endsWith('"')) {
+    try {
+      return { t: 'str', v: JSON.parse(t) as string };
+    } catch {
+      return null;
+    }
+  }
+  if (t === 'true') return { t: 'bool', v: true };
+  if (t === 'false') return { t: 'bool', v: false };
+  if (t === 'null') return { t: 'null', v: null };
+  if (/^-?\d+$/.test(t)) return { t: 'int', v: parseInt(t, 10) };
+  return null;
+}
+
+function splitTop(s: string, sep = ','): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let inStr = false;
+  const buf: string[] = [];
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (inStr) {
+      buf.push(c);
+      if (c === '\\' && i + 1 < s.length) {
+        buf.push(s[i + 1]);
+        i += 2;
+        continue;
+      }
+      if (c === '"') inStr = false;
+    } else {
+      if (c === '"') {
+        inStr = true;
+        buf.push(c);
+      } else if ('([{'.includes(c)) {
+        depth += 1;
+        buf.push(c);
+      } else if (')]}'.includes(c)) {
+        depth -= 1;
+        buf.push(c);
+      } else if (c === sep && depth === 0) {
+        parts.push(buf.join(''));
+        buf.length = 0;
+      } else {
+        buf.push(c);
+      }
+    }
+    i += 1;
+  }
+  if (buf.length) parts.push(buf.join(''));
+  return parts.map((p) => p.trim()).filter((p) => p.length > 0);
+}
+
+interface Block {
+  readonly name: string; // 'violation' or helper name
+  readonly params: string[]; // formal params (helpers)
+  readonly body: string[]; // statement lines
+}
+
+function parseRego(text: string): { blocks: Block[]; setConsts: Map<string, Literal['v'][]> } {
+  const lines = stripComments(text).split('\n');
+  const blocks: Block[] = [];
+  const setConsts = new Map<string, Literal['v'][]>();
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    // set constant:  NAME := { "a", "b", ... }   (possibly multi-line)
+    const m = /^(_pf_\w+)\s*:=\s*\{(.*)$/.exec(line);
+    if (m && !line.includes('if {')) {
+      const name = m[1];
+      let rest = m[2];
+      while (!rest.includes('}') && i + 1 < lines.length) {
+        i += 1;
+        rest += '\n' + lines[i];
+      }
+      const inner = rest.slice(0, rest.lastIndexOf('}'));
+      const vals: Literal['v'][] = [];
+      for (const t of splitTop(inner)) {
+        const lit = parseLiteral(t);
+        if (lit) vals.push(lit.v);
+      }
+      setConsts.set(name, vals);
+      i += 1;
+      continue;
+    }
+    // block header: ends with `if {`, may span lines (violation headers)
+    if (/\bif\s*\{\s*$/.test(line) && !line.startsWith(' ') && !line.startsWith('\t')) {
+      const header = line;
+      const hm = /^(violation)\b/.exec(header) ?? /^(_pf_\w+)\s*\(([^)]*)\)/.exec(header) ?? /^(_pf_\w+)\b/.exec(header);
+      const name = hm ? hm[1] : '?';
+      let params: string[] = [];
+      if (hm && hm[2]) params = hm[2].split(',').map((p) => p.trim());
+      const body: string[] = [];
+      i += 1;
+      while (i < lines.length && lines[i].trim() !== '}') {
+        if (lines[i].trim()) body.push(lines[i].trim());
+        i += 1;
+      }
+      blocks.push({ name, params, body });
+      i += 1;
+      continue;
+    }
+    // multi-line violation header (starts at col 0 with 'violation')
+    if (line.startsWith('violation')) {
+      const headerLines = [line];
+      while (!/\bif\s*\{\s*$/.test(headerLines[headerLines.length - 1]) && i + 1 < lines.length) {
+        i += 1;
+        headerLines.push(lines[i]);
+      }
+      const body: string[] = [];
+      i += 1;
+      while (i < lines.length && lines[i].trim() !== '}') {
+        if (lines[i].trim()) body.push(lines[i].trim());
+        i += 1;
+      }
+      blocks.push({ name: 'violation', params: [], body });
+      i += 1;
+      continue;
+    }
+    i += 1;
+  }
+  return { blocks, setConsts };
+}
+
+// ------------------------------------------------------- substitution --------
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function substOutsideStrings(line: string, mapping: Map<string, string>): string {
+  const parts = line.split(/("(?:[^"\\]|\\.)*")/);
+  for (let idx = 0; idx < parts.length; idx++) {
+    if (idx % 2 === 0) {
+      // outside string literal
+      let part = parts[idx];
+      for (const [k, v] of mapping) {
+        part = part.replace(new RegExp(`\\b${escapeRegExp(k)}\\b`, 'g'), () => v);
+      }
+      parts[idx] = part;
+    }
+  }
+  return parts.join('');
+}
+
+// --------------------------------------------------------- alternatives ------
+const MAX_ALT = 32;
+
+function someIn(line: string, setConsts: Map<string, Literal['v'][]>): { varName: string; elems: string[][] } | null {
+  const m = /^some\s+(\w+)\s+in\s+(.+)$/.exec(line);
+  if (!m) return null;
+  const varName = m[1];
+  const coll = m[2].trim();
+  if (setConsts.has(coll)) {
+    return { varName, elems: setConsts.get(coll)!.map((v) => [`"${String(v)}"`]) };
+  }
+  if (coll.startsWith('[[') && coll.endsWith(']]')) {
+    const pairs: string[][] = [];
+    for (const item of splitTop(coll.slice(1, -1))) {
+      pairs.push(splitTop(item.slice(1, -1)));
+    }
+    return { varName, elems: pairs };
+  }
+  if (coll.startsWith('[') && coll.endsWith(']')) {
+    return { varName, elems: splitTop(coll.slice(1, -1)).map((t) => [t]) };
+  }
+  if (coll.startsWith('{') && coll.endsWith('}')) {
+    return { varName, elems: splitTop(coll.slice(1, -1)).map((t) => [t]) };
+  }
+  return null;
+}
+
+/**
+ * Expand `some x in [...]`, helper calls and (limited) negated helpers
+ * into a list of alternative bodies. Returns (alternatives, notes).
+ */
+function expandAlternatives(
+  body: string[],
+  helpers: Map<string, Block[]>,
+  setConsts: Map<string, Literal['v'][]>,
+): { alts: string[][]; notes: string[] } {
+  const notes: string[] = [];
+  let alts: string[][] = [[...body]];
+
+  let changed = true;
+  let rounds = 0;
+  while (changed && rounds < 12) {
+    changed = false;
+    rounds += 1;
+    const newAlts: string[][] = [];
+    for (const alt of alts) {
+      let expanded = false;
+      for (let idx = 0; idx < alt.length; idx++) {
+        const line = alt[idx];
+        const si = someIn(line, setConsts);
+        if (si) {
+          const { varName, elems } = si;
+          for (const elem of elems) {
+            const mapping = new Map<string, string>([[varName, elem[0]]]);
+            if (elem.length > 1) {
+              mapping.set(`${varName}[0]`, elem[0]);
+              mapping.set(`${varName}[1]`, elem[1]);
+            }
+            const newBody: string[] = [];
+            for (let j = 0; j < alt.length; j++) {
+              if (j === idx) continue;
+              let nl = alt[j];
+              for (const [k, v] of mapping) {
+                if (k.includes('[')) {
+                  nl = nl
+                    .split(`${varName}[0]`).join(elem[0])
+                    .split(`${varName}[1]`).join(elem[1]);
+                } else {
+                  nl = substOutsideStrings(nl, new Map([[varName, v]]));
+                }
+              }
+              newBody.push(nl);
+            }
+            newAlts.push(newBody);
+          }
+          expanded = true;
+          changed = true;
+          break;
+        }
+        // positive helper call: whole line `_pf_name(args)`
+        const hm = /^(_pf_\w+)\((.*)\)$/.exec(line);
+        if (hm && helpers.has(hm[1])) {
+          const fname = hm[1];
+          const args = splitTop(hm[2]);
+          for (const defn of helpers.get(fname)!) {
+            const mapping = new Map<string, string>();
+            defn.params.forEach((p, pi) => mapping.set(p, args[pi]));
+            const newBody = [
+              ...alt.slice(0, idx),
+              ...defn.body.map((l) => substOutsideStrings(l, mapping)),
+              ...alt.slice(idx + 1),
+            ];
+            newAlts.push(newBody);
+          }
+          expanded = true;
+          changed = true;
+          break;
+        }
+        // negated helper call: `not _pf_name(args)`
+        const nm = /^not\s+(_pf_\w+)\((.*)\)$/.exec(line);
+        if (nm && helpers.has(nm[1])) {
+          const fname = nm[1];
+          const args = splitTop(nm[2]);
+          const subAlts: string[][] = [];
+          for (const defn of helpers.get(fname)!) {
+            const mapping = new Map<string, string>();
+            defn.params.forEach((p, pi) => mapping.set(p, args[pi]));
+            subAlts.push(defn.body.map((l) => substOutsideStrings(l, mapping)));
+          }
+          // expand `some k in ...` inside helper first
+          const subExpanded = expandAlternativesFlat(subAlts, setConsts);
+          const atoms: [string, string][] = [];
+          let ok = true;
+          for (const sa of subExpanded) {
+            const pres = presenceAtoms(sa);
+            if (pres === null || pres.length !== 1) {
+              ok = false;
+              break;
+            }
+            atoms.push(pres[0]);
+          }
+          if (ok) {
+            const negLines = atoms.map(([o, k]) => `object.get(${o}, "${k}", "${ABSENT}") == "${ABSENT}"`);
+            newAlts.push([...alt.slice(0, idx), ...negLines, ...alt.slice(idx + 1)]);
+            notes.push(`negated helper ${fname}: modelled as absence of all its presence atoms`);
+          } else {
+            notes.push(`negated helper ${fname}: NOT modelled (helper is not a pure presence disjunction)`);
+            newAlts.push([...alt.slice(0, idx), ...alt.slice(idx + 1)]);
+          }
+          expanded = true;
+          changed = true;
+          break;
+        }
+      }
+      if (!expanded) newAlts.push(alt);
+      if (newAlts.length > MAX_ALT) {
+        notes.push(`alternatives truncated at ${MAX_ALT}`);
+        return { alts: newAlts.slice(0, MAX_ALT), notes };
+      }
+    }
+    alts = newAlts;
+  }
+  return { alts, notes };
+}
+
+/** Only `some x in ...` expansion (used for negated helpers). */
+function expandAlternativesFlat(altsIn: string[][], setConsts: Map<string, Literal['v'][]>): string[][] {
+  const out: string[][] = [];
+  for (const alt of altsIn) {
+    let cur: string[][] = [alt];
+    for (let round = 0; round < 6; round++) {
+      const nxt: string[][] = [];
+      let did = false;
+      for (const a of cur) {
+        let done = false;
+        for (let idx = 0; idx < a.length; idx++) {
+          const m = /^some\s+(\w+)\s+in\s+(.+)$/.exec(a[idx]);
+          if (m) {
+            const varName = m[1];
+            const coll = m[2].trim();
+            let elems: string[] | null = null;
+            if (setConsts.has(coll)) {
+              elems = setConsts.get(coll)!.map((v) => `"${String(v)}"`);
+            } else if (coll.startsWith('[') && coll.endsWith(']')) {
+              elems = splitTop(coll.slice(1, -1));
+            }
+            if (elems) {
+              for (const e of elems) {
+                nxt.push([
+                  ...a.slice(0, idx),
+                  ...a.slice(idx + 1).map((l) => substOutsideStrings(l, new Map([[varName, e]]))),
+                ]);
+              }
+              done = true;
+              did = true;
+              break;
+            }
+          }
+        }
+        if (!done) nxt.push(a);
+      }
+      cur = nxt;
+      if (!did) break;
+    }
+    out.push(...cur);
+  }
+  return out;
+}
+
+function presenceAtoms(body: string[]): [string, string][] | null {
+  const atoms: [string, string][] = [];
+  const re = new RegExp(`^object\\.get\\((.+),\\s*"([^"]+)",\\s*"${ABSENT}"\\)\\s*!=\\s*"${ABSENT}"$`);
+  for (const line of body) {
+    const m = re.exec(line);
+    if (m) {
+      atoms.push([m[1].trim(), m[2]]);
+    } else if (/^some\s+\w+\s+in\s+/.test(line)) {
+      continue;
+    } else {
+      return null;
+    }
+  }
+  return atoms;
+}
+
+// ---------------------------------------------------- constraint extraction --
+const RESOLVE_RE = /^resolve\(\s*([\w.]+)\s*,\s*"([^"]+)"\s*\)$/;
+const OVAL_RE = /^_pf_oval\(\s*(.+?)\s*,\s*"([^"]+)"\s*\)$/;
+const GET_RE = /^object\.get\(\s*(.+?)\s*,\s*"([^"]+)"\s*(?:,\s*(.+?))?\s*\)$/;
+const TONUM_RE = /^(?:_pf_tonum|to_number)\(\s*([\w.\[\]]+)\s*\)$/;
+
+// operand descriptor: ('value', objkey) | ('num', objkey) | ('free', name) | ('coll', name)
+type Operand =
+  | { readonly kind: 'lit'; readonly lit: Literal }
+  | { readonly kind: 'value' | 'num' | 'free' | 'coll'; readonly key: string };
+
+type Constraint =
+  | { readonly type: 'present'; readonly key: string; readonly isPresent: boolean }
+  | { readonly type: 'in'; readonly op: Operand; readonly vals: Literal[] }
+  | { readonly type: 'cmp'; readonly lo: Operand; readonly op: string; readonly ro: Operand; readonly line: string };
+
+class Alternative {
+  readonly bindings = new Map<string, Operand>();
+  readonly constraints: Constraint[] = [];
+  readonly ignored: string[] = [];
+  readonly notes: string[] = [];
+
+  valueKey(obj: string, key: string): string {
+    return `${obj.trim()}|${key}`;
+  }
+
+  /** Return an operand descriptor for an operand expr. */
+  resolveOperand(exprRaw: string): Operand | null {
+    const expr = exprRaw.trim();
+    const lit = parseLiteral(expr);
+    if (lit) return { kind: 'lit', lit };
+    let m = RESOLVE_RE.exec(expr);
+    if (m) return { kind: 'value', key: this.valueKey(m[1], m[2]) };
+    m = OVAL_RE.exec(expr);
+    if (m) return { kind: 'value', key: this.valueKey(m[1], m[2]) };
+    m = GET_RE.exec(expr);
+    if (m) return { kind: 'value', key: this.valueKey(m[1], m[2]) };
+    m = TONUM_RE.exec(expr);
+    if (m) {
+      const inner = this.resolveOperand(m[1]);
+      if (inner && inner.kind === 'value') return { kind: 'num', key: inner.key };
+      return { kind: 'free', key: `num:${m[1]}` };
+    }
+    m = /^count\(\s*([\w.]+)\s*\)$/.exec(expr);
+    if (m) return { kind: 'num', key: `count:${m[1]}` };
+    m = /^([\w]+)\[([\w.\[\]]+)\]$/.exec(expr); // table lookup
+    if (m) return { kind: 'free', key: `table:${expr}` };
+    if (/^[\w.\[\]]+$/.test(expr)) {
+      if (this.bindings.has(expr)) return this.bindings.get(expr)!;
+      return { kind: 'free', key: expr };
+    }
+    return null;
+  }
+
+  addBinding(ident: string, rhsRaw: string): boolean {
+    const rhs = rhsRaw.trim();
+    const m = GET_RE.exec(rhs);
+    if (m) {
+      this.bindings.set(ident, { kind: 'value', key: this.valueKey(m[1], m[2]) });
+      const dflt = (m[3] ?? '').trim();
+      if (![`"${ABSENT}"`, 'null', '[]', '{}'].includes(dflt)) {
+        this.notes.push(`object.get default ${dflt} for ${ident}: default value not modelled`);
+      }
+      return true;
+    }
+    const r = this.resolveOperand(rhs);
+    if (r && (r.kind === 'value' || r.kind === 'num')) {
+      this.bindings.set(ident, r);
+      return true;
+    }
+    if (/^[\w.\[\]]+$/.test(rhs)) {
+      if (this.bindings.has(rhs)) {
+        this.bindings.set(ident, this.bindings.get(rhs)!);
+      } else {
+        this.bindings.set(ident, { kind: 'free', key: rhs });
+      }
+      return true;
+    }
+    if (/flatten_list\(/.test(rhs)) {
+      this.bindings.set(ident, { kind: 'coll', key: ident });
+      return true;
+    }
+    return false;
+  }
+
+  parseLine(line: string): void {
+    // binding:  ident := rhs
+    let m = /^([\w]+)\s*:=\s*(.+)$/.exec(line);
+    if (m) {
+      if (!this.addBinding(m[1], m[2])) this.ignored.push(line);
+      return;
+    }
+    // membership:  operand in { ... } / [ ... ]
+    m = /^(.+?)\s+in\s+(\{.*\}|\[.*\])$/.exec(line);
+    if (m) {
+      const op = this.resolveOperand(m[1]);
+      const vals = splitTop(m[2].slice(1, -1)).map((t) => parseLiteral(t)).filter((v): v is Literal => v !== null);
+      if (op && vals.length) {
+        this.constraints.push({ type: 'in', op, vals });
+      } else {
+        this.ignored.push(line);
+      }
+      return;
+    }
+    // comparison:  A op B   (op at top level)
+    m = /^(.+?)\s*(==|!=|<=|>=|<|>)\s*(.+)$/.exec(line);
+    if (m) {
+      const lhs = m[1];
+      const op = m[2];
+      const rhs = m[3];
+      // presence idioms first
+      const gm = GET_RE.exec(lhs.trim());
+      if (gm && eqLiteral(parseLiteral(rhs), { t: 'str', v: ABSENT })) {
+        const key = this.valueKey(gm[1], gm[2]);
+        this.constraints.push({ type: 'present', key, isPresent: op === '!=' });
+        return;
+      }
+      const lo = this.resolveOperand(lhs);
+      const ro = this.resolveOperand(rhs);
+      if (lo && ro) {
+        this.constraints.push({ type: 'cmp', lo, op, ro, line });
+      } else {
+        this.ignored.push(line);
+      }
+      return;
+    }
+    // anything else: type guards, calls, etc.
+    this.ignored.push(line);
+  }
+}
+
+// ------------------------------------------------------------ z3 encoding ----
+type OperandExpr =
+  | { readonly kind: 'str'; readonly expr: StrExpr }
+  | { readonly kind: 'bool'; readonly expr: BoolExpr }
+  | { readonly kind: 'int'; readonly expr: ArithExpr }
+  | { readonly kind: 'null'; readonly expr: null }
+  | { readonly kind: 'free'; readonly key: string };
+
+class Z3Model {
+  readonly solver: InstanceType<Z3Ctx['Solver']>;
+  private readonly strVars = new Map<string, StrExpr>();
+  private readonly boolVars = new Map<string, BoolExpr>();
+  private readonly intVars = new Map<string, ArithExpr>();
+  private readonly presentVars = new Map<string, BoolExpr>();
+  private readonly enumConstrained = new Set<string>();
+  readonly reasons: string[] = [];
+
+  constructor(
+    private readonly enums: Record<string, string[]>,
+    private readonly topProps: Set<string>,
+  ) {
+    this.solver = new Z3!.Solver();
+  }
+
+  private svar(key: string): StrExpr {
+    if (!this.strVars.has(key)) this.strVars.set(key, Z3!.String.const(`s:${key}`));
+    return this.strVars.get(key)!;
+  }
+
+  private bvar(key: string): BoolExpr {
+    if (!this.boolVars.has(key)) this.boolVars.set(key, Z3!.Bool.const(`b:${key}`));
+    return this.boolVars.get(key)!;
+  }
+
+  ivar(key: string): ArithExpr {
+    if (!this.intVars.has(key)) this.intVars.set(key, Z3!.Int.const(`n:${key}`));
+    return this.intVars.get(key)!;
+  }
+
+  private pvar(key: string): BoolExpr {
+    if (!this.presentVars.has(key)) this.presentVars.set(key, Z3!.Bool.const(`p:${key}`));
+    return this.presentVars.get(key)!;
+  }
+
+  private static propName(key: string): string {
+    const raw = key.includes('|') ? key.split('|')[1] : key;
+    const parts = raw.split('.');
+    return parts[parts.length - 1];
+  }
+
+  private checkPropertyExists(key: string): void {
+    if (!key.includes('|')) return;
+    const raw = key.split('|')[1];
+    if (raw.startsWith('Properties.')) {
+      const first = raw.slice('Properties.'.length).split('.')[0];
+      if (!this.topProps.has(first)) {
+        this.solver.add(Z3!.Bool.val(false));
+        this.reasons.push(`property path Properties.${first}... does not exist in AWS::S3::Bucket schema`);
+      }
+    }
+  }
+
+  private applyEnum(key: string): void {
+    const name = Z3Model.propName(key);
+    if (name in this.enums && !this.enumConstrained.has(key)) {
+      this.enumConstrained.add(key);
+      const vals = this.enums[name];
+      this.solver.add(Z3!.Or(...vals.map((v) => this.svar(key).eq(Z3!.String.val(v)))));
+      this.reasons.push(`enum applied for ${name}: ${JSON.stringify(vals)}`);
+    }
+  }
+
+  private operandExpr(operand: Operand): OperandExpr {
+    if (operand.kind === 'lit') {
+      const lit = operand.lit;
+      if (lit.t === 'str') return { kind: 'str', expr: Z3!.String.val(lit.v) };
+      if (lit.t === 'bool') return { kind: 'bool', expr: Z3!.Bool.val(lit.v) };
+      if (lit.t === 'int') return { kind: 'int', expr: Z3!.Int.val(lit.v) };
+      return { kind: 'null', expr: null };
+    }
+    if (operand.kind === 'value') return { kind: 'str', expr: this.svar(operand.key) };
+    if (operand.kind === 'num') return { kind: 'int', expr: this.ivar(operand.key) };
+    if (operand.kind === 'free') return { kind: 'free', key: operand.key };
+    return { kind: 'null', expr: null };
+  }
+
+  add(alt: Alternative): void {
+    for (const c of alt.constraints) {
+      if (c.type === 'present') {
+        this.solver.add(this.pvar(c.key).eq(Z3!.Bool.val(c.isPresent)));
+        continue;
+      }
+      if (c.type === 'in') {
+        const oe = this.operandExpr(c.op);
+        if (oe.kind === 'str') {
+          if (c.op.kind === 'value') {
+            this.checkPropertyExists(c.op.key);
+            this.applyEnum(c.op.key);
+            this.solver.add(this.pvar(c.op.key).eq(Z3!.Bool.val(true)));
+          }
+          const eqs = c.vals
+            .filter((v) => v.t === 'str')
+            .map((v) => oe.expr.eq(Z3!.String.val((v as { v: string }).v)));
+          if (eqs.length) this.solver.add(Z3!.Or(...eqs));
+        } else {
+          this.reasons.push(`membership on non-string operand ignored: ${JSON.stringify(c.op)}`);
+        }
+        continue;
+      }
+      this.addCmp(c.lo, c.op, c.ro, c.line);
+    }
+  }
+
+  private addCmp(lo: Operand, op: string, ro: Operand, line: string): void {
+    // presence via != null / == null on a value operand
+    for (const [side, other] of [[lo, ro], [ro, lo]] as [Operand, Operand][]) {
+      if (side.kind === 'value' && other.kind === 'lit' && other.lit.t === 'null') {
+        this.solver.add(this.pvar(side.key).eq(Z3!.Bool.val(op === '!=')));
+        return;
+      }
+    }
+    let loE = this.operandExpr(lo);
+    let roE = this.operandExpr(ro);
+    // numeric comparison with arithmetic on either side is handled by
+    // parseLine only for atomic operands; free operands become int vars
+    if (loE.kind === 'free') loE = { kind: 'int', expr: this.ivar(`free:${loE.key}`) };
+    if (roE.kind === 'free') roE = { kind: 'int', expr: this.ivar(`free:${roE.key}`) };
+    if (loE.kind === 'str' && lo.kind === 'value') this.checkPropertyExists(lo.key);
+    if (roE.kind === 'str' && ro.kind === 'value') this.checkPropertyExists(ro.key);
+    if (loE.kind === 'str' && roE.kind === 'str') {
+      if (lo.kind === 'value') {
+        this.applyEnum(lo.key);
+        this.solver.add(this.pvar(lo.key).eq(Z3!.Bool.val(true)));
+      }
+      if (ro.kind === 'value') {
+        this.applyEnum(ro.key);
+        this.solver.add(this.pvar(ro.key).eq(Z3!.Bool.val(true)));
+      }
+      if (op === '==') this.solver.add(loE.expr.eq(roE.expr));
+      else if (op === '!=') this.solver.add(loE.expr.neq(roE.expr));
+      else this.reasons.push(`string ordering comparison not modelled: ${line}`);
+      return;
+    }
+    if (loE.kind === 'bool' || roE.kind === 'bool') {
+      // bool-valued key: use bool var keyed by the value operand
+      const key = lo.kind === 'value' ? lo.key : ro.kind === 'value' ? ro.key : null;
+      if (key === null) return;
+      const bv = this.bvar(key);
+      const lit = loE.kind === 'bool' ? loE.expr : roE.kind === 'bool' ? roE.expr : null;
+      if (lit === null) return;
+      if (op === '==') this.solver.add(bv.eq(lit));
+      else if (op === '!=') this.solver.add(bv.neq(lit));
+      this.solver.add(this.pvar(key).eq(Z3!.Bool.val(true)));
+      return;
+    }
+    if (loE.kind === 'int' && roE.kind === 'int') {
+      const le = loE.expr;
+      const reExpr = roE.expr;
+      if (op === '==') this.solver.add(le.eq(reExpr));
+      else if (op === '!=') this.solver.add(le.neq(reExpr));
+      else if (op === '<') this.solver.add(le.lt(reExpr));
+      else if (op === '<=') this.solver.add(le.le(reExpr));
+      else if (op === '>') this.solver.add(le.gt(reExpr));
+      else if (op === '>=') this.solver.add(le.ge(reExpr));
+      return;
+    }
+    this.reasons.push(`comparison not modelled: ${line}`);
+  }
+}
+
+// arithmetic lines: parse `A < B + 30` style where operands are idents bound
+// to numeric descriptors. Handled by a second pass in extract(): lines whose
+// comparison sides are not atomic are retried with the linear parser.
+const TOKEN_RE = /\d+|[A-Za-z_][\w.\[\]]*|[+\-()]/g;
+
+function linearExpr(expr: string, alt: Alternative, model: Z3Model): ArithExpr | null {
+  const tokens = expr.match(TOKEN_RE) ?? [];
+  if (tokens.join('').replace(/ /g, '') !== expr.replace(/ /g, '')) return null;
+  let pos = 0;
+
+  const peek = (): string | null => (pos < tokens.length ? tokens[pos] : null);
+
+  function parseExpr(): ArithExpr | null {
+    let v = parseTerm();
+    if (v === null) return null;
+    while (peek() === '+' || peek() === '-') {
+      const oper = tokens[pos];
+      pos += 1;
+      const w = parseTerm();
+      if (w === null) return null;
+      v = oper === '+' ? v.add(w) : v.sub(w);
+    }
+    return v;
+  }
+
+  function parseTerm(): ArithExpr | null {
+    const t = peek();
+    if (t === null) return null;
+    if (t === '-') {
+      pos += 1;
+      const v = parseTerm();
+      return v === null ? null : v.neg();
+    }
+    if (t === '(') {
+      pos += 1;
+      const v = parseExpr();
+      if (peek() === ')') pos += 1;
+      return v;
+    }
+    pos += 1;
+    if (/^\d+$/.test(t)) return Z3!.Int.val(parseInt(t, 10));
+    const op = alt.resolveOperand(t);
+    if (op === null) return model.ivar(`free:${t}`);
+    if (op.kind === 'num') return model.ivar(op.key);
+    if (op.kind === 'value') return model.ivar(`numof:${op.key}`);
+    if (op.kind === 'lit') return model.ivar(`free:${JSON.stringify(op.lit)}`);
+    return model.ivar(`free:${op.key}`);
+  }
+
+  const v = parseExpr();
+  if (pos !== tokens.length) return null;
+  return v;
+}
+
+function extractAlternative(
+  body: string[],
+  enums: Record<string, string[]>,
+  topProps: Set<string>,
+): { alt: Alternative; model: Z3Model; ignored: string[] } {
+  const alt = new Alternative();
+  const deferred: string[] = [];
+  for (const line of body) {
+    const before = alt.ignored.length;
+    alt.parseLine(line);
+    if (alt.ignored.length > before) deferred.push(line);
+  }
+  const model = new Z3Model(enums, topProps);
+  model.add(alt);
+  // retry deferred lines as linear-arithmetic comparisons
+  const stillIgnored: string[] = [];
+  for (const line of deferred) {
+    const m = /^(.+?)\s*(==|!=|<=|>=|<|>)\s*(.+)$/.exec(line);
+    let done = false;
+    if (m) {
+      const le = linearExpr(m[1], alt, model);
+      const reExpr = linearExpr(m[3], alt, model);
+      if (le !== null && reExpr !== null) {
+        const oper = m[2];
+        if (oper === '==') model.solver.add(le.eq(reExpr));
+        else if (oper === '!=') model.solver.add(le.neq(reExpr));
+        else if (oper === '<') model.solver.add(le.lt(reExpr));
+        else if (oper === '<=') model.solver.add(le.le(reExpr));
+        else if (oper === '>') model.solver.add(le.gt(reExpr));
+        else if (oper === '>=') model.solver.add(le.ge(reExpr));
+        done = true;
+      }
+    }
+    if (!done) stillIgnored.push(line);
+  }
+  return { alt, model, ignored: stillIgnored };
+}
+
+// ------------------------------------------------------------------ rules ----
+interface AltResult {
+  verdict: string;
+  n_constraints: number;
+  ignored_lines: string[];
+  notes: string[];
+  model: string | null;
+}
+
+interface BlockResult {
+  block: number;
+  verdict: string;
+  alternatives: AltResult[];
+}
+
+interface RuleResult {
+  rule: string;
+  verdict: string;
+  blocks: BlockResult[];
+  dir?: string;
+}
+
+async function checkRule(ruleDir: string, enums: Record<string, string[]>, topProps: Set<string>): Promise<RuleResult> {
+  const rego = fs.readFileSync(path.join(ruleDir, 'rule.rego'), 'utf8');
+  const { blocks, setConsts } = parseRego(rego);
+  const helpers = new Map<string, Block[]>();
+  const violations: Block[] = [];
+  for (const b of blocks) {
+    if (b.name === 'violation') {
+      violations.push(b);
+    } else {
+      if (!helpers.has(b.name)) helpers.set(b.name, []);
+      helpers.get(b.name)!.push(b);
+    }
+  }
+  const blockResults: BlockResult[] = [];
+  for (let vi = 0; vi < violations.length; vi++) {
+    const { alts, notes } = expandAlternatives(violations[vi].body, helpers, setConsts);
+    const altResults: AltResult[] = [];
+    for (const body of alts) {
+      const { alt, model, ignored } = extractAlternative(body, enums, topProps);
+      const res = await model.solver.check();
+      let verdict = res === 'sat' ? 'SAT' : res === 'unsat' ? 'UNSAT' : 'UNKNOWN';
+      if (verdict === 'SAT' && alt.constraints.length === 0) {
+        // Nothing was modelled: an empty constraint set is trivially
+        // SAT but proves nothing. Report UNKNOWN, never SAT.
+        verdict = 'UNKNOWN';
+      }
+      let modelStr: string | null = null;
+      if (verdict === 'SAT' && alt.constraints.length > 0) {
+        try {
+          modelStr = String(model.solver.model());
+        } catch {
+          modelStr = null;
+        }
+      }
+      altResults.push({
+        verdict,
+        n_constraints: alt.constraints.length,
+        ignored_lines: ignored,
+        notes: [...notes, ...model.reasons],
+        model: modelStr,
+      });
+    }
+    let bverdict: string;
+    if (altResults.length && altResults.every((a) => a.verdict === 'UNSAT')) bverdict = 'DEAD';
+    else if (altResults.some((a) => a.verdict === 'SAT')) bverdict = 'SAT';
+    else bverdict = 'UNKNOWN';
+    blockResults.push({ block: vi, verdict: bverdict, alternatives: altResults });
+  }
+  let verdict: string;
+  if (blockResults.length && blockResults.every((b) => b.verdict === 'DEAD')) verdict = 'DEAD';
+  else if (blockResults.some((b) => b.verdict === 'SAT')) verdict = 'SAT';
+  else verdict = 'UNKNOWN';
+  return { rule: path.basename(ruleDir), verdict, blocks: blockResults };
+}
+
+// ------------------------------------------------------------------ main -----
+const ROOT = path.join(HERE, '..');
+
+// 既定の正解検証セット: fail テンプレートで発火が確認できているライフサイクル系。
+const DEFAULT_SCANS: [string, string][] = [[path.join(ROOT, 'rules', 's3'), 'pf-s3-lifecycle-*']];
+const SAMPLE_SCANS: [string, string][] = [[path.join(HERE, 'satisfiability-samples'), 'pf-synthetic-*']];
+
+// --self-test の期待値。SAT は過大近似の上の判定なので、ライフサイクル系は
+// 「DEAD でないこと」に加えて内訳（SAT 13 / UNKNOWN 1）まで固定する。
+// UNKNOWN の 1 件は pf-s3-lifecycle-date-midnight-utc: 条件の本体が文字列
+// サフィックス検査（endswith）で、抜き出し対象が 1 つも無いため。
+const EXPECTED_LIFECYCLE = { SAT: 13, UNKNOWN: 1, DEAD: 0 };
+const EXPECTED_UNKNOWN = new Set(['pf-s3-lifecycle-date-midnight-utc']);
+
+function fnmatchToRegExp(pattern: string): RegExp {
+  const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\*/g, '.*').replace(/\\\?/g, '.');
+  return new RegExp(`^${escaped}$`);
+}
+
+async function runScans(scans: [string, string][]): Promise<{ results: RuleResult[]; source: string }> {
+  const { enumsByProperty, bucketProperties, source } = loadEnums();
+  const results: RuleResult[] = [];
+  for (const [parent, pattern] of scans) {
+    const re = fnmatchToRegExp(pattern);
+    const names = fs.readdirSync(parent).filter((n) => re.test(n)).sort();
+    for (const name of names) {
+      const d = path.join(parent, name);
+      if (fs.existsSync(path.join(d, 'rule.rego'))) {
+        const r = await checkRule(d, enumsByProperty, bucketProperties);
+        r.dir = d;
+        results.push(r);
+      }
+    }
+  }
+  return { results, source };
+}
+
+async function selfTest(): Promise<number> {
+  if (Z3 === null) {
+    console.error('satisfiability-scan --self-test: z3-solver could not be initialised');
+    return 1;
+  }
+  const { results } = await runScans([...DEFAULT_SCANS, ...SAMPLE_SCANS]);
+  const byName = new Map(results.map((r) => [r.rule, r.verdict]));
+  const failures: string[] = [];
+
+  const lifecycle = new Map([...byName].filter(([k]) => k.startsWith('pf-s3-lifecycle-')));
+  if (lifecycle.size !== 14) failures.push(`expected 14 lifecycle rules, got ${lifecycle.size}`);
+  const counts = { SAT: 0, UNKNOWN: 0, DEAD: 0 };
+  for (const v of lifecycle.values()) {
+    if (v === 'SAT' || v === 'UNKNOWN' || v === 'DEAD') counts[v] += 1;
+  }
+  if (counts.SAT !== EXPECTED_LIFECYCLE.SAT || counts.UNKNOWN !== EXPECTED_LIFECYCLE.UNKNOWN || counts.DEAD !== EXPECTED_LIFECYCLE.DEAD) {
+    failures.push(`lifecycle verdicts ${JSON.stringify(counts)}, expected ${JSON.stringify(EXPECTED_LIFECYCLE)}`);
+  }
+  const unknown = new Set([...lifecycle].filter(([, v]) => v === 'UNKNOWN').map(([k]) => k));
+  if (unknown.size !== EXPECTED_UNKNOWN.size || ![...unknown].every((k) => EXPECTED_UNKNOWN.has(k))) {
+    failures.push(`lifecycle UNKNOWN set ${JSON.stringify([...unknown].sort())}, expected ${JSON.stringify([...EXPECTED_UNKNOWN].sort())}`);
+  }
+  for (const [name, verdict] of [...byName].sort()) {
+    if (name.startsWith('pf-synthetic-dead-') && verdict !== 'DEAD') {
+      failures.push(`MISS: ${name} expected DEAD, got ${verdict}`);
+    }
+  }
+  if (byName.get('pf-synthetic-live-control') !== 'SAT') {
+    failures.push(`pf-synthetic-live-control expected SAT, got ${byName.get('pf-synthetic-live-control')}`);
+  }
+
+  if (failures.length) {
+    console.log('satisfiability-scan --self-test FAILED:');
+    for (const f of failures) console.log(' -', f);
+    return 1;
+  }
+  console.log(`satisfiability-scan --self-test OK: lifecycle ${JSON.stringify(counts)} `
+    + `(UNKNOWN = ${JSON.stringify([...EXPECTED_UNKNOWN].sort())}), synthetic dead 4/4 DEAD, live control SAT`);
+  return 0;
+}
+
+async function main(): Promise<number> {
+  const argv = process.argv.slice(2);
+  const scanArgs: string[] = [];
+  const globArgs: string[] = [];
+  let samples = false;
+  let selfTestFlag = false;
+  let out = path.join(ROOT, 'bench', 'out', 'satisfiability.jsonl');
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--self-test') selfTestFlag = true;
+    else if (a === '--samples') samples = true;
+    else if (a === '--scan' && i + 1 < argv.length) scanArgs.push(argv[++i]);
+    else if (a === '--glob' && i + 1 < argv.length) globArgs.push(argv[++i]);
+    else if (a === '--out' && i + 1 < argv.length) out = argv[++i];
+    else {
+      console.error(`satisfiability-scan: unknown argument ${a}`);
+      return 2;
+    }
+  }
+
+  try {
+    const { Context } = await init();
+    Z3 = Context('main');
+  } catch {
+    Z3 = null;
+  }
+
+  if (selfTestFlag) return selfTest();
+  if (Z3 === null) {
+    // redundancy-scan がエンジンを解決できないときに倣い、報告系は落とさない。
+    console.error('satisfiability-scan: z3-solver could not be initialised; skipping');
+    return 0;
+  }
+  if (scanArgs.length !== globArgs.length) {
+    console.error('satisfiability-scan: --scan and --glob must be given in pairs');
+    return 2;
+  }
+  let scans: [string, string][] = scanArgs.length
+    ? scanArgs.map((s, i) => [s, globArgs[i]] as [string, string])
+    : [...DEFAULT_SCANS];
+  if (samples) scans = [...scans, ...SAMPLE_SCANS];
+  const { results, source } = await runScans(scans);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, results.map((r) => JSON.stringify(r)).join('\n') + (results.length ? '\n' : ''));
+  for (const r of results) {
+    const nIgn = r.blocks.reduce((sum, b) => sum + b.alternatives.reduce((s2, a) => s2 + a.ignored_lines.length, 0), 0);
+    console.log(`${r.verdict.padEnd(8)} ${r.rule}  (blocks=${r.blocks.length}, ignored_lines=${nIgn})`);
+  }
+  const dead = results.filter((r) => r.verdict === 'DEAD').map((r) => r.rule);
+  console.log(`\ntotal=${results.length} dead=${dead.length} [${dead.map((d) => `'${d}'`).join(', ')}]`);
+  console.log(`enum source: ${source}`);
+  console.log(`wrote ${out}`);
+  return 0;
+}
+
+main().then(
+  (code) => process.exit(code),
+  (err) => {
+    console.error(err);
+    process.exit(1);
+  },
+);
