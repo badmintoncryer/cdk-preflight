@@ -1,0 +1,14 @@
+id: pf-events-target-http-header-name
+service: events
+resourceTypes: [AWS::Events::Rule]
+severity: ERROR
+title: "HttpParameters header names must be valid HTTP header names"
+constraintSource: https://docs.aws.amazon.com/eventbridge/latest/APIReference/API_HttpParameters.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1 (verify-rule.sh): header name 'X Source' -> \"1 validation error detected: Value '{X Source=events}' at 'targets.1.member.httpParameters.headerParameters' failed to satisfy constraint: Map keys must satisfy constraint: [Member must have length less than or equal to 512, Member must have length greater than or equal to 0, Member must satisfy regular expression pattern: ^[!#$%&'*+-.^_`|~0-9a-zA-Z]+$]\" (ROLLBACK_COMPLETE); pass ('X-Source' and a 512-character name) -> CREATE_COMPLETE; branch fail template too-long (a 513-character name) -> the same Map keys must satisfy constraint message (ROLLBACK_COMPLETE) (found by the emulator sweep, #503)."
+  expect: "Map keys must satisfy constraint"
+  expect-too-long: "Map keys must satisfy constraint"
+addedOn: 2026-12-09

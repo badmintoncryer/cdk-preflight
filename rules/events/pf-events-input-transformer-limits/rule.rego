@@ -57,3 +57,21 @@ violation contains make_diag_full("pf-events-input-transformer-limits", "ERROR",
 }
 
 _pf_evitl_bad_key(k) if not regex.match(`^[A-Za-z0-9_-]{1,256}$`, k)
+
+# Each InputPathsMap value (a JSON path) is capped at 256 characters by the same
+# request model ("Member must have length less than or equal to 256"). Measured
+# 2026-12-09, events:PutTargets, us-east-1: a 257-character path is refused and
+# a 256-character one accepted.
+violation contains make_diag_full("pf-events-input-transformer-limits", "ERROR", name,
+	sprintf("Properties.Targets.%d.InputTransformer.InputPathsMap.%s", [t.index, k]),
+	sprintf("InputPathsMap path for '%s' is %d characters; PutTargets accepts at most 256", [k, count(v)]),
+	"Shorten the JSON path, or pass a shorter path to a parent object",
+	_pf_evitl_url) if {
+	some name in resources_of_type("AWS::Events::Rule")
+	some t in _pf_evitl_maps(name)
+	some k, v in _pf_evitl_map(t)
+	not startswith(k, "__")
+	_pf_is_lit(v)
+	is_string(v)
+	count(v) > 256
+}

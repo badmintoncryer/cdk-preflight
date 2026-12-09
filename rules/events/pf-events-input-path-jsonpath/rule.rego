@@ -23,6 +23,12 @@ _pf_evipp_bad(p) if not startswith(p, "$")
 
 _pf_evipp_bad(p) if regex.match(`\[\s*['"]`, p)
 
+# A wildcard segment ($.detail.*, $.a[*]) and the deep scan (..) are refused the
+# same way. Measured 2026-12-09, events:PutTargets, us-east-1: '$.detail.*' as
+# InputPath and '$.detail..x' as InputPath and as an InputPathsMap value each
+# give "InputPath for target <id> is invalid."
+_pf_evipp_bad(p) if regex.match(`(\.\*|\[\s*\*\s*\]|\.\.)`, p)
+
 violation contains make_diag_full("pf-events-input-path-jsonpath", "ERROR", name,
 	sprintf("Properties.Targets.%d.InputPath", [t.index]),
 	sprintf("'%s' is not a supported JSON path; PutTargets fails with \"InputPath for target %s is invalid\" (paths start at $ and use dot notation)", [p, tid]),
