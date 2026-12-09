@@ -13,6 +13,7 @@ violation contains make_diag_full("pf-cognito-logout-url-https", "ERROR", name,
 	some u in flatten_list(name, "Properties.LogoutURLs")
 	v := u.value
 	is_string(v)
-	startswith(v, "http://")
-	not _pf_cgluh_local(v)
+	# スキームの大文字小文字は問わない（"HTTP://example.com/cb cannot use the HTTP protocol."、2026-12-09 us-east-1 の fail.uppercase-scheme で実測）
+	startswith(lower(v), "http://")
+	not _pf_cgluh_local(lower(v))
 }
