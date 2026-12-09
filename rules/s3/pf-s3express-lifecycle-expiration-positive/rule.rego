@@ -12,8 +12,14 @@ violation contains make_diag_full("pf-s3express-lifecycle-expiration-positive", 
 	"Use an ExpirationInDays of 1 or more",
 	"https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3express-directorybucket-rule.html") if {
 	some name in resources_of_type("AWS::S3Express::DirectoryBucket")
+	# Measured on an Availability Zone bucket only; Local Zone buckets are left alone.
+	_pf_s3xep_az(name)
 	some r in flatten_list(name, "Properties.LifecycleConfiguration.Rules")
 	is_object(r.value)
 	d := _pf_onum(r.value, "ExpirationInDays")
 	d <= 0
+}
+
+_pf_s3xep_az(name) if {
+	_pf_lit(name, "Properties.DataRedundancy") == "SingleAvailabilityZone"
 }
