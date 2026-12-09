@@ -8,8 +8,10 @@ constraintSource: https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-li
 upstream: none
 repro:
   method: real-deploy
-  evidence: "monthly-verify 48272550127 2026-12-09 us-east-1: fail ObjectSizeGreaterThan -1 -> ROLLBACK_COMPLETE \"'ObjectSizeGreaterThan' should be between 0 and 1099511627776000.\"; fail.lt-zero ObjectSizeLessThan 0 -> ROLLBACK_COMPLETE \"'ObjectSizeLessThan' should be between 1 and 1099511627776000.\"; pass not deployed. Found by the AWS Emulator sweep (#503). Duplication guard 2026-12-09: ObjectSizeGreaterThan -1 (string or number) and ObjectSizeLessThan 0 / -1 -> engine clean (schema pattern [0-9]+ is unanchored); abc -> F3031. Fixtures: fail GT -1, fail.lt-zero LT 0, pass GT 0 and LT 1."
+  evidence: "monthly-verify 48272550127 2026-12-09 us-east-1: fail ObjectSizeGreaterThan -1 -> ROLLBACK_COMPLETE \"'ObjectSizeGreaterThan' should be between 0 and 1099511627776000.\"; fail.lt-zero ObjectSizeLessThan 0 -> ROLLBACK_COMPLETE \"'ObjectSizeLessThan' should be between 1 and 1099511627776000.\"; pass not deployed. Found by the AWS Emulator sweep (#503). Duplication guard 2026-12-09: ObjectSizeGreaterThan -1 (string or number) and ObjectSizeLessThan 0 / -1 -> engine clean (schema pattern [0-9]+ is unanchored); abc -> F3031. Fixtures: fail GT -1, fail.lt-zero LT 0, pass GT 0 and LT 1.; monthly-verify 48277409775 2026-12-09 us-east-1: fail.disabled (the same template with Status Disabled) -> ROLLBACK_COMPLETE, same message"
   expect: "ObjectSizeGreaterThan' should be between 0 and"
   expect-lt-zero: "ObjectSizeLessThan' should be between 1 and"
   expect-disabled: "ObjectSizeGreaterThan' should be between 0 and"
 addedOn: 2026-12-09
+variants:
+  - { path: "LifecycleConfiguration.Rules.0.Status", to: "Disabled", why: "measured by templates/fail.disabled.template.json, monthly-verify 48277409775 2026-12-09 us-east-1: S3 rejects the rule with Status Disabled with the same message" }
