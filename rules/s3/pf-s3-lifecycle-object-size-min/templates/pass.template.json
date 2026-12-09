@@ -1,0 +1,26 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "B": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "Id": "r1",
+              "Status": "Enabled",
+              "ExpirationInDays": 30,
+              "ObjectSizeGreaterThan": "0"
+            },
+            {
+              "Id": "r2",
+              "Status": "Enabled",
+              "ExpirationInDays": 30,
+              "ObjectSizeLessThan": "1"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

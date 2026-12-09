@@ -1,0 +1,17 @@
+id: pf-s3-lifecycle-date-order
+service: s3
+benchRegion: us-east-1
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: Lifecycle ExpirationDate must be later than every TransitionDate
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-rule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify 48272550127 2026-12-09 us-east-1: fail ExpirationDate = TransitionDate 2030-01-01T00:00:00Z (Transitions) -> ROLLBACK_COMPLETE \"'Date' in the Expiration action for filter '(prefix=)' must be later than 'Date' in the Transition action\"; fail.transition-singular (Transition) -> ROLLBACK_COMPLETE, same message; pass not deployed. Found by the AWS Emulator sweep (#503).; monthly-verify 48277409775 2026-12-09 us-east-1: fail.disabled (the same template with Status Disabled) -> ROLLBACK_COMPLETE, same message"
+  expect: "Date' in the Expiration action for filter '(prefix=)' must be later than 'Date' in the Transition action"
+  expect-transition-singular: "Date' in the Expiration action for filter '(prefix=)' must be later than 'Date' in the Transition action"
+  expect-disabled: "Date' in the Expiration action for filter '(prefix=)' must be later than 'Date' in the Transition action"
+addedOn: 2026-12-09
+variants:
+  - { path: "LifecycleConfiguration.Rules.0.Status", to: "Disabled", why: "measured by templates/fail.disabled.template.json, monthly-verify 48277409775 2026-12-09 us-east-1: S3 rejects the rule with Status Disabled with the same message" }

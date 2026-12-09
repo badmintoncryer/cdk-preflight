@@ -1,0 +1,25 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Bucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "Id": "archive-then-expire",
+              "Status": "Enabled",
+              "Transitions": [
+                {
+                  "StorageClass": "GLACIER",
+                  "TransitionDate": "2030-01-01T00:00:00Z"
+                }
+              ],
+              "ExpirationDate": "2030-01-02T00:00:00Z"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
