@@ -397,6 +397,13 @@ const satisfiabilityScan = project.addTask('satisfiability-scan', {
   description: 'List rules whose violation conditions can never fire (dead rules); needs z3-solver (WASM), report-only',
 });
 satisfiabilityScan.exec('ts-node --project test/tsconfig.json scripts/satisfiability-scan.ts', { receiveArgs: true });
+// ルール間チェック（重複・包含・無合格・排他）。候補ペアの判定は同一サービス内
+// 全件で単一プロセス約54分と重いので PR の CI には載せず、下の月次ワークフローで
+// サービス別 matrix に割って回す。報告のみ（exit 0）で結果はアーティファクトに残す。
+const crossruleScan = project.addTask('crossrule-scan', {
+  description: 'List candidate relations between rules (EQUIV/SUBSUMES/COVER/EXCL); needs z3-solver (WASM), report-only',
+});
+crossruleScan.exec('ts-node --project test/tsconfig.json scripts/crossrule-scan.ts', { receiveArgs: true });
 // AWS Emulator（版固定、ローカル起動）を一次スクリーニングにした変異 sweep。エミュレータが要るので CI には載せない。
 // エミュレータが居なければスクリプト側が案内して exit 0 する（redundancy-scan の作法）。
 const emulatorSweep = project.addTask('emulator-sweep', {
@@ -556,6 +563,78 @@ monthlyVerify.addJob('report', {
       if: '!cancelled()',
       env: { CDKPF_PLAN: '${{ needs.plan.outputs.services }}', CDKPF_RULES: '${{ inputs.rules }}' },
       run: 'bash bench/report.sh',
+    },
+  ],
+});
+
+// ルール間チェックの月次実行。候補生成（Z3 なし）でサービス別ペア数を数え、
+// ペア数で均等化したグループを plan ジョブが実行時に組む（monthly-verify の
+// plan と同じ理由: サービス一覧をここに焼くと、サービスを足す PR が毎回
+// その行で衝突する）。最大グループは約190ペアで、判定が約3秒/ペアなので
+// 1 ジョブ約11分が見積もり。AWS は不要で、結果はアーティファクトに残すだけ。
+const monthlyCrossrule = new github.GithubWorkflow(project.github!, 'monthly-crossrule', {
+  limitConcurrency: true,
+  concurrencyOptions: { group: 'monthly-crossrule', cancelInProgress: false },
+});
+monthlyCrossrule.on({
+  schedule: [{ cron: '0 18 8 * *' }], // 毎月8日 18:00 UTC（monthly-verify の1日と分散）
+  workflowDispatch: {},
+});
+const crossruleSetupSteps: github.workflows.Step[] = [
+  checkoutStep,
+  {
+    name: 'Setup node',
+    uses: 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020',
+    with: { 'node-version': '24' }, // workflowNodeVersion と揃える
+  },
+  // このワークフローも projen 管理外のカスタムワークフローなので Setup pnpm を自分で入れる。
+  {
+    name: 'Setup pnpm',
+    uses: 'pnpm/action-setup@v4',
+    with: { version: '10.33.0' },
+  },
+  { name: 'Install', run: 'pnpm install --frozen-lockfile' },
+];
+monthlyCrossrule.addJob('plan', {
+  runsOn: ['ubuntu-latest'],
+  permissions: { contents: github.workflows.JobPermission.READ },
+  outputs: { groups: { stepId: 'plan', outputName: 'groups' } },
+  steps: [
+    ...crossruleSetupSteps,
+    {
+      id: 'plan',
+      name: 'Compute pair-balanced service groups',
+      // projen のバナー等が混ざるので groups= の行だけを抜いて GITHUB_OUTPUT に流す
+      run: [
+        'npx projen crossrule-scan -- --plan 6 > /tmp/crossrule-plan.txt 2>/tmp/crossrule-plan.log',
+        'grep \'^groups=\' /tmp/crossrule-plan.txt >> "$GITHUB_OUTPUT"',
+      ].join('\n'),
+    },
+  ],
+});
+monthlyCrossrule.addJob('scan', {
+  runsOn: ['ubuntu-latest'],
+  needs: ['plan'],
+  timeoutMinutes: 60,
+  permissions: { contents: github.workflows.JobPermission.READ },
+  strategy: {
+    failFast: false,
+    matrix: {
+      domain: { group: '${{ fromJSON(needs.plan.outputs.groups) }}' as unknown as string[] },
+    },
+  },
+  steps: [
+    ...crossruleSetupSteps,
+    {
+      name: 'Cross-rule scan',
+      env: { SERVICES: '${{ matrix.group.services }}' },
+      run: 'npx projen crossrule-scan -- $SERVICES',
+    },
+    {
+      name: 'Upload results',
+      if: 'always()',
+      uses: 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a',
+      with: { name: 'crossrule-${{ matrix.group.name }}', path: 'bench/out/' },
     },
   ],
 });

@@ -20,6 +20,7 @@
     "compat": "projen compat",
     "compile": "projen compile",
     "corpus": "projen corpus",
+    "crossrule-scan": "projen crossrule-scan",
     "default": "projen default",
     "docgen": "projen docgen",
     "eject": "projen eject",

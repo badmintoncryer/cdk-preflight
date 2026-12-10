@@ -6,8 +6,9 @@
  * 形の条件だけを抜き出して Z3 に渡し、全ての選択肢が UNSAT のときだけ DEAD とする。
  * SAT は「モデル化できた部分に矛盾がない」であって完全な証明ではない（過大近似）:
  * テーブル参照（_pf_s3lib_rank 等）は自由変数として扱い、モデル化できない行
- * （sprintf など）は無視して ignored_lines に数える。制約を 1 つも
- * 抜き出せなかったブロックは SAT と偽らず UNKNOWN に倒す。
+ * （sprintf など）は無視して ignored_lines に数える。式を 1 つも
+ * 符号化できなかったブロックは SAT と偽らず UNKNOWN に倒す（制約として
+ * 数えられても符号化に失敗する行があるため、基準は制約数ではなく式数）。
  * 文字列述語（contains / startswith / endswith、相手は文字列リテラル）と
  * regex.match は Z3 の文字列理論・正規表現で写す（詳細は下記）。オペランドの
  * 文字列変数は resolve() 等が返す「ユーザーの書いたリテラル」を抽象化したもので、
@@ -92,7 +93,7 @@ import { init } from 'z3-solver';
 import type { Arith, Bool, Context, Expr, Re, Seq } from 'z3-solver';
 
 type Z3Ctx = Context<'main'>;
-type BoolExpr = Bool<'main'>;
+export type BoolExpr = Bool<'main'>;
 type ArithExpr = Arith<'main'>;
 type StrExpr = Expr<'main'>;
 type SeqExpr = Seq<'main'>;
@@ -103,28 +104,46 @@ type ReExpr = Re<'main'>;
 // エンジンを解決できないときに exit 0 する作法と同じ）。
 let Z3: Z3Ctx | null = null;
 
+/** Z3 を初期化する（crossrule-scan と共有）。成功したら true。 */
+export async function initZ3(): Promise<boolean> {
+  if (Z3 !== null) return true;
+  try {
+    const { Context } = await init();
+    Z3 = Context('main');
+  } catch {
+    Z3 = null;
+  }
+  return Z3 !== null;
+}
+
+/** 初期化済みの Z3 コンテキストを返す（crossrule-scan 用）。 */
+export function z3(): Z3Ctx {
+  if (Z3 === null) throw new Error('z3-solver is not initialised');
+  return Z3;
+}
+
 const HERE = __dirname;
 const ABSENT = '__pf_absent';
 
 // Z3 の 1 回の check() の上限。文字列・正規表現の判定は稀に重くなるため、
 // 打ち切られた場合は check() が unknown を返し、その alternative は UNKNOWN に
 // 倒れる（理由は notes に残る）。通常の判定は 1 秒未満で終わる。
-const SOLVER_TIMEOUT_MS = 10_000;
+export const SOLVER_TIMEOUT_MS = 10_000;
 
 // ------------------------------------------------------- schema snapshot ---
 /** 1 リソースタイプ分のプロバイダスキーマ抜粋。 */
-interface TypeSchema {
+export interface TypeSchema {
   readonly topProps: Set<string>;
   readonly enumsByPath: Map<string, string[]>;
   readonly enumsByLeaf: Map<string, string[]>;
 }
 
-interface SchemaSnapshot {
+export interface SchemaSnapshot {
   readonly schemas: Map<string, TypeSchema>;
   readonly source: string;
 }
 
-function loadSchemas(): SchemaSnapshot {
+export function loadSchemas(): SchemaSnapshot {
   const snap = path.join(HERE, 'satisfiability-enums.json');
   const data = JSON.parse(fs.readFileSync(snap, 'utf8')) as {
     schemas: Record<string, {
@@ -164,7 +183,7 @@ function loadSchemas(): SchemaSnapshot {
  * 1 つの選択肢の中で同じ変数が複数のタイプに束縛される場合も同様に
  * タイプ不明に倒す。
  */
-function varTypesOf(body: string[]): Map<string, string> {
+export function varTypesOf(body: string[]): Map<string, string> {
   const types = new Map<string, string>();
   const conflicted = new Set<string>();
   for (const line of body) {
@@ -179,7 +198,7 @@ function varTypesOf(body: string[]): Map<string, string> {
 }
 
 // ------------------------------------------------------------- rego parse ----
-type Literal =
+export type Literal =
   | { readonly t: 'str'; readonly v: string }
   | { readonly t: 'bool'; readonly v: boolean }
   | { readonly t: 'int'; readonly v: number }
@@ -289,13 +308,13 @@ function splitTop(s: string, sep = ','): string[] {
   return parts.map((p) => p.trim()).filter((p) => p.length > 0);
 }
 
-interface Block {
+export interface Block {
   readonly name: string; // 'violation' or helper name
   readonly params: string[]; // formal params (helpers)
   readonly body: string[]; // statement lines
 }
 
-function parseRego(text: string): { blocks: Block[]; setConsts: Map<string, Literal['v'][]> } {
+export function parseRego(text: string): { blocks: Block[]; setConsts: Map<string, Literal['v'][]> } {
   const lines = stripComments(text).split('\n');
   const blocks: Block[] = [];
   const setConsts = new Map<string, Literal['v'][]>();
@@ -411,7 +430,7 @@ function someIn(line: string, setConsts: Map<string, Literal['v'][]>): { varName
  * Expand `some x in [...]`, helper calls and (limited) negated helpers
  * into a list of alternative bodies. Returns (alternatives, notes).
  */
-function expandAlternatives(
+export function expandAlternatives(
   body: string[],
   helpers: Map<string, Block[]>,
   setConsts: Map<string, Literal['v'][]>,
@@ -858,11 +877,11 @@ const RGET_HELPERS = new Set([
 ]);
 
 // operand descriptor: ('value', objkey) | ('num', objkey) | ('free', name) | ('coll', name)
-type Operand =
+export type Operand =
   | { readonly kind: 'lit'; readonly lit: Literal }
   | { readonly kind: 'value' | 'num' | 'free' | 'coll'; readonly key: string };
 
-type Constraint =
+export type Constraint =
   | { readonly type: 'present'; readonly key: string; readonly isPresent: boolean }
   | { readonly type: 'in'; readonly op: Operand; readonly vals: Literal[] }
   | { readonly type: 'notin'; readonly op: Operand; readonly vals: Literal[] }
@@ -870,7 +889,7 @@ type Constraint =
   | { readonly type: 'strpred'; readonly op: Operand; readonly fn: 'contains' | 'startswith' | 'endswith'; readonly arg: string; readonly negated: boolean; readonly line: string }
   | { readonly type: 'regex'; readonly op: Operand; readonly parsed: ParsedRegex; readonly negated: boolean; readonly line: string };
 
-class Alternative {
+export class Alternative {
   readonly bindings = new Map<string, Operand>();
   readonly constraints: Constraint[] = [];
   readonly ignored: string[] = [];
@@ -1128,7 +1147,7 @@ type OperandExpr =
   | { readonly kind: 'null'; readonly expr: null }
   | { readonly kind: 'free'; readonly key: string };
 
-class Z3Model {
+export class Z3Model {
   readonly solver: InstanceType<Z3Ctx['Solver']>;
   private readonly strVars = new Map<string, StrExpr>();
   private readonly boolVars = new Map<string, BoolExpr>();
@@ -1136,33 +1155,58 @@ class Z3Model {
   private readonly presentVars = new Map<string, BoolExpr>();
   private readonly skippedChecks = new Set<string>();
   readonly reasons: string[] = [];
+  /**
+   * solver.add に渡した式の全記録。「モデル化できた」の基準は制約数では
+   * なく式数: 符号化に失敗した制約（文字列 vs 数値の比較など）は制約と
+   * して数えられても式を 1 つも生まず、その選択肢は空のソルバで SAT に
+   * なってしまう（pf-s3express-bucket-zone-mismatch が実例）。
+   */
+  readonly formulas: BoolExpr[] = [];
 
   constructor(
     private readonly schemas: Map<string, TypeSchema>,
     private readonly varTypes: Map<string, string>,
+    /**
+     * オペランドキーの写像（crossrule-scan が 2 ルールで変数を共有させる
+     * ために正規化キーを差し込む）。既定は恒等で、単一ルールの判定は不変。
+     */
+    private readonly keyFn: (key: string) => string = (k) => k,
   ) {
     this.solver = new Z3!.Solver();
     this.solver.set('timeout', SOLVER_TIMEOUT_MS);
+    // add を記録する（crossrule-scan が選択肢の式を再結合するためにも使う）。
+    const origAdd = this.solver.add.bind(this.solver);
+    (this.solver as unknown as { add: (...args: unknown[]) => void }).add = (...args: unknown[]) => {
+      for (const a of args) {
+        if (Array.isArray(a)) this.formulas.push(...(a as BoolExpr[]));
+        else this.formulas.push(a as BoolExpr);
+      }
+      return (origAdd as (...a: unknown[]) => void)(...args);
+    };
   }
 
   private svar(key: string): StrExpr {
-    if (!this.strVars.has(key)) this.strVars.set(key, Z3!.String.const(`s:${key}`));
-    return this.strVars.get(key)!;
+    const k = this.keyFn(key);
+    if (!this.strVars.has(k)) this.strVars.set(k, Z3!.String.const(`s:${k}`));
+    return this.strVars.get(k)!;
   }
 
   private bvar(key: string): BoolExpr {
-    if (!this.boolVars.has(key)) this.boolVars.set(key, Z3!.Bool.const(`b:${key}`));
-    return this.boolVars.get(key)!;
+    const k = this.keyFn(key);
+    if (!this.boolVars.has(k)) this.boolVars.set(k, Z3!.Bool.const(`b:${k}`));
+    return this.boolVars.get(k)!;
   }
 
   ivar(key: string): ArithExpr {
-    if (!this.intVars.has(key)) this.intVars.set(key, Z3!.Int.const(`n:${key}`));
-    return this.intVars.get(key)!;
+    const k = this.keyFn(key);
+    if (!this.intVars.has(k)) this.intVars.set(k, Z3!.Int.const(`n:${k}`));
+    return this.intVars.get(k)!;
   }
 
   private pvar(key: string): BoolExpr {
-    if (!this.presentVars.has(key)) this.presentVars.set(key, Z3!.Bool.const(`p:${key}`));
-    return this.presentVars.get(key)!;
+    const k = this.keyFn(key);
+    if (!this.presentVars.has(k)) this.presentVars.set(k, Z3!.Bool.const(`p:${k}`));
+    return this.presentVars.get(k)!;
   }
 
   private static propName(key: string): string {
@@ -1501,10 +1545,11 @@ function linearExpr(expr: string, alt: Alternative, model: Z3Model): ArithExpr |
   return v;
 }
 
-function extractAlternative(
+export function extractAlternative(
   body: string[],
   schemas: Map<string, TypeSchema>,
   setConsts: Map<string, Literal['v'][]> = new Map(),
+  keyFn: (key: string) => string = (k) => k,
 ): { alt: Alternative; model: Z3Model; ignored: string[] } {
   const alt = new Alternative(setConsts);
   const deferred: string[] = [];
@@ -1513,7 +1558,7 @@ function extractAlternative(
     alt.parseLine(line);
     if (alt.ignored.length > before) deferred.push(line);
   }
-  const model = new Z3Model(schemas, varTypesOf(body));
+  const model = new Z3Model(schemas, varTypesOf(body), keyFn);
   model.add(alt);
   // retry deferred lines as linear-arithmetic comparisons
   const stillIgnored: string[] = [];
@@ -1543,6 +1588,7 @@ function extractAlternative(
 interface AltResult {
   verdict: string;
   n_constraints: number;
+  n_formulas: number;
   ignored_lines: string[];
   notes: string[];
   model: string | null;
@@ -1590,13 +1636,17 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
         }
       }
       let verdict = res === 'sat' ? 'SAT' : res === 'unsat' ? 'UNSAT' : 'UNKNOWN';
-      if (verdict === 'SAT' && alt.constraints.length === 0) {
-        // Nothing was modelled: an empty constraint set is trivially
-        // SAT but proves nothing. Report UNKNOWN, never SAT.
+      if (verdict === 'SAT' && model.formulas.length === 0) {
+        // Nothing was actually modelled: a constraint that fails to encode
+        // (e.g. a string-vs-number comparison) counts as a constraint but
+        // asserts no formula, and an empty solver is trivially SAT without
+        // proving anything. Report UNKNOWN, never SAT. The criterion is the
+        // formula count, not the constraint count: pf-s3express-bucket-
+        // zone-mismatch has 1 constraint and 0 formulas and was reported SAT.
         verdict = 'UNKNOWN';
       }
       let modelStr: string | null = null;
-      if (verdict === 'SAT' && alt.constraints.length > 0) {
+      if (verdict === 'SAT' && model.formulas.length > 0) {
         try {
           modelStr = String(model.solver.model());
         } catch {
@@ -1606,6 +1656,7 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
       altResults.push({
         verdict,
         n_constraints: alt.constraints.length,
+        n_formulas: model.formulas.length,
         ignored_lines: ignored,
         notes: [...notes, ...alt.notes, ...model.reasons, ...solverNotes],
         model: modelStr,
@@ -1733,12 +1784,7 @@ async function main(): Promise<number> {
     }
   }
 
-  try {
-    const { Context } = await init();
-    Z3 = Context('main');
-  } catch {
-    Z3 = null;
-  }
+  await initZ3();
 
   if (selfTestFlag) return selfTest();
   if (Z3 === null) {
@@ -1768,10 +1814,13 @@ async function main(): Promise<number> {
   return 0;
 }
 
-main().then(
-  (code) => process.exit(code),
-  (err) => {
-    console.error(err);
-    process.exit(1);
-  },
-);
+// crossrule-scan から import される場合は実行しない。
+if (require.main === module) {
+  main().then(
+    (code) => process.exit(code),
+    (err) => {
+      console.error(err);
+      process.exit(1);
+    },
+  );
+}
