@@ -7,8 +7,9 @@
  * SAT は「モデル化できた部分に矛盾がない」であって完全な証明ではない（過大近似）:
  * テーブル参照（_pf_s3lib_rank 等）は自由変数として扱い、モデル化できない行
  * （sprintf など）は無視して ignored_lines に数える。式を 1 つも
- * 符号化できなかったブロックは SAT と偽らず UNKNOWN に倒す（制約として
- * 数えられても符号化に失敗する行があるため、基準は制約数ではなく式数）。
+ * 符号化できず「構成により充足可能」とも証明できないブロックは SAT と
+ * 偽らず UNKNOWN に倒す（制約として数えられても符号化に失敗する行が
+ * あるため、基準は制約数ではなく、式数＋構成により充足可能な制約数）。
  * 文字列述語（contains / startswith / endswith、相手は文字列リテラル）と
  * regex.match は Z3 の文字列理論・正規表現で写す（詳細は下記）。オペランドの
  * 文字列変数は resolve() 等が返す「ユーザーの書いたリテラル」を抽象化したもので、
@@ -1460,6 +1461,13 @@ export class Z3Model {
    * なってしまう（pf-s3express-bucket-zone-mismatch が実例）。
    */
   readonly formulas: BoolExpr[] = [];
+  /**
+   * 式を 1 つも生まないが「構成により充足可能」と証明済みの制約の数
+   * （有限集合の補集合に対する否定所属など）。符号化できなかった制約
+   * （文字列 vs 数値の比較など）はここには数えない。モデル化の基準は
+   * formulas.length + byConstruction > 0。
+   */
+  byConstruction = 0;
 
   constructor(
     private readonly schemas: Map<string, TypeSchema>,
@@ -1867,6 +1875,7 @@ export class Z3Model {
           // negated membership over it is satisfiable by construction and
           // interacts with no other modelled constraint. Nothing is asserted;
           // the constraint still counts, so the alternative is not UNKNOWN.
+          this.byConstruction += 1;
           this.reasons.push(`negated membership on unbound operand ${JSON.stringify(c.op)}: satisfiable by construction (finite set complement)`);
         } else {
           this.reasons.push(`membership on non-string operand ignored: ${JSON.stringify(c.op)}`);
@@ -1893,9 +1902,20 @@ export class Z3Model {
     let loE = this.operandExpr(lo);
     let roE = this.operandExpr(ro);
     // numeric comparison with arithmetic on either side is handled by
-    // parseLine only for atomic operands; free operands become int vars
-    if (loE.kind === 'free') loE = { kind: 'int', expr: this.ivar(`free:${loE.key}`) };
-    if (roE.kind === 'free') roE = { kind: 'int', expr: this.ivar(`free:${roE.key}`) };
+    // parseLine only for atomic operands; free operands become int vars,
+    // except against a string operand, where the free value is being used
+    // as a string in this comparison and becomes a string var instead
+    // (either coercion is an over-approximation of the unbound value).
+    if (loE.kind === 'free') {
+      loE = roE.kind === 'str'
+        ? { kind: 'str', expr: this.svar(`free:${loE.key}`) }
+        : { kind: 'int', expr: this.ivar(`free:${loE.key}`) };
+    }
+    if (roE.kind === 'free') {
+      roE = loE.kind === 'str'
+        ? { kind: 'str', expr: this.svar(`free:${roE.key}`) }
+        : { kind: 'int', expr: this.ivar(`free:${roE.key}`) };
+    }
     const loVk = this.valueKeyOf(lo);
     const roVk = this.valueKeyOf(ro);
     if (loE.kind === 'str' && loVk !== null) this.checkPropertyExists(loVk);
@@ -2138,6 +2158,7 @@ interface AltResult {
   verdict: string;
   n_constraints: number;
   n_formulas: number;
+  n_by_construction: number;
   ignored_lines: string[];
   notes: string[];
   model: string | null;
@@ -2205,17 +2226,20 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
         }
       }
       let verdict = res === 'sat' ? 'SAT' : res === 'unsat' ? 'UNSAT' : 'UNKNOWN';
-      if (verdict === 'SAT' && model.formulas.length === 0) {
+      if (verdict === 'SAT' && used.formulas.length + used.byConstruction === 0) {
         // Nothing was actually modelled: a constraint that fails to encode
         // (e.g. a string-vs-number comparison) counts as a constraint but
         // asserts no formula, and an empty solver is trivially SAT without
         // proving anything. Report UNKNOWN, never SAT. The criterion is the
-        // formula count, not the constraint count: pf-s3express-bucket-
-        // zone-mismatch has 1 constraint and 0 formulas and was reported SAT.
+        // formula count plus the constraints proven satisfiable by
+        // construction (negated membership over an unbound operand asserts
+        // no formula either, but IS a proof), not the constraint count:
+        // pf-s3express-bucket-zone-mismatch has 1 constraint and 0 formulas
+        // and was reported SAT.
         verdict = 'UNKNOWN';
       }
       let modelStr: string | null = null;
-      if (verdict === 'SAT' && model.formulas.length > 0) {
+      if (verdict === 'SAT' && used.formulas.length + used.byConstruction > 0) {
         try {
           modelStr = String(used.solver.model());
         } catch {
@@ -2225,7 +2249,8 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
       altResults.push({
         verdict,
         n_constraints: alt.constraints.length,
-        n_formulas: model.formulas.length,
+        n_formulas: used.formulas.length,
+        n_by_construction: used.byConstruction,
         ignored_lines: ignored,
         notes: [...notes, ...alt.notes, ...used.reasons, ...solverNotes],
         model: modelStr,
