@@ -33,14 +33,20 @@ describe('emulator-sweep API Gateway REST mapper', () => {
       M: {
         Type: `${G}Method`,
         Properties: {
-          RestApiId: { Ref: 'Api' }, ResourceId: ROOT, HttpMethod: 'GET', RequestParameters: { 'method.request.querystring.q': 'true' },
+          RestApiId: { Ref: 'Api' },
+          ResourceId: ROOT,
+          HttpMethod: 'GET',
+          RequestParameters: { 'method.request.querystring.q': 'true' },
           MethodResponses: [{ StatusCode: '200', ResponseParameters: { 'method.response.header.x': true } }],
           Integration: { Type: 'HTTP', IntegrationHttpMethod: 'GET', Uri: 'https://example.com', TimeoutInMillis: 1000, IntegrationResponses: [{ StatusCode: '200', SelectionPattern: '2\\d{2}' }] },
         },
       },
     })), 'M');
     expect(s.input).toEqual({
-      restApiId: TOKEN.ref('Api'), resourceId: TOKEN.att('Api', 'RootResourceId'), httpMethod: 'GET', authorizationType: 'NONE',
+      restApiId: TOKEN.ref('Api'),
+      resourceId: TOKEN.att('Api', 'RootResourceId'),
+      httpMethod: 'GET',
+      authorizationType: 'NONE',
       requestParameters: { 'method.request.querystring.q': true },
     });
     expect(s.methodResponses).toEqual([{ statusCode: '200', responseParameters: { 'method.response.header.x': true } }]);
@@ -53,7 +59,9 @@ describe('emulator-sweep API Gateway REST mapper', () => {
       St: {
         Type: `${G}Stage`,
         Properties: {
-          RestApiId: { Ref: 'Api' }, StageName: 's', DeploymentId: 'd',
+          RestApiId: { Ref: 'Api' },
+          StageName: 's',
+          DeploymentId: 'd',
           MethodSettings: [{ ResourcePath: '/*', HttpMethod: '*', MetricsEnabled: true }, { ResourcePath: '/~1a', HttpMethod: 'GET', CacheTtlInSeconds: 60 }],
           AccessLogSetting: { DestinationArn: 'arn:aws:logs:us-east-1:1:log-group:x', Format: '$context.requestId' },
         },

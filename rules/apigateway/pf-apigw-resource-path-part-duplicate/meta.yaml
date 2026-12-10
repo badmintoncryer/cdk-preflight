@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/apigateway/latest/api/API_CreateRe
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, apigateway-restapi family); real API 2026-12-10 us-east-1: a second CreateResource under the same parent with pathPart z -> ConflictException Another resource with the same parent already has this name: z; bench 2026-12-10 us-east-1: fail two Resources with PathPart a under the root -> ROLLBACK_COMPLETE with \"Another resource with the same parent already has this name: a\" (409); pass PathPart a and b -> CREATE_COMPLETE"
   expect: "Another resource with the same parent already has this name: a"
 addedOn: 2026-12-10

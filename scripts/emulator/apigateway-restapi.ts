@@ -634,7 +634,10 @@ export function roundTripView(type: string, input: Record<string, any>): Record<
 }
 export function returnedView(type: string, got: Record<string, any>): Record<string, any> {
   const v = strip(got);
-  if (type === REST_API && typeof v.policy === 'string') v.policy = parse(v.policy.replace(/\\"/g, '"'));
+  // API Gateway は方針の execute-api:/... を自分の ARN に展開して返す（AWS も同じ）ので、短い形に戻して比べる
+  if (type === REST_API && typeof v.policy === 'string') {
+    v.policy = parse(v.policy.replace(/\\"/g, '"').replace(/arn:aws:execute-api:[^:"]+:[^:"]+:[^/"]+\//g, 'execute-api:/'));
+  }
   if (type === MODEL && typeof v.schema === 'string') v.schema = parse(v.schema);
   if (type === DOC_PART && typeof v.properties === 'string') v.properties = parse(v.properties);
   return v;
