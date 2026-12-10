@@ -1,0 +1,15 @@
+id: pf-ecr-exclusion-filter-value
+service: ecr
+resourceTypes: [AWS::ECR::Repository, AWS::ECR::RepositoryCreationTemplate]
+severity: ERROR
+title: "An image tag mutability exclusion filter uses only letters, digits, '.', '_', '-' and '*'"
+constraintSource: https://docs.aws.amazon.com/AmazonECR/latest/APIReference/API_ImageTagMutabilityExclusionFilter.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: filters dev* and dev/* -> \"Invalid parameter at 'imageTagMutabilityExclusionFilters.2.member.filter' failed to satisfy constraint: 'Member must satisfy regular expression pattern: ^[0-9a-zA-Z._*-]{1,128}$'\" (GeneralServiceException, ROLLBACK_COMPLETE); pass dev* and Rel_1.0-* -> CREATE_COMPLETE. The bundled engine passes dev/* clean (the registry schema pattern ^[0-9a-zA-Z._*-]{1,128} has no end anchor). api 2026-12-10 us-east-1 (emulator-sweep #503 triage): CreateRepository release-? and CreateRepositoryCreationTemplate dev/* -> the same pattern error"
+  expect: "Member must satisfy regular expression pattern: ^[0-9a-zA-Z._*-]{1,128}$"
+addedOn: 2026-12-10
+benchRegion: us-east-1
+variants:
+  - { path: "ImageTagMutability", to: "MUTABLE_WITH_EXCLUSION", why: "api 2026-12-10 us-east-1: CreateRepository with MUTABLE_WITH_EXCLUSION and filter dev/* -> Member must satisfy regular expression pattern: ^[0-9a-zA-Z._*-]{1,128}$, the same rejection as IMMUTABLE_WITH_EXCLUSION" }

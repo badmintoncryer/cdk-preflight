@@ -36,3 +36,15 @@ violation contains make_diag_full("pf-ecr-image-tag-mutability-filters", "ERROR"
 	m in _pf_ecrtag_exclusion
 	not _pf_ecrtag_has_filters(name)
 }
+
+# Left out, ImageTagMutability is sent as null and CreateRepository refuses filters next to it
+# ("ImageTagMutabilityExclusionFilters are not allowed when imageTagMutability is set as null",
+# 2026-12-10 us-east-1, CloudFormation). Measured on AWS::ECR::Repository only.
+violation contains make_diag_full("pf-ecr-image-tag-mutability-filters", "ERROR", name,
+	"Properties.ImageTagMutabilityExclusionFilters",
+	"exclusion filters are set but ImageTagMutability is left out; CreateRepository fails with \"ImageTagMutabilityExclusionFilters are not allowed when imageTagMutability is set as null\"",
+	_pf_ecrtag_fix, _pf_ecrtag_url) if {
+	some name in resources_of_type("AWS::ECR::Repository")
+	not _pf_raw_present(name, "Properties.ImageTagMutability")
+	_pf_ecrtag_has_filters(name)
+}

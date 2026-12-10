@@ -7,10 +7,13 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid parameter at 'encryptionConfiguration' failed to satisfy constraint: 'Invalid encryption configuration: Encryption key should not be set for AES256 encryption.'\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE unless marked: key-in-other-region (key in other region) -> The Amazon ECR action failed due to a KMS exception: Invalid arn eu-west-1"
+  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Invalid parameter at 'encryptionConfiguration' failed to satisfy constraint: 'Invalid encryption configuration: Encryption key should not be set for AES256 encryption.'\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE unless marked: key-in-other-region (key in other region) -> The Amazon ECR action failed due to a KMS exception: Invalid arn eu-west-1; false positive 2026-12-10 us-east-1 (#503, emulator-sweep): an AWS::ECR::RepositoryCreationTemplate with EncryptionType KMS and a KmsKey ARN in eu-west-1 -> CREATE_COMPLETE (CloudFormation; CreateRepositoryCreationTemplate API accepts it too), so the key-in-other-region block is limited to AWS::ECR::Repository (templates/pass.503.template.json)"
   expect: "Invalid parameter at 'encryptionConfiguration' failed to satisfy constraint: 'Invalid encryption configuration: Encryption key should not be set for AES256 encryption"
   expect-key-in-other-region: "The Amazon ECR action failed due to a KMS exception: Invalid arn eu-west-1"
 addedOn: 2026-09-06
 variants:
   - { path: "EncryptionConfiguration.EncryptionType", to: "KMS", why: "reviewed 2026-12-06: with 'KMS' the AES256 branch no longer fires; the claim comes from the key-in-other-region branch, because the template's key is in ap-northeast-1 and the sweep deploys elsewhere. That branch was measured rejected with 'Invalid arn eu-west-1' (KMS exception), and KMS resolves the same KMS key" }
   - { path: "EncryptionConfiguration.EncryptionType", to: "KMS_DSSE", why: "reviewed 2026-12-06: with 'KMS_DSSE' the AES256 branch no longer fires; the claim comes from the key-in-other-region branch, because the template's key is in ap-northeast-1 and the sweep deploys elsewhere. That branch was measured rejected with 'Invalid arn eu-west-1' (KMS exception), and KMS_DSSE resolves the same KMS key" }
+regressions:
+  - issue: 503
+    region: us-east-1
