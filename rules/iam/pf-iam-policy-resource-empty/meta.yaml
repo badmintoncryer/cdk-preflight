@@ -1,0 +1,14 @@
+id: pf-iam-policy-resource-empty
+service: iam
+benchRegion: us-east-1
+resourceTypes: [AWS::IAM::Role, AWS::IAM::User, AWS::IAM::Group, AWS::IAM::Policy, AWS::IAM::ManagedPolicy, AWS::IAM::RolePolicy, AWS::IAM::UserPolicy, AWS::IAM::GroupPolicy]
+severity: ERROR
+title: An identity policy statement's Resource list is not empty
+constraintSource: https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_resource.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1 (account workload-dev): fail, a role inline policy statement with Resource [] -> Policy statement must contain resources. (Service: Iam, Status Code: 400, Request ID: 1014c2eb-f127-492c-8dc0-8fd57796b867) (ROLLBACK_COMPLETE); fail.managed, the same in an AWS::IAM::ManagedPolicy -> Policy statement must contain resources. (Service: Iam, Status Code: 400, Request ID: 0d8b1947-ff1a-4ed5-bd06-93c32df2d8a6) (ROLLBACK_COMPLETE); pass, Resource [an S3 object ARN] and [*] -> CREATE_COMPLETE. api 2026-12-10: PutRolePolicy with Resource [] -> MalformedPolicyDocument \"Policy statement must contain resources.\". The bundled engine (E3510) and the retired pf-iam-policy-statement-resource-required catch only a missing Resource. Found by the emulator sweep (iam-role family)."
+  expect: "Policy statement must contain resources."
+  expect-managed: "Policy statement must contain resources."
+addedOn: 2026-12-10

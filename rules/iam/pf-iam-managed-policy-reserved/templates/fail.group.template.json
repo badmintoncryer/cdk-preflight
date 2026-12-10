@@ -1,0 +1,12 @@
+{
+  "Resources": {
+    "G": {
+      "Type": "AWS::IAM::Group",
+      "Properties": {
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/aws-service-role/AmazonECSServiceRolePolicy"
+        ]
+      }
+    }
+  }
+}

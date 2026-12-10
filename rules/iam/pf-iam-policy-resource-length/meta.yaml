@@ -1,0 +1,14 @@
+id: pf-iam-policy-resource-length
+service: iam
+benchRegion: us-east-1
+resourceTypes: [AWS::IAM::Role, AWS::IAM::User, AWS::IAM::Group, AWS::IAM::Policy, AWS::IAM::ManagedPolicy, AWS::IAM::RolePolicy, AWS::IAM::UserPolicy, AWS::IAM::GroupPolicy]
+severity: ERROR
+title: The resource part of an ARN in a policy is at most 1,280 characters
+constraintSource: https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_resource.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1 (account workload-dev): fail, a role inline policy with Resource arn:aws:s3:::<1281 characters> -> The policy failed legacy parsing (Service: Iam, Status Code: 400, Request ID: 98fc0824-7b05-4a5c-930f-f87114c3671b) (ROLLBACK_COMPLETE); fail.sqs, a managed policy with Resource arn:aws:sqs:us-east-1:123456789012:<1281> -> The policy failed legacy parsing (Service: Iam, Status Code: 400, Request ID: b7dc3e4b-1acd-49d1-be9b-fea5494242cf) (ROLLBACK_COMPLETE); pass, both at 1280 -> CREATE_COMPLETE. api 2026-12-10 (PutGroupPolicy, bisected): arn:aws:s3:::cdkpf-<...> passes up to 1293 characters in all, arn:aws:s3:::cdkpf/<...> up to 1293 and arn:aws:sqs:us-east-1:123456789012:<...> up to 1315, i.e. 1,280 after the fifth colon in each. Undocumented; found while building pf-iam-user-group-inline-policies-total-size fixtures (the emulator accepts any length)."
+  expect: "The policy failed legacy parsing"
+  expect-sqs: "The policy failed legacy parsing"
+addedOn: 2026-12-10

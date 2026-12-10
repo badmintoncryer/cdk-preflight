@@ -1,0 +1,15 @@
+id: pf-iam-policy-name-length
+service: iam
+benchRegion: us-east-1
+resourceTypes: [AWS::IAM::Role, AWS::IAM::User, AWS::IAM::Group, AWS::IAM::ManagedPolicy]
+severity: ERROR
+title: An inline or managed policy name is at most 128 characters
+constraintSource: https://docs.aws.amazon.com/IAM/latest/APIReference/API_PutRolePolicy.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1 (account workload-dev): fail, a role's Policies[0].PolicyName of 129 characters -> 1 validation error detected: Value at 'policyName' failed to satisfy constraint: Member must have length less than or equal to 128 (Service: Iam, Status Code: 400, Request ID: ba785ac9-b94c-4876-a43c-a518931d7f04) (ROLLBACK_COMPLETE); fail.group, the same on a group -> 1 validation error detected: Value at 'policyName' failed to satisfy constraint: Member must have length less than or equal to 128 (Service: Iam, Status Code: 400, Request ID: 96eaa9ba-7226-409d-9ef0-b02f13cbd921) (ROLLBACK_COMPLETE); fail.managed, a ManagedPolicyName of 129 -> 1 validation error detected: Value at 'policyName' failed to satisfy constraint: Member must have length less than or equal to 128 (Service: Iam, Status Code: 400, Request ID: 3143eb8d-795c-4880-befe-b7dd7d6f6d92) (ROLLBACK_COMPLETE); pass, 128-character inline names on a role and a group and a 128-character ManagedPolicyName (cdkpf- + 86 letters + the stack UUID, so the name is not fixed across runs) -> CREATE_COMPLETE. api 2026-12-10: PutRolePolicy with a 129-character name -> the same ValidationError. The engine checks the name on AWS::IAM::Policy / UserPolicy and InstanceProfileName (F3033), not these two. Found by the emulator sweep (iam-role family)."
+  expect: "Member must have length less than or equal to 128"
+  expect-group: "Member must have length less than or equal to 128"
+  expect-managed: "Member must have length less than or equal to 128"
+addedOn: 2026-12-10
