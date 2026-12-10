@@ -1,0 +1,250 @@
+{
+  "Resources": {
+    "S": {
+      "Type": "AWS::Kinesis::Stream",
+      "Properties": {
+        "ShardCount": 1
+      }
+    },
+    "C01": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c01",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C02": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c02",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C03": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c03",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C04": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c04",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C05": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c05",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C06": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c06",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C07": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c07",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C08": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c08",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C09": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c09",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C10": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c10",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C11": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c11",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C12": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c12",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C13": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c13",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C14": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c14",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C15": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c15",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C16": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c16",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C17": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c17",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C18": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c18",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C19": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c19",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "C20": {
+      "Type": "AWS::Kinesis::StreamConsumer",
+      "Properties": {
+        "ConsumerName": "cdkpf-c20",
+        "StreamARN": {
+          "Fn::GetAtt": [
+            "S",
+            "Arn"
+          ]
+        }
+      }
+    }
+  }
+}
