@@ -1,0 +1,13 @@
+id: pf-cloudfront-origin-group-quantity-match
+service: cloudfront
+resourceTypes: [AWS::CloudFront::Distribution]
+severity: ERROR
+title: 'OriginGroups FailoverCriteria.StatusCodes Quantity must match the number of Items'
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-origingroup.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: 'bench 2026-12-10 us-east-1: StatusCodes Quantity 2 with one item in Items -> Resource handler returned message: "Invalid request provided: AWS::CloudFront::Distribution: The specified quantity of failover status code (2) does not match the actual quantity supplied (1). (Service: CloudFront, Status Code: 400, Request ID: af0d5be7-7444-4afc-b3bd-1ce4887de96d) (SDK Attempt Count: 1)" (RequestToken: 2a5c4ef5-d130-b751-6b21-f8e2fd60f8fe, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); the same template with Members.Quantity 3 for two members instead -> CREATE_COMPLETE (the handler counts Members itself), so that mismatch is not judged; pass with Quantity equal to the item counts -> CREATE_COMPLETE'
+  expect: "The specified quantity of failover status code (2) does not match the actual quantity supplied (1)"
+addedOn: 2026-12-10
+benchRegion: us-east-1

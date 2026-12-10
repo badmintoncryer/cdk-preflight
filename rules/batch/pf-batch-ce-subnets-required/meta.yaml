@@ -1,0 +1,16 @@
+id: pf-batch-ce-subnets-required
+service: batch
+resourceTypes: [AWS::Batch::ComputeEnvironment]
+benchRegion: us-east-1
+severity: ERROR
+title: Managed compute resources require at least one subnet
+constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_ComputeResource.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1 (found by the emulator sweep (batch family, emulator 1.0.1111)): fail template (FARGATE, the pass template without ComputeResources.Subnets) -> \"Error executing request, Exception : Resource subnets are required., RequestId: 672f70b2-86aa-4633-a7a7-405754c3fc31\" (ROLLBACK_COMPLETE); fail.ec2 (EC2 without Subnets) -> \"Error executing request, Exception : Resource subnets are required., RequestId: 19debf53-e3cc-49be-ba6d-15ba58d88563\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE. Triage the same day: FARGATE with Subnets [] -> the same message."
+  expect: "Resource subnets are required"
+  expect-ec2: "Resource subnets are required"
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::Batch::ComputeEnvironment.ComputeResources.Subnets"

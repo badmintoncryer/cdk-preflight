@@ -1,0 +1,13 @@
+id: pf-cloudfront-geo-restriction-type-enum
+service: cloudfront
+resourceTypes: [AWS::CloudFront::Distribution]
+severity: ERROR
+title: 'GeoRestriction RestrictionType must be none, whitelist or blacklist'
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-georestriction.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: 'bench 2026-12-10 us-east-1: RestrictionType allowlist -> Resource handler returned message: "Invalid request provided: 1 validation error detected: Value ''allowlist'' at ''distributionConfigWithTags.distributionConfig.restrictions.geoRestriction.restrictionType'' failed to satisfy constraint: Member must satisfy enum value set: [whitelist, none, blacklist] (Service: CloudFront, Status Code: 400, Request ID: ca89bdb8-7aca-44a7-8efa-6261839a15c7) (SDK Attempt Count: 1)" (RequestToken: be2a7c12-7105-f6ce-40be-8723b61aa574, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass RestrictionType whitelist -> CREATE_COMPLETE'
+  expect: "restrictionType' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-10
+benchRegion: us-east-1

@@ -16,14 +16,20 @@ _pf_batchfcm_fargate(name) if {
 	pc.value == "FARGATE"
 }
 
-_pf_batchfcm_req(name, rtype) := v if {
-	some item in flatten_list(name, "Properties.ContainerProperties.ResourceRequirements")
-	entry := item.value
-	is_object(entry)
-	_pf_oval(entry, "Type") == rtype
-	raw := object.get(entry, "Value", null)
-	is_string(raw)
-	v := _pf_tonum(raw)
+# Single-valued: a type written twice is pf-batch-jd-resource-requirements-duplicate-type,
+# and two values here made the function produce multiple outputs, which stopped
+# every Batch rule on the template (found by the emulator sweep, 2026-12-10).
+_pf_batchfcm_req(name, rtype) := vs[0] if {
+	vs := [v |
+		some item in flatten_list(name, "Properties.ContainerProperties.ResourceRequirements")
+		entry := item.value
+		is_object(entry)
+		_pf_oval(entry, "Type") == rtype
+		raw := object.get(entry, "Value", null)
+		is_string(raw)
+		v := _pf_tonum(raw)
+	]
+	count(vs) == 1
 }
 
 _pf_batchfcm_bad(v, m) if {

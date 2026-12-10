@@ -1,0 +1,13 @@
+id: pf-cloudfront-function-code-empty
+service: cloudfront
+resourceTypes: [AWS::CloudFront::Function]
+severity: ERROR
+title: 'CloudFront Function code must not be empty'
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-cloudfront-function.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: 'bench 2026-12-10 us-east-1: FunctionCode "" -> Resource handler returned message: "Invalid request provided: 1 validation error detected: Value at ''functionCode'' failed to satisfy constraint: Member must have length greater than or equal to 1 (Service: CloudFront, Status Code: 400, Request ID: 65f0059a-f070-43be-8230-737d63d69dba) (SDK Attempt Count: 1)" (RequestToken: 8922550d-4b63-d0a4-8367-eddd4270a607, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass with a one-line handler -> CREATE_COMPLETE'
+  expect: "Value at 'functionCode' failed to satisfy constraint: Member must have length greater than or equal to 1"
+addedOn: 2026-12-10
+benchRegion: us-east-1

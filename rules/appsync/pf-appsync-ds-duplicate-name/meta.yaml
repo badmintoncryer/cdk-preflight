@@ -1,0 +1,13 @@
+id: pf-appsync-ds-duplicate-name
+service: appsync
+resourceTypes: [AWS::AppSync::DataSource, AWS::AppSync::GraphQLApi, AWS::AppSync::Api]
+benchRegion: us-east-1
+severity: ERROR
+title: Data source names are unique within an API
+constraintSource: https://docs.aws.amazon.com/appsync/latest/APIReference/API_CreateDataSource.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "real-deploy 2026-12-10 us-east-1: second NONE data source named ds1 (DependsOn the first) -> Resource handler returned message: \"Datasource with name ds1 already exists\" (RequestToken: 3f6e272a-0df0-c52e-65c6-e55de0c834f0, HandlerErrorCode: AlreadyExists) ROLLBACK_COMPLETE; pass (second one named ds2) -> CREATE_COMPLETE. API 2026-12-10: CreateDataSource -> BadRequestException \"Data source with name ds1 already exists\" (found by emulator-sweep, appsync family)"
+  expect: "Datasource with name ds1 already exists"
+addedOn: 2026-12-10

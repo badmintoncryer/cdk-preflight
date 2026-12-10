@@ -2,7 +2,7 @@ package cdk_preflight
 
 import rego.v1
 
-violation contains make_diag_full("pf-appsync-res-sync-conflict-detection-none-with-handler", "ERROR", name,
+violation contains make_diag_full("pf-appsync-res-sync-conflict-detection-none-with-handler", "WARN", name,
 	"Properties.SyncConfig.ConflictHandler",
 	sprintf("SyncConfig.ConflictDetection is NONE but ConflictHandler is '%s'; the resolver create rejects a conflict handler when conflict detection is off", [sc.ConflictHandler]),
 	"Set ConflictDetection: VERSION, or drop ConflictHandler",

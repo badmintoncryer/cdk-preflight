@@ -1,0 +1,13 @@
+id: pf-cloudfront-custom-error-response-response-code
+service: cloudfront
+resourceTypes: [AWS::CloudFront::Distribution]
+severity: ERROR
+title: 'CustomErrorResponses ResponseCode must be a status code CloudFront can return'
+constraintSource: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/GeneratingCustomErrorResponses.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: 'bench 2026-12-10 us-east-1: ResponseCode 401 -> Resource handler returned message: "Invalid request provided: AWS::CloudFront::Distribution: The parameter ResponseCode is invalid. (Service: CloudFront, Status Code: 400, Request ID: f4bcc3df-0801-4515-9733-d3629aa10f53) (SDK Attempt Count: 1)" (RequestToken: c97531f4-2032-307c-503f-62e218efc1ff, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); api 2026-12-10 us-east-1 CreateDistribution: ResponseCode 0, 1, -1, 100, 206, 401, 599, 600 and 808 are rejected with the same message; pass ResponseCode 200 -> CREATE_COMPLETE'
+  expect: "The parameter ResponseCode is invalid"
+addedOn: 2026-12-10
+benchRegion: us-east-1
