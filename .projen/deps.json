@@ -71,6 +71,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-ssm",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@stylistic/eslint-plugin",
       "version": "^2",
       "type": "build"

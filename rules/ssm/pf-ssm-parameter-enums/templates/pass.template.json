@@ -1,0 +1,12 @@
+{
+  "Resources": {
+    "P": {
+      "Type": "AWS::SSM::Parameter",
+      "Properties": {
+        "Type": "StringList",
+        "Value": "a,b",
+        "Tier": "Intelligent-Tiering"
+      }
+    }
+  }
+}

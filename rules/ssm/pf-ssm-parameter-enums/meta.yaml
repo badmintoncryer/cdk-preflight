@@ -1,0 +1,14 @@
+id: pf-ssm-parameter-enums
+service: ssm
+resourceTypes: [AWS::SSM::Parameter]
+severity: ERROR
+title: "Parameter Type is String or StringList and Tier is Standard, Advanced or Intelligent-Tiering, spelled exactly (CloudFormation validates the registry enum; SecureString is not creatable)"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ssm-parameter.html
+upstream: cfn-schema
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: Type string -> ROLLBACK_COMPLETE with \"Validation failed with 1 error(s). ... [DescribeEvents: PROPERTY_VALIDATION P /Resources/P/Properties/Type: string is not a valid enum value. Supported values: [String, StringList]]\"; fail.secure-string, Type SecureString -> \"[DescribeEvents: PROPERTY_VALIDATION P /Resources/P/Properties/Type: SecureString is not a valid enum value. Supported values: [String, StringList]]\"; fail.tier-lowercase, Tier standard -> \"[DescribeEvents: PROPERTY_VALIDATION P /Resources/P/Properties/Tier: <REDACTED> is not a valid enum value. Supported values: [Standard, Advanced, Intelligent-Tiering]]\"; pass, Type StringList with Tier Intelligent-Tiering -> CREATE_COMPLETE. The bundled engine reports neither (rule-check guard 2026-12-09). Found by the emulator sweep (ssm-parameter family): AWS Emulator 1.0.1111 rejects the same values at PutParameter with ValidationException."
+  expect: "/Resources/P/Properties/Type: string is not a valid enum value"
+  expect-secure-string: "/Resources/P/Properties/Type: SecureString is not a valid enum value"
+  expect-tier-lowercase: "/Resources/P/Properties/Tier: <REDACTED> is not a valid enum value"
+addedOn: 2026-12-09

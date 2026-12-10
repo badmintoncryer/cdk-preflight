@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "P": {
+      "Type": "AWS::SSM::Parameter",
+      "Properties": {
+        "Type": "SecureString",
+        "Value": "v"
+      }
+    }
+  }
+}

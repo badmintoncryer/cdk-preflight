@@ -69,6 +69,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-cloudwatch-logs@^3',
     '@aws-sdk/client-kinesis@^3',
     '@aws-sdk/client-firehose@^3',
+    // emulator-sweep の SSM パラメータ / ドキュメント ファミリー（PutParameter / CreateDocument）。
+    '@aws-sdk/client-ssm@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

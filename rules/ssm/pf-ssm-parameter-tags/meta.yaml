@@ -1,0 +1,15 @@
+id: pf-ssm-parameter-tags
+service: ssm
+resourceTypes: [AWS::SSM::Parameter]
+severity: ERROR
+title: "Tag keys of an SSM parameter are at most 128 characters and tag values at most 256"
+constraintSource: https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_Tag.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1: a tag key of 129 characters -> ROLLBACK_COMPLETE with \"Resource handler returned message: \"Error occurred during operation 'PutParameter'.\" (HandlerErrorCode: GeneralServiceException)\" (the handler masks the service error); fail.value-too-long, a tag value of 257 characters -> the same message; pass, a 128-character key and a 256-character value -> CREATE_COMPLETE. api 2026-12-09 us-east-1 PutParameter: a 129-character key -> ValidationException \"Value '<129 k>' at 'tags.1.member.key' failed to satisfy constraint: Member must have length less than or equal to 128\", a 257-character value -> \"... at 'tags.1.member.value' failed to satisfy constraint: Member must have length less than or equal to 256\"; 128 / 256 accepted. Found by the emulator sweep (ssm-parameter family, AWS Emulator 1.0.1111 rejects both the same way); the registry schema types Tags as a map with a key pattern and no length."
+  expect: "Error occurred during operation 'PutParameter'"
+  expect-value-too-long: "Error occurred during operation 'PutParameter'"
+addedOn: 2026-12-09
+variants:
+  - { path: "Type", to: "StringList", why: "reviewed 2026-12-09 against https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_Tag.html: the rule never reads Type and the tag length limits apply to every parameter; with 'StringList' the same template is still rejected" }
