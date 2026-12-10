@@ -1,0 +1,15 @@
+id: pf-ec2-sg-ip-protocol-valid
+service: ec2
+benchRegion: us-east-1
+resourceTypes: [AWS::EC2::SecurityGroup, AWS::EC2::SecurityGroupIngress, AWS::EC2::SecurityGroupEgress]
+severity: ERROR
+title: "A security group rule's IpProtocol must be tcp, udp, icmp, icmpv6, -1 or a protocol number 0-255"
+constraintSource: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_IpPermission.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator-sweep 2026-12-10 (ec2-securitygroup family) lead (IpProtocol foo / 256 / empty: nothing caught them), then api 2026-12-10 us-east-1: AuthorizeSecurityGroupIngress IpProtocol esp, gre, ah, sctp, ipv6-icmp, icmp6, ipip, foo, -2, 256, 300, ' tcp', 1.0 -> \"Invalid value '<value>' for IP protocol. Unknown protocol.\"; '' -> \"Invalid value 'null' for protocol. VPC security group rules must specify protocols explicitly.\"; accepted: tcp, TCP, Udp, ICMP, icmpv6, all, ALL, -1, 0, 4, 6, 50, 255. bench 2026-12-10 us-east-1: fail (embedded ingress IpProtocol esp) -> ROLLBACK_COMPLETE \"Resource handler returned message: \"Invalid value 'esp' for IP protocol. Unknown protocol. (Service: Ec2, Status Code: 400, ...)\" (HandlerErrorCode: InvalidRequest)\"; pass (IpProtocol 50, no ports) -> CREATE_COMPLETE; standalone AWS::EC2::SecurityGroupIngress IpProtocol 256 -> ROLLBACK_COMPLETE \"Invalid value '256' for IP protocol. Unknown protocol.\"; embedded IpProtocol '' -> ROLLBACK_COMPLETE \"Invalid value 'null' for protocol. VPC security group rules must specify protocols explicitly.\". Protocol numbers with a leading zero are unmeasured and not judged; egress shares IpPermission with ingress, unbenched."
+  expect: "Invalid value 'esp' for IP protocol. Unknown protocol."
+addedOn: 2026-12-10
+variants:
+  - { path: "SecurityGroupIngress.0.IpProtocol", to: "*", why: "api 2026-12-10 us-east-1 (recorded in repro.evidence): every name other than tcp/udp/icmp/icmpv6/all (esp, gre, ah, sctp, ipv6-icmp, icmp6, ipip, foo) was rejected with \"Unknown protocol\", so a value the rego does not name is rejected as the measured 'esp' is" }

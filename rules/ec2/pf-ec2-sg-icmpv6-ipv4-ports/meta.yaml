@@ -1,0 +1,13 @@
+id: pf-ec2-sg-icmpv6-ipv4-ports
+service: ec2
+benchRegion: us-east-1
+resourceTypes: [AWS::EC2::SecurityGroup, AWS::EC2::SecurityGroupIngress, AWS::EC2::SecurityGroupEgress]
+severity: ERROR
+title: "An ICMPv6 rule with an IPv4 CidrIp cannot name a type or code"
+constraintSource: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_IpPermission.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator-sweep 2026-12-10 (ec2-securitygroup family) lead, then api 2026-12-10 us-east-1: AuthorizeSecurityGroupIngress icmpv6 with IpRanges 10.6.0.0/16 and FromPort/ToPort 80/80, or 0/-1, and IpProtocol 58 with 1/1 -> \"When protocol is 58 and remote-ip-range is specified, port range must either not be specified or must be specified as from=-1 and to=-1.\"; icmpv6 with IPv4 range and -1/-1 or no ports, and 128/0 with an IPv6 range or a source group, accepted. bench 2026-12-10 us-east-1: fail (embedded ingress icmpv6 128/0 CidrIp 10.10.0.0/16) -> ROLLBACK_COMPLETE \"Resource handler returned message: \"When protocol is 58 and remote-ip-range is specified, port range must either not be specified or must be specified as from=-1 and to=-1. (Service: Ec2, Status Code: 400, ...)\" (HandlerErrorCode: InvalidRequest)\"; pass (icmpv6 -1/-1 CidrIp, icmpv6 128/0 CidrIpv6) -> CREATE_COMPLETE; standalone AWS::EC2::SecurityGroupIngress IpProtocol 58 1/1 CidrIp -> ROLLBACK_COMPLETE with the same message. Only one port written is unmeasured and not judged; egress unbenched."
+  expect: "When protocol is 58 and remote-ip-range is specified, port range must either not be specified or must be specified as from=-1 and to=-1."
+addedOn: 2026-12-10
