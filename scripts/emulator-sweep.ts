@@ -88,7 +88,8 @@ import { ssmDocument } from './emulator/ssm-document';
 import { secretsmanagerSecret } from './emulator/secretsmanager-secret';
 import { ssmParameter } from './emulator/ssm-parameter';
 import { sfnStateMachine } from './emulator/sfn-statemachine';
-const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream];
+import { apigatewayv2Api } from './emulator/apigatewayv2-api';
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, apigatewayv2Api];
 /** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
 let ACTIVE: ApiFamily[] = FAMILIES;
 

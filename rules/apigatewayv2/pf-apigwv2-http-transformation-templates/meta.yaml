@@ -1,0 +1,14 @@
+id: pf-apigwv2-http-transformation-templates
+service: apigatewayv2
+benchRegion: us-east-1
+resourceTypes: [AWS::ApiGatewayV2::Integration, AWS::ApiGatewayV2::Api]
+severity: ERROR
+title: "HTTP API integrations take no transformation templates"
+constraintSource: https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, apigatewayv2-api family); real API 2026-12-10 us-east-1, HTTP API: CreateIntegration RequestTemplates or TemplateSelectionExpression on HTTP_PROXY and AWS_PROXY integrations -> BadRequestException Currently, transformation templates are not supported for APIs with a protocol type of HTTP; bench 2026-12-10 us-east-1: fail RequestTemplates {application/json: {}} -> ROLLBACK_COMPLETE with \"Currently, transformation templates are not supported for APIs with a protocol type of HTTP\"; pass the same integration without it -> CREATE_COMPLETE; bench 2026-12-10 us-east-1: fail.selection-expression TemplateSelectionExpression \\$default -> ROLLBACK_COMPLETE with \"Currently, transformation templates are not supported for APIs with a protocol type of HTTP. Therefore, this applies to the associated TemplateSelectionExpression as well.\""
+  expect: "Currently, transformation templates are not supported for APIs with a protocol type of HTTP"
+  expect-selection-expression: "Currently, transformation templates are not supported for APIs with a protocol type of HTTP. Therefore, this applies to the associated TemplateSelectionExpression as well"
+addedOn: 2026-12-10

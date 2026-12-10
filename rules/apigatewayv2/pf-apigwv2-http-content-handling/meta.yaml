@@ -1,0 +1,13 @@
+id: pf-apigwv2-http-content-handling
+service: apigatewayv2
+benchRegion: us-east-1
+resourceTypes: [AWS::ApiGatewayV2::Integration, AWS::ApiGatewayV2::Api]
+severity: ERROR
+title: "HTTP API integrations take no ContentHandlingStrategy"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-apigatewayv2-integration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, apigatewayv2-api family); real API 2026-12-10 us-east-1, HTTP API: CreateIntegration ContentHandlingStrategy CONVERT_TO_TEXT and CONVERT_TO_BINARY on HTTP_PROXY and AWS_PROXY integrations -> BadRequestException Currently, a ContentHandlingStrategy is not supported for APIs with a protocol type of HTTP; bench 2026-12-10 us-east-1: fail ContentHandlingStrategy CONVERT_TO_TEXT -> ROLLBACK_COMPLETE with \"Currently, a ContentHandlingStrategy is not supported for APIs with a protocol type of HTTP\"; pass the same integration without it -> CREATE_COMPLETE"
+  expect: "Currently, a ContentHandlingStrategy is not supported for APIs with a protocol type of HTTP"
+addedOn: 2026-12-10

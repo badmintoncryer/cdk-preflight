@@ -4590,6 +4590,21 @@ describe('false positives found on deployed apps (2026-11-25)', () => {
     expect(fired(tpl('my app'), 'pf-apigw-stage-name-charset')).toHaveLength(1);
   });
 
+  test('HTTP/WebSocket API stage names take hyphens and $default in any case (CloudFormation 2026-12-10)', () => {
+    const tpl = (stageName: string) => ({
+      Resources: {
+        Api: { Type: 'AWS::ApiGatewayV2::Api', Properties: { Name: 'h', ProtocolType: 'HTTP' } },
+        X: { Type: 'AWS::ApiGatewayV2::Stage', Properties: { ApiId: { Ref: 'Api' }, StageName: stageName } },
+      },
+    });
+    for (const ok of ['my-app-live', '$Default', '$default', 'prod_1']) {
+      expect(fired(tpl(ok), 'pf-apigwv2-stage-name-charset')).toEqual([]);
+    }
+    for (const bad of ['a.b', '$foo', 'bad stage']) {
+      expect(fired(tpl(bad), 'pf-apigwv2-stage-name-charset')).toHaveLength(1);
+    }
+  });
+
   test('#412: a provider that is not in the template is a warning, since it can be added outside CloudFormation', () => {
     const ds = fired({
       Resources: {

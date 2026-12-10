@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-08 us-east-1: fail template -> \"Stage name only allows a-zA-Z0-9_\" (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-08 us-east-1: fail template -> \"Stage name only allows a-zA-Z0-9_\" (ROLLBACK_COMPLETE); real API 2026-12-10 us-east-1 (HTTP and WebSocket APIs): CreateStage a-b, $Default and $DEFAULT -> accepted; a.b, a~b, a:b, $foo, a b and é -> BadRequestException Stage name only allows a-zA-Z0-9_; a/b -> BadRequestException Stage name cannot contain slashes; CloudFormation 2026-12-10 us-east-1: StageName my-app-live and $Default -> CREATE_COMPLETE (the rule fired on both before; emulator sweep false-positive lead, AWS Emulator 1.0.1111)"
   expect: "Stage name only allows a-zA-Z0-9_"
 addedOn: 2026-09-08
