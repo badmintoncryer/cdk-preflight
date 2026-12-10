@@ -1,0 +1,13 @@
+id: pf-cloudfront-min-ttl-negative
+service: cloudfront
+resourceTypes: [AWS::CloudFront::Distribution]
+severity: ERROR
+title: 'Cache behavior MinTTL must not be negative'
+constraintSource: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: 'bench 2026-12-10 us-east-1: DefaultCacheBehavior MinTTL -1 -> Resource handler returned message: "Invalid request provided: AWS::CloudFront::Distribution: The parameter MinTTL is not within allowed range. (Service: CloudFront, Status Code: 400, Request ID: b02deb1f-3737-4b88-9ea7-9d56146ad43a) (SDK Attempt Count: 1)" (RequestToken: 21c226b4-bedf-479f-ed0b-7200c36ab794, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass MinTTL 0 -> CREATE_COMPLETE'
+  expect: "AWS::CloudFront::Distribution: The parameter MinTTL is not within allowed range"
+addedOn: 2026-12-10
+benchRegion: us-east-1
