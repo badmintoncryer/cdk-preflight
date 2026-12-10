@@ -1,0 +1,15 @@
+id: pf-lambda-esm-at-timestamp-requires-timestamp
+service: lambda
+resourceTypes: [AWS::Lambda::EventSourceMapping]
+severity: ERROR
+title: "AT_TIMESTAMP needs StartingPositionTimestamp"
+constraintSource: https://docs.aws.amazon.com/lambda/latest/api/API_CreateEventSourceMapping.html
+benchRegion: us-east-1
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail template (Kinesis stream mapping with StartingPosition AT_TIMESTAMP and no StartingPositionTimestamp) -> \"Invalid request provided: Need to specify a timestamp\" ROLLBACK_COMPLETE; pass template CREATE_COMPLETE; CreateEventSourceMapping (us-east-1, 2026-12-10) gave the same text; the emulator says \"1 validation error detected: Value null at 'startingPositionTimestamp' failed to satisfy constraint: Member must not be null.\" instead; omission: the fail template is the pass template without AWS::Lambda::EventSourceMapping.StartingPositionTimestamp, so this deploy is also the omission measurement"
+  expect: "Need to specify a timestamp"
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::Lambda::EventSourceMapping.StartingPositionTimestamp"

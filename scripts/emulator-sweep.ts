@@ -71,6 +71,7 @@ import { dynamodbTable } from './emulator/dynamodb-table';
 import { ecrRepository } from './emulator/ecr-repository';
 import { eventsRule } from './emulator/events-rule';
 import { kinesisStream } from './emulator/kinesis-stream';
+import { lambdaFunction } from './emulator/lambda-function';
 import { kmsKey } from './emulator/kms-key';
 import { logs } from './emulator/logs';
 import { route53HealthCheck } from './emulator/route53-healthcheck';
@@ -88,7 +89,7 @@ import { ssmDocument } from './emulator/ssm-document';
 import { secretsmanagerSecret } from './emulator/secretsmanager-secret';
 import { ssmParameter } from './emulator/ssm-parameter';
 import { sfnStateMachine } from './emulator/sfn-statemachine';
-const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream];
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction];
 /** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
 let ACTIVE: ApiFamily[] = FAMILIES;
 

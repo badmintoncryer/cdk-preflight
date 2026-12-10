@@ -1,0 +1,13 @@
+id: pf-lambda-snapstart-no-provisioned-concurrency
+service: lambda
+resourceTypes: [AWS::Lambda::Function, AWS::Lambda::Version, AWS::Lambda::Alias]
+severity: ERROR
+title: "SnapStart functions cannot use provisioned concurrency"
+constraintSource: https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html
+benchRegion: us-east-1
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail template (SnapStart ApplyOn PublishedVersions, AWS::Lambda::Version with ProvisionedConcurrentExecutions 1) -> V1 \"Resource handler returned message: \\\"Exceeded attempts to wait\\\" (HandlerErrorCode: NotStabilized)\" ROLLBACK_COMPLETE after about 40 minutes; CloudTrail shows the handler retrying PutProvisionedConcurrencyConfig, every call answered ResourceConflictException \"The operation cannot be performed at this time. Provisioned Concurrency is not supported for SnapStart enabled functions\" (the same text from the direct API call the same day); rerun the same day: fail again NotStabilized ROLLBACK_COMPLETE, pass template (SnapStart ApplyOn None, same provisioned concurrency) CREATE_COMPLETE"
+  expect: "Exceeded attempts to wait"
+addedOn: 2026-12-10
