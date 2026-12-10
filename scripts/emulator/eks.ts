@@ -22,8 +22,10 @@
  *   AWS::EC2::VPC / Subnet / SecurityGroup / InternetGateway / VPCGatewayAttachment / RouteTable / Route /
  *   SubnetRouteTableAssociation / LaunchTemplate（LaunchTemplateData は @aws-sdk/client-ec2 の RequestLaunchTemplateData$ を
  *   たどって写す。`{{resolve:ssm:/aws/service/...}}` の公開パラメータはエミュレータの SSM で引く）。
- * IAM のロールとユーザーは作らずに、形だけ正しい ARN（`arn:aws:iam::000000000000:role/cdkpf-<論理 ID>`）で代える
- * （エミュレータの EKS は在るかを見ない。同じく実測。見るのはアカウントが同じかどうかだけ: `Cross-account pass role is not allowed.`）。
+ * IAM のロール（AssumeRolePolicyDocument と ManagedPolicyArns）とユーザーもエミュレータの IAM に作る（エミュレータの CreateAddon は
+ *   サービスアカウントロールが在るかを見て、無ければ `The provided addonServiceAccountRoleArn is invalid.` と断る。実測）。
+ *   名前は書かれていれば英数字を乱数に替え、無ければ `cdkpf-<論理 ID>-<乱数>`。アカウントが違う ARN にはエミュレータも
+ *   `Cross-account pass role is not allowed.` と答える。
  * テンプレートのアカウント 123456789012（と ${AWS::AccountId}）はエミュレータのアカウント 000000000000 に読み替える。
  * それ以外のアカウント（999999999999 など）はそのまま送る。
  * テンプレートに無いクラスターを ClusterName のリテラルで名指ししている子リソースは、その名前（を乱数に替えたもの）で
@@ -46,6 +48,8 @@ import { randomBytes } from 'crypto';
 import * as ec2 from '@aws-sdk/client-ec2';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import * as eksSdk from '@aws-sdk/client-eks';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import * as iam from '@aws-sdk/client-iam';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import {
   AssociateAccessPolicyCommand, AssociateIdentityProviderConfigCommand, CreateAccessEntryCommand, CreateAddonCommand, CreateClusterCommand,
@@ -86,10 +90,12 @@ export const EMULATOR_ACCOUNT = '000000000000';
 const TEMPLATE_ACCOUNT = '123456789012';
 
 /** 作る順（参照される側が先）。EC2 の前提リソース、クラスター、子リソースの順。 */
-const ORDER: readonly string[] = [VPC, IGW, IGW_ATTACH, SUBNET, RTB, ROUTE, RTB_ASSOC, SG, LT, CLUSTER, NODEGROUP, FARGATE, ACCESS_ENTRY, ADDON, POD_IDENTITY, IDP];
+const ORDER: readonly string[] = [ROLE, USER, VPC, IGW, IGW_ATTACH, SUBNET, RTB, ROUTE, RTB_ASSOC, SG, LT, CLUSTER, NODEGROUP, FARGATE, ACCESS_ENTRY, ADDON, POD_IDENTITY, IDP];
 const EKS_TYPES: readonly string[] = [CLUSTER, NODEGROUP, FARGATE, ACCESS_ENTRY, ADDON, POD_IDENTITY, IDP];
 const EC2_TYPES: readonly string[] = [VPC, IGW, IGW_ATTACH, SUBNET, RTB, ROUTE, RTB_ASSOC, SG, LT];
-const STAND_IN_TYPES: readonly string[] = [ROLE, USER];
+const IAM_TYPES: readonly string[] = [ROLE, USER];
+/** EKS の前に作る前提リソース（作れなければ inconclusive）。 */
+const PREREQ_TYPES: readonly string[] = [...IAM_TYPES, ...EC2_TYPES];
 
 const isObj = (v: unknown): v is Record<string, any> => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -102,7 +108,7 @@ const isObj = (v: unknown): v is Record<string, any> => v !== null && typeof v =
 export const TOKEN = {
   ref: (id: string) => `\${cdkpf:ref:${id}}`,
   att: (id: string, attr: string) => `\${cdkpf:att:${id}.${attr}}`,
-  /** テンプレートが書いた（または CloudFormation が生成する）クラスター名。呼び出しごとに英数字を乱数に替える。 */
+  /** テンプレートが書いた（または CloudFormation が生成する）クラスター名と IAM の名前。呼び出しごとに英数字を乱数に替える。 */
   cluster: (name: string) => `\${cdkpf:cluster:${name}}`,
   /** CloudFormation が生成する名前（クラスター以外）。 */
   name: (id: string) => `cdkpf-${id}-NAME`,
@@ -118,6 +124,8 @@ const EC2_ATTRS: Readonly<Record<string, readonly string[]>> = {
   [IGW]: ['InternetGatewayId'],
   [RTB]: ['RouteTableId'],
   [LT]: ['LaunchTemplateId', 'LatestVersionNumber', 'DefaultVersionNumber'],
+  [ROLE]: ['Arn', 'RoleId'],
+  [USER]: ['Arn'],
 };
 
 const PSEUDO: Record<string, string> = {
@@ -144,16 +152,12 @@ function clusterNameToken(id: string, res: Resources): string {
 function refValue(id: string, res: Resources, where: string): string {
   const t = res[id]?.Type;
   if (t === CLUSTER) return clusterNameToken(id, res);
-  if (t === ROLE) return `cdkpf-${id}`;
-  if (t === USER) return `cdkpf-${id}`;
-  if (t !== undefined && EC2_TYPES.includes(t)) return TOKEN.ref(id);
+  if (t !== undefined && PREREQ_TYPES.includes(t)) return TOKEN.ref(id);
   throw new MapperError(`${where}: Ref to ${JSON.stringify(id)} cannot be resolved`);
 }
 
 function attValue(id: string, attr: string, res: Resources, where: string): string {
   const t = res[id]?.Type;
-  if (t === ROLE && attr === 'Arn') return `arn:aws:iam::${EMULATOR_ACCOUNT}:role/cdkpf-${id}`;
-  if (t === USER && attr === 'Arn') return `arn:aws:iam::${EMULATOR_ACCOUNT}:user/cdkpf-${id}`;
   if (t === CLUSTER && attr === 'Arn') return `arn:aws:eks:${REGION}:${EMULATOR_ACCOUNT}:cluster/${clusterNameToken(id, res)}`;
   if (t !== undefined && EC2_ATTRS[t]?.includes(attr)) return TOKEN.att(id, attr);
   throw new MapperError(`${where}: Fn::GetAtt ${id}.${attr} cannot be resolved`);
@@ -170,7 +174,7 @@ function literal(v: string, where: string): string {
   return v.startsWith('arn:') ? v.split(`:${TEMPLATE_ACCOUNT}:`).join(`:${EMULATOR_ACCOUNT}:`) : v;
 }
 
-/** 値の中の組み込み関数を解決する（擬似パラメータ、スタンドイン、作るリソースのトークン）。 */
+/** 値の中の組み込み関数を解決する（擬似パラメータと、作るリソースのトークン）。 */
 export function resolveValue(v: unknown, res: Resources, where: string): unknown {
   if (typeof v === 'string') return literal(v, where);
   if (Array.isArray(v)) return v.map((x, i) => resolveValue(x, res, `${where}[${i}]`));
@@ -385,6 +389,24 @@ function mapEc2(id: string, type: string, p: Record<string, any>, res: Resources
     case RTB_ASSOC:
       only(r, ['SubnetId', 'RouteTableId'], w);
       return { SubnetId: strOf(r.SubnetId, `${w}.SubnetId`), RouteTableId: strOf(r.RouteTableId, `${w}.RouteTableId`) };
+    case ROLE: {
+      only(r, ['AssumeRolePolicyDocument', 'ManagedPolicyArns', 'Path', 'RoleName', 'Description'], w);
+      if (!isObj(r.AssumeRolePolicyDocument)) throw new MapperError(`${w}.AssumeRolePolicyDocument: not an object`);
+      const o: Record<string, any> = {
+        RoleName: r.RoleName === undefined ? TOKEN.name(id) : TOKEN.cluster(strOf(r.RoleName, `${w}.RoleName`)),
+        AssumeRolePolicyDocument: JSON.stringify(r.AssumeRolePolicyDocument),
+      };
+      if (r.Path !== undefined) o.Path = strOf(r.Path, `${w}.Path`);
+      if (r.Description !== undefined) o.Description = strOf(r.Description, `${w}.Description`);
+      if (r.ManagedPolicyArns !== undefined) o.ManagedPolicyArns = toShape(r.ManagedPolicyArns, 64 | 0, `${w}.ManagedPolicyArns`);
+      return o;
+    }
+    case USER: {
+      only(r, ['UserName', 'Path'], w);
+      const o: Record<string, any> = { UserName: r.UserName === undefined ? TOKEN.name(id) : TOKEN.cluster(strOf(r.UserName, `${w}.UserName`)) };
+      if (r.Path !== undefined) o.Path = strOf(r.Path, `${w}.Path`);
+      return o;
+    }
     case LT: {
       only(r, ['LaunchTemplateName', 'LaunchTemplateData'], w);
       if (r.LaunchTemplateData === undefined) throw new MapperError(`${w}.LaunchTemplateData: missing`);
@@ -480,9 +502,8 @@ export function toApiInput(template: any): EksApiInput {
     if (!isObj(r)) throw new MapperError(`${id}: not an object`);
     only(r, TOP_FIELDS, id);
     const type = String(r.Type);
-    if (STAND_IN_TYPES.includes(type)) continue;
     if (EKS_TYPES.includes(type)) steps.push(mapEks(id, type, r.Properties, res));
-    else if (EC2_TYPES.includes(type)) steps.push({ id, type, input: mapEc2(id, type, isObj(r.Properties) ? r.Properties : {}, res) });
+    else if (PREREQ_TYPES.includes(type)) steps.push({ id, type, input: mapEc2(id, type, isObj(r.Properties) ? r.Properties : {}, res) });
     else throw new MapperError(`${id}: resource type ${type} is not mapped`);
   }
   if (!steps.some((s) => EKS_TYPES.includes(s.type))) throw new MapperError('no AWS::EKS resource');
@@ -533,13 +554,16 @@ export function replaceTokens<T>(v: T, values: Record<string, string>, names: Re
 
 // ---------------------------------------------------------------- emulator call
 
-interface Clients { readonly eks: EKSClient; readonly ec2: ec2.EC2Client; readonly ssm: SSMClient }
+interface Clients { readonly eks: EKSClient; readonly ec2: ec2.EC2Client; readonly ssm: SSMClient; readonly iam: iam.IAMClient }
 const clientCache = new WeakMap<EmulatorConnection, Clients>();
 function clients(conn: EmulatorConnection): Clients {
   let c = clientCache.get(conn);
   if (!c) {
     const host = new URL(conn.endpoint).hostname;
-    c = { eks: new EKSClient(clientConfig(conn)), ec2: new ec2.EC2Client(clientConfig(conn)), ssm: new SSMClient(clientConfig(conn)) };
+    c = {
+      eks: new EKSClient(clientConfig(conn)), ec2: new ec2.EC2Client(clientConfig(conn)), ssm: new SSMClient(clientConfig(conn)), iam: new iam.IAMClient(clientConfig(conn)),
+    };
+    localOnly(c.iam, host);
     localOnly(c.eks, host);
     localOnly(c.ec2, host);
     localOnly(c.ssm, host);
@@ -700,6 +724,27 @@ async function settle(c: EKSClient, type: string, key: Record<string, any>): Pro
   return poll(() => describeEks(c, type, key), (x: any) => x?.status);
 }
 
+/** IAM のロール / ユーザーを作る（エミュレータの EKS はアドオンのサービスアカウントロールが在るかを見る。実測）。 */
+async function createIam(c: iam.IAMClient, s: Step, sent: Record<string, any>, values: Record<string, string>, cleanup: (() => Promise<unknown>)[]): Promise<void> {
+  if (s.type === USER) {
+    const u = (await c.send(new iam.CreateUserCommand(sent as any))).User!;
+    cleanup.push(() => c.send(new iam.DeleteUserCommand({ UserName: u.UserName })));
+    values[TOKEN.ref(s.id)] = u.UserName!;
+    values[TOKEN.att(s.id, 'Arn')] = u.Arn!;
+    return;
+  }
+  const { ManagedPolicyArns: managed, ...create } = sent;
+  const r = (await c.send(new iam.CreateRoleCommand(create as any))).Role!;
+  cleanup.push(() => c.send(new iam.DeleteRoleCommand({ RoleName: r.RoleName })));
+  for (const arn of (managed as string[] | undefined) ?? []) {
+    await c.send(new iam.AttachRolePolicyCommand({ RoleName: r.RoleName, PolicyArn: arn }));
+    cleanup.push(() => c.send(new iam.DetachRolePolicyCommand({ RoleName: r.RoleName, PolicyArn: arn })));
+  }
+  values[TOKEN.ref(s.id)] = r.RoleName!;
+  values[TOKEN.att(s.id, 'Arn')] = r.Arn!;
+  values[TOKEN.att(s.id, 'RoleId')] = r.RoleId!;
+}
+
 /** EC2 の前提リソースを作り、Ref / GetAtt の値と後片付けを返す。 */
 async function createEc2(c: ec2.EC2Client, s: Step, sent: Record<string, any>, values: Record<string, string>, cleanup: (() => Promise<unknown>)[]): Promise<void> {
   const put = (attrs: Record<string, string | undefined>, ref: string) => {
@@ -851,9 +896,10 @@ async function callOnce(conn: EmulatorConnection, input: EksApiInput): Promise<E
       } catch (e) {
         return fail(`tokens ${s.id}`, e);
       }
-      if (EC2_TYPES.includes(s.type)) {
+      if (PREREQ_TYPES.includes(s.type)) {
         try {
-          await createEc2(c.ec2, s, sent, values, cleanup);
+          if (IAM_TYPES.includes(s.type)) await createIam(c.iam, s, sent, values, cleanup);
+          else await createEc2(c.ec2, s, sent, values, cleanup);
         } catch (e) {
           return fail(`ec2 ${s.type} ${s.id}`, e);
         }
