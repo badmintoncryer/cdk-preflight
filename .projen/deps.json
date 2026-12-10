@@ -116,6 +116,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-rds",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-route-53",
       "version": "^3",
       "type": "build"
