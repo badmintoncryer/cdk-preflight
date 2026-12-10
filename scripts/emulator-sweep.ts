@@ -98,7 +98,8 @@ const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Web
 let ACTIVE: ApiFamily[] = FAMILIES;
 
 const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, 'bench', 'out');
+/** 出力先。CDKPF_EMULATOR_OUT で変えられる（変異体を分けて複数のプロセスで並べて sweep するとき）。 */
+const OUT = process.env.CDKPF_EMULATOR_OUT ?? path.join(ROOT, 'bench', 'out');
 const COMMITTED_QUALIFICATION = path.join(ROOT, 'bench', 'emulator-qualification.jsonl');
 const out = (name: string) => path.join(OUT, `emulator-${name}.jsonl`);
 const REGION = 'us-east-1';
