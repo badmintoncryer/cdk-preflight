@@ -1,0 +1,17 @@
+id: pf-ec2-sg-rule-ports-required
+service: ec2
+benchRegion: us-east-1
+resourceTypes: [AWS::EC2::SecurityGroup, AWS::EC2::SecurityGroupIngress, AWS::EC2::SecurityGroupEgress]
+severity: ERROR
+title: "A TCP, UDP or ICMP security group rule needs both FromPort and ToPort"
+constraintSource: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_IpPermission.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator-sweep 2026-12-10 (ec2-securitygroup family) lead, then api 2026-12-10 us-east-1: AuthorizeSecurityGroupIngress tcp FromPort=81 without ToPort, and tcp without either port -> \"Invalid value for portRange. Must specify both from and to ports with TCP/UDP.\"; icmp FromPort=8 without ToPort, and icmp without either -> \"Invalid value for portRange. Must specify both from and to ports with ICMP.\"; icmpv6 without ports (IPv4 range) and -1 without ports accepted. bench 2026-12-10 us-east-1: fail (embedded ingress tcp, ToPort 80, no FromPort) -> ROLLBACK_COMPLETE \"Resource handler returned message: \"Invalid value for portRange. Must specify both from and to ports with TCP/UDP. (Service: Ec2, Status Code: 400, ...)\" (HandlerErrorCode: InvalidRequest)\"; pass (tcp 80/80) -> CREATE_COMPLETE; branch fail templates 2026-12-10 us-east-1 (CDKPF_FAIL_VARIANT), ROLLBACK_COMPLETE: standalone-icmp (standalone ingress icmp FromPort 8, no ToPort) -> \"Invalid value for portRange. Must specify both from and to ports with ICMP.\"; omission bench 2026-12-10 us-east-1: pass template without AWS::EC2::SecurityGroup.SecurityGroupIngress.*.ToPort -> ROLLBACK_COMPLETE with \"Invalid value for portRange. Must specify both from and to ports with TCP/UDP.\" (the fail template is the pass template without FromPort). Egress shares IpPermission with ingress and is judged the same way, unbenched."
+  expect: "Invalid value for portRange. Must specify both from and to ports with TCP/UDP."
+  expect-standalone-icmp: "Invalid value for portRange. Must specify both from and to ports with ICMP."
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::EC2::SecurityGroup.SecurityGroupIngress.*.FromPort"
+  - "AWS::EC2::SecurityGroup.SecurityGroupIngress.*.ToPort"
