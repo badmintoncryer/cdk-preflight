@@ -1,0 +1,6 @@
+id: pf-synthetic-dead-helper-function
+service: s3
+resourceTypes: [AWS::S3::Bucket]
+severity: ERROR
+title: synthetic sample for dead-rule prototype (not a real preflight rule)
+upstream: none
