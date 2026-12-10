@@ -1,6 +1,11 @@
 {
   "dependencies": [
     {
+      "name": "@aws-sdk/client-acm",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-api-gateway",
       "version": "^3",
       "type": "build"
@@ -37,6 +42,11 @@
     },
     {
       "name": "@aws-sdk/client-ecs",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-elastic-load-balancing-v2",
       "version": "^3",
       "type": "build"
     },
