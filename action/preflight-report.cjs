@@ -45,6 +45,7 @@ function fromReport(report) {
           rule,
           message: String(v.description ?? ''),
           path: w ?? '',
+          ...(v.suggestedFix ? { fix: String(v.suggestedFix) } : {}),
         });
       }
     }
@@ -103,7 +104,8 @@ function formatPreflight(findings, synthFailed, logTail) {
   for (const f of [...errors, ...findings.filter((x) => !errors.includes(x))]) {
     const mark = errors.includes(f) ? '❌' : '⚠️';
     const rule = f.rule ? ` \`${f.rule}\`` : '';
-    lines.push(`| ${mark} | \`${cell(f.path)}\` | ${cell(f.message)}${rule} |`);
+    const fix = f.fix ? `<br>Fix: ${cell(f.fix)}` : '';
+    lines.push(`| ${mark} | \`${cell(f.path)}\` | ${cell(f.message)}${rule}${fix} |`);
   }
   lines.push('');
   return lines.join('\n');

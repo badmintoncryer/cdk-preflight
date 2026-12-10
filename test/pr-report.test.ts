@@ -84,6 +84,13 @@ test('formats errors first and escapes table cells', () => {
   expect(md).toContain('in another account \\| share it');
 });
 
+test('shows the suggested fix under the finding', () => {
+  const report = { pluginReports: [{ pluginName: 'cdk-preflight', violations: [{ ...REPORT.pluginReports[0].violations[0], suggestedFix: 'Set it to 4000 | or less' }] }] };
+  const [f] = fromReport(report);
+  expect(f.fix).toBe('Set it to 4000 | or less');
+  expect(formatPreflight([f], true, '')).toContain('`pf-alb-idle-timeout`<br>Fix: Set it to 4000 \\| or less |');
+});
+
 test('a clean synth and a synth that broke for another reason', () => {
   expect(formatPreflight([], false, '')).toContain('no deploy-time failures found');
   const md: string = formatPreflight([], true, 'Error: Cannot find module');

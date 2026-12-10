@@ -63,6 +63,8 @@ interface EngineDiagnostic {
   readonly entity?: { readonly logicalId?: string };
   readonly propertyPath?: string;
   readonly documentationUrl?: string;
+  /** make_diag_full の 5 番目の引数（ルールが書いた修正文） */
+  readonly suggestedFix?: string;
 }
 
 /**
@@ -219,6 +221,8 @@ export class PreflightEnforcePlugin implements IPolicyValidationPlugin {
         ruleName: d.ruleId,
         description: unsettled ? `${d.message}${UNSETTLED_NOTE}` : d.message,
         severity: unsettled && BLOCKS_SYNTH.has(mapSeverity(d.severity)) ? 'warning' : mapSeverity(d.severity),
+        // 全ルールが修正文を書いている。CDK 組み込みのプラグイン（観測モード）と同じく fix に載せる。
+        ...(d.suggestedFix ? { fix: d.suggestedFix } : {}),
         violatingResources: [{
           resourceLogicalId: d.entity?.logicalId ?? '(unknown)',
           templatePath: st.templatePath,
@@ -599,6 +603,8 @@ export function fallbackFormat(pluginReports: any[]): string {
         blocks.push(
           `${String(violation.severity ?? 'ERROR').toUpperCase()} ${violation.description} (${report.pluginName})\n` +
           `   ${c.constructPath} (${c.cloudFormationResource?.logicalId}) ${c.constructFqn}\n` +
+          // CDK CLI の整形と同じ書き方。レポート JSON では fix が suggestedFix の名前で入る
+          (violation.suggestedFix ? `   Suggested fix: ${String(violation.suggestedFix).replace(/\n/g, '\n   ')}\n` : '') +
           `   Acknowledge with '${String(ackId).replace(/ /g, '-')}'`,
         );
       }

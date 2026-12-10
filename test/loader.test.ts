@@ -261,6 +261,15 @@ describe('enforce mode (default)', () => {
     expect(() => app.synth()).toThrow(/pf-ec2-sg-port-range|Validation failed/);
   });
 
+  test('carries the fix the rule wrote into the report, as the observe mode does', () => {
+    const app = makeApp();
+    Preflight.apply(app);
+    addBadSecurityGroup(new Stack(app, 'S'));
+    expect(() => app.synth()).toThrow();
+    const v = readReport(app).find((x) => x.ruleName === 'pf-ec2-sg-port-range') as any;
+    expect(v.suggestedFix).toBe('Use a port between 0 and 65535 with FromPort <= ToPort');
+  });
+
   test('exclude lets an otherwise-violating stack synthesize', () => {
     const app = makeApp();
     Preflight.apply(app, { exclude: ['pf-ec2-sg-port-range'] });
@@ -651,6 +660,13 @@ describe('report formatting', () => {
     expect(out).toContain('port 99999 is out of range');
     expect(out).toContain('MyStage/S/SG');
     expect(out).toContain("Acknowledge with 'cdk-preflight::pf-ec2-sg-port-range'");
+  });
+
+  test('fallback formatting shows the suggested fix between the construct and the acknowledge line', () => {
+    const withFix = [{ ...reports[0], violations: [{ ...reports[0].violations[0], suggestedFix: 'Use a port between 0 and 65535' }] }];
+    const out = fallbackFormat(withFix);
+    expect(out).toMatch(/MyStage\/S\/SG .*\n {3}Suggested fix: Use a port between 0 and 65535\n {3}Acknowledge with/);
+    expect(fallbackFormat(reports)).not.toContain('Suggested fix');
   });
 
   test('fallback formatting tolerates an empty report', () => {

@@ -70,7 +70,7 @@ _pf_iamrt_own_or_shared(parts) if {
 violation contains make_diag_full("pf-iam-role-inline-policies-total-size", "ERROR", r,
 	"Properties.Policies",
 	sprintf("the inline policies on this role add up to at least %d characters (%s); IAM allows %d in total for a role", [total, detail, _pf_iamrt_limit]),
-	"Move statements into a managed policy (AWS::IAM::ManagedPolicy) attached to the role",
+	"Collapse similar ARNs with a wildcard, or move statements into customer managed policies (AWS::IAM::ManagedPolicy; iam.ManagedPolicy in CDK, where iam.Policy and addToPolicy both write inline policies): each holds 6,144 characters, and a role takes 20 by default (25 max), a user 10 (20 max), a group 10. The inline limit cannot be raised, and minifying does not help because IAM does not count whitespace",
 	"https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html") if {
 	some r in resources_of_type("AWS::IAM::Role")
 	parts := _pf_iamrt_parts(r)

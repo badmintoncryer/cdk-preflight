@@ -6,7 +6,7 @@ _pf_lgfpb_url := "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Filte
 
 _pf_lgfpb_msg(kind) := sprintf("The %s filter pattern starts with '[' but does not end with ']'; the service rejects it with \"If a filter pattern starts with '[' it must end with ']'\"", [kind])
 
-_pf_lgfpb_fix := "Close the bracket — a space-delimited pattern is [field1, field2, ...]"
+_pf_lgfpb_fix := "Close the bracket: a space-delimited pattern is [field1, field2=value, ...]. To match a literal '[' in the log text, put the term in double quotes, such as \"[ERROR]\""
 
 # The same parser runs for metric filters and subscription filters, and it
 # runs before any destination validation (bench c01/c06). Only this
