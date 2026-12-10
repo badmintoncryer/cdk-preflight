@@ -1,0 +1,13 @@
+id: pf-apigwv2-http-client-certificate
+service: apigatewayv2
+benchRegion: us-east-1
+resourceTypes: [AWS::ApiGatewayV2::Stage, AWS::ApiGatewayV2::Api]
+severity: ERROR
+title: "HTTP API stages do not take a client certificate"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-apigatewayv2-stage.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, apigatewayv2-api family); real API 2026-12-10 us-east-1, HTTP API: CreateStage ClientCertificateId abc -> BadRequestException Client Certificates are currently not supported for APIs with a protocol type of HTTP; bench 2026-12-10 us-east-1: fail ClientCertificateId abc123 -> ROLLBACK_COMPLETE with \"Client Certificates are currently not supported for APIs with a protocol type of HTTP\"; pass the same stage without it -> CREATE_COMPLETE"
+  expect: "Client Certificates are currently not supported for APIs with a protocol type of HTTP"
+addedOn: 2026-12-10

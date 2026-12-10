@@ -1,0 +1,14 @@
+id: pf-apigwv2-integration-internet-connection-id
+service: apigatewayv2
+benchRegion: us-east-1
+resourceTypes: [AWS::ApiGatewayV2::Integration]
+severity: ERROR
+title: "An INTERNET integration takes no ConnectionId"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-apigatewayv2-integration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, apigatewayv2-api family); real API 2026-12-10 us-east-1: CreateIntegration ConnectionId abc with ConnectionType INTERNET or omitted (HTTP_PROXY and AWS_PROXY on an HTTP API, HTTP_PROXY on a WebSocket API) -> BadRequestException INTERNET ConnectionType does not support connection ids.; bench 2026-12-10 us-east-1: fail ConnectionType INTERNET, ConnectionId abc123 -> ROLLBACK_COMPLETE with \"INTERNET ConnectionType does not support connection ids.\"; pass ConnectionType INTERNET without ConnectionId -> CREATE_COMPLETE; bench 2026-12-10 us-east-1: fail.type-omitted ConnectionId abc123 without ConnectionType -> ROLLBACK_COMPLETE with \"INTERNET ConnectionType does not support connection ids.\""
+  expect: "INTERNET ConnectionType does not support connection ids"
+  expect-type-omitted: "INTERNET ConnectionType does not support connection ids"
+addedOn: 2026-12-10

@@ -1,0 +1,13 @@
+id: pf-apigwv2-access-log-format-length
+service: apigatewayv2
+benchRegion: us-east-1
+resourceTypes: [AWS::ApiGatewayV2::Stage]
+severity: ERROR
+title: "An access log format is at most 3000 characters"
+constraintSource: https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-logging.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, apigatewayv2-api family); real API 2026-12-10 us-east-1: CreateStage Format of 3000 characters -> accepted, 3001 -> BadRequestException (HTTP and WebSocket APIs); bench 2026-12-10 us-east-1: fail 3001-character Format -> ROLLBACK_COMPLETE with \"The following errors are found in Access Log Format: Access log format must be less than or equal to 3000 characters\"; pass 3000-character Format -> CREATE_COMPLETE"
+  expect: "Access log format must be less than or equal to 3000 characters"
+addedOn: 2026-12-10
