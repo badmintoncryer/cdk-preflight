@@ -47,7 +47,26 @@
  *                                  ペアをペア数で均等化した n グループ＋
  *                                  サービス間グループを groups=<JSON> で出す
  *   crossrule-scan --self-test     S3 の裏取り済みペアで判定器を検証する（後述）
+ *   crossrule-scan --write-baseline
+ *                                  全件実行して弱候補ベースラインを再生成する
+ *                                  （新規候補を裏取りした後だけ手で回す）
  *   --out <path>                   出力先（既定 bench/out/crossrule.jsonl）
+ *   --baseline <path>              ベースラインの場所
+ *                                  （既定 scripts/crossrule-baseline.txt）
+ *
+ * 弱候補のベースライン運用: 抽出の忠実度が上がるまでは、同じ人工物家族の
+ * 弱候補が月次スキャンで繰り返し出る（2026-12-10 の裏取りでは弱候補 136 件中
+ * 本物は既知の 1 件のみで、残りは全て「落ちた条件が結論を決めていた」人工物
+ * だった）。既知の候補を scripts/crossrule-baseline.txt に凍結し、結果を
+ * 「既知 / 新規 / 消滅」に分類して、新規出現と変化だけを目立たせる。
+ * COVER 候補と SUBSUMES / EQUIV の「強」候補はベースラインに載せず常時
+ * 「新規」として報告する（危険なものを既知の山に埋もれさせないため）。
+ * EXCL は強弱とも凍結する: ほぼ健全で危険信号ではなく（実測で強が 262 件）、
+ * 常時新規にすると要約が埋まって本当に見るべき候補が埋もれる。EXCL の
+ * 出現・消滅自体は新規 / 消滅として表に出る。ベースラインの更新は
+ * --write-baseline の明示実行だけにし、自動更新はしない（新規候補が黙って
+ * 吸収されるのを防ぐため）。要約は bench/out/crossrule-summary.md にも書き、
+ * 月次ワークフローがジョブサマリへ流す。
  *
  * 報告のみで exit は常に 0（Z3 を初期化できない環境でも 0）。satisfiability-scan
  * と同じく CI には載せず、月次ワークフローから回す。
@@ -396,6 +415,9 @@ function notFireClauses(r: RuleF): BoolExpr[] {
 
 type Strength = 'strong' | 'weak' | null;
 
+/** ベースライン分類。候補でないペア（OVERLAP / UNKNOWN）は null。 */
+type BaselineClass = 'known' | 'new' | null;
+
 interface PairResult {
   a: string;
   b: string;
@@ -415,6 +437,7 @@ interface PairResult {
   ignoredA: number;
   ignoredB: number;
   solverUnknowns: number;
+  baseline: BaselineClass;
 }
 
 async function checkPair(A: RuleF, B: RuleF, shared: string[]): Promise<PairResult> {
@@ -426,6 +449,7 @@ async function checkPair(A: RuleF, B: RuleF, shared: string[]): Promise<PairResu
     excl: null, subAB: null, subBA: null, cover: null, partition: null, jointSat: null,
     usesElem, judgeable: A.judgeable && B.judgeable,
     ignoredA: A.totalIgnored, ignoredB: B.totalIgnored, solverUnknowns: 0,
+    baseline: null,
   };
   let anySat = false;
   let allUnsat = true;
@@ -478,6 +502,181 @@ function summarize(results: PairResult[]): Record<string, number> {
   return Object.fromEntries([...counts.entries()].sort());
 }
 
+// ---------------------------------------------------------------- baseline --
+const BASELINE_PATH = path.join(ROOT, 'scripts', 'crossrule-baseline.txt');
+
+/**
+ * ベースラインに載せられる候補か。COVER 候補と SUBSUMES / EQUIV の「強」候補は
+ * 常時「新規」として目立たせ、それ以外（弱候補と EXCL）は凍結する（ヘッダー参照）。
+ */
+function baselineEligible(r: PairResult): boolean {
+  if (r.label === 'EXCL-candidate') return true;
+  return r.strength === 'weak'
+    && (r.label === 'SUBSUMES-candidate' || r.label === 'EQUIV-candidate');
+}
+
+/**
+ * 候補の正規形 1 行。ベースラインの行そのものがキーになる。
+ * SUBSUMES は向き（狭い側 ⇒ 広い側）まで含める: 向きが変われば別の候補として
+ * 新規＋消滅で表に出る。a / b は辞書順なので向きは subAB / subBA で決める。
+ */
+function baselineLineOf(r: PairResult): string {
+  if (r.label === 'SUBSUMES-candidate') {
+    return r.subAB
+      ? `SUBSUMES weak ${r.serviceA}/${r.a} => ${r.serviceB}/${r.b}`
+      : `SUBSUMES weak ${r.serviceB}/${r.b} => ${r.serviceA}/${r.a}`;
+  }
+  if (r.label === 'EQUIV-candidate') return `EQUIV weak ${r.serviceA}/${r.a} <=> ${r.serviceB}/${r.b}`;
+  return `EXCL ${r.strength} ${r.serviceA}/${r.a} x ${r.serviceB}/${r.b}`;
+}
+
+interface BaselineEntry {
+  line: string;
+  serviceA: string;
+  serviceB: string;
+}
+
+function parseBaselineLine(line: string): BaselineEntry | null {
+  const m = /^(?:(?:SUBSUMES|EQUIV) weak|EXCL (?:weak|strong)) ([\w-]+)\/[\w-]+ (?:=>|<=>|x) ([\w-]+)\/[\w-]+$/.exec(line);
+  return m ? { line, serviceA: m[1], serviceB: m[2] } : null;
+}
+
+function readBaseline(baselinePath: string): { entries: BaselineEntry[]; invalid: string[] } {
+  if (!fs.existsSync(baselinePath)) return { entries: [], invalid: [] };
+  const entries: BaselineEntry[] = [];
+  const invalid: string[] = [];
+  for (const raw of fs.readFileSync(baselinePath, 'utf8').split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const entry = parseBaselineLine(line);
+    if (entry) entries.push(entry);
+    else invalid.push(line);
+  }
+  return { entries, invalid };
+}
+
+interface BaselineDiff {
+  known: PairResult[];
+  /** 新規候補: COVER・強・ベースラインに無い弱。裏取りの対象はこれだけ。 */
+  fresh: PairResult[];
+  /** ベースラインに在るのに今回出なかったもの（抽出強化で人工物が消えた等）。 */
+  gone: BaselineEntry[];
+}
+
+/**
+ * 結果をベースラインと突き合わせて分類する（各行の baseline フィールドも埋める）。
+ * gone は今回の実行範囲（inScope）に入る行だけを数える: サービスを絞った実行で
+ * 範囲外の行まで「消滅」と報告しないため。強弱や関係が変わったペアは、
+ * 旧い行が gone、新しい候補が fresh として両方表に出る。
+ */
+function classifyBaseline(
+  results: PairResult[],
+  entries: BaselineEntry[],
+  inScope: (e: BaselineEntry) => boolean,
+): BaselineDiff {
+  const knownLines = new Set(entries.map((e) => e.line));
+  const seen = new Set<string>();
+  const known: PairResult[] = [];
+  const fresh: PairResult[] = [];
+  for (const r of results) {
+    if (r.label === 'OVERLAP' || r.label === 'UNKNOWN') { r.baseline = null; continue; }
+    if (baselineEligible(r)) {
+      const line = baselineLineOf(r);
+      seen.add(line);
+      if (knownLines.has(line)) { r.baseline = 'known'; known.push(r); continue; }
+    }
+    r.baseline = 'new';
+    fresh.push(r);
+  }
+  const gone = entries.filter((e) => inScope(e) && !seen.has(e.line));
+  return { known, fresh, gone };
+}
+
+function baselineFileText(lines: string[]): string {
+  const today = new Date().toISOString().slice(0, 10);
+  return [
+    '# scripts/crossrule-scan.ts の候補ベースライン。月次スキャンで繰り返し出る',
+    '# 既知の候補（SUBSUMES / EQUIV の弱と EXCL の強弱）を凍結し、新規出現と消滅',
+    '# だけを目立たせるためのもの。2026-12-10 の裏取りでは弱候補 136 件中、本物は',
+    '# 既知の S3 1 件（解消済み）のみで、残りは全て「落ちた条件が結論を決めて',
+    '# いた」人工物だった。COVER 候補と SUBSUMES / EQUIV の「強」候補はここに',
+    '# 載せず、常時新規として報告する。EXCL はほぼ健全で危険信号ではないため',
+    '# 強も含めて凍結する（出現・消滅自体は新規 / 消滅として表に出る）。',
+    '#',
+    '# 更新手順: 月次スキャンで新規候補が出たら裏取りし、人工物と確定したものだけを',
+    '# 取り込むため、全件実行で再生成する:',
+    '#   npx projen crossrule-scan -- --write-baseline',
+    '# 自動更新はしない（新規候補が黙って吸収されるのを防ぐため）。抽出強化で人工物が',
+    '# 消えたら、消滅として報告される行も再生成で落とす。',
+    '#',
+    '# 書式: <関係> <強弱> <service>/<rule-id> <向き> <service>/<rule-id>',
+    '#   SUBSUMES は 狭い側 => 広い側、EQUIV は <=>, EXCL は x',
+    `# 生成: ${today}（候補 ${lines.length} 件）`,
+    '',
+    ...lines,
+    '',
+  ].join('\n');
+}
+
+function summaryMarkdown(
+  results: PairResult[],
+  diff: BaselineDiff,
+  scopeLabel: string,
+  regenerated: boolean,
+): string {
+  const counts = summarize(results);
+  const cap = 50;
+  const lines: string[] = [
+    `## crossrule-scan (${scopeLabel})`,
+    '',
+    `- pairs judged: ${results.length}`,
+    ...Object.entries(counts).map(([k, v]) => `  - ${k}: ${v}`),
+    `- baseline: known ${diff.known.length} / new ${diff.fresh.length} / gone ${diff.gone.length}`,
+  ];
+  if (regenerated) lines.push('- note: baseline was (re)generated in this run (--write-baseline)');
+  lines.push('', '### New candidates (needs triage)', '');
+  if (!diff.fresh.length) lines.push('None.');
+  for (const r of diff.fresh.slice(0, cap)) {
+    lines.push(`- ${r.label} (${r.strength}) ${r.serviceA}/${r.a} x ${r.serviceB}/${r.b}`);
+  }
+  if (diff.fresh.length > cap) lines.push(`- ... and ${diff.fresh.length - cap} more (see crossrule.jsonl)`);
+  lines.push('', '### Gone from baseline', '');
+  if (!diff.gone.length) lines.push('None.');
+  for (const e of diff.gone.slice(0, cap)) lines.push(`- ${e.line}`);
+  if (diff.gone.length > cap) lines.push(`- ... and ${diff.gone.length - cap} more`);
+  lines.push('');
+  return lines.join('\n');
+}
+
+interface EmitOptions {
+  out: string;
+  baselinePath: string;
+  writeBaseline: boolean;
+  inScope: (e: BaselineEntry) => boolean;
+  scopeLabel: string;
+}
+
+/** 結果 jsonl と要約 markdown を書き、ベースライン分類をコンソールにも出す。 */
+function emitResults(results: PairResult[], opts: EmitOptions): void {
+  if (opts.writeBaseline) {
+    const lines = results.filter(baselineEligible).map(baselineLineOf).sort();
+    fs.writeFileSync(opts.baselinePath, baselineFileText(lines));
+    console.log(`wrote baseline (${lines.length} candidates) to ${opts.baselinePath}`);
+  }
+  const { entries, invalid } = readBaseline(opts.baselinePath);
+  for (const l of invalid) console.error(`crossrule-scan: ignoring unparsable baseline line: ${l}`);
+  const diff = classifyBaseline(results, entries, opts.inScope);
+  fs.mkdirSync(path.dirname(opts.out), { recursive: true });
+  fs.writeFileSync(opts.out, results.map((r) => JSON.stringify(r)).join('\n') + (results.length ? '\n' : ''));
+  const summaryPath = path.join(path.dirname(opts.out), 'crossrule-summary.md');
+  fs.writeFileSync(summaryPath, summaryMarkdown(results, diff, opts.scopeLabel, opts.writeBaseline));
+  console.log(JSON.stringify(summarize(results), null, 2));
+  console.log(`baseline: known=${diff.known.length} new=${diff.fresh.length} gone=${diff.gone.length}`);
+  for (const r of diff.fresh) console.log(`NEW ${r.label} (${r.strength}) ${r.a} x ${r.b}`);
+  for (const e of diff.gone) console.log(`GONE ${e.line}`);
+  console.log(`wrote ${opts.out} and ${summaryPath}`);
+}
+
 async function runPairs(
   targets: CandidatePair[],
   svcOf: Map<string, string>,
@@ -498,6 +697,61 @@ async function runPairs(
   return results;
 }
 
+/** ベースライン分類の単体確認（合成の PairResult で、Z3 不要）。 */
+function baselineSelfTest(): string[] {
+  const failures: string[] = [];
+  const mk = (over: Partial<PairResult>): PairResult => ({
+    a: 'pf-a', b: 'pf-b', serviceA: 'svc1', serviceB: 'svc1', shared: [],
+    label: 'SUBSUMES-candidate', strength: 'weak',
+    excl: false, subAB: true, subBA: false, cover: false, partition: false, jointSat: true,
+    usesElem: false, judgeable: true, ignoredA: 1, ignoredB: 1, solverUnknowns: 0,
+    baseline: null,
+    ...over,
+  });
+  const weakSub = mk({});
+  const line = baselineLineOf(weakSub);
+  if (line !== 'SUBSUMES weak svc1/pf-a => svc1/pf-b') failures.push(`baseline line format: ${line}`);
+  const parsed = parseBaselineLine(line);
+  if (!parsed || parsed.serviceA !== 'svc1' || parsed.serviceB !== 'svc1') {
+    failures.push(`baseline line round-trip: ${JSON.stringify(parsed)}`);
+  }
+  // 向きが逆なら別の行になる（向きの変化は新規＋消滅で表に出る）
+  if (baselineLineOf(mk({ subAB: false, subBA: true })) === line) {
+    failures.push('baseline line ignores SUBSUMES direction');
+  }
+  const entries: BaselineEntry[] = [
+    parsed!,
+    parseBaselineLine('EQUIV weak svc2/pf-c <=> svc2/pf-d')!,
+    parseBaselineLine('EXCL weak svc1/pf-e x svc2/pf-f')!,
+    parseBaselineLine('EXCL strong svc1/pf-i x svc1/pf-j')!,
+  ];
+  const results = [
+    mk({}), // ベースライン一致 -> known
+    mk({ label: 'EXCL-candidate', strength: 'strong', a: 'pf-i', b: 'pf-j' }), // EXCL は強も凍結対象 -> known
+    mk({ a: 'pf-g', b: 'pf-h' }), // 弱だが未登録 -> new
+    mk({ strength: 'strong' }), // SUBSUMES の強はベースラインに同じペアがあっても new
+    mk({ label: 'COVER-candidate', subAB: false }), // COVER は弱でも new
+    mk({ label: 'OVERLAP', strength: null }), // 候補でない -> 分類なし
+  ];
+  const diff = classifyBaseline(results, entries, () => true);
+  if (diff.known.length !== 2 || diff.known.some((r) => r.baseline !== 'known')) {
+    failures.push(`baseline known: ${diff.known.length}`);
+  }
+  if (diff.fresh.length !== 3 || diff.fresh.some((r) => r.baseline !== 'new')) {
+    failures.push(`baseline fresh: ${diff.fresh.map((r) => `${r.label}/${r.strength}`).join(', ')}`);
+  }
+  // svc2 の EQUIV とサービス間の EXCL は今回出ていないので gone（全範囲実行）
+  if (diff.gone.length !== 2) failures.push(`baseline gone (full scope): ${diff.gone.length}`);
+  // svc1 だけの実行では範囲外の行を gone に数えない
+  const scoped = classifyBaseline(
+    [mk({}), mk({ label: 'EXCL-candidate', strength: 'strong', a: 'pf-i', b: 'pf-j' })],
+    entries,
+    (e) => e.serviceA === 'svc1' && e.serviceB === 'svc1',
+  );
+  if (scoped.gone.length !== 0) failures.push(`baseline gone (scoped): ${scoped.gone.length}`);
+  return failures;
+}
+
 async function selfTest(): Promise<number> {
   // S3 の裏取り済みペア（設計レポート §5）で判定器を検証する:
   // 本物 EXCL のうち残る 4 件は候補として残り、人工物は
@@ -512,7 +766,7 @@ async function selfTest(): Promise<number> {
   const results = await runPairs(pairs, svcOf, schemas);
   const byPair = new Map(results.map((r) => [`${r.a}\n${r.b}`, r]));
   const get = (a: string, b: string): PairResult | undefined => byPair.get(a < b ? `${a}\n${b}` : `${b}\n${a}`);
-  const failures: string[] = [];
+  const failures: string[] = [...baselineSelfTest()];
   const expect = (a: string, b: string, ok: (r: PairResult) => boolean, what: string): void => {
     const r = get(a, b);
     if (!r) { failures.push(`pair not judged: ${a} x ${b} (${what})`); return; }
@@ -556,19 +810,34 @@ async function main(): Promise<number> {
   const indexOnly = argv.includes('--index-only');
   const crossOnly = argv.includes('--cross-only');
   const selfTestFlag = argv.includes('--self-test');
+  const writeBaseline = argv.includes('--write-baseline');
   let planGroups = 0;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--plan' && i + 1 < argv.length) planGroups = parseInt(argv[++i], 10);
   }
   let out = path.join(ROOT, 'bench', 'out', 'crossrule.jsonl');
   let indexOut = path.join(ROOT, 'bench', 'out', 'crossrule-index.json');
+  let baselinePath = BASELINE_PATH;
   const services: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--out' && i + 1 < argv.length) out = argv[++i];
     else if (argv[i] === '--index-out' && i + 1 < argv.length) indexOut = argv[++i];
+    else if (argv[i] === '--baseline' && i + 1 < argv.length) baselinePath = path.resolve(argv[++i]);
     else if (argv[i] === '--plan') i += 1; // 値は上のループで読んだ
     else if (!argv[i].startsWith('--')) services.push(argv[i]);
   }
+  if (writeBaseline && (services.length || crossOnly || indexOnly || selfTestFlag || planGroups > 0)) {
+    // 部分実行でベースラインを上書きすると範囲外の既知候補が消えるため、全件実行だけに限る
+    console.error('crossrule-scan: --write-baseline needs a full run (no service filter or other mode)');
+    return 1;
+  }
+  const inScope = (e: BaselineEntry): boolean => {
+    if (crossOnly) return e.serviceA !== e.serviceB;
+    if (services.length) return e.serviceA === e.serviceB && services.includes(e.serviceA);
+    return true;
+  };
+  const scopeLabel = crossOnly ? 'cross-service pairs' : services.length ? services.join(' ') : 'all services';
+  const emitOpts: EmitOptions = { out, baselinePath, writeBaseline, inScope, scopeLabel };
 
   const allRules = listRules();
   const svcOfAll = new Map(allRules.map((r) => [r.id, r.service]));
@@ -629,6 +898,7 @@ async function main(): Promise<number> {
     // サービス単位で子プロセスに分ける（ヘッダー参照: Z3 WASM の上限対策）。
     // 子は対象サービスだけを絞って同じ入口を再帰し、結果 jsonl を親が束ねる。
     const merged: PairResult[] = [];
+    const failed = new Set<string>();
     for (const [svc] of groups) {
       const tmp = `${out}.${svc.replace(/[^\w-]/g, '_')}.part.jsonl`;
       const childArgs = svc === '<cross>' ? ['--cross-only'] : [svc];
@@ -640,6 +910,7 @@ async function main(): Promise<number> {
       );
       if (r.status !== 0 || !fs.existsSync(tmp)) {
         console.error(`crossrule-scan: child for ${svc} failed (status ${r.status}); its pairs are missing from this report`);
+        failed.add(svc);
         continue;
       }
       for (const line of fs.readFileSync(tmp, 'utf8').split('\n')) {
@@ -647,10 +918,17 @@ async function main(): Promise<number> {
       }
       fs.rmSync(tmp);
     }
-    fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, merged.map((x) => JSON.stringify(x)).join('\n') + (merged.length ? '\n' : ''));
-    console.log(JSON.stringify(summarize(merged), null, 2));
-    console.log(`wrote ${out}`);
+    if (writeBaseline && failed.size) {
+      console.error(`crossrule-scan: not writing baseline; child process failed for: ${[...failed].join(', ')}`);
+    }
+    // 子が落ちたサービスの行は「消滅」と誤報しないよう gone 判定から外す
+    emitResults(merged, {
+      ...emitOpts,
+      writeBaseline: writeBaseline && failed.size === 0,
+      inScope: (e) => emitOpts.inScope(e)
+        && !failed.has(e.serviceA) && !failed.has(e.serviceB)
+        && !(failed.has('<cross>') && e.serviceA !== e.serviceB),
+    });
     return 0;
   }
   const results: PairResult[] = [];
@@ -658,13 +936,16 @@ async function main(): Promise<number> {
     console.log(`service ${svc}: ${ps.length} pairs`);
     results.push(...await runPairs(ps, svcOfAll, schemas));
   }
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, results.map((r) => JSON.stringify(r)).join('\n') + (results.length ? '\n' : ''));
-  console.log(JSON.stringify(summarize(results), null, 2));
-  for (const r of results.filter((x) => x.label !== 'OVERLAP' && x.label !== 'UNKNOWN')) {
-    console.log(`${r.label} (${r.strength}) ${r.a} x ${r.b}`);
+  if (process.env.CROSSRULE_CHILD === '1') {
+    // 子プロセスは部分 jsonl だけを書く。ベースライン分類と要約は、
+    // 全範囲を見ている親（emitResults）側で行う。
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, results.map((r) => JSON.stringify(r)).join('\n') + (results.length ? '\n' : ''));
+    console.log(JSON.stringify(summarize(results), null, 2));
+    console.log(`wrote ${out}`);
+    return 0;
   }
-  console.log(`wrote ${out}`);
+  emitResults(results, emitOpts);
   return 0;
 }
 

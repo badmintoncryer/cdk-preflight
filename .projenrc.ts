@@ -424,6 +424,14 @@ buildWorkflow.addJob('omission', {
       name: 'Omission ratchet shard ${{ matrix.shard }}',
       run: 'npx jest --testPathIgnorePatterns=/node_modules/ --runTestsByPath test/omission.shard${{ matrix.shard }}.test.ts',
     },
+    {
+      // 事前フィルタ（案C）シャドー検査の集計。予測と実際の棄却の不一致実測で、
+      // 有効化（評価スキップ）に進んでよいかの判断材料。ジョブサマリにも出る。
+      name: 'Upload omission shadow tally',
+      if: 'always()',
+      uses: 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a',
+      with: { name: 'omission-shadow-${{ matrix.shard }}', path: 'omission-shadow-shard${{ matrix.shard }}.json' },
+    },
   ]),
 });
 
@@ -447,7 +455,7 @@ satisfiabilityScan.exec('ts-node --project test/tsconfig.json scripts/satisfiabi
 // 全件で単一プロセス約54分と重いので PR の CI には載せず、下の月次ワークフローで
 // サービス別 matrix に割って回す。報告のみ（exit 0）で結果はアーティファクトに残す。
 const crossruleScan = project.addTask('crossrule-scan', {
-  description: 'List candidate relations between rules (EQUIV/SUBSUMES/COVER/EXCL); needs z3-solver (WASM), report-only',
+  description: 'List candidate relations between rules (EQUIV/SUBSUMES/COVER/EXCL), diffing candidates against scripts/crossrule-baseline.txt; needs z3-solver (WASM), report-only',
 });
 crossruleScan.exec('ts-node --project test/tsconfig.json scripts/crossrule-scan.ts', { receiveArgs: true });
 // AWS Emulator（版固定、ローカル起動）を一次スクリーニングにした変異 sweep。エミュレータが要るので CI には載せない。
@@ -617,7 +625,9 @@ monthlyVerify.addJob('report', {
 // ペア数で均等化したグループを plan ジョブが実行時に組む（monthly-verify の
 // plan と同じ理由: サービス一覧をここに焼くと、サービスを足す PR が毎回
 // その行で衝突する）。最大グループは約190ペアで、判定が約3秒/ペアなので
-// 1 ジョブ約11分が見積もり。AWS は不要で、結果はアーティファクトに残すだけ。
+// 1 ジョブ約11分が見積もり。AWS は不要。候補は scripts/crossrule-baseline.txt
+// と突き合わせて既知/新規/消滅に分類し、新規（COVER・強を含む）がジョブサマリで
+// 目立つようにする。報告のみでジョブは落とさない。
 const monthlyCrossrule = new github.GithubWorkflow(project.github!, 'monthly-crossrule', {
   limitConcurrency: true,
   concurrencyOptions: { group: 'monthly-crossrule', cancelInProgress: false },
@@ -674,7 +684,11 @@ monthlyCrossrule.addJob('scan', {
     {
       name: 'Cross-rule scan',
       env: { SERVICES: '${{ matrix.group.services }}' },
-      run: 'npx projen crossrule-scan -- $SERVICES',
+      // 要約（既知/新規/消滅と新規候補の内訳）をジョブサマリへ流す
+      run: [
+        'npx projen crossrule-scan -- $SERVICES',
+        'if [ -f bench/out/crossrule-summary.md ]; then cat bench/out/crossrule-summary.md >> "$GITHUB_STEP_SUMMARY"; fi',
+      ].join('\n'),
     },
     {
       name: 'Upload results',

@@ -18,8 +18,9 @@ import * as path from 'path';
 import * as YAML from 'yaml';
 import { deployEnvironmentModule, loadEngine, mergeRuleModules, validateTemplate } from '../src/private/enforce';
 import { BUNDLED_LIBS, BUNDLED_RULES } from '../src/rules.generated';
+import { loadRequiredSchemas, newShadowTally, predictsRequiredRejection, recordShadow, shadowSummary, ShadowTally } from './omission-prefilter';
 
-interface Diagnostic { ruleId: string; severity: string; source?: string; entity?: { logicalId?: string }; propertyPath?: string }
+interface Diagnostic { ruleId: string; severity: string; source?: string; message?: string; entity?: { logicalId?: string }; propertyPath?: string }
 
 const ROOT = path.join(__dirname, '..');
 const engine = loadEngine();
@@ -59,7 +60,14 @@ export const claimKey = (type: string, p: string) => `${type}.${p.split('.').map
  * 省略したらルールが鳴る（＝「省略すると落ちる」と主張している）プロパティを全部出す。
  * meta.omissionFails に書いてあるものも含めて返す（突き合わせは呼び出し側）。
  */
-export function omissionClaims(filters: string[] = [], onClaim?: (c: OmissionClaim, mutant: unknown) => void): OmissionClaim[] {
+export function omissionClaims(
+  filters: string[] = [],
+  onClaim?: (c: OmissionClaim, mutant: unknown) => void,
+  shadow?: ShadowTally,
+): OmissionClaim[] {
+  // シャドー検査（scripts/omission-prefilter.ts）: 予測と実際の棄却を突き合わせるだけで、
+  // 評価のスキップは一切しない。shadow を渡さなければ従来通り。
+  const requiredSchemas = shadow ? loadRequiredSchemas() : undefined;
   const rules = BUNDLED_RULES.filter((r) => !filters.length || filters.some((f) => r.id === f || r.service === f));
   const services = [...new Set(rules.map((r) => r.service))];
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdkpf-omit-'));
@@ -86,13 +94,27 @@ export function omissionClaims(filters: string[] = [], onClaim?: (c: OmissionCla
           const key = claimKey(res.Type, p);
           if (out.has(`${rule.id} ${key}`)) continue;
           const mutant = { ...pass, Resources: { ...pass.Resources, [lid]: { ...res, Properties: without(res.Properties, p) } } };
+          let predictedReject = false;
+          if (shadow && requiredSchemas) {
+            const t0 = performance.now();
+            predictedReject = predictsRequiredRejection(requiredSchemas, res.Type, p);
+            shadow.predictMs += performance.now() - t0;
+          }
           fs.writeFileSync(file, JSON.stringify(mutant));
           const ds = (validateTemplate(engineFor(region), new engine.TemplateFile(file), {
             pseudoParameterOverrides: { accountId: '123456789012', region },
           }).diagnostics ?? []) as Diagnostic[];
+          const rejected = ds.some((d) => d.source !== 'CUSTOM' && (d.severity === 'ERROR' || d.severity === 'FATAL'));
+          const ruleFired = ds.some((d) => d.source === 'CUSTOM' && d.ruleId === rule.id);
+          if (shadow) {
+            const leaf = p.split('.').pop();
+            const f3003OnOmitted = ds.some((d) => d.ruleId === 'F3003' && d.entity?.logicalId === lid
+              && d.message?.startsWith(`'${leaf}' is a required property`));
+            recordShadow(shadow, `${rule.id} ${key}`, predictedReject, rejected, f3003OnOmitted, ruleFired);
+          }
           // 必須プロパティを抜いた（エンジンのスキーマ検査が止める）変異体は、エンジンの持ち場
-          if (ds.some((d) => d.source !== 'CUSTOM' && (d.severity === 'ERROR' || d.severity === 'FATAL'))) continue;
-          if (ds.some((d) => d.source === 'CUSTOM' && d.ruleId === rule.id)) {
+          if (rejected) continue;
+          if (ruleFired) {
             const c = { rule: rule.id, key };
             out.set(`${rule.id} ${key}`, c);
             onClaim?.(c, mutant);
@@ -129,10 +151,10 @@ export function readOmissionBaseline(): Set<string> {
  * 重複なく覆えば（test/structure.test.ts が検査する）、全シャードの和集合は無区切りの
  * omissionProblems(omissionClaims(), declaredOmissions(), readOmissionBaseline()) と等価になる。
  */
-export function omissionProblemsForServices(services: string[]): string[] {
+export function omissionProblemsForServices(services: string[], shadow?: ShadowTally): string[] {
   const mine = new Set(BUNDLED_RULES.filter((r) => services.includes(r.service)).map((r) => r.id));
   const pick = (set: Set<string>) => new Set([...set].filter((k) => mine.has(k.split(' ')[0])));
-  return omissionProblems(omissionClaims(services), pick(declaredOmissions()), pick(readOmissionBaseline()));
+  return omissionProblems(omissionClaims(services, undefined, shadow), pick(declaredOmissions()), pick(readOmissionBaseline()));
 }
 
 /** 宣言もベースラインも無い主張は問題。主張しなくなったのにベースラインに残る行も問題（ラチェット）。 */
@@ -189,7 +211,9 @@ if (require.main === module) {
   }
   const write = process.argv.includes('--write-baseline');
   const filters = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-  const claims = omissionClaims(filters);
+  const shadow = newShadowTally();
+  const claims = omissionClaims(filters, undefined, shadow);
+  console.error(shadowSummary(shadow, filters.length ? filters.join(' ') : 'all services'));
   if (write) {
     const declared = declaredOmissions();
     const rows = claims.map((c) => `${c.rule} ${c.key}`).filter((k) => !declared.has(k));
