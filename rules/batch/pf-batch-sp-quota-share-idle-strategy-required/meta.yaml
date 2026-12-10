@@ -1,0 +1,13 @@
+id: pf-batch-sp-quota-share-idle-strategy-required
+service: batch
+resourceTypes: [AWS::Batch::SchedulingPolicy]
+benchRegion: us-east-1
+severity: ERROR
+title: QuotaSharePolicy needs an IdleResourceAssignmentStrategy
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-batch-schedulingpolicy-quotasharepolicy.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "Idle resource assignment strategy is required"
+addedOn: 2026-12-10

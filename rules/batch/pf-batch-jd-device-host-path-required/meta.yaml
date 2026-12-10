@@ -1,0 +1,13 @@
+id: pf-batch-jd-device-host-path-required
+service: batch
+resourceTypes: [AWS::Batch::JobDefinition]
+benchRegion: us-east-1
+severity: ERROR
+title: Every LinuxParameters.Devices entry needs a HostPath
+constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_Device.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "HostPath must be provided in Device"
+addedOn: 2026-12-10

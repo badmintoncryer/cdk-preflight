@@ -1,0 +1,13 @@
+id: pf-batch-jd-resource-requirement-type-value
+service: batch
+resourceTypes: [AWS::Batch::JobDefinition]
+benchRegion: us-east-1
+severity: ERROR
+title: ResourceRequirements Type must be VCPU, MEMORY or GPU (case-sensitive)
+constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_ResourceRequirement.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "vcpu is not a supported type for resourceRequirement"
+addedOn: 2026-12-10

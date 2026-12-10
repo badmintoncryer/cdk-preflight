@@ -1,0 +1,13 @@
+id: pf-batch-sp-share-identifier-required
+service: batch
+resourceTypes: [AWS::Batch::SchedulingPolicy]
+benchRegion: us-east-1
+severity: ERROR
+title: Every ShareDistribution entry needs a ShareIdentifier
+constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_ShareAttributes.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "ShareIdentifier is required"
+addedOn: 2026-12-10

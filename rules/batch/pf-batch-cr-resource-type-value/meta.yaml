@@ -1,0 +1,13 @@
+id: pf-batch-cr-resource-type-value
+service: batch
+resourceTypes: [AWS::Batch::ConsumableResource]
+benchRegion: us-east-1
+severity: ERROR
+title: ResourceType must be REPLENISHABLE or NON_REPLENISHABLE
+constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_CreateConsumableResource.html
+upstream: cfn-schema
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "ResourceType: replenishable is not a valid enum value"
+addedOn: 2026-12-10
