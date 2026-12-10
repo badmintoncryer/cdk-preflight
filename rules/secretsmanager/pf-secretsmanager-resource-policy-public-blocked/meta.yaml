@@ -1,0 +1,12 @@
+id: pf-secretsmanager-resource-policy-public-blocked
+service: secretsmanager
+resourceTypes: [AWS::SecretsManager::ResourcePolicy]
+severity: ERROR
+title: "With BlockPublicPolicy true, a secret's resource policy cannot allow every principal (\"*\") without a Condition"
+constraintSource: https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_PutResourcePolicy.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 ap-northeast-1: fail template (Principal \"*\", no Condition, BlockPublicPolicy true) -> ROLLBACK_COMPLETE with \"You can not attach a resource policy that grants Public access to your secret.\" (HandlerErrorCode: GeneralServiceException); pass, the account root as principal with BlockPublicPolicy true -> CREATE_COMPLETE. bench 2026-12-10 us-east-1: the fail policy with BlockPublicPolicy omitted -> CREATE_COMPLETE, so an omitted BlockPublicPolicy does not block. api 2026-12-10 us-east-1 PutResourcePolicy: Principal {\"AWS\": \"*\"} with BlockPublicPolicy is refused the same way"
+  expect: "You can not attach a resource policy that grants Public access to your secret"
+addedOn: 2026-12-10

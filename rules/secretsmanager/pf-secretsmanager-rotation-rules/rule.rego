@@ -214,3 +214,15 @@ violation contains make_diag_full("pf-secretsmanager-rotation-rules", "ERROR", n
 	regex.match("^[0-9]+$", f[1])
 	_pf_tonum(f[1]) + h > 24
 }
+
+violation contains make_diag_full("pf-secretsmanager-rotation-rules", "ERROR", name,
+	"Properties.RotationRules.Duration",
+	"Duration is set without ScheduleExpression or AutomaticallyAfterDays; RotateSecret fails with \"You must provide a schedule expression or rotation frequency when using the duration option.\"",
+	"Add a ScheduleExpression (for example cron(0 0 ? * SUN *)) or AutomaticallyAfterDays next to Duration, or remove Duration",
+	_pf_smrot_url) if {
+	some name in resources_of_type("AWS::SecretsManager::RotationSchedule")
+	r := _pf_smrot_rules(name)
+	object.get(r, "Duration", "__pf_absent") != "__pf_absent"
+	object.get(r, "AutomaticallyAfterDays", "__pf_absent") == "__pf_absent"
+	object.get(r, "ScheduleExpression", "__pf_absent") == "__pf_absent"
+}

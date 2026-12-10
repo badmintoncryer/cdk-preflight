@@ -62,6 +62,7 @@
     "@aws-sdk/client-kms": "^3",
     "@aws-sdk/client-route-53": "^3",
     "@aws-sdk/client-s3": "^3",
+    "@aws-sdk/client-secrets-manager": "^3",
     "@aws-sdk/client-sesv2": "^3",
     "@aws-sdk/client-sns": "^3",
     "@aws-sdk/client-sqs": "^3",

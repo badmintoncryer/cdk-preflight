@@ -1,0 +1,21 @@
+id: pf-secretsmanager-resource-policy-document
+service: secretsmanager
+resourceTypes: [AWS::SecretsManager::ResourcePolicy]
+severity: ERROR
+title: "A secret's resource policy needs Effect, Principal and Resource in every statement, at least one statement, a known Version, and only secretsmanager actions"
+constraintSource: https://docs.aws.amazon.com/secretsmanager/latest/userguide/auth-and-access_resource-policies.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 ap-northeast-1: fail template (Action s3:GetObject) -> ROLLBACK_COMPLETE with \"The Action element can contain only * or secretsmanager actions.\"; pass (two secretsmanager actions) -> CREATE_COMPLETE; branch fail templates 2026-12-10 ap-northeast-1 (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE: missing-resource (the pass statement without Resource) -> A required element is missing from the policy.; missing-effect (the pass statement without Effect) -> This resource policy contains a syntax error.; missing-principal (the pass statement without Principal) -> This resource policy contains a syntax error.; empty-statement (Statement []) -> This resource policy contains a syntax error.; unknown-version (Version 2012-10-18) -> This resource policy contains a syntax error. The three omission branches are the omissionFails paths. api 2026-12-10 us-east-1 PutResourcePolicy: the same answers; a lower-case Effect \"allow\" is accepted, so Effect values are not judged. Found by the emulator sweep (secretsmanager-secret family, added-resource-policy mutants)"
+  expect: "The Action element can contain only * or secretsmanager actions"
+  expect-missing-resource: "A required element is missing from the policy"
+  expect-missing-effect: "This resource policy contains a syntax error"
+  expect-missing-principal: "This resource policy contains a syntax error"
+  expect-empty-statement: "This resource policy contains a syntax error"
+  expect-unknown-version: "This resource policy contains a syntax error"
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::SecretsManager::ResourcePolicy.ResourcePolicy.Statement.*.Resource"
+  - "AWS::SecretsManager::ResourcePolicy.ResourcePolicy.Statement.*.Effect"
+  - "AWS::SecretsManager::ResourcePolicy.ResourcePolicy.Statement.*.Principal"
