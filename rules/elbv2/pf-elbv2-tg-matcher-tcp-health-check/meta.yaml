@@ -1,0 +1,15 @@
+id: pf-elbv2-tg-matcher-tcp-health-check
+service: elbv2
+resourceTypes: [AWS::ElasticLoadBalancingV2::TargetGroup]
+severity: ERROR
+title: "A Matcher needs an HTTP, HTTPS or gRPC health check"
+constraintSource: https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_CreateTargetGroup.html
+benchRegion: us-east-1
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail (TCP target group, Matcher HttpCode 200, HealthCheckProtocol omitted) -> \"Health check matchers are not supported for TCP health checks\" (ROLLBACK_COMPLETE); pass (same with HealthCheckProtocol HTTP) -> CREATE_COMPLETE. The fail template is the pass template without HealthCheckProtocol. api 2026-12-10 us-east-1: CreateTargetGroup TLS / UDP / TCP_UDP with Matcher HttpCode 200 and no HealthCheckProtocol, and TCP with HealthCheckProtocol TCP and Matcher GrpcCode 0 -> the same message"
+  expect: "Health check matchers are not supported for TCP health checks"
+omissionFails:
+  - "AWS::ElasticLoadBalancingV2::TargetGroup.HealthCheckProtocol"
+addedOn: 2026-12-10

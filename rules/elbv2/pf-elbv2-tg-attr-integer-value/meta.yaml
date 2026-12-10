@@ -1,0 +1,13 @@
+id: pf-elbv2-tg-attr-integer-value
+service: elbv2
+resourceTypes: [AWS::ElasticLoadBalancingV2::TargetGroup]
+severity: ERROR
+title: "Second-valued target group attributes are whole numbers"
+constraintSource: https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_CreateTargetGroup.html
+benchRegion: us-east-1
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail (deregistration_delay.timeout_seconds 30.0) -> \"The value of 'deregistration_delay.timeout_seconds' must be a valid integer\" (ROLLBACK_COMPLETE); pass (30) -> CREATE_COMPLETE. api 2026-12-10 us-east-1: ModifyTargetGroupAttributes on an HTTP target group with 30.0 and 3e1 for each of deregistration_delay.timeout_seconds, slow_start.duration_seconds, stickiness.lb_cookie.duration_seconds, stickiness.app_cookie.duration_seconds and target_health_state.unhealthy.draining_interval_seconds -> \"The value of '<key>' must be a valid integer\"; 99999999999 -> the same; +30, ' 30' and '30 ' -> accepted; '' -> \"A target group attribute value must be specified\""
+  expect: "must be a valid integer"
+addedOn: 2026-12-10

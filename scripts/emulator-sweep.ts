@@ -34,6 +34,8 @@
  *            [--write-qualification]
  *            --family で回すファミリーを絞れる（既定は FAMILIES 全部）。--write-qualification は回したファミリーの行だけを
  *            書き換え、ほかのファミリーの行はコミット済みのまま残す。
+ *            CDKPF_EMULATOR_OUT=<dir> で出力先（既定 bench/out）を変えられる。変異体の多いファミリーは emulator-mutants.jsonl を
+ *            ルールごとに分けて複数の dir に置き、qualification と一緒に sweep を並べて回せる（同じエミュレータでよい）。
  *
  * 接続先・資格情報・CA はこのスクリプトが ~/.aws/emulator/<port>/ から明示的に読む。シェルの
  * AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_CA_BUNDLE / HTTPS_PROXY は使わない。送信直前に宛先が
