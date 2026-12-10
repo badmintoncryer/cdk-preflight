@@ -781,7 +781,7 @@ export const KNOWN_GAPS: KnownGap[] = [];
 // ---------------------------------------------------------------- family
 
 const P = 'pf-secretsmanager-';
-const ROTATION_RULES = new Set([`${P}rotation-lambda`, `${P}rotation-rules`, `${P}hosted-rotation`, `${P}rotation-schedule-unique`]);
+const ROTATION_RULES = new Set([`${P}rotation-lambda`, `${P}rotation-lambda-permission`, `${P}rotation-rules`, `${P}hosted-rotation`, `${P}rotation-schedule-unique`]);
 
 export const secretsmanagerSecret: ApiFamily = {
   name: 'secretsmanager-secret',
