@@ -1,0 +1,13 @@
+id: pf-asg-zone-list-empty
+service: autoscaling
+resourceTypes: [AWS::AutoScaling::AutoScalingGroup]
+severity: ERROR
+title: AvailabilityZoneIds is never an empty list
+constraintSource: https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CreateAutoScalingGroup.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: AvailabilityZoneIds [] next to VPCZoneIdentifier -> \"1 validation error detected: Value '[]' at 'availabilityZoneIds' failed to satisfy constraint: Member must have length greater than or equal to 1\" ROLLBACK_COMPLETE; pass VPCZoneIdentifier only -> CREATE_COMPLETE. The same template with AvailabilityZones [] in place of AvailabilityZoneIds reached CREATE_COMPLETE (the handler drops the empty list), although the API alone answers \"Value '[]' at 'availabilityZones' ...\" (api 2026-12-10), so the rule leaves AvailabilityZones out."
+  expect: "at 'availabilityZoneIds' failed to satisfy constraint: Member must have length greater than or equal to 1"
+addedOn: 2026-12-10

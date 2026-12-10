@@ -1,0 +1,16 @@
+id: pf-asg-allocation-strategy-enum
+service: autoscaling
+resourceTypes: [AWS::AutoScaling::AutoScalingGroup]
+severity: WARN
+title: On-Demand and Spot allocation strategies come from the published lists
+constraintSource: https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_InstancesDistribution.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: OnDemandAllocationStrategy lowest_price -> \"OnDemandAllocationStrategy is not valid. Valid options are: [prioritized, lowest-price].\" ROLLBACK_COMPLETE; variant spot, SpotAllocationStrategy price_capacity_optimized -> \"SpotAllocationStrategy is not valid. Valid options are: [lowest-price, capacity-optimized, capacity-optimized-prioritized, price-capacity-optimized].\" ROLLBACK_COMPLETE; pass lowest-price -> CREATE_COMPLETE. WARN because the allow-lists grow with new strategies."
+  expect: "OnDemandAllocationStrategy is not valid. Valid options are: [prioritized, lowest-price]"
+  expect-spot: "SpotAllocationStrategy is not valid"
+addedOn: 2026-12-10
+variants:
+  - { path: "MixedInstancesPolicy.InstancesDistribution.OnDemandAllocationStrategy", to: "*", why: "measured 2026-12-10 us-east-1 CreateAutoScalingGroup: OnDemandAllocationStrategy Foo is rejected with the same \"OnDemandAllocationStrategy is not valid. Valid options are: [prioritized, lowest-price].\" as the measured lowest_price, so any value outside the list is rejected" }

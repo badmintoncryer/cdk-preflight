@@ -1,0 +1,16 @@
+id: pf-asg-desired-capacity-type-needs-instance-requirements
+service: autoscaling
+resourceTypes: [AWS::AutoScaling::AutoScalingGroup]
+severity: ERROR
+title: vcpu and memory-mib capacity need InstanceRequirements overrides
+constraintSource: https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-mixed-instances-group-attribute-based-instance-type-selection.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: DesiredCapacityType vcpu with a plain LaunchTemplate -> \"The DesiredCapacityType vcpu is only allowed in mixed instances groups containing InstanceRequirements. Please include a MixedInstancesPolicy with InstanceRequirements for your group and try again.\" ROLLBACK_COMPLETE; pass vcpu with an InstanceRequirements MixedInstancesPolicy -> CREATE_COMPLETE. Variant no-overrides, the pass template with MixedInstancesPolicy.LaunchTemplate.Overrides left out -> the same \"The DesiredCapacityType vcpu is only allowed in mixed instances groups containing InstanceRequirements. ...\" ROLLBACK_COMPLETE (2026-12-10), so omitting Overrides fails the deploy."
+  expect: "The DesiredCapacityType vcpu is only allowed in mixed instances groups containing InstanceRequirements"
+  expect-no-overrides: "The DesiredCapacityType vcpu is only allowed in mixed instances groups containing InstanceRequirements"
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::AutoScaling::AutoScalingGroup.MixedInstancesPolicy.LaunchTemplate.Overrides"

@@ -32,7 +32,8 @@
           {
             "Granularity": "1Minute",
             "Metrics": [
-              "GroupTotalInstances"
+              "GroupTotalInstances",
+              "WarmPoolMinSize"
             ]
           }
         ]
