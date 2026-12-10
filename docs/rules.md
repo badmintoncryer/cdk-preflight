@@ -93,7 +93,9 @@
 | `pf-apigw-vpc-endpoint-ids-private-only` | AWS::ApiGateway::RestApi | VpcEndpointIds belongs to PRIVATE APIs only | ERROR | none |
 | `pf-apigw-vpc-link-single-target` | AWS::ApiGateway::VpcLink | A VPC link takes exactly one target load balancer | ERROR | none |
 | `pf-apigwv2-access-log-destination-log-group` | AWS::ApiGatewayV2::Stage | HTTP/WebSocket access logs go to CloudWatch Logs only | ERROR | none |
+| `pf-apigwv2-access-log-format-length` | AWS::ApiGatewayV2::Stage | An access log format is at most 3000 characters | ERROR | none |
 | `pf-apigwv2-access-log-format-request-id` | AWS::ApiGatewayV2::Stage | An access log format must carry a request id | ERROR | none |
+| `pf-apigwv2-access-log-format-single-line` | AWS::ApiGatewayV2::Stage | An access log format must be a single line | ERROR | none |
 | `pf-apigwv2-api-name-required` | AWS::ApiGatewayV2::Api | An Api needs a Name unless an OpenAPI body provides one | ERROR | none |
 | `pf-apigwv2-authorizer-ttl-identity-source` | AWS::ApiGatewayV2::Authorizer | Authorizer caching needs an identity source | ERROR | none |
 | `pf-apigwv2-authorizer-ttl-range` | AWS::ApiGatewayV2::Authorizer | Authorizer result TTL tops out at 3600 seconds | ERROR | none |
@@ -102,12 +104,17 @@
 | `pf-apigwv2-domain-certificate-region` | AWS::ApiGatewayV2::DomainName | A custom domain needs a certificate from the deployment region | ERROR | none |
 | `pf-apigwv2-domain-endpoint-type-regional` | AWS::ApiGatewayV2::DomainName | HTTP/WebSocket custom domains are REGIONAL only | ERROR | none |
 | `pf-apigwv2-domain-name-charset` | AWS::ApiGatewayV2::DomainName | Custom domain names cannot contain an underscore | ERROR | none |
+| `pf-apigwv2-http-client-certificate` | AWS::ApiGatewayV2::Stage<br>AWS::ApiGatewayV2::Api | HTTP API stages do not take a client certificate | ERROR | none |
+| `pf-apigwv2-http-content-handling` | AWS::ApiGatewayV2::Integration<br>AWS::ApiGatewayV2::Api | HTTP API integrations take no ContentHandlingStrategy | ERROR | none |
+| `pf-apigwv2-http-execution-logs` | AWS::ApiGatewayV2::Stage<br>AWS::ApiGatewayV2::Api | HTTP API stages do not take execution logging settings | ERROR | none |
 | `pf-apigwv2-http-identity-source-expression` | AWS::ApiGatewayV2::Authorizer | HTTP API identity sources are $-prefixed selection expressions | ERROR | none |
 | `pf-apigwv2-http-proxy-integration-method` | AWS::ApiGatewayV2::Integration | An HTTP_PROXY integration needs an IntegrationMethod | ERROR | none |
 | `pf-apigwv2-http-proxy-payload-version` | AWS::ApiGatewayV2::Integration | HTTP_PROXY integrations only take PayloadFormatVersion 1.0 | ERROR | none |
 | `pf-apigwv2-http-route-key` | AWS::ApiGatewayV2::Route | HTTP API route keys are "METHOD /path" or $default | ERROR | none |
 | `pf-apigwv2-http-route-no-api-key` | AWS::ApiGatewayV2::Route | ApiKeyRequired is not supported on HTTP APIs | ERROR | none |
 | `pf-apigwv2-http-route-selection` | AWS::ApiGatewayV2::Api | HTTP APIs accept only the method-path route selection expression | ERROR | none |
+| `pf-apigwv2-http-transformation-templates` | AWS::ApiGatewayV2::Integration<br>AWS::ApiGatewayV2::Api | HTTP API integrations take no transformation templates | ERROR | none |
+| `pf-apigwv2-integration-internet-connection-id` | AWS::ApiGatewayV2::Integration | An INTERNET integration takes no ConnectionId | ERROR | none |
 | `pf-apigwv2-integration-response-websocket-only` | AWS::ApiGatewayV2::IntegrationResponse | Integration responses exist on WebSocket APIs only | ERROR | none |
 | `pf-apigwv2-integration-subtype-credentials` | AWS::ApiGatewayV2::Integration | A subtype integration needs a CredentialsArn | ERROR | none |
 | `pf-apigwv2-integration-subtype-known` | AWS::ApiGatewayV2::Integration | IntegrationSubtype is one of the ten AWS service subtypes | WARN | none |
@@ -128,12 +135,14 @@
 | `pf-apigwv2-response-parameter-status-code` | AWS::ApiGatewayV2::Integration | Response parameter mappings are keyed by a 200-599 status | ERROR | none |
 | `pf-apigwv2-route-authorization-scopes-jwt` | AWS::ApiGatewayV2::Route | AuthorizationScopes needs JWT authorization | ERROR | none |
 | `pf-apigwv2-route-jwt-authorizer-id` | AWS::ApiGatewayV2::Route | JWT authorization needs an AuthorizerId | ERROR | none |
+| `pf-apigwv2-route-key-greedy-last` | AWS::ApiGatewayV2::Route<br>AWS::ApiGatewayV2::Api | A greedy path variable must end the route key | ERROR | none |
 | `pf-apigwv2-route-response-key-default` | AWS::ApiGatewayV2::RouteResponse | RouteResponseKey is $default | ERROR | none |
 | `pf-apigwv2-route-response-websocket-only` | AWS::ApiGatewayV2::RouteResponse | Route responses exist on WebSocket APIs only | ERROR | none |
 | `pf-apigwv2-route-target-format` | AWS::ApiGatewayV2::Route | A route target is integrations/<integration id> | ERROR | none |
 | `pf-apigwv2-simple-responses-payload-version` | AWS::ApiGatewayV2::Authorizer | EnableSimpleResponses needs payload format 2.0 | ERROR | none |
 | `pf-apigwv2-stage-name-charset` | AWS::ApiGatewayV2::Stage | Stage names allow only a-zA-Z0-9_ (or $default) | ERROR | none |
 | `pf-apigwv2-stage-route-settings-key` | AWS::ApiGatewayV2::Stage | RouteSettings is keyed by an existing route key | ERROR | none |
+| `pf-apigwv2-stage-variable-name` | AWS::ApiGatewayV2::Stage | Stage variable names use only word characters | ERROR | none |
 | `pf-apigwv2-vpc-link-integration-uri` | AWS::ApiGatewayV2::Integration | A VPC link integration points at a listener, not a load balancer | ERROR | none |
 | `pf-apigwv2-vpc-link-subnets-required` | AWS::ApiGatewayV2::VpcLink | A VPC link needs at least one subnet | ERROR | none |
 | `pf-apigwv2-websocket-authorization-connect-only` | AWS::ApiGatewayV2::Route | WebSocket authorization is restricted to $connect | ERROR | none |
@@ -1481,11 +1490,16 @@
 | `pf-ec2-route-target-exactly-one` | AWS::EC2::Route | A route must name exactly one target | ERROR | none |
 | `pf-ec2-secondary-network-cidr-size` | AWS::EC2::SecondaryNetwork | A secondary network's Ipv4CidrBlock is between /12 and /28 | ERROR | none |
 | `pf-ec2-sg-cidr-valid` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | Security group rule CidrIp must be a well-formed IPv4 CIDR | ERROR | none |
+| `pf-ec2-sg-group-description-empty` | AWS::EC2::SecurityGroup | A security group description cannot be an empty string | ERROR | none |
 | `pf-ec2-sg-group-name` | AWS::EC2::SecurityGroup | Security group names may not start with sg- | ERROR | none |
 | `pf-ec2-sg-group-name-default` | AWS::EC2::SecurityGroup | A security group cannot be named default | ERROR | none |
-| `pf-ec2-sg-icmp-type-code` | AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | ICMP type and code must be within -1 to 255 | ERROR | none |
+| `pf-ec2-sg-group-name-length` | AWS::EC2::SecurityGroup | A security group name is at most 255 characters | ERROR | none |
+| `pf-ec2-sg-icmp-type-code` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | ICMP type and code must be within -1 to 255 | ERROR | none |
+| `pf-ec2-sg-icmpv6-ipv4-ports` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | An ICMPv6 rule with an IPv4 CidrIp cannot name a type or code | ERROR | none |
+| `pf-ec2-sg-ip-protocol-valid` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | A security group rule's IpProtocol must be tcp, udp, icmp, icmpv6, -1 or a protocol number 0-255 | ERROR | none |
 | `pf-ec2-sg-port-range` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | Security group TCP/UDP ports must be within 0-65535 and FromPort <= ToPort | ERROR | none |
 | `pf-ec2-sg-rule-description` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | Security group rule descriptions are limited to 255 chars of a restricted ASCII set | ERROR | none |
+| `pf-ec2-sg-rule-ports-required` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | A TCP, UDP or ICMP security group rule needs both FromPort and ToPort | ERROR | none |
 | `pf-ec2-sg-source-exclusive` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | A security group rule takes exactly one source/destination field | ERROR | retired: engine F3014 covers it from aws-cdk-lib 2.268.0 |
 | `pf-ec2-subnet-cidr-reservation-in-subnet` | AWS::EC2::SubnetCidrReservation<br>AWS::EC2::Subnet | A subnet CIDR reservation must lie inside the subnet's CIDR block | ERROR | none |
 | `pf-ec2-subnet-cidr-size` | AWS::EC2::Subnet | Subnet IPv4 CIDR netmask must be between /16 and /28 | ERROR | none |
@@ -2018,12 +2032,14 @@
 | `pf-firehose-dynamic-partitioning-prefix` | AWS::KinesisFirehose::DeliveryStream | Dynamic partitioning needs partition namespaces in the prefix | ERROR | none |
 | `pf-firehose-dynamic-partitioning-query-key` | AWS::KinesisFirehose::DeliveryStream | Every MetadataExtraction key must appear in the S3 prefix | ERROR | none |
 | `pf-firehose-encryption-key-arn` | AWS::KinesisFirehose::DeliveryStream | A customer managed CMK needs a KeyARN | ERROR | none |
+| `pf-firehose-encryption-key-arn-format` | AWS::KinesisFirehose::DeliveryStream | Server-side encryption KeyARN is a KMS key ARN, not an alias ARN | ERROR | none |
 | `pf-firehose-encryption-key-region` | AWS::KinesisFirehose::DeliveryStream | The stream CMK must be in the deploy region | ERROR | none |
 | `pf-firehose-encryption-kinesis-source` | AWS::KinesisFirehose::DeliveryStream | Server-side encryption is not available with a Kinesis source | ERROR | none |
 | `pf-firehose-encryption-owned-key-arn` | AWS::KinesisFirehose::DeliveryStream | An AWS owned CMK takes no KeyARN | ERROR | none |
 | `pf-firehose-error-output-prefix-error-type` | AWS::KinesisFirehose::DeliveryStream | An ErrorOutputPrefix with expressions needs !{firehose:error-output-type} | ERROR | none |
 | `pf-firehose-error-output-prefix-partition-namespace` | AWS::KinesisFirehose::DeliveryStream | Partition namespaces cannot appear in an ErrorOutputPrefix | ERROR | none |
 | `pf-firehose-error-output-prefix-required` | AWS::KinesisFirehose::DeliveryStream | A prefix with expressions needs an ErrorOutputPrefix | ERROR | none |
+| `pf-firehose-file-extension-pattern` | AWS::KinesisFirehose::DeliveryStream | FileExtension is a period followed by lower-case letters, digits or a few symbols | ERROR | none |
 | `pf-firehose-hive-timestamp-formats` | AWS::KinesisFirehose::DeliveryStream | HiveJsonSerDe timestamp formats must be Joda patterns | ERROR | none |
 | `pf-firehose-http-attribute-name-unique` | AWS::KinesisFirehose::DeliveryStream | HTTP common attribute names must be unique | ERROR | none |
 | `pf-firehose-http-buffer-size` | AWS::KinesisFirehose::DeliveryStream | HTTP endpoint buffering is capped at 64 MB | ERROR | none |
@@ -2071,6 +2087,7 @@
 | `pf-firehose-snowflake-user` | AWS::KinesisFirehose::DeliveryStream | A Snowflake destination needs a user or a secret | ERROR | none |
 | `pf-firehose-snowflake-variant-columns` | AWS::KinesisFirehose::DeliveryStream | Variant content and metadata mapping needs both column names | ERROR | none |
 | `pf-firehose-splunk-hec-endpoint-https` | AWS::KinesisFirehose::DeliveryStream | A Splunk HEC endpoint must be an HTTPS URL | ERROR | none |
+| `pf-firehose-stream-name-pattern` | AWS::KinesisFirehose::DeliveryStream | DeliveryStreamName uses only letters, digits, underscore, period and hyphen | ERROR | none |
 | `pf-fsx-windows-ad-fqdn-max-47` | AWS::FSx::FileSystem | FSx for Windows Single-AZ 2 and Multi-AZ need an AD FQDN of at most 47 characters | ERROR | none |
 | `pf-ga-endpoint-group-region-supported` | AWS::GlobalAccelerator::EndpointGroup | EndpointGroupRegion must be a real AWS Region | WARN | none |
 | `pf-ga-endpoint-group-unique-per-listener-region` | AWS::GlobalAccelerator::EndpointGroup | A listener holds at most one endpoint group per Region | ERROR | none |
@@ -2315,6 +2332,7 @@
 | `pf-lambda-env-key-start-letter` | AWS::Lambda::Function | An environment variable name starts with a letter | ERROR | none |
 | `pf-lambda-env-size` | AWS::Lambda::Function | Lambda environment variables are limited to 4096 bytes in total | ERROR | none |
 | `pf-lambda-ephemeral-storage-max` | AWS::Lambda::Function | EphemeralStorage tops out at 10240 MB (32768 MB with AcceleratorConfig) | ERROR | pending-engine |
+| `pf-lambda-esm-at-timestamp-requires-timestamp` | AWS::Lambda::EventSourceMapping | AT_TIMESTAMP needs StartingPositionTimestamp | ERROR | none |
 | `pf-lambda-esm-batchsize-window` | AWS::Lambda::EventSourceMapping | SQS batch sizes over 10 need a batching window | ERROR | none |
 | `pf-lambda-esm-bisect-batch-stream-only` | AWS::Lambda::EventSourceMapping | BisectBatchOnFunctionError only applies to Kinesis and DynamoDB streams | ERROR | none |
 | `pf-lambda-esm-client-certificate-kafka-only` | AWS::Lambda::EventSourceMapping | CLIENT_CERTIFICATE_TLS_AUTH is not accepted on Amazon MQ | ERROR | none |
@@ -2328,6 +2346,7 @@
 | `pf-lambda-esm-docdb-full-document-values` | AWS::Lambda::EventSourceMapping | FullDocument accepts only UpdateLookup and Default | ERROR | pending-engine |
 | `pf-lambda-esm-documentdb-arn-rds-service` | AWS::Lambda::EventSourceMapping | A DocumentDB event source is named by its rds cluster ARN | ERROR | none |
 | `pf-lambda-esm-event-source-arn-service` | AWS::Lambda::EventSourceMapping | EventSourceArn must name a supported event source service | ERROR | none |
+| `pf-lambda-esm-event-source-required` | AWS::Lambda::EventSourceMapping | A mapping needs an event source | ERROR | none |
 | `pf-lambda-esm-fifo-batch-size-max` | AWS::Lambda::EventSourceMapping | A FIFO queue source caps BatchSize at 10 | ERROR | none |
 | `pf-lambda-esm-fifo-batching-window` | AWS::Lambda::EventSourceMapping | FIFO queues reject a batching window | ERROR | none |
 | `pf-lambda-esm-filter-criteria-docdb-unsupported` | AWS::Lambda::EventSourceMapping | DocumentDB event sources do not support FilterCriteria | ERROR | none |
@@ -2336,6 +2355,7 @@
 | `pf-lambda-esm-filters-hard-limit-ten` | AWS::Lambda::EventSourceMapping | An event source mapping takes at most ten filters | ERROR | none |
 | `pf-lambda-esm-function-name-bare-max-length` | AWS::Lambda::EventSourceMapping | A bare function name in FunctionName is limited to 64 characters | ERROR | none |
 | `pf-lambda-esm-function-name-format` | AWS::Lambda::EventSourceMapping | FunctionName must be a name, ARN, partial ARN or version/alias ARN | ERROR | none |
+| `pf-lambda-esm-function-region` | AWS::Lambda::EventSourceMapping | A mapping stays in the function region | ERROR | none |
 | `pf-lambda-esm-function-response-types-allowed-value` | AWS::Lambda::EventSourceMapping | FunctionResponseTypes only accepts ReportBatchItemFailures | ERROR | pending-engine |
 | `pf-lambda-esm-function-response-types-mq-docdb` | AWS::Lambda::EventSourceMapping | Partial batch failure reporting is not available on Amazon MQ or DocumentDB | ERROR | none |
 | `pf-lambda-esm-kms-key-policy-lambda-principal` | AWS::Lambda::EventSourceMapping<br>AWS::KMS::Key | The filter-criteria key policy must let Lambda decrypt | ERROR | none |
@@ -2368,6 +2388,7 @@
 | `pf-lambda-esm-starting-position-timestamp-mq-unsupported` | AWS::Lambda::EventSourceMapping | Amazon MQ event sources reject StartingPositionTimestamp | ERROR | none |
 | `pf-lambda-esm-starting-position-timestamp-requires-at-timestamp` | AWS::Lambda::EventSourceMapping | StartingPositionTimestamp needs StartingPosition AT_TIMESTAMP | ERROR | none |
 | `pf-lambda-esm-starting-position-timestamp-sqs-unsupported` | AWS::Lambda::EventSourceMapping | SQS event sources reject StartingPositionTimestamp | ERROR | none |
+| `pf-lambda-esm-stream-starting-position-required` | AWS::Lambda::EventSourceMapping | Stream event sources need StartingPosition | ERROR | none |
 | `pf-lambda-esm-tumbling-window-stream-only` | AWS::Lambda::EventSourceMapping | TumblingWindowInSeconds only applies to Kinesis and DynamoDB streams | ERROR | none |
 | `pf-lambda-image-requires-imageuri` | AWS::Lambda::Function | A container-image function needs Code.ImageUri | ERROR | none |
 | `pf-lambda-image-uri-no-fips` | AWS::Lambda::Function | A container image cannot come from an ECR FIPS endpoint | ERROR | none |
@@ -2392,6 +2413,7 @@
 | `pf-lambda-network-connector-security-group-vpc` | AWS::Lambda::NetworkConnector<br>AWS::EC2::SecurityGroup | A Lambda network connector's security groups must be in the subnets' VPC | ERROR | none |
 | `pf-lambda-network-connector-subnets-same-vpc` | AWS::Lambda::NetworkConnector<br>AWS::EC2::Subnet | A Lambda network connector's subnets must share one VPC | ERROR | none |
 | `pf-lambda-perm-cross-region-function` | AWS::Lambda::Permission | A permission stays in the function region | ERROR | none |
+| `pf-lambda-perm-event-source-token-no-source` | AWS::Lambda::Permission | An event source token excludes SourceArn and SourceAccount | ERROR | none |
 | `pf-lambda-perm-function-name-latest` | AWS::Lambda::Permission | A permission cannot name $LATEST | ERROR | none |
 | `pf-lambda-perm-function-url-auth-type-enum` | AWS::Lambda::Permission | FunctionUrlAuthType is AWS_IAM or NONE | ERROR | pending-engine |
 | `pf-lambda-perm-policy-size` | AWS::Lambda::Permission | A function resource policy has a size limit | ERROR | pending-engine |
@@ -2399,6 +2421,7 @@
 | `pf-lambda-perm-principal-whitespace` | AWS::Lambda::Permission | A principal has no whitespace | ERROR | none |
 | `pf-lambda-perm-source-arn-with-account-principal` | AWS::Lambda::Permission | SourceArn narrows service principals, not account principals | ERROR | pending-engine |
 | `pf-lambda-perm-url-auth-action` | AWS::Lambda::Permission | FunctionUrlAuthType goes with the function URL action | ERROR | none |
+| `pf-lambda-provisioned-concurrency-min` | AWS::Lambda::Version<br>AWS::Lambda::Alias | Provisioned concurrency is at least 1 | ERROR | none |
 | `pf-lambda-provisioned-concurrency-not-latest` | AWS::Lambda::Alias | Provisioned concurrency cannot sit on $LATEST | ERROR | none |
 | `pf-lambda-provisioned-sum-not-exceed-reserved` | AWS::Lambda::Function | Provisioned concurrency fits inside the reserved concurrency | ERROR | none |
 | `pf-lambda-recursive-loop-enum` | AWS::Lambda::Function | RecursiveLoop takes Allow or Terminate | ERROR | pending-engine |
@@ -2408,6 +2431,7 @@
 | `pf-lambda-runtime-version-arn-region` | AWS::Lambda::Function | A runtime version ARN names the deploy region | ERROR | none |
 | `pf-lambda-s3-storage-mode-zip-only` | AWS::Lambda::Function | S3ObjectStorageMode belongs to .zip functions | ERROR | none |
 | `pf-lambda-s3files-config-requires-s3files-arn` | AWS::Lambda::Function | FileSystemConfigs S3FilesConfig needs an S3 Files file system, not EFS | ERROR | none |
+| `pf-lambda-snapstart-no-provisioned-concurrency` | AWS::Lambda::Function<br>AWS::Lambda::Version<br>AWS::Lambda::Alias | SnapStart functions cannot use provisioned concurrency | ERROR | none |
 | `pf-lambda-system-log-level-enum` | AWS::Lambda::Function | SystemLogLevel takes DEBUG, INFO or WARN | ERROR | pending-engine |
 | `pf-lambda-tenancy-no-function-url` | AWS::Lambda::Function | A tenant-isolated function cannot have a function URL | ERROR | none |
 | `pf-lambda-tenancy-no-provisioned-concurrency` | AWS::Lambda::Function | A tenant-isolated function cannot use provisioned concurrency | ERROR | none |
@@ -2429,6 +2453,7 @@
 | `pf-lambda-vpc-same-vpc` | AWS::Lambda::Function | Subnets and security groups belong to one VPC | ERROR | none |
 | `pf-lambda-webfunction-endpoint-revision-unique` | AWS::Lambda::WebFunctionEndpoint | A web function endpoint lists each revision once in RevisionWeights | ERROR | none |
 | `pf-lambda-webfunction-endpoint-weights` | AWS::Lambda::WebFunctionEndpoint | A web function endpoint's revision weights add up to 100 | ERROR | none |
+| `pf-lambda-zip-handler-required` | AWS::Lambda::Function | A .zip function needs a Handler | ERROR | none |
 | `pf-lambda-zip-no-imageuri` | AWS::Lambda::Function | A .zip function cannot carry Code.ImageUri | ERROR | none |
 | `pf-lambda-zipfile-handler-missing` | AWS::Lambda::Function | An inline (Code.ZipFile) function's Handler must name a function the inline code defines | ERROR | none |
 | `pf-lambda-zipfile-handler-module` | AWS::Lambda::Function | An inline (Code.ZipFile) function's Handler must load the module index | ERROR | none |
