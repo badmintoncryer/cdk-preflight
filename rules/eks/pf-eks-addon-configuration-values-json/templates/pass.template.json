@@ -5,7 +5,7 @@
       "Properties": {
         "ClusterName": "cdkpf-eks-absent-cfg",
         "AddonName": "vpc-cni",
-        "ConfigurationValues": "{\"replicaCount\": 1}"
+        "ConfigurationValues": "{\"env\": {\"WARM_IP_TARGET\": \"1\"}}"
       }
     }
   }
