@@ -1,0 +1,14 @@
+id: pf-sns-subscription-queue-ref
+service: sns
+benchRegion: us-east-1
+resourceTypes: [AWS::SNS::Subscription, AWS::SNS::Topic, AWS::SQS::Queue]
+severity: ERROR
+title: "Ref of an SQS queue is its URL: an sqs subscription endpoint and a dead-letter queue need Fn::GetAtt Queue.Arn"
+constraintSource: https://docs.aws.amazon.com/sns/latest/api/API_Subscribe.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1 (account workload-dev): fail, sqs subscription with Endpoint Ref Q -> \"Invalid parameter: SQS endpoint ARN\" (ROLLBACK_COMPLETE); pass, Endpoint and deadLetterTargetArn Fn::GetAtt Arn -> CREATE_COMPLETE; branch fail template dead-letter-ref 2026-12-09 us-east-1 (CDKPF_FAIL_VARIANT), RedrivePolicy.deadLetterTargetArn Ref DLQ -> \"Invalid parameter: Attributes Reason: RedrivePolicy: deadLetterTargetArn is an invalid arn\" (ROLLBACK_COMPLETE). Found by the emulator sweep (sns-topic family); Subscribe on real AWS answered the same for a queue URL as endpoint and as deadLetterTargetArn (https subscription)."
+  expect: "Invalid parameter: SQS endpoint ARN"
+  expect-dead-letter-ref: "RedrivePolicy: deadLetterTargetArn is an invalid arn"
+addedOn: 2026-12-09

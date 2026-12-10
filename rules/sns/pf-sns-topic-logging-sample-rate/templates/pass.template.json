@@ -1,0 +1,5 @@
+{
+  "Resources": {
+    "T": { "Type": "AWS::SNS::Topic", "Properties": { "DeliveryStatusLogging": [{ "Protocol": "sqs", "SuccessFeedbackSampleRate": "100" }] } }
+  }
+}

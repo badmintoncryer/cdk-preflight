@@ -1,0 +1,15 @@
+id: pf-sns-topic-fifo-throughput-scope
+service: sns
+benchRegion: us-east-1
+resourceTypes: [AWS::SNS::Topic]
+severity: ERROR
+title: "FifoThroughputScope of a FIFO topic is Topic or MessageGroup (case-sensitive)"
+constraintSource: https://docs.aws.amazon.com/sns/latest/dg/fifo-high-throughput.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1 (account workload-dev): fail, FIFO topic with FifoThroughputScope topic -> \"Invalid parameter: Attributes Reason: Invalid FifoThroughputScope: topic\" (ROLLBACK_COMPLETE); pass Topic -> CREATE_COMPLETE. Also measured 2026-12-09 with CreateTopic: Other, TOPIC and messageGroup are rejected with the same message."
+  expect: "Invalid FifoThroughputScope: topic"
+addedOn: 2026-12-09
+variants:
+  - { path: "FifoThroughputScope", to: "*", why: "CreateTopic 2026-12-09 us-east-1 (workload-dev) on a FIFO topic: Other, TOPIC and messageGroup are rejected with Invalid FifoThroughputScope like the measured topic; only Topic and MessageGroup are accepted, so any other string fails" }

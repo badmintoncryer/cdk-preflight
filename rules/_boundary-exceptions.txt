@@ -89,6 +89,7 @@ pf-s3-lifecycle-transition-waterfall-order  pass を限界そのもの（2 つ�
 pf-servicediscovery-instance-attributes-total-size  しきい値と突き合わせるのは属性のキーと値の長さの合計で、テンプレートのどの数値とも一致しない（属性の個数でも 1 本の長さでもない）。フィクスチャは 5001 / 5000 文字ちょうどに乗せてある
 pf-sfn-asl-name-limits  ステート名も Label も DefinitionString（JSON 文字列）の中にあるので、検出器が見る「引用符で囲まれた文字列の長さ」には現れない（エスケープされた引用符は文字列の一部として読まれる）。フィクスチャは 81 / 80 文字と 41 / 40 文字に乗せてある
 pf-sns-fifo-only-attributes  上限ちょうどの pass は残せない: ArchivePolicy を持つトピックは削除できず（2026-09-13 us-east-1: "Cannot delete a topic with an ArchivePolicy"）、スタック削除が DELETE_FAILED になってトピックが毎回残る。fail に 366 日と 0 日を置いて両端を確認し、pass は ArchivePolicy を持たない FIFO トピックにしてある
+pf-sns-filter-policy-combinations  しきい値と突き合わせるのはキーごとの値の個数の積で、テンプレートには数値として現れない。151 は素数で 2 キーの積にできないので、フィクスチャは 2 x 76 = 152 / 2 x 75 = 150 に乗せてある（1 キー 151 個が拒否されることは 2026-12-09 の Subscribe で実測）
 pf-sqs-redrive-allow-policy  しきい値はヘルパー述語の引数（`_pf_sqsrap_out(n) if n > 10`）にあり、n が何を数えた値かは呼び出し側の別ブロックにあるので検出器から辿れない。フィクスチャは 11 / 10 本に乗せてある
 pf-ssm-parameter-policies  しきい値と突き合わせるのは Policies（JSON 文字列）の中の配列長で、テンプレートの構造には配列として現れない（CloudFormation の Policies は文字列型）。フィクスチャは 11 / 10 本に乗せてある
 pf-vpclattice-authpolicy-size  しきい値は json.marshal した Policy 文書のバイト数。テンプレートに数値としては現れない（解決後の空白なし JSON で 10241 / 10240 ちょうどに乗せてある）

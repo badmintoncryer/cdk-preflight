@@ -1,0 +1,15 @@
+id: pf-sns-topic-policy-statement-effect
+service: sns
+benchRegion: us-east-1
+resourceTypes: [AWS::SNS::TopicPolicy]
+severity: ERROR
+title: "Every statement of an SNS topic policy needs an Effect"
+constraintSource: https://docs.aws.amazon.com/sns/latest/dg/sns-access-policy-language-api-permissions-reference.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1 (account workload-dev): fail, one statement without Effect -> \"Invalid parameter: Policy Error: null\" (ROLLBACK_COMPLETE); pass, the same statement with Effect Allow -> CREATE_COMPLETE. The fail template is the pass template without Statement.0.Effect, so it is also the omission measurement for that key."
+  expect: "Invalid parameter: Policy Error: null"
+addedOn: 2026-12-09
+omissionFails:
+  - "AWS::SNS::TopicPolicy.PolicyDocument.Statement.*.Effect"

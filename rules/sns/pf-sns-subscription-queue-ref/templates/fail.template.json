@@ -1,0 +1,7 @@
+{
+  "Resources": {
+    "T": { "Type": "AWS::SNS::Topic", "Properties": {} },
+    "Q": { "Type": "AWS::SQS::Queue", "Properties": {} },
+    "S": { "Type": "AWS::SNS::Subscription", "Properties": { "TopicArn": { "Ref": "T" }, "Protocol": "sqs", "Endpoint": { "Ref": "Q" } } }
+  }
+}

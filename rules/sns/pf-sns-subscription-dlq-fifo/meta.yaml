@@ -1,0 +1,15 @@
+id: pf-sns-subscription-dlq-fifo
+service: sns
+benchRegion: us-east-1
+resourceTypes: [AWS::SNS::Subscription, AWS::SNS::Topic, AWS::SQS::Queue]
+severity: ERROR
+title: "A subscription to a FIFO topic needs a FIFO dead-letter queue"
+constraintSource: https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 us-east-1 (account workload-dev): fail, FIFO topic, FIFO queue subscribed with a standard queue (FifoQueue omitted) as dead-letter queue -> \"Invalid parameter: Attributes Reason: RedrivePolicy: must use a FIFO queue as DLQ for a FIFO Subscription to a FIFO Topic.\" (ROLLBACK_COMPLETE); pass, FIFO dead-letter queue -> CREATE_COMPLETE. Also measured 2026-12-09 with Subscribe: a standard topic with a FIFO dead-letter queue subscribes, so the rule does not judge the reverse. The fail template is the pass template without the dead-letter queue FifoQueue, so it is also the omission measurement for AWS::SQS::Queue.FifoQueue."
+  expect: "RedrivePolicy: must use a FIFO queue as DLQ for a FIFO Subscription to a FIFO Topic"
+addedOn: 2026-12-09
+omissionFails:
+  - "AWS::SQS::Queue.FifoQueue"
