@@ -1217,10 +1217,11 @@ export const autoscaling: ApiFamily = {
   *removalCandidates(template): Iterable<Mutant> {
     const res: Resources = template.Resources ?? {};
     for (const [id, r] of Object.entries<any>(res)) {
-      if (!JUDGED.includes(r.Type) && r.Type !== LT) continue;
+      // 起動テンプレートの中身は外さない（ImageId を外しても通るエミュレータの既知の差 aws/aws-emulator#279 に流れるだけ）
+      if (!JUDGED.includes(r.Type)) continue;
       const props = r.Properties ?? {};
       for (const k of Object.keys(props)) {
-        if (KEEP.has(k) || r.Type === LT) continue;
+        if (KEEP.has(k)) continue;
         const n = clone(props); delete n[k]; yield [`remove ${id}.${k}`, withProps(template, id, n)];
       }
       for (const [k, v] of Object.entries(props)) {
