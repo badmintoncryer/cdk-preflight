@@ -1,0 +1,15 @@
+id: pf-iam-managed-policy-reserved
+service: iam
+benchRegion: us-east-1
+resourceTypes: [AWS::IAM::Role, AWS::IAM::User, AWS::IAM::Group]
+severity: ERROR
+title: AWS reserved (/aws-service-role/) policies cannot be attached
+constraintSource: https://docs.aws.amazon.com/IAM/latest/UserGuide/using-service-linked-roles.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1 (account workload-dev): fail, a role with ManagedPolicyArns [arn:aws:iam::aws:policy/aws-service-role/AmazonECSServiceRolePolicy] -> Cannot attach AWS reserved policy to an IAM role. (Service: Iam, Status Code: 400, Request ID: d536fcb5-9f4f-4a54-9937-c06577ff72fc) (ROLLBACK_COMPLETE); fail.user -> Cannot attach AWS reserved policy to an IAM user. (Service: Iam, Status Code: 400, Request ID: 81339b00-c6aa-4d8e-ba69-3d006b36737d) (ROLLBACK_COMPLETE); fail.group -> Cannot attach AWS reserved policy to an IAM group. (Service: Iam, Status Code: 400, Request ID: e3cfcba4-d66a-4172-9252-f4069c0f871e) (ROLLBACK_COMPLETE); pass, a role with service-role/AWSLambdaBasicExecutionRole and a user with ReadOnlyAccess -> CREATE_COMPLETE. api 2026-12-10: AttachRolePolicy of the same ARN -> PolicyNotAttachable \"Cannot attach AWS reserved policy to an IAM role.\". Found by the emulator sweep (iam-role family)."
+  expect: "Cannot attach AWS reserved policy to an IAM role"
+  expect-user: "Cannot attach AWS reserved policy to an IAM user"
+  expect-group: "Cannot attach AWS reserved policy to an IAM group"
+addedOn: 2026-12-10
