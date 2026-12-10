@@ -1,0 +1,15 @@
+id: pf-ecs-container-memory-min
+service: ecs
+benchRegion: us-east-1
+resourceTypes: [AWS::ECS::TaskDefinition]
+severity: ERROR
+title: "Container Memory and MemoryReservation must be at least 1 and Cpu not negative"
+constraintSource: https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_ContainerDefinition.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, ecs-taskdefinition family); real API 2026-12-10 us-east-1 RegisterTaskDefinition container memory 0 -> ClientException Invalid 'memory' setting for container 'app'; memory 1, 5 and 6 -> accepted; memoryReservation 0 -> Invalid 'memoryReservation' setting; memoryReservation 1 -> accepted; cpu -1 -> Invalid 'cpu' setting; cpu 0 -> accepted; bench 2026-12-10 us-east-1: fail Memory 0 -> ROLLBACK_COMPLETE with \"Invalid request provided: Create TaskDefinition: Invalid 'memory' setting for container 'app'.\"; pass Memory 1 + Cpu 0, MemoryReservation 1 -> CREATE_COMPLETE; fail.reservation MemoryReservation 0 -> ROLLBACK_COMPLETE with \"Create TaskDefinition: Invalid 'memoryReservation' setting for container 'app'.\"; fail.cpu Cpu -1 -> ROLLBACK_COMPLETE with \"Create TaskDefinition: Invalid 'cpu' setting for container 'app'.\""
+  expect: "Invalid 'memory' setting for container"
+  expect-reservation: "Invalid 'memoryReservation' setting for container"
+  expect-cpu: "Invalid 'cpu' setting for container"
+addedOn: 2026-12-10

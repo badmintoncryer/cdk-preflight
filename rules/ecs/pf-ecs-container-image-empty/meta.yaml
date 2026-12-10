@@ -1,0 +1,13 @@
+id: pf-ecs-container-image-empty
+service: ecs
+benchRegion: us-east-1
+resourceTypes: [AWS::ECS::TaskDefinition]
+severity: ERROR
+title: "A container Image must not be empty"
+constraintSource: https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_ContainerDefinition.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, ecs-taskdefinition family); real API 2026-12-10 us-east-1 RegisterTaskDefinition image '' -> ClientException Container.image should not be null or empty; bench 2026-12-10 us-east-1: fail Image '' -> ROLLBACK_COMPLETE with \"Invalid request provided: Create TaskDefinition: Container.image should not be null or empty.\"; pass Image public.ecr.aws/nginx/nginx:latest -> CREATE_COMPLETE"
+  expect: "Container.image should not be null or empty"
+addedOn: 2026-12-10

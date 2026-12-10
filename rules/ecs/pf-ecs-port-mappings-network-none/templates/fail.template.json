@@ -1,0 +1,26 @@
+{
+  "Resources": {
+    "TD": {
+      "Type": "AWS::ECS::TaskDefinition",
+      "Properties": {
+        "RequiresCompatibilities": [
+          "EC2"
+        ],
+        "ContainerDefinitions": [
+          {
+            "Name": "app",
+            "Image": "public.ecr.aws/nginx/nginx:latest",
+            "Essential": true,
+            "Memory": 128,
+            "PortMappings": [
+              {
+                "ContainerPort": 80
+              }
+            ]
+          }
+        ],
+        "NetworkMode": "none"
+      }
+    }
+  }
+}

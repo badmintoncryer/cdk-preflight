@@ -1,0 +1,15 @@
+id: pf-ecs-container-name-format
+service: ecs
+benchRegion: us-east-1
+resourceTypes: [AWS::ECS::TaskDefinition]
+severity: ERROR
+title: "Container names allow 1 to 255 letters, numbers, hyphens and underscores"
+constraintSource: https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_ContainerDefinition.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, ecs-taskdefinition family); real API 2026-12-10 us-east-1 RegisterTaskDefinition: name 'a b' and 'a.b' -> ClientException Container.name contains invalid characters; 256 x 'a' -> Container.name should be 255 characters or less; '' -> Container.name should not be null or empty; 255 x 'a' and '-a' -> accepted; bench 2026-12-10 us-east-1: fail Name 'app.web' -> ROLLBACK_COMPLETE with \"Invalid request provided: Create TaskDefinition: Container.name contains invalid characters.\"; pass 255-character Name 'app_web-aaa...' -> CREATE_COMPLETE; fail.length 256 x 'a' -> ROLLBACK_COMPLETE with \"Create TaskDefinition: Container.name should be 255 characters or less.\"; fail.empty '' -> ROLLBACK_COMPLETE with \"Create TaskDefinition: Container.name should not be null or empty.\""
+  expect: "Container.name contains invalid characters"
+  expect-length: "Container.name should be 255 characters or less"
+  expect-empty: "Container.name should not be null or empty"
+addedOn: 2026-12-10
