@@ -1,0 +1,16 @@
+id: pf-codebuild-no-source-requires-buildspec
+service: codebuild
+resourceTypes: [AWS::CodeBuild::Project]
+benchRegion: us-east-1
+severity: ERROR
+title: A NO_SOURCE project carries an inline BuildSpec
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-codebuild-project-source.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail template (Source.Type NO_SOURCE with no BuildSpec; it is the pass template without Source.BuildSpec) -> \"Resource handler returned message: \\\"Invalid input: a buildspec is required for source type NO_SOURCE (Service: CodeBuild, Status Code: 400, ...)\\\" (HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass template (the same project with an inline BuildSpec) -> CREATE_COMPLETE. Found by the emulator sweep (16 mutants of other CodeBuild pass templates without Source.BuildSpec that nothing caught); CreateProject called directly answers the same InvalidInputException. bench 2026-12-10 us-east-1: fail.empty template (Source.Type NO_SOURCE with BuildSpec \"\") -> \"Resource handler returned message: \\\"Invalid input: a buildspec is required for source type NO_SOURCE (Service: CodeBuild, Status Code: 400, ...)\\\" (HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE): CloudFormation forwards the empty string."
+  expect: "a buildspec is required for source type NO_SOURCE"
+  expect-empty: "a buildspec is required for source type NO_SOURCE"
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::CodeBuild::Project.Source.BuildSpec"

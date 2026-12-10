@@ -59,6 +59,7 @@
     "@aws-sdk/client-cloudfront": "^3",
     "@aws-sdk/client-cloudwatch": "^3",
     "@aws-sdk/client-cloudwatch-logs": "^3",
+    "@aws-sdk/client-codebuild": "^3",
     "@aws-sdk/client-cognito-identity-provider": "^3",
     "@aws-sdk/client-dynamodb": "^3",
     "@aws-sdk/client-ecr": "^3",

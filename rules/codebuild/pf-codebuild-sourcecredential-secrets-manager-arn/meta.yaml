@@ -1,0 +1,13 @@
+id: pf-codebuild-sourcecredential-secrets-manager-arn
+service: codebuild
+resourceTypes: [AWS::CodeBuild::SourceCredential]
+benchRegion: us-east-1
+severity: ERROR
+title: A SECRETS_MANAGER credential carries a Secrets Manager ARN as its Token
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-codebuild-sourcecredential.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail template (AuthType SECRETS_MANAGER with Token \"cdkpf-not-a-secret-arn\") -> \"Resource handler returned message: \\\"Resource for source auth type SECRETS_MANAGER is not a valid secrets manager secret arn (Service: CodeBuild, Status Code: 400, ...)\\\" (HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass template (Token arn:aws:secretsmanager:us-east-1:<account>:secret:cdkpf-not-a-real-secret-AbCdEf, a secret that does not exist) -> CREATE_COMPLETE. ImportSourceCredentials called directly (2026-12-10): an arn:aws:s3:::... Token is rejected with the same message, while a secretsmanager ARN of a missing secret, of another Region (eu-west-1) and with ServerType BITBUCKET are all accepted, so the check is syntactic and the rule only asks that the ARN name the secretsmanager service. Found by the emulator sweep."
+  expect: "is not a valid secrets manager secret arn"
+addedOn: 2026-12-10

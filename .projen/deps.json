@@ -46,6 +46,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-codebuild",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-cognito-identity-provider",
       "version": "^3",
       "type": "build"

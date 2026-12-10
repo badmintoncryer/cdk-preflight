@@ -51,6 +51,9 @@ importers:
       '@aws-sdk/client-cloudwatch-logs':
         specifier: ^3
         version: 3.1188.0
+      '@aws-sdk/client-codebuild':
+        specifier: ^3
+        version: 3.1188.0
       '@aws-sdk/client-cognito-identity-provider':
         specifier: ^3
         version: 3.1187.0
@@ -238,6 +241,10 @@ packages:
 
   '@aws-sdk/client-cloudwatch@3.1187.0':
     resolution: {integrity: sha512-ZKl7qVC8unR2XkcedAC7FYT6ow1ztTcpp4aTE/h5tHFKUg0jnAIo0uwCUUWQ+n8VZ3AzukXyVmZKFKhBB2nqJg==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-codebuild@3.1188.0':
+    resolution: {integrity: sha512-z+renUZY1rOsCa7yr+tz6+UPM0EYZZA3VQhOq01S6QgOgPrhrY7nnTjA/UK1Nq6vzhw0IOv4FkreyKGxkPSD+Q==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-cognito-identity-provider@3.1187.0':
@@ -3701,6 +3708,17 @@ snapshots:
       '@smithy/core': 3.42.0
       '@smithy/fetch-http-handler': 5.8.1
       '@smithy/middleware-compression': 4.6.2
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-codebuild@3.1188.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.4
+      '@aws-sdk/credential-provider-node': 3.972.102
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
       '@smithy/node-http-handler': 4.14.2
       '@smithy/types': 4.21.0
       tslib: 2.9.1

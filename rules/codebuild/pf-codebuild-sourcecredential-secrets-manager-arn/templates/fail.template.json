@@ -1,0 +1,12 @@
+{
+  "Resources": {
+    "Main": {
+      "Type": "AWS::CodeBuild::SourceCredential",
+      "Properties": {
+        "ServerType": "GITHUB",
+        "AuthType": "SECRETS_MANAGER",
+        "Token": "cdkpf-not-a-secret-arn"
+      }
+    }
+  }
+}
