@@ -125,22 +125,44 @@ const PSEUDO: Record<string, string> = {
 
 /** Ref の値になる属性（タイプごと）。 */
 const REF_ATTR: Record<string, string> = {
-  [DIST]: 'Id', [CACHE_POLICY]: 'Id', [ORP]: 'Id', [RHP]: 'Id', [FUNCTION]: 'FunctionARN', [KEY_GROUP]: 'Id',
-  [PUBLIC_KEY]: 'Id', [KVS]: 'Name', [OAC]: 'Id', [OAI]: 'Id', [RTLOG]: 'Arn', [VPC_ORIGIN]: 'Id', [ANYCAST]: 'Id', [CDP]: 'Id',
-  'AWS::IAM::Role': 'Name', 'AWS::Lambda::Function': 'Name', 'AWS::Lambda::Version': 'Arn',
+  [DIST]: 'Id',
+  [CACHE_POLICY]: 'Id',
+  [ORP]: 'Id',
+  [RHP]: 'Id',
+  [FUNCTION]: 'FunctionARN',
+  [KEY_GROUP]: 'Id',
+  [PUBLIC_KEY]: 'Id',
+  [KVS]: 'Name',
+  [OAC]: 'Id',
+  [OAI]: 'Id',
+  [RTLOG]: 'Arn',
+  [VPC_ORIGIN]: 'Id',
+  [ANYCAST]: 'Id',
+  [CDP]: 'Id',
+  'AWS::IAM::Role': 'Name',
+  'AWS::Lambda::Function': 'Name',
+  'AWS::Lambda::Version': 'Arn',
   'AWS::ElasticLoadBalancingV2::LoadBalancer': 'Arn',
 };
 /** Fn::GetAtt で読める属性（タイプごと）。 */
 const ATTRS: Record<string, readonly string[]> = {
   [DIST]: ['Id', 'DomainName'],
-  [CACHE_POLICY]: ['Id'], [ORP]: ['Id'], [RHP]: ['Id'], [KEY_GROUP]: ['Id'], [PUBLIC_KEY]: ['Id'], [OAC]: ['Id'], [CDP]: ['Id'],
+  [CACHE_POLICY]: ['Id'],
+  [ORP]: ['Id'],
+  [RHP]: ['Id'],
+  [KEY_GROUP]: ['Id'],
+  [PUBLIC_KEY]: ['Id'],
+  [OAC]: ['Id'],
+  [CDP]: ['Id'],
   [OAI]: ['Id', 'S3CanonicalUserId'],
   [FUNCTION]: ['FunctionARN', 'FunctionMetadata.FunctionARN', 'Stage'],
   [KVS]: ['Arn', 'Id'],
   [RTLOG]: ['Arn'],
   [VPC_ORIGIN]: ['Arn', 'Id'],
   [ANYCAST]: ['Id', 'AnycastIpList.Arn', 'AnycastIpList.Id'],
-  'AWS::IAM::Role': ['Arn'], 'AWS::Lambda::Function': ['Arn'], 'AWS::Lambda::Version': ['Version'],
+  'AWS::IAM::Role': ['Arn'],
+  'AWS::Lambda::Function': ['Arn'],
+  'AWS::Lambda::Version': ['Version'],
   'AWS::ElasticLoadBalancingV2::LoadBalancer': ['LoadBalancerArn', 'DNSName'],
 };
 
@@ -248,6 +270,8 @@ function nestCachedMethods(v: Record<string, any>, where: string): Record<string
 }
 
 /** CloudFormation の値を SDK スキーマの型に写す。知らない項目は MapperError。 */
+// SDK のスキーマは単純型のリストを 64 | <要素の型> のビットで書く
+/* eslint-disable no-bitwise */
 export function toShape(v: unknown, schema: any, where: string): unknown {
   const s = deref(schema);
   if (typeof s === 'number') {
@@ -313,6 +337,7 @@ export function toShape(v: unknown, schema: any, where: string): unknown {
   }
   throw new MapperError(`${where}: unsupported schema ${JSON.stringify(s)?.slice(0, 60)}`);
 }
+/* eslint-enable no-bitwise */
 
 const shape = (n: string): any => {
   const s = (cfSdk as any)[`${n}$`];
@@ -570,9 +595,10 @@ async function create(c: CloudFrontClient, step: Step, input: Record<string, any
   const id = step.id;
   switch (step.type) {
     case DIST: {
+      const dc = input.DistributionConfig;
       const r: any = input.Tags !== undefined
-        ? await c.send(new CreateDistributionWithTagsCommand({ DistributionConfigWithTags: { DistributionConfig: input.DistributionConfig, Tags: input.Tags } } as any))
-        : await c.send(new CreateDistributionCommand({ DistributionConfig: input.DistributionConfig } as any));
+        ? await c.send(new CreateDistributionWithTagsCommand({ DistributionConfigWithTags: { DistributionConfig: dc, Tags: input.Tags } } as any))
+        : await c.send(new CreateDistributionCommand({ DistributionConfig: dc } as any));
       const d = r.Distribution;
       return { made: { step, id: d.Id }, atts: { [`${id}.Id`]: d.Id, [`${id}.DomainName`]: d.DomainName } };
     }
@@ -648,19 +674,36 @@ async function create(c: CloudFrontClient, step: Step, input: Record<string, any
   }
 }
 
+/** Id で読める *Config（Get コマンド、応答の項目名 = Create の入力の項目名）。 */
+const CONFIG_GET: Record<string, [any, string]> = {
+  [DIST]: [GetDistributionConfigCommand, 'DistributionConfig'],
+  [CACHE_POLICY]: [GetCachePolicyConfigCommand, 'CachePolicyConfig'],
+  [ORP]: [GetOriginRequestPolicyConfigCommand, 'OriginRequestPolicyConfig'],
+  [RHP]: [GetResponseHeadersPolicyConfigCommand, 'ResponseHeadersPolicyConfig'],
+  [OAC]: [GetOriginAccessControlConfigCommand, 'OriginAccessControlConfig'],
+  [OAI]: [GetCloudFrontOriginAccessIdentityConfigCommand, 'CloudFrontOriginAccessIdentityConfig'],
+  [PUBLIC_KEY]: [GetPublicKeyConfigCommand, 'PublicKeyConfig'],
+  [KEY_GROUP]: [GetKeyGroupConfigCommand, 'KeyGroupConfig'],
+  [CDP]: [GetContinuousDeploymentPolicyConfigCommand, 'ContinuousDeploymentPolicyConfig'],
+};
+/** Id と ETag で消せるもの（配信は先に無効化が要るので別）。 */
+const CONFIG_DELETE: Record<string, any> = {
+  [CACHE_POLICY]: DeleteCachePolicyCommand,
+  [ORP]: DeleteOriginRequestPolicyCommand,
+  [RHP]: DeleteResponseHeadersPolicyCommand,
+  [OAC]: DeleteOriginAccessControlCommand,
+  [OAI]: DeleteCloudFrontOriginAccessIdentityCommand,
+  [PUBLIC_KEY]: DeletePublicKeyCommand,
+  [KEY_GROUP]: DeleteKeyGroupCommand,
+  [CDP]: DeleteContinuousDeploymentPolicyCommand,
+};
+
 /** 読み戻し: 送った入力と比べる形（Create の入力と同じ形）で返す。 */
 async function readBack(c: CloudFrontClient, m: Made): Promise<Record<string, unknown>> {
   const id = m.id;
+  const cfg = CONFIG_GET[m.step.type];
+  if (cfg) return { [cfg[1]]: ((await c.send(new cfg[0]({ Id: id }))) as any)[cfg[1]] };
   switch (m.step.type) {
-    case DIST: return { DistributionConfig: ((await c.send(new GetDistributionConfigCommand({ Id: id }))) as any).DistributionConfig };
-    case CACHE_POLICY: return { CachePolicyConfig: ((await c.send(new GetCachePolicyConfigCommand({ Id: id }))) as any).CachePolicyConfig };
-    case ORP: return { OriginRequestPolicyConfig: ((await c.send(new GetOriginRequestPolicyConfigCommand({ Id: id }))) as any).OriginRequestPolicyConfig };
-    case RHP: return { ResponseHeadersPolicyConfig: ((await c.send(new GetResponseHeadersPolicyConfigCommand({ Id: id }))) as any).ResponseHeadersPolicyConfig };
-    case OAC: return { OriginAccessControlConfig: ((await c.send(new GetOriginAccessControlConfigCommand({ Id: id }))) as any).OriginAccessControlConfig };
-    case OAI: return { CloudFrontOriginAccessIdentityConfig: ((await c.send(new GetCloudFrontOriginAccessIdentityConfigCommand({ Id: id }))) as any).CloudFrontOriginAccessIdentityConfig };
-    case PUBLIC_KEY: return { PublicKeyConfig: ((await c.send(new GetPublicKeyConfigCommand({ Id: id }))) as any).PublicKeyConfig };
-    case KEY_GROUP: return { KeyGroupConfig: ((await c.send(new GetKeyGroupConfigCommand({ Id: id }))) as any).KeyGroupConfig };
-    case CDP: return { ContinuousDeploymentPolicyConfig: ((await c.send(new GetContinuousDeploymentPolicyConfigCommand({ Id: id }))) as any).ContinuousDeploymentPolicyConfig };
     case FUNCTION: {
       const d: any = await c.send(new DescribeFunctionCommand({ Name: id }));
       const g: any = await c.send(new GetFunctionCommand({ Name: id }));
@@ -679,7 +722,10 @@ async function readBack(c: CloudFrontClient, m: Made): Promise<Record<string, un
       const k: any = (await c.send(new GetAnycastIpListCommand({ Id: id }))).AnycastIpList;
       return { Name: k.Name, IpCount: k.IpCount, IpAddressType: k.IpAddressType };
     }
-    case VPC_ORIGIN: return { VpcOriginEndpointConfig: ((await c.send(new GetVpcOriginCommand({ Id: id }))) as any).VpcOrigin.VpcOriginEndpointConfig };
+    case VPC_ORIGIN: {
+      const g: any = await c.send(new GetVpcOriginCommand({ Id: id }));
+      return { VpcOriginEndpointConfig: g.VpcOrigin.VpcOriginEndpointConfig };
+    }
     default: return {};
   }
 }
@@ -704,6 +750,10 @@ async function remove(c: CloudFrontClient, m: Made): Promise<void> {
       }
     }
   };
+  const etag = async (cmd: any): Promise<string> => ((await c.send(cmd)) as any).ETag;
+  const del = CONFIG_DELETE[m.step.type];
+  const get = CONFIG_GET[m.step.type];
+  if (del && get) return retry(async () => c.send(new del({ Id: id, IfMatch: await etag(new get[0]({ Id: id })) })));
   switch (m.step.type) {
     case DIST: {
       const got: any = await c.send(new GetDistributionConfigCommand({ Id: id }));
@@ -716,19 +766,17 @@ async function remove(c: CloudFrontClient, m: Made): Promise<void> {
       }, 40);
       return;
     }
-    case CACHE_POLICY: return retry(async () => c.send(new DeleteCachePolicyCommand({ Id: id, IfMatch: ((await c.send(new GetCachePolicyConfigCommand({ Id: id }))) as any).ETag })));
-    case ORP: return retry(async () => c.send(new DeleteOriginRequestPolicyCommand({ Id: id, IfMatch: ((await c.send(new GetOriginRequestPolicyConfigCommand({ Id: id }))) as any).ETag })));
-    case RHP: return retry(async () => c.send(new DeleteResponseHeadersPolicyCommand({ Id: id, IfMatch: ((await c.send(new GetResponseHeadersPolicyConfigCommand({ Id: id }))) as any).ETag })));
-    case OAC: return retry(async () => c.send(new DeleteOriginAccessControlCommand({ Id: id, IfMatch: ((await c.send(new GetOriginAccessControlConfigCommand({ Id: id }))) as any).ETag })));
-    case OAI: return retry(async () => c.send(new DeleteCloudFrontOriginAccessIdentityCommand({ Id: id, IfMatch: ((await c.send(new GetCloudFrontOriginAccessIdentityConfigCommand({ Id: id }))) as any).ETag })));
-    case PUBLIC_KEY: return retry(async () => c.send(new DeletePublicKeyCommand({ Id: id, IfMatch: ((await c.send(new GetPublicKeyConfigCommand({ Id: id }))) as any).ETag })));
-    case KEY_GROUP: return retry(async () => c.send(new DeleteKeyGroupCommand({ Id: id, IfMatch: ((await c.send(new GetKeyGroupConfigCommand({ Id: id }))) as any).ETag })));
-    case CDP: return retry(async () => c.send(new DeleteContinuousDeploymentPolicyCommand({ Id: id, IfMatch: ((await c.send(new GetContinuousDeploymentPolicyConfigCommand({ Id: id }))) as any).ETag })));
-    case FUNCTION: return retry(async () => c.send(new DeleteFunctionCommand({ Name: id, IfMatch: ((await c.send(new DescribeFunctionCommand({ Name: id }))) as any).ETag })));
-    case KVS: return retry(async () => c.send(new DeleteKeyValueStoreCommand({ Name: id, IfMatch: ((await c.send(new DescribeKeyValueStoreCommand({ Name: id }))) as any).ETag })));
+    case FUNCTION:
+      return retry(async () => c.send(new DeleteFunctionCommand({ Name: id, IfMatch: await etag(new DescribeFunctionCommand({ Name: id })) })));
+    case KVS:
+      return retry(async () => c.send(new DeleteKeyValueStoreCommand({
+        Name: id, IfMatch: await etag(new DescribeKeyValueStoreCommand({ Name: id })),
+      })));
     case RTLOG: return retry(async () => c.send(new DeleteRealtimeLogConfigCommand({ Name: id })));
-    case ANYCAST: return retry(async () => c.send(new DeleteAnycastIpListCommand({ Id: id, IfMatch: ((await c.send(new GetAnycastIpListCommand({ Id: id }))) as any).ETag })));
-    case VPC_ORIGIN: return retry(async () => c.send(new DeleteVpcOriginCommand({ Id: id, IfMatch: ((await c.send(new GetVpcOriginCommand({ Id: id }))) as any).ETag })), 40);
+    case ANYCAST:
+      return retry(async () => c.send(new DeleteAnycastIpListCommand({ Id: id, IfMatch: await etag(new GetAnycastIpListCommand({ Id: id })) })));
+    case VPC_ORIGIN:
+      return retry(async () => c.send(new DeleteVpcOriginCommand({ Id: id, IfMatch: await etag(new GetVpcOriginCommand({ Id: id })) })), 40);
     default:
   }
 }
