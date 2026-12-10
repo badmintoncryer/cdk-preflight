@@ -1,0 +1,14 @@
+id: pf-lambda-perm-event-source-token-no-source
+service: lambda
+resourceTypes: [AWS::Lambda::Permission]
+severity: ERROR
+title: "An event source token excludes SourceArn and SourceAccount"
+constraintSource: https://docs.aws.amazon.com/lambda/latest/api/API_AddPermission.html
+benchRegion: us-east-1
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail template (EventSourceToken with SourceAccount) -> \"Source account and source ARN should not be used together with event source token. If specifying an event source token, do not specify a source ARN or source account.\" ROLLBACK_COMPLETE; pass template CREATE_COMPLETE; fail.source-arn (EventSourceToken with SourceArn, same day) -> same text, ROLLBACK_COMPLETE; AddPermission with only SourceAccount or only SourceArn next to a token gave the same text"
+  expect: "Source account and source ARN should not be used together with event source token"
+  expect-source-arn: "Source account and source ARN should not be used together with event source token"
+addedOn: 2026-12-10

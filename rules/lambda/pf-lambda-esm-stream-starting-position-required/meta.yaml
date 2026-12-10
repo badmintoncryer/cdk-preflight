@@ -1,0 +1,16 @@
+id: pf-lambda-esm-stream-starting-position-required
+service: lambda
+resourceTypes: [AWS::Lambda::EventSourceMapping]
+severity: ERROR
+title: "Stream event sources need StartingPosition"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-lambda-eventsourcemapping.html
+benchRegion: us-east-1
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail template (DynamoDB stream mapping without StartingPosition) -> \"Invalid request provided: 1 validation error detected: Value null at 'startingPosition' failed to satisfy constraint: Member must not be null.\" ROLLBACK_COMPLETE; pass template CREATE_COMPLETE; fail.kinesis (Kinesis stream mapping without StartingPosition, same day) -> same text, ROLLBACK_COMPLETE; omission: the fail template is the pass template without AWS::Lambda::EventSourceMapping.StartingPosition, so this deploy is also the omission measurement"
+  expect: "Value null at 'startingPosition' failed to satisfy constraint"
+  expect-kinesis: "Value null at 'startingPosition' failed to satisfy constraint"
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::Lambda::EventSourceMapping.StartingPosition"

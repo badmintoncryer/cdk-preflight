@@ -1,0 +1,15 @@
+id: pf-lambda-zip-handler-required
+service: lambda
+resourceTypes: [AWS::Lambda::Function]
+severity: ERROR
+title: "A .zip function needs a Handler"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-lambda-function.html
+benchRegion: us-east-1
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail template (inline ZipFile function without Handler) -> \"Runtime and Handler are mandatory parameters for functions created with deployment packages.\" ROLLBACK_COMPLETE; pass template CREATE_COMPLETE; the emulator says \"Handler is required if the deployment package is a .zip file archive\" instead; a function without Runtime is stopped by the engine (F3003) and is not judged here; omission: the fail template is the pass template without AWS::Lambda::Function.Handler, so this deploy is also the omission measurement"
+  expect: "Runtime and Handler are mandatory parameters for functions created with deployment packages"
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::Lambda::Function.Handler"

@@ -1,0 +1,13 @@
+id: pf-apigwv2-stage-variable-name
+service: apigatewayv2
+benchRegion: us-east-1
+resourceTypes: [AWS::ApiGatewayV2::Stage]
+severity: ERROR
+title: "Stage variable names use only word characters"
+constraintSource: https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-stages.stage-variables.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, apigatewayv2-api family); real API 2026-12-10 us-east-1: CreateStage StageVariables names a_b and A1 -> accepted; a-b, a.b and a b -> BadRequestException Invalid stage variable name: <name>.  Please use names with only word characters. (HTTP and WebSocket APIs); bench 2026-12-10 us-east-1: fail StageVariables {a-b: v} -> ROLLBACK_COMPLETE with \"Invalid stage variable name: a-b.  Please use names with only word characters.\"; pass StageVariables {a_b: v} -> CREATE_COMPLETE"
+  expect: "Invalid stage variable name: a-b.  Please use names with only word characters"
+addedOn: 2026-12-10

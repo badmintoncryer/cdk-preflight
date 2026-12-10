@@ -50,6 +50,7 @@
     "organization": false
   },
   "devDependencies": {
+    "@aws-sdk/client-apigatewayv2": "^3",
     "@aws-sdk/client-cloudwatch": "^3",
     "@aws-sdk/client-cloudwatch-logs": "^3",
     "@aws-sdk/client-cognito-identity-provider": "^3",

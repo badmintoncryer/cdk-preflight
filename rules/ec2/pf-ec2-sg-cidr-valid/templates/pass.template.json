@@ -19,6 +19,12 @@
             "FromPort": 80,
             "ToPort": 80,
             "CidrIp": "10.0.0.255/32"
+          },
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 80,
+            "ToPort": 80,
+            "CidrIpv6": "2001:db8::/32"
           }
         ]
       }

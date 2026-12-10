@@ -1,0 +1,13 @@
+id: pf-ec2-sg-group-description-empty
+service: ec2
+benchRegion: us-east-1
+resourceTypes: [AWS::EC2::SecurityGroup]
+severity: ERROR
+title: "A security group description cannot be an empty string"
+constraintSource: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateSecurityGroup.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator-sweep 2026-12-10 (ec2-securitygroup family) lead, then api 2026-12-10 us-east-1: CreateSecurityGroup --description \"\" -> MissingParameter \"The request must contain the parameter GroupDescription\". bench 2026-12-10 us-east-1: fail (GroupDescription \"\") -> ROLLBACK_COMPLETE \"Resource handler returned message: \"The request must contain the parameter GroupDescription (Service: Ec2, Status Code: 400, ...)\" (HandlerErrorCode: InvalidRequest)\"; pass (GroupDescription \"d\") -> CREATE_COMPLETE."
+  expect: "The request must contain the parameter GroupDescription"
+addedOn: 2026-12-10
