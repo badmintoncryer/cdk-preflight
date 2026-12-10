@@ -1,0 +1,13 @@
+id: pf-logs-emit-system-fields-enum
+service: logs
+resourceTypes: [AWS::Logs::MetricFilter, AWS::Logs::SubscriptionFilter]
+severity: ERROR
+title: "System fields are @aws.region, @aws.account or @source.log"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricFilter.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 ap-northeast-1: fail (MetricFilter EmitSystemFieldDimensions [@aws.accountId]) -> ROLLBACK_COMPLETE with \"Invalid request provided: AWS::Logs::MetricFilter. The provided system fields are invalid. The supported system fields are - [@aws.region, @aws.account, @source.log]\"; pass ([@aws.account]) -> CREATE_COMPLETE. api probe 2026-12-09 us-east-1: bogus and @AWS.region rejected with the same sentence; @aws.account @aws.region and @source.log accepted; PutSubscriptionFilter emitSystemFields bogus -> same sentence (checked before the destination).; branch fail templates 2026-12-09 ap-northeast-1 (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE: subscription-filter (EmitSystemFields [@aws.accountId]) -> Invalid request provided: AWS::Logs::SubscriptionFilter. The provided system fields are invalid. The supported system fields are - [@aws.region, @aws.account, @source.log]"
+  expect: "The provided system fields are invalid"
+  expect-subscription-filter: "Invalid request provided: AWS::Logs::SubscriptionFilter. The provided system fields are invalid"
+addedOn: 2026-12-09
