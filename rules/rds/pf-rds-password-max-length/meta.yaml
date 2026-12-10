@@ -1,0 +1,13 @@
+id: pf-rds-password-max-length
+service: rds
+resourceTypes: [AWS::RDS::DBInstance, AWS::RDS::DBCluster]
+severity: ERROR
+title: "MasterUserPassword must not exceed the engine's maximum length"
+constraintSource: https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_CreateDBCluster.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: aurora-postgresql DBCluster with a 100-character MasterUserPassword -> \"Resource handler returned message: \"The parameter MasterUserPassword is not a valid password because it is longer than 99 characters. (Service: Rds, Status Code: 400, ...)\" (HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass 99 characters -> CREATE_COMPLETE. api 2026-12-10 us-east-1 (found by the emulator sweep of #503; the emulator says 128 for aurora-postgresql): CreateDBInstance postgres with 129 characters -> \"... longer than 128 characters.\"; CreateDBInstance mysql with 42 -> \"... longer than 41 characters.\"; CreateDBCluster aurora-mysql with 42 -> \"... longer than 41 characters.\"; CreateDBCluster aurora-postgresql with 129 -> \"... longer than 99 characters.\" The other engines were not measured and are not judged."
+  expect: "The parameter MasterUserPassword is not a valid password because it is longer than 99 characters"
+addedOn: 2026-12-10

@@ -1,0 +1,13 @@
+id: pf-rds-cluster-iops-aurora
+service: rds
+resourceTypes: [AWS::RDS::DBCluster]
+severity: ERROR
+title: "Iops is not supported on Aurora clusters"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-rds-dbcluster.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: aurora-postgresql DBCluster with Iops 1000 -> \"Resource handler returned message: \"Iops isn't supported for DB engine aurora-postgresql. (Service: Rds, Status Code: 400, ...)\" (HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass the same without Iops -> CREATE_COMPLETE. api 2026-12-10 us-east-1: CreateDBCluster aurora-postgresql --iops 1000 -> InvalidParameterCombination \"Iops isn't supported for DB engine aurora-postgresql.\" (found by the emulator sweep of #503); aurora-mysql --iops 1000 -> \"Iops isn't supported for DB engine aurora-mysql.\"; aurora-postgresql with --storage-type aurora-iopt1 --iops 1000 -> \"Iops isn't supported for DB engine aurora-postgresql.\""
+  expect: "Iops isn't supported for DB engine aurora-postgresql"
+addedOn: 2026-12-10

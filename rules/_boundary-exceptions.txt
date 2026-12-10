@@ -121,3 +121,5 @@ pf-ssm-maintenance-window-schedule  しきい値 5 は cron のフィールド�
 pf-kinesis-consumer-count  しきい値 20 は同じストリームを指す AWS::Kinesis::StreamConsumer リソースの数で、フィクスチャの数値としては現れない。fail は 21 個、pass は 20 個のコンシューマーで境界ちょうどに置いてある（bench 2026-12-10 ap-northeast-1）
 pf-iam-path-format  `count(v) <= 512` はエンジン（F3033）が持つ長さの上限と重ならないためのガードで、このルールのしきい値ではない（判定は末尾の / と文字種。fail は /a・'/a b/'・//）
 pf-iam-policy-resource-length  数えているのは ARN の 5 つ目のコロンより後ろ（テンプレートの文字列全体ではない）。フィクスチャは手で境界に置いてある（arn:aws:s3::: の後ろ 1281 / 1280、SQS も同じ）
+pf-rds-max-allocated-storage-increment  `mx > al` は帯の下端（下回る側と同値は pf-rds-max-allocated-storage と「同値は通る」実測の側）を切り分けるガードで、このルールのしきい値は `10 * mx < 11 * al`。フィクスチャはそちらの境界に置いてある（AllocatedStorage 20 に対し fail 21 / pass 22、bench 2026-12-10 us-east-1）
+pf-opensearch-graviton-min-version  しきい値 709 はバージョン文字列 Elasticsearch_7.9 を major*100+minor に直した値で、テンプレートには 708 も 709 も数値として現れない。fail は境界の直下の Elasticsearch_7.8、pass は境界そのものの Elasticsearch_7.9 に乗せてある

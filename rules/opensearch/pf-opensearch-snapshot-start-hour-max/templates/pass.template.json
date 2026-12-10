@@ -20,6 +20,27 @@
           "AutomatedSnapshotStartHour": 23
         }
       }
+    },
+    "D2": {
+      "Type": "AWS::OpenSearchService::Domain",
+      "Properties": {
+        "DomainName": "pfos-snaphour-p0",
+        "EngineVersion": "OpenSearch_2.19",
+        "ClusterConfig": {
+          "InstanceType": "t3.small.search",
+          "InstanceCount": 1
+        },
+        "EBSOptions": {
+          "EBSEnabled": true,
+          "VolumeType": "gp3",
+          "VolumeSize": 10,
+          "Iops": 3000,
+          "Throughput": 125
+        },
+        "SnapshotOptions": {
+          "AutomatedSnapshotStartHour": 0
+        }
+      }
     }
   }
 }

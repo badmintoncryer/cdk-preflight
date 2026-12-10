@@ -3,11 +3,12 @@ service: opensearch
 benchRegion: us-east-1
 resourceTypes: [AWS::OpenSearchService::Domain]
 severity: ERROR
-title: "DomainName is at most 28 characters"
+title: "DomainName is 3 to 28 characters"
 constraintSource: https://docs.aws.amazon.com/opensearch-service/latest/APIReference/API_CreateDomain.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-25 us-east-1: fail (DomainName 'pf-probe-domain-name-01234567', 29 characters) -> \"Value 'pf-probe-domain-name-01234567' at 'domainName' failed to satisfy constraint: Member must have length less than or equal to 28\" (ROLLBACK_COMPLETE); pass (the same name at 28) not deployed (--fail-only). Only the upper bound is here: the documented lower bound of 3 is stopped client-side by botocore and has never been seen from the service."
+  evidence: "bench 2026-09-25 us-east-1: fail (DomainName 'pf-probe-domain-name-01234567', 29 characters) -> \"Value 'pf-probe-domain-name-01234567' at 'domainName' failed to satisfy constraint: Member must have length less than or equal to 28\" (ROLLBACK_COMPLETE); pass (the same name at 28) not deployed (--fail-only).; emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, opensearch-domain family): a 2-character DomainName mutant was rejected and no rule fired; bench 2026-12-10 us-east-1: fail.short (DomainName 'ab') -> \"Invalid request provided: 1 validation error detected: Value 'ab' at 'domainName' failed to satisfy constraint: Member must have length greater than or equal to 3\" (ROLLBACK_COMPLETE), so CloudFormation's handler sends what botocore stops; the pass template carries a 3-character name next to the 28-character one, not deployed (--fail-only)."
   expect: "at 'domainName' failed to satisfy constraint: Member must have length less than or equal to 28"
+  expect-short: "at 'domainName' failed to satisfy constraint: Member must have length greater than or equal to 3"
 addedOn: 2026-09-25

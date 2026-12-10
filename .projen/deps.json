@@ -46,6 +46,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-codebuild",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-cognito-identity-provider",
       "version": "^3",
       "type": "build"
@@ -62,6 +67,11 @@
     },
     {
       "name": "@aws-sdk/client-ecs",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-eks",
       "version": "^3",
       "type": "build"
     },
@@ -97,6 +107,16 @@
     },
     {
       "name": "@aws-sdk/client-kms",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-opensearch",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-rds",
       "version": "^3",
       "type": "build"
     },

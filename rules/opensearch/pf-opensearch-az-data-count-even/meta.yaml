@@ -1,0 +1,14 @@
+id: pf-opensearch-az-data-count-even
+service: opensearch
+benchRegion: us-east-1
+resourceTypes: [AWS::OpenSearchService::Domain]
+severity: ERROR
+title: "A two-zone domain has an even number of data nodes"
+constraintSource: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/managedomains-multiaz.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, opensearch-domain family): InstanceCount 3 with ZoneAwarenessEnabled and no ZoneAwarenessConfig was rejected and no rule fired; real API 2026-12-10 us-east-1: CreateDomain with ZoneAwarenessEnabled, no ZoneAwarenessConfig and InstanceCount 3 -> ValidationException \"You must choose an even number of data nodes for a two Availability Zone deployment\"; the same omission with MultiAZWithStandbyEnabled (m6g.large.search x3, 3 dedicated masters) was accepted and came back with AvailabilityZoneCount 3 (domain deleted at once), so the default of 2 is not applied under standby; InstanceCount 4 over AvailabilityZoneCount 3 was accepted the same day (deleted at once), so three zones take any count, as pf-opensearch-az-count-min already recorded; bench 2026-12-10 us-east-1: fail (InstanceCount 3, AvailabilityZoneCount 2) -> \"Invalid request provided: You must choose an even number of data nodes for a two Availability Zone deployment\" (ROLLBACK_COMPLETE); bench 2026-12-10 us-east-1: fail.default-az (InstanceCount 3, ZoneAwarenessConfig omitted) -> \"Invalid request provided: You must choose an even number of data nodes for a two Availability Zone deployment\" (ROLLBACK_COMPLETE); pass (InstanceCount 2 over 2 zones) not deployed (--fail-only)."
+  expect: "You must choose an even number of data nodes for a two Availability Zone deployment"
+  expect-default-az: "You must choose an even number of data nodes for a two Availability Zone deployment"
+addedOn: 2026-12-10
