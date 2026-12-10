@@ -13,4 +13,4 @@ repro:
 addedOn: 2026-12-09
 variants:
   - { path: "ReplicationConfiguration.Rules.0.Status", to: "Disabled", why: "bench 2026-12-09 us-east-1: the fail template with Rules.0.Status Disabled -> ROLLBACK_COMPLETE The destination bucket owner is different from the one specified in Account (S3 validates disabled rules too)" }
-  - { path: "VersioningConfiguration.Status", to: "Suspended", why: "bench 2026-12-09 us-east-1: the fail template with source versioning Suspended -> ROLLBACK_COMPLETE VersioningConfiguration Status must be 'Enabled' to specify ReplicationConfiguration (the template still fails to deploy; pf-s3-versioning-suspended-with-replication names that cause)" }
+  - { path: "VersioningConfiguration.Status", to: "Suspended", why: "bench 2026-12-09 us-east-1: the fail template with source versioning Suspended -> ROLLBACK_COMPLETE VersioningConfiguration Status must be 'Enabled' to specify ReplicationConfiguration (the template still fails to deploy; pf-s3-replication-requires-versioning names that cause)" }

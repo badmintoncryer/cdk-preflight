@@ -126,7 +126,7 @@ describe('emulator-sweep S3 replication mapper', () => {
   });
 
   test('every target rule is either mapped on both templates or declared not applicable', () => {
-    const ids = ['pf-s3-replication-dest-versioning', 'pf-s3-replication-role-trust', 'pf-s3-versioning-suspended-with-replication', 'pf-s3-lifecycle-days-order'];
+    const ids = ['pf-s3-replication-dest-versioning', 'pf-s3-replication-role-trust', 'pf-s3-replication-rules-empty', 'pf-s3-lifecycle-days-order'];
     expect(s3Replication.selectRules(ids)).toEqual(ids.slice(0, 3));
     expect(Object.keys(s3Replication.notApplicable ?? {})).toEqual(['pf-s3-replication-role-trust']);
   });

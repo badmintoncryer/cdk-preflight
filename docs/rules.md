@@ -1003,19 +1003,29 @@
 | `pf-cloudtrail-trail-s3-bucket-policy-missing` | AWS::CloudTrail::Trail | The trail's S3 bucket needs a policy that lets CloudTrail write to it | ERROR | none |
 | `pf-cloudtrail-trail-s3-data-resource-value-suffix` | AWS::CloudTrail::Trail | An S3 data resource value must name an object prefix, not a bare bucket ARN | ERROR | none |
 | `pf-cloudtrail-trail-selectors-exclusive` | AWS::CloudTrail::Trail | A trail cannot set both EventSelectors and AdvancedEventSelectors | ERROR | none |
+| `pf-cloudwatch-alarm-action-region` | AWS::CloudWatch::Alarm | SNS, Lambda, Systems Manager and Auto Scaling alarm actions must be in the alarm's Region | ERROR | none |
 | `pf-cloudwatch-alarm-action-vendor` | AWS::CloudWatch::Alarm | Alarm actions accept only the CloudWatch action vendors | ERROR | none |
 | `pf-cloudwatch-alarm-actions-max` | AWS::CloudWatch::Alarm | Each alarm action list holds at most 5 ARNs | ERROR | none |
 | `pf-cloudwatch-alarm-anomaly-autoscaling-action` | AWS::CloudWatch::Alarm | An anomaly-detection alarm cannot carry an Auto Scaling action | ERROR | none |
+| `pf-cloudwatch-alarm-comparison-operator-enum` | AWS::CloudWatch::Alarm | ComparisonOperator must be one of the API's operator values | ERROR | none |
+| `pf-cloudwatch-alarm-dimension-names-unique` | AWS::CloudWatch::Alarm | Dimension names of one alarm metric must be unique | ERROR | none |
 | `pf-cloudwatch-alarm-ec2-action-instance-id` | AWS::CloudWatch::Alarm | An alarm with an EC2 action must watch a metric with the InstanceId dimension | ERROR | none |
+| `pf-cloudwatch-alarm-ec2-action-metric-math` | AWS::CloudWatch::Alarm | An alarm with an EC2 action cannot have more than one metric query | ERROR | none |
 | `pf-cloudwatch-alarm-ec2-action-region` | AWS::CloudWatch::Alarm | An EC2 automate action must name the stack's own region | ERROR | none |
 | `pf-cloudwatch-alarm-evaluation-window` | AWS::CloudWatch::Alarm | The evaluation window caps at 7 days (Period >= 3600) or 1 day (Period < 3600) | ERROR | none |
 | `pf-cloudwatch-alarm-expressions-max` | AWS::CloudWatch::Alarm | An alarm takes at most 10 math expressions | ERROR | none |
+| `pf-cloudwatch-alarm-low-sample-enum` | AWS::CloudWatch::Alarm | EvaluateLowSampleCountPercentile must be evaluate or ignore (lower case) | ERROR | none |
 | `pf-cloudwatch-alarm-low-sample-percentile` | AWS::CloudWatch::Alarm | EvaluateLowSampleCountPercentile only applies to percentile statistics | ERROR | none |
+| `pf-cloudwatch-alarm-metric-ids-unique` | AWS::CloudWatch::Alarm | Each query in an alarm's Metrics needs a unique Id | ERROR | none |
 | `pf-cloudwatch-alarm-metrics-max` | AWS::CloudWatch::Alarm | An alarm takes at most 10 MetricStat queries | ERROR | none |
 | `pf-cloudwatch-alarm-period` | AWS::CloudWatch::Alarm | Period must be 10, 20, 30 or a multiple of 60 | ERROR | none |
 | `pf-cloudwatch-alarm-search-expression` | AWS::CloudWatch::Alarm | SEARCH() cannot be used in a metric alarm | ERROR | none |
+| `pf-cloudwatch-alarm-statistic-enum` | AWS::CloudWatch::Alarm | Statistic must be SampleCount, Average, Sum, Minimum or Maximum (exact case) | ERROR | none |
 | `pf-cloudwatch-alarm-tags-propagation-include-exclude-exclusive` | AWS::CloudWatch::Alarm | AlarmTagsPropagation takes IncludedTagKeys or ExcludedTagKeys, not both | ERROR | pending-engine |
 | `pf-cloudwatch-alarm-threshold` | AWS::CloudWatch::Alarm | Standard operators need Threshold, range operators need ThresholdMetricId | ERROR | none |
+| `pf-cloudwatch-alarm-treat-missing-data-enum` | AWS::CloudWatch::Alarm | TreatMissingData must be breaching, notBreaching, ignore or missing (exact case) | ERROR | none |
+| `pf-cloudwatch-alarm-unit-enum` | AWS::CloudWatch::Alarm | Unit must be a CloudWatch StandardUnit value (exact case) | ERROR | none |
+| `pf-cloudwatch-alarm-wall-clock-period` | AWS::CloudWatch::Alarm | An alarm with a WallClockWindow needs a period of 1 minute, 5 minutes, 1 hour, 1 day or 1 week | ERROR | none |
 | `pf-cloudwatch-alert-condition-threshold` | AWS::CloudWatch::Alert | A telemetry alert condition needs WarningThreshold or CriticalThreshold | ERROR | none |
 | `pf-cloudwatch-alert-evaluation-multiple` | AWS::CloudWatch::Alert | An alert's PendingDurationSeconds and RecoveryDurationSeconds must be multiples of IntervalSeconds | ERROR | none |
 | `pf-cloudwatch-alert-telemetry-interval` | AWS::CloudWatch::Alert | A telemetry alert's IntervalSeconds is one of 30, 60, 120, 300, 600, 900, 1800 or 3600 | ERROR | none |
@@ -1209,6 +1219,7 @@
 | `pf-cognito-custom-email-sender-kms` | AWS::Cognito::UserPool | A custom email sender trigger requires LambdaConfig.KMSKeyID | ERROR | none |
 | `pf-cognito-custom-sender-kms-region` | AWS::Cognito::UserPool | The custom sender KMS key must be in the pool region | ERROR | none |
 | `pf-cognito-custom-sms-sender-kms` | AWS::Cognito::UserPool | A custom SMS sender trigger requires LambdaConfig.KMSKeyID | ERROR | none |
+| `pf-cognito-default-email-option-enum` | AWS::Cognito::UserPool | VerificationMessageTemplate.DefaultEmailOption is CONFIRM_WITH_CODE or CONFIRM_WITH_LINK | ERROR | none |
 | `pf-cognito-default-redirect-uri-member` | AWS::Cognito::UserPoolClient | DefaultRedirectURI must be one of the callback URLs | ERROR | none |
 | `pf-cognito-developer-provider-name-format` | AWS::Cognito::IdentityPool | DeveloperProviderName takes no spaces | ERROR | retired: engine F3031 covers it from aws-cdk-lib 2.268.0 |
 | `pf-cognito-domain-prefix-format` | AWS::Cognito::UserPoolDomain | A hosted UI domain prefix takes lower-case letters, digits and hyphens | ERROR | retired: engine E3031 covers it from aws-cdk-lib 2.271.0 |
@@ -1218,6 +1229,8 @@
 | `pf-cognito-email-developer-requires-sourcearn` | AWS::Cognito::UserPool | DEVELOPER email sending needs a SES SourceArn | ERROR | none |
 | `pf-cognito-email-from-format` | AWS::Cognito::UserPool | EmailConfiguration.From must be an email address | ERROR | none |
 | `pf-cognito-email-reply-to-format` | AWS::Cognito::UserPool | ReplyToEmailAddress must be an email address | ERROR | retired: engine F3031 covers it from aws-cdk-lib 2.268.0 |
+| `pf-cognito-email-sending-account-enum` | AWS::Cognito::UserPool | EmailSendingAccount is COGNITO_DEFAULT or DEVELOPER | ERROR | none |
+| `pf-cognito-email-sourcearn-account` | AWS::Cognito::UserPool | The SES identity in EmailConfiguration.SourceArn must be in the deploying account | ERROR | none |
 | `pf-cognito-email-sourcearn-region` | AWS::Cognito::UserPool | The SES SourceArn must be in a Cognito-supported SES region | WARN | none |
 | `pf-cognito-email-verification-message-placeholder` | AWS::Cognito::UserPool | EmailVerificationMessage needs the {####} code placeholder | ERROR | retired: engine F3031 covers it from aws-cdk-lib 2.268.0 |
 | `pf-cognito-explicit-auth-flows-legacy-mix` | AWS::Cognito::UserPoolClient | Legacy and ALLOW_ auth flow names cannot be mixed | ERROR | none |
@@ -1240,6 +1253,7 @@
 | `pf-cognito-log-delivery-event-source-duplicate` | AWS::Cognito::LogDeliveryConfiguration | One log configuration per event source | ERROR | none |
 | `pf-cognito-log-delivery-log-group-region` | AWS::Cognito::LogDeliveryConfiguration | The log group must be in the pool region | ERROR | none |
 | `pf-cognito-log-delivery-user-auth-events-tier` | AWS::Cognito::LogDeliveryConfiguration<br>AWS::Cognito::UserPool | userAuthEvents logging needs the PLUS tier | ERROR | none |
+| `pf-cognito-logout-url-fragment` | AWS::Cognito::UserPoolClient | LogoutURLs cannot carry a fragment | ERROR | none |
 | `pf-cognito-logout-url-https` | AWS::Cognito::UserPoolClient | Logout URLs must use https (except localhost) | ERROR | none |
 | `pf-cognito-managed-login-branding-asset-extension` | AWS::Cognito::ManagedLoginBranding | Only a favicon asset takes the ICO extension | ERROR | none |
 | `pf-cognito-managed-login-branding-values-exclusive` | AWS::Cognito::ManagedLoginBranding | UseCognitoProvidedValues excludes Settings | ERROR | none |
@@ -1248,7 +1262,9 @@
 | `pf-cognito-mfa-off-with-enabled-mfas` | AWS::Cognito::UserPool | MfaConfiguration OFF takes no EnabledMfas | ERROR | none |
 | `pf-cognito-mfa-sms-config` | AWS::Cognito::UserPool | MFA without any factor configuration cannot deploy | ERROR | none |
 | `pf-cognito-oauth-callback-required` | AWS::Cognito::UserPoolClient | code and implicit OAuth flows need CallbackURLs | ERROR | none |
+| `pf-cognito-oauth-flows-enum` | AWS::Cognito::UserPoolClient | AllowedOAuthFlows values are a closed, lower-case set | ERROR | none |
 | `pf-cognito-oauth-flows-scopes-required` | AWS::Cognito::UserPoolClient | Enabling OAuth requires both AllowedOAuthFlows and AllowedOAuthScopes | ERROR | none |
+| `pf-cognito-oauth-scope-not-in-resource-server` | AWS::Cognito::UserPoolClient<br>AWS::Cognito::UserPoolResourceServer | A resource-server OAuth scope must be one of that server's Scopes | ERROR | none |
 | `pf-cognito-oauth-scopes-unknown` | AWS::Cognito::UserPoolClient<br>AWS::Cognito::UserPoolResourceServer | OAuth scopes must be standard or come from a resource server | ERROR | none |
 | `pf-cognito-password-history-size-range` | AWS::Cognito::UserPool | PasswordHistorySize must be between 0 and 24 | ERROR | retired: engine F3034 covers it from aws-cdk-lib 2.268.0 |
 | `pf-cognito-password-min-length` | AWS::Cognito::UserPool | PasswordPolicy MinimumLength runs 6 to 99 | ERROR | retired: engine F3034 covers it from aws-cdk-lib 2.268.0 |
@@ -1275,6 +1291,7 @@
 | `pf-cognito-role-mappings-key-format` | AWS::Cognito::IdentityPoolRoleAttachment | A role mapping key is a provider name | ERROR | none |
 | `pf-cognito-role-mappings-rules-required` | AWS::Cognito::IdentityPoolRoleAttachment | A Rules role mapping needs RulesConfiguration | ERROR | none |
 | `pf-cognito-role-mappings-token-no-rules` | AWS::Cognito::IdentityPoolRoleAttachment | A Token role mapping takes no RulesConfiguration | ERROR | none |
+| `pf-cognito-schema-attr-datatype-enum` | AWS::Cognito::UserPool | Schema AttributeDataType is String, Number, DateTime or Boolean | ERROR | none |
 | `pf-cognito-schema-attr-length-order` | AWS::Cognito::UserPool | Schema attribute MaxLength cannot undercut MinLength | ERROR | none |
 | `pf-cognito-schema-attr-max` | AWS::Cognito::UserPool | A user pool takes at most 50 custom attributes | ERROR | retired: engine F3032 covers it from aws-cdk-lib 2.268.0 |
 | `pf-cognito-schema-custom-name-length` | AWS::Cognito::UserPool | A schema attribute name is capped at 20 characters | ERROR | retired: engine F3033 covers it from aws-cdk-lib 2.268.0 |
@@ -1290,6 +1307,7 @@
 | `pf-cognito-sms-verification-message-placeholder` | AWS::Cognito::UserPool | SmsVerificationMessage needs the {####} code placeholder | ERROR | retired: engine F3031 covers it from aws-cdk-lib 2.268.0 |
 | `pf-cognito-supported-identity-providers-exists` | AWS::Cognito::UserPoolClient<br>AWS::Cognito::UserPoolIdentityProvider | Supported identity providers must exist on the pool | WARN | none |
 | `pf-cognito-temporary-password-validity-range` | AWS::Cognito::UserPool | TemporaryPasswordValidityDays must be between 0 and 365 | ERROR | retired: engine F3034 covers it from aws-cdk-lib 2.268.0 |
+| `pf-cognito-threat-protection-tier` | AWS::Cognito::UserPool | Threat protection (AdvancedSecurityMode AUDIT or ENFORCED) is not available on the ESSENTIALS tier | ERROR | none |
 | `pf-cognito-token-expiration-order` | AWS::Cognito::UserPoolClient | Access and id tokens cannot outlive the refresh token | ERROR | none |
 | `pf-cognito-token-validity-range` | AWS::Cognito::UserPoolClient | Token validity ranges depend on token type and unit | ERROR | none |
 | `pf-cognito-trigger-lambda-permission` | AWS::Cognito::UserPool<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | A user pool Lambda trigger needs a permission that lets cognito-idp.amazonaws.com invoke the function | WARN | none |
@@ -1300,6 +1318,7 @@
 | `pf-cognito-user-attribute-update-requires-auto-verified` | AWS::Cognito::UserPool | Attributes requiring verification before update must be auto-verified | ERROR | none |
 | `pf-cognito-user-attribute-update-settings-enum` | AWS::Cognito::UserPool | Only email and phone_number can require verification before update | ERROR | none |
 | `pf-cognito-user-pool-name` | AWS::Cognito::UserPool | User pool names allow only word characters, spaces and +=,.@- | ERROR | none |
+| `pf-cognito-username-attributes-enum` | AWS::Cognito::UserPool | UsernameAttributes holds only email and phone_number | ERROR | none |
 | `pf-cognito-verification-code-placeholder` | AWS::Cognito::UserPool | The verification email needs the {####} code placeholder | ERROR | retired: engine F3031 covers it from aws-cdk-lib 2.268.0 |
 | `pf-cognito-verification-email-subject-length` | AWS::Cognito::UserPool | The verification email subject is capped at 140 characters | ERROR | retired: engine F3033 covers it from aws-cdk-lib 2.268.0 |
 | `pf-cognito-verification-link-placeholder` | AWS::Cognito::UserPool | A link verification message needs the {##...##} placeholder | ERROR | retired: engine F3031 covers it from aws-cdk-lib 2.268.0 |
@@ -1360,8 +1379,10 @@
 | `pf-docdbelastic-shard-capacity-enum` | AWS::DocDBElastic::Cluster | ShardCapacity must be one of 2, 4, 8, 16, 32 or 64 vCPUs | ERROR | none |
 | `pf-docdbelastic-shard-count-max` | AWS::DocDBElastic::Cluster | ShardCount must not exceed 32 | ERROR | none |
 | `pf-docdbelastic-shard-instance-count-max` | AWS::DocDBElastic::Cluster | ShardInstanceCount must not exceed 16 | ERROR | none |
+| `pf-dynamodb-attribute-definitions-required` | AWS::DynamoDB::Table | A table needs AttributeDefinitions | ERROR | none |
 | `pf-dynamodb-attribute-definitions-usage` | AWS::DynamoDB::Table | Every AttributeDefinitions entry must be used by a key schema | ERROR | retired: engine E3039 covers it from aws-cdk-lib 2.268.0 |
 | `pf-dynamodb-attribute-type` | AWS::DynamoDB::Table | AttributeType must be S, N or B | ERROR | pending-engine |
+| `pf-dynamodb-billing-mode-value` | AWS::DynamoDB::Table | BillingMode must be PROVISIONED or PAY_PER_REQUEST | ERROR | none |
 | `pf-dynamodb-billing-throughput` | AWS::DynamoDB::Table | ProvisionedThroughput must match BillingMode (required for PROVISIONED, forbidden for PAY_PER_REQUEST) | ERROR | none |
 | `pf-dynamodb-contributor-insights-mode` | AWS::DynamoDB::Table | Contributor Insights Mode must be ACCESSED_AND_THROTTLED_KEYS or THROTTLED_KEYS | ERROR | pending-engine |
 | `pf-dynamodb-duplicate-attribute-definitions` | AWS::DynamoDB::Table | AttributeDefinitions must not define the same attribute twice | ERROR | none |
@@ -1394,6 +1415,7 @@
 | `pf-dynamodb-gsi-projection-nonkey` | AWS::DynamoDB::Table | NonKeyAttributes goes with INCLUDE, and only with INCLUDE | ERROR | none |
 | `pf-dynamodb-import-csv-delimiter` | AWS::DynamoDB::Table | A CSV import delimiter is a single character from , ; : \| tab space | ERROR | none |
 | `pf-dynamodb-import-format-options` | AWS::DynamoDB::Table | InputFormatOptions only applies to CSV imports | ERROR | none |
+| `pf-dynamodb-key-schema-same-attribute` | AWS::DynamoDB::Table | HASH and RANGE keys must name different attributes | ERROR | none |
 | `pf-dynamodb-key-schema-shape` | AWS::DynamoDB::Table | KeySchema must be [HASH] or [HASH, RANGE] | ERROR | none |
 | `pf-dynamodb-kinesis-precision` | AWS::DynamoDB::Table | Kinesis record timestamp precision is MICROSECOND or MILLISECOND | ERROR | pending-engine |
 | `pf-dynamodb-kinesis-stream-region` | AWS::DynamoDB::Table | A Kinesis streaming destination must be in the table's region | ERROR | none |
@@ -1404,13 +1426,19 @@
 | `pf-dynamodb-pitr-recovery-period` | AWS::DynamoDB::Table | RecoveryPeriodInDays needs point-in-time recovery turned on | ERROR | none |
 | `pf-dynamodb-projection-nonkey-limit` | AWS::DynamoDB::Table | One index can project at most 20 non-key attributes | ERROR | none |
 | `pf-dynamodb-projection-nonkey-total` | AWS::DynamoDB::Table | Projected non-key attributes are capped at 100 across all indexes | ERROR | none |
+| `pf-dynamodb-projection-type` | AWS::DynamoDB::Table | Index ProjectionType must be ALL, KEYS_ONLY or INCLUDE | ERROR | none |
 | `pf-dynamodb-resource-policy-principal` | AWS::DynamoDB::Table | Every resource policy statement needs a Principal | ERROR | none |
 | `pf-dynamodb-resource-policy-size` | AWS::DynamoDB::Table | A table resource policy must stay under 20480 bytes | ERROR | none |
+| `pf-dynamodb-resource-policy-statement` | AWS::DynamoDB::Table | Resource policy statements need Action, only dynamodb actions, and no NotPrincipal | ERROR | none |
 | `pf-dynamodb-sse-type` | AWS::DynamoDB::Table | SSEType must be KMS, and only when SSE is enabled | ERROR | none |
+| `pf-dynamodb-stream-view-type` | AWS::DynamoDB::Table | StreamViewType must be KEYS_ONLY, NEW_IMAGE, OLD_IMAGE or NEW_AND_OLD_IMAGES | ERROR | none |
 | `pf-dynamodb-table-class` | AWS::DynamoDB::Table | TableClass must be STANDARD or STANDARD_INFREQUENT_ACCESS | ERROR | pending-engine |
 | `pf-dynamodb-table-name-format` | AWS::DynamoDB::Table<br>AWS::DynamoDB::GlobalTable | Table names allow only letters, numbers, underscore, dot and hyphen (max 255) | ERROR | none |
 | `pf-dynamodb-table-name-length` | AWS::DynamoDB::Table | TableName must be at least 3 characters | ERROR | pending-engine |
+| `pf-dynamodb-throughput-minimum` | AWS::DynamoDB::Table | Provisioned read and write capacity must be at least 1 | ERROR | none |
+| `pf-dynamodb-ttl-attribute-name-length` | AWS::DynamoDB::Table | TTL AttributeName must be 1 to 255 characters | ERROR | none |
 | `pf-dynamodb-ttl-attribute-required` | AWS::DynamoDB::Table | Enabling TTL requires an AttributeName | ERROR | none |
+| `pf-dynamodb-vector-index-on-demand-only` | AWS::DynamoDB::Table | Vector indexes require an on-demand (PAY_PER_REQUEST) table | ERROR | none |
 | `pf-dynamodb-warm-throughput-minimum` | AWS::DynamoDB::Table | WarmThroughput cannot go below the default 12000 read / 4000 write | ERROR | none |
 | `pf-ec2-client-vpn-auth-type-config` | AWS::EC2::ClientVpnEndpoint | Client VPN AuthenticationOptions.Type must match the provided authentication sub-block | ERROR | none |
 | `pf-ec2-client-vpn-authorization-rule-exclusive` | AWS::EC2::ClientVpnAuthorizationRule | Client VPN authorization rule cannot set both AccessGroupId and AuthorizeAllGroups | ERROR | none |
@@ -1487,7 +1515,9 @@
 | `pf-ec2-vpn-pre-shared-key` | AWS::EC2::VPNConnection | VPN tunnel PreSharedKey must be 8-64 characters of [A-Za-z0-9._] and must not start with 0 | ERROR | none |
 | `pf-ec2-vpn-rekey-margin` | AWS::EC2::VPNConnection | VPN RekeyMarginTimeSeconds must be less than half of Phase2LifetimeSeconds | ERROR | none |
 | `pf-ec2-vpn-tunnel-inside-cidr` | AWS::EC2::VPNConnection | VPN TunnelInsideCidr must be a /30 inside 169.254.0.0/16 and not one of the reserved ranges | ERROR | none |
+| `pf-ecr-creation-template-kms-key-arn` | AWS::ECR::RepositoryCreationTemplate | A repository creation template names its KMS key by ARN, not by alias or key id | ERROR | none |
 | `pf-ecr-encryption-configuration` | AWS::ECR::Repository<br>AWS::ECR::RepositoryCreationTemplate | KmsKey is only valid with EncryptionType KMS/KMS_DSSE and must live in the deploy region | ERROR | none |
+| `pf-ecr-exclusion-filter-value` | AWS::ECR::Repository<br>AWS::ECR::RepositoryCreationTemplate | An image tag mutability exclusion filter uses only letters, digits, '.', '_', '-' and '*' | ERROR | none |
 | `pf-ecr-image-tag-mutability-filters` | AWS::ECR::Repository<br>AWS::ECR::RepositoryCreationTemplate | ImageTagMutabilityExclusionFilters requires a *_WITH_EXCLUSION mutability setting, and vice versa | ERROR | none |
 | `pf-ecr-lifecycle-action` | AWS::ECR::Repository<br>AWS::ECR::RepositoryCreationTemplate | The action type is expire or transition, and transition requires targetStorageClass: archive | ERROR | none |
 | `pf-ecr-lifecycle-count` | AWS::ECR::Repository<br>AWS::ECR::RepositoryCreationTemplate | countUnit belongs to the sinceImage* count types only, countNumber must be positive (at least 90 for sinceImageTransitioned) and storageClass follows countType | ERROR | none |
@@ -1500,6 +1530,7 @@
 | `pf-ecr-registry-scanning-configuration` | AWS::ECR::RegistryScanningConfiguration | BASIC scanning supports SCAN_ON_PUSH only, and two rules cannot share a scan frequency | ERROR | none |
 | `pf-ecr-replication-destination` | AWS::ECR::ReplicationConfiguration | A replication destination must be another registry: not the deploy account in the deploy region, and not another partition | ERROR | none |
 | `pf-ecr-repository-creation-template-applied-for` | AWS::ECR::RepositoryCreationTemplate | AppliedFor accepts REPLICATION, PULL_THROUGH_CACHE and CREATE_ON_PUSH only | ERROR | cfn-schema |
+| `pf-ecr-repository-enum` | AWS::ECR::Repository<br>AWS::ECR::RepositoryCreationTemplate | ImageTagMutability, EncryptionType and the exclusion filter type are case-sensitive enums | ERROR | cfn-schema |
 | `pf-ecr-signing-profile-region` | AWS::ECR::SigningConfiguration | A signing profile ARN must be in the same region as the registry | ERROR | none |
 | `pf-ecs-attestation-policy-confidential-only` | AWS::ECS::TaskDefinition | AttestationPolicy is only for CONFIDENTIAL_SANDBOX | ERROR | pending-engine |
 | `pf-ecs-awsfirelens-without-router` | AWS::ECS::TaskDefinition | The awsfirelens log driver requires a FireLens router container | ERROR | none |
@@ -1932,23 +1963,27 @@
 | `pf-events-connection-auth-parameters` | AWS::Events::Connection | AuthParameters must carry the block that AuthorizationType names, and OAuth endpoints must be HTTPS | ERROR | none |
 | `pf-events-endpoint-buses` | AWS::Events::Endpoint | A global endpoint needs two same-named buses in two Regions | ERROR | none |
 | `pf-events-endpoint-replication-role` | AWS::Events::Endpoint | Endpoint replication needs a RoleArn | ERROR | none |
-| `pf-events-input-path-jsonpath` | AWS::Events::Rule | Input paths must start at $ and avoid quoted bracket notation | ERROR | none |
+| `pf-events-input-path-jsonpath` | AWS::Events::Rule | Input paths must start at $ and avoid quoted bracket notation, wildcards and deep scan | ERROR | none |
+| `pf-events-input-template-json` | AWS::Events::Rule | An InputTemplate must be JSON once its placeholders are replaced | ERROR | none |
 | `pf-events-input-transformer-json-var` | AWS::Events::Rule | <aws.events.event.json> needs a JSON object InputTemplate | ERROR | none |
-| `pf-events-input-transformer-limits` | AWS::Events::Rule | InputPathsMap is capped at 100 entries and its keys must match [A-Za-z0-9_-]+ | ERROR | none |
+| `pf-events-input-transformer-limits` | AWS::Events::Rule | InputPathsMap is capped at 100 entries of up to 256-character paths, and its keys must match [A-Za-z0-9_-]+ | ERROR | none |
 | `pf-events-input-transformer-placeholders` | AWS::Events::Rule | InputTemplate placeholders must be declared in InputPathsMap | ERROR | none |
 | `pf-events-pattern-empty` | AWS::Events::Rule | An empty EventPattern counts as no pattern at all | ERROR | retired: engine E9014 covers it from aws-cdk-lib 2.276.0 |
 | `pf-events-pattern-empty-array` | AWS::Events::Rule<br>AWS::Events::Archive | An event pattern may not hold an empty array | ERROR | retired: engine E9014 covers it from aws-cdk-lib 2.276.0 |
 | `pf-events-pattern-operator` | AWS::Events::Rule<br>AWS::Events::Archive | Event pattern matchers must name a real operator and give it the right shape | ERROR | retired: engine E9014 covers it from aws-cdk-lib 2.276.0 |
 | `pf-events-pattern-or-exclusive` | AWS::Events::Rule<br>AWS::Events::Archive | $or cannot share an object with other keys | ERROR | retired: engine E9014 covers it from aws-cdk-lib 2.276.0 |
 | `pf-events-pattern-scalar-value` | AWS::Events::Rule<br>AWS::Events::Archive | Event pattern values must be arrays or objects, not scalars | ERROR | retired: engine E9014 covers it from aws-cdk-lib 2.276.0 |
-| `pf-events-rule-cron-fields` | AWS::Events::Rule | cron() fields must stay in range and keep | ERROR | none |
+| `pf-events-rule-cron-fields` | AWS::Events::Rule | cron() fields must stay in range, keep # (1 to 5) in day-of-week and not leave both day fields at ? | ERROR | none |
 | `pf-events-rule-name-duplicate` | AWS::Events::Rule | Two rules in one template may not share a name | ERROR | none |
 | `pf-events-rule-schedule-default-bus` | AWS::Events::Rule | A scheduled rule only works on the default event bus | ERROR | none |
+| `pf-events-rule-state-enum` | AWS::Events::Rule | A rule's State must be ENABLED, DISABLED or ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS | ERROR | pending-engine |
+| `pf-events-target-arn-format` | AWS::Events::Rule | A target's Arn, RoleArn and dead-letter Arn must be ARNs | ERROR | none |
 | `pf-events-target-batch-parameters` | AWS::Events::Rule | Batch array size and retry attempts have service-stated bounds | ERROR | none |
 | `pf-events-target-dlq` | AWS::Events::Rule | A target dead-letter queue must be a standard SQS queue in the rule's Region | ERROR | none |
 | `pf-events-target-ecs-fargate-network-mode` | AWS::Events::Rule<br>AWS::ECS::TaskDefinition | A FARGATE ECS target's task definition must use the awsvpc network mode | ERROR | none |
 | `pf-events-target-ecs-parameters` | AWS::Events::Rule | EcsParameters must match the launch type and stay inside its size caps | ERROR | none |
 | `pf-events-target-ecs-task-definition-region` | AWS::Events::Rule | An ECS target's cluster and task definition must share a Region | ERROR | none |
+| `pf-events-target-http-header-name` | AWS::Events::Rule | HttpParameters header names must be valid HTTP header names | ERROR | none |
 | `pf-events-target-id-duplicate` | AWS::Events::Rule | Target ids must be unique within a rule | ERROR | none |
 | `pf-events-target-input-exclusive` | AWS::Events::Rule | Input, InputPath and InputTransformer are mutually exclusive | ERROR | none |
 | `pf-events-target-input-json` | AWS::Events::Rule | Target Input must be valid JSON | ERROR | none |
@@ -1958,6 +1993,7 @@
 | `pf-events-target-redshift-parameters` | AWS::Events::Rule | RedshiftDataParameters takes one statement form and one credential form | ERROR | none |
 | `pf-events-target-role-required` | AWS::Events::Rule | Targets other than Lambda, SNS, SQS and CloudWatch Logs require RoleArn | ERROR | none |
 | `pf-events-target-role-trust` | AWS::Events::Rule<br>AWS::IAM::Role | A target's RoleArn must be a role that trusts events.amazonaws.com | ERROR | none |
+| `pf-events-target-sqs-message-group-id` | AWS::Events::Rule | An SQS target's MessageGroupId is capped at 100 characters | ERROR | none |
 | `pf-eventsv2-subscriber-batch-size-target` | AWS::EventsV2::Subscriber | An EventsV2 subscriber's MaxBatchSize is capped by its target's service | ERROR | none |
 | `pf-eventsv2-subscriber-invocation-timeout` | AWS::EventsV2::Subscriber | A universal target's InvocationTimeoutSeconds is 1 to 30 | ERROR | none |
 | `pf-eventsv2-subscriber-jsonata-config` | AWS::EventsV2::Subscriber | An EventsV2 subscriber's JSONATA transformer needs JsonataConfiguration | ERROR | none |
@@ -2072,6 +2108,7 @@
 | `pf-glue-job-flex-worker-type` | AWS::Glue::Job | A FLEX job runs only on G.1X or G.2X workers | ERROR | none |
 | `pf-glue-job-g025x-streaming-only` | AWS::Glue::Job | The G.025X worker type is only available for streaming jobs | ERROR | none |
 | `pf-glue-job-glue-version-eol` | AWS::Glue::Job | Glue versions 0.9, 1.0 and 2.0 are end of life and cannot be used for new jobs | ERROR | none |
+| `pf-glue-job-graviton-requires-glue-6` | AWS::Glue::Job | Graviton (.GRAVITON) worker types require Glue 6.0 or later | ERROR | none |
 | `pf-glue-job-maintenance-window-streaming-only` | AWS::Glue::Job | MaintenanceWindow is only accepted on streaming jobs | ERROR | none |
 | `pf-glue-job-max-capacity-fractional` | AWS::Glue::Job | A Spark job cannot take a fractional DPU allocation | ERROR | none |
 | `pf-glue-job-max-capacity-with-worker-type` | AWS::Glue::Job | A job sizes with MaxCapacity or with WorkerType + NumberOfWorkers, never both | ERROR | none |
@@ -2200,8 +2237,10 @@
 | `pf-kinesis-channel-kms-aws-managed-alias` | AWS::Kinesis::Channel | A Kinesis channel cannot use the AWS managed key alias/aws/kinesis | ERROR | none |
 | `pf-kinesis-channel-s3tables-gsr-schema` | AWS::Kinesis::Channel | A Kinesis channel delivering to S3 Tables needs a GSR schema | ERROR | none |
 | `pf-kinesis-channel-table-bucket-region` | AWS::Kinesis::Channel | A Kinesis channel TableBucketARN must name the deploy Region | ERROR | none |
+| `pf-kinesis-consumer-count` | AWS::Kinesis::StreamConsumer | A stream cannot have more than 20 registered consumers | ERROR | none |
 | `pf-kinesis-consumer-duplicate-name` | AWS::Kinesis::StreamConsumer | Two consumers of one stream cannot share a ConsumerName | ERROR | none |
 | `pf-kinesis-consumer-stream-region` | AWS::Kinesis::StreamConsumer | A stream consumer must reference a stream in its own region | ERROR | none |
+| `pf-kinesis-encryption-key-id-format` | AWS::Kinesis::Stream | StreamEncryption.KeyId must be a key ARN, alias ARN, alias/ name or key id | ERROR | none |
 | `pf-kinesis-encryption-key-region` | AWS::Kinesis::Stream | The stream encryption key must live in the stream region | ERROR | none |
 | `pf-kinesis-on-demand-shard-count` | AWS::Kinesis::Stream | An on-demand stream cannot set ShardCount | ERROR | none |
 | `pf-kinesis-provisioned-shard-count` | AWS::Kinesis::Stream | A provisioned stream must set ShardCount | ERROR | none |
@@ -2209,6 +2248,7 @@
 | `pf-kinesis-resource-policy-action` | AWS::Kinesis::ResourcePolicy | Resource policy actions must be plain kinesis: actions | ERROR | none |
 | `pf-kinesis-resource-policy-principal` | AWS::Kinesis::ResourcePolicy | Every policy statement needs a Principal (and no NotPrincipal) | ERROR | none |
 | `pf-kinesis-resource-policy-region` | AWS::Kinesis::ResourcePolicy | A resource policy must target a stream in its own region | ERROR | none |
+| `pf-kinesis-resource-policy-required-fields` | AWS::Kinesis::ResourcePolicy | A Kinesis resource policy needs Version, a non-empty Statement, and Effect, Action and Resource in every statement | ERROR | none |
 | `pf-kinesis-resource-policy-resource` | AWS::Kinesis::ResourcePolicy | Every policy statement Resource must equal the ResourceArn | ERROR | none |
 | `pf-kinesis-shard-level-metrics-all` | AWS::Kinesis::Stream | DesiredShardLevelMetrics cannot mix ALL with named metrics | ERROR | none |
 | `pf-kinesis-warm-throughput-shard-count` | AWS::Kinesis::Stream | WarmThroughputMiBps cannot be combined with ShardCount or provisioned mode | ERROR | none |
@@ -2236,10 +2276,11 @@
 | `pf-kinesisanalytics-zeppelin-note-json` | AWS::KinesisAnalyticsV2::Application | Studio TextContent must be a Zeppelin note JSON | ERROR | none |
 | `pf-kms-alias-name` | AWS::KMS::Alias | AliasName must not start with alias/aws/ (reserved for AWS managed keys) and may not contain a colon (the CloudFormation schema allows it, CreateAlias does not) | ERROR | none |
 | `pf-kms-alias-target` | AWS::KMS::Alias | TargetKeyId must be a key id or key ARN (not an alias) of a key in the same account and region | ERROR | none |
-| `pf-kms-key-origin` | AWS::KMS::Key | Origin AWS_CLOUDHSM and EXTERNAL_KEY_STORE cannot be created by CloudFormation, and Origin EXTERNAL does not support ML-DSA key specs | ERROR | none |
+| `pf-kms-key-origin` | AWS::KMS::Key | Origin must be AWS_KMS or EXTERNAL in upper case (AWS_CLOUDHSM and EXTERNAL_KEY_STORE cannot be created by CloudFormation), and Origin EXTERNAL does not support ML-DSA key specs | ERROR | none |
 | `pf-kms-key-policy-charset` | AWS::KMS::Key<br>AWS::KMS::ReplicaKey | A KeyPolicy may only contain tab, LF, CR and characters U+0020..U+00FF (no Japanese or other non-Latin-1 text, e.g. in a Sid) | ERROR | none |
-| `pf-kms-key-policy-lockout` | AWS::KMS::Key<br>AWS::KMS::ReplicaKey | A KeyPolicy must let a principal of the deploying account call kms:PutKeyPolicy, unless BypassPolicyLockoutSafetyCheck is true | ERROR | none |
-| `pf-kms-key-policy-statement` | AWS::KMS::Key<br>AWS::KMS::ReplicaKey | Every KeyPolicy statement needs Principal, Action and Resource, the Statement list must not be empty, and AWS principals must be *, an account id or an IAM/STS ARN | ERROR | none |
+| `pf-kms-key-policy-lockout` | AWS::KMS::Key<br>AWS::KMS::ReplicaKey | A KeyPolicy must let a principal of the deploying account call kms:PutKeyPolicy on the key itself (not only on other key ARNs) and must not deny it unconditionally to the whole account, unless BypassPolicyLockoutSafetyCheck is true | ERROR | none |
+| `pf-kms-key-policy-size` | AWS::KMS::Key | A KeyPolicy may be at most 32768 characters as KMS counts them (whitespace dropped, account root ARNs counted as the account id) | ERROR | none |
+| `pf-kms-key-policy-statement` | AWS::KMS::Key<br>AWS::KMS::ReplicaKey | Every KeyPolicy statement needs Effect, Principal, Action and Resource and only IAM condition operators, the Statement list must not be empty, a string KeyPolicy must be JSON, and AWS principals must be *, an account id or an IAM/STS ARN (an assumed-role ARN with a session name of two or more characters) | ERROR | none |
 | `pf-kms-key-rotation` | AWS::KMS::Key | EnableKeyRotation is only valid for SYMMETRIC_DEFAULT keys with AWS_KMS key material (not asymmetric, HMAC, or Origin EXTERNAL) | ERROR | none |
 | `pf-kms-key-spec-region` | AWS::KMS::Key | KeySpec SM2 exists only in China regions | ERROR | none |
 | `pf-kms-key-spec-usage` | AWS::KMS::Key | KeyUsage must match KeySpec (symmetric: ENCRYPT_DECRYPT, HMAC: GENERATE_VERIFY_MAC, RSA: ENCRYPT_DECRYPT\|SIGN_VERIFY, NIST ECC: SIGN_VERIFY\|KEY_AGREEMENT, ed25519/secp256k1/ML-DSA: SIGN_VERIFY) and is required for every non-symmetric key | ERROR | none |
@@ -2407,7 +2448,11 @@
 | `pf-logs-delivery-destination-output-format-target` | AWS::Logs::DeliveryDestination | A CloudWatch Logs delivery destination cannot use parquet | ERROR | none |
 | `pf-logs-delivery-destination-region` | AWS::Logs::DeliveryDestination | A delivery destination must be in the stack's own region | ERROR | none |
 | `pf-logs-destination-policy-json` | AWS::Logs::Destination | DestinationPolicy must be an IAM policy document | ERROR | none |
+| `pf-logs-emit-system-fields-enum` | AWS::Logs::MetricFilter<br>AWS::Logs::SubscriptionFilter | System fields are @aws.region, @aws.account or @source.log | ERROR | none |
+| `pf-logs-field-index-field-name-length` | AWS::Logs::LogGroup | An indexed field name is at most 100 characters | ERROR | none |
+| `pf-logs-field-index-fields-empty` | AWS::Logs::LogGroup | A field index policy must list at least one field | ERROR | none |
 | `pf-logs-field-index-fields-max` | AWS::Logs::LogGroup | A field index policy indexes at most 20 fields | ERROR | none |
+| `pf-logs-field-index-standard-class` | AWS::Logs::LogGroup | Field index policies need the Standard log class | ERROR | none |
 | `pf-logs-field-selection-criteria-syntax` | AWS::Logs::MetricFilter | FieldSelectionCriteria must reference an @aws system field | ERROR | none |
 | `pf-logs-filter-name-charset` | AWS::Logs::MetricFilter | A filter name cannot contain a colon or an asterisk | ERROR | none |
 | `pf-logs-filter-pattern-bracket` | AWS::Logs::MetricFilter<br>AWS::Logs::SubscriptionFilter | A filter pattern starting with '[' must end with ']' | ERROR | none |
@@ -2415,9 +2460,13 @@
 | `pf-logs-infrequent-access-metric-filter` | AWS::Logs::LogGroup<br>AWS::Logs::MetricFilter | A metric filter needs a Standard-class log group | ERROR | none |
 | `pf-logs-infrequent-access-subscription-filter` | AWS::Logs::LogGroup<br>AWS::Logs::SubscriptionFilter | A subscription filter needs a Standard-class log group | ERROR | none |
 | `pf-logs-infrequent-access-transformer` | AWS::Logs::LogGroup<br>AWS::Logs::Transformer | A transformer needs a Standard-class log group | ERROR | none |
+| `pf-logs-log-group-name-aws-prefix` | AWS::Logs::LogGroup | Log group names starting with aws/ are reserved | ERROR | none |
 | `pf-logs-metric-dimension-selector` | AWS::Logs::MetricFilter | A metric filter dimension value must be a field selector | ERROR | none |
 | `pf-logs-metric-dimensions-default-exclusive` | AWS::Logs::MetricFilter | Dimensions and DefaultValue are mutually exclusive | ERROR | none |
+| `pf-logs-metric-dimensions-pattern-kind` | AWS::Logs::MetricFilter | Metric filter dimensions need a JSON or space-delimited filter pattern | ERROR | none |
+| `pf-logs-metric-name-charset` | AWS::Logs::MetricFilter | A metric filter's metric name cannot contain ':', '*' or '$' | ERROR | none |
 | `pf-logs-metric-namespace-reserved` | AWS::Logs::MetricFilter | A metric filter cannot publish into the AWS/ namespace | ERROR | none |
+| `pf-logs-metric-value-static-pattern` | AWS::Logs::MetricFilter | A term, empty or regex filter pattern needs a static metric value | ERROR | none |
 | `pf-logs-query-definition-log-groups-max` | AWS::Logs::QueryDefinition | A saved query names at most 50 log groups | ERROR | none |
 | `pf-logs-resource-policy-json` | AWS::Logs::ResourcePolicy | PolicyDocument must be an IAM policy document | ERROR | none |
 | `pf-logs-subscription-destination-vendor` | AWS::Logs::SubscriptionFilter | A subscription destination must be Lambda, Kinesis, Firehose or a Logs destination | ERROR | none |
@@ -2815,6 +2864,7 @@
 | `pf-route53-cidrcollection-locationname-wildcard` | AWS::Route53::CidrCollection | The default location * cannot be created as a location of a collection | ERROR | none |
 | `pf-route53-cidrcollection-zero-prefix-default-location` | AWS::Route53::CidrCollection | A zero-length CIDR block belongs to the default location only | ERROR | none |
 | `pf-route53-cname-name-collision` | AWS::Route53::RecordSetGroup | A CNAME cannot share its name with a record set of another type | ERROR | none |
+| `pf-route53-coordinates-format` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | Geoproximity coordinates take at most two decimal places | ERROR | pending-engine |
 | `pf-route53-coordinates-latitude-range` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | Coordinates.Latitude must be -90 to 90 | ERROR | none |
 | `pf-route53-coordinates-longitude-range` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | Coordinates.Longitude must be -180 to 180 | ERROR | none |
 | `pf-route53-dnssec-dependson-ksk` | AWS::Route53::DNSSEC | Enabling DNSSEC needs an explicit DependsOn on the key signing key | ERROR | none |
@@ -2843,11 +2893,13 @@
 | `pf-route53-healthcheck-alarmidentifier-region-format` | AWS::Route53::HealthCheck | AlarmIdentifier.Region must be a region name, not an availability zone | ERROR | none |
 | `pf-route53-healthcheck-alarmidentifier-required-cloudwatch` | AWS::Route53::HealthCheck | A CLOUDWATCH_METRIC health check needs an AlarmIdentifier | ERROR | none |
 | `pf-route53-healthcheck-calculated-child-calculated` | AWS::Route53::HealthCheck | A CALCULATED health check cannot have another CALCULATED health check as a child | ERROR | none |
+| `pf-route53-healthcheck-calculated-duplicate-child` | AWS::Route53::HealthCheck | A CALCULATED health check cannot list the same child health check twice | ERROR | none |
 | `pf-route53-healthcheck-childhealthchecks-only-calculated` | AWS::Route53::HealthCheck | ChildHealthChecks is only valid on a CALCULATED health check | ERROR | none |
 | `pf-route53-healthcheck-childhealthchecks-quota-255` | AWS::Route53::HealthCheck | A CALCULATED health check can aggregate at most 255 child health checks | WARN | none |
 | `pf-route53-healthcheck-enablesni-https-only` | AWS::Route53::HealthCheck | EnableSNI is only valid on an HTTPS health check | ERROR | none |
 | `pf-route53-healthcheck-endpoint-required` | AWS::Route53::HealthCheck | An endpoint health check needs IPAddress or FullyQualifiedDomainName | ERROR | none |
 | `pf-route53-healthcheck-failurethreshold-recovery-control` | AWS::Route53::HealthCheck | FailureThreshold cannot be set on a RECOVERY_CONTROL health check | WARN | none |
+| `pf-route53-healthcheck-fqdn-empty` | AWS::Route53::HealthCheck | An endpoint health check cannot have an empty FullyQualifiedDomainName | ERROR | none |
 | `pf-route53-healthcheck-healththreshold-only-calculated` | AWS::Route53::HealthCheck | HealthThreshold is only valid on a CALCULATED health check | ERROR | none |
 | `pf-route53-healthcheck-insufficientdata-cloudwatch-only` | AWS::Route53::HealthCheck | InsufficientDataHealthStatus is only valid on a CLOUDWATCH_METRIC health check | ERROR | none |
 | `pf-route53-healthcheck-insufficientdata-enum` | AWS::Route53::HealthCheck | InsufficientDataHealthStatus must be Healthy, LastKnownStatus or Unhealthy | ERROR | none |
@@ -2894,6 +2946,7 @@
 | `pf-route53-latency-region-enum` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | The latency Region must be an existing AWS Region | WARN | none |
 | `pf-route53-mixed-routing-policy-same-name-type` | AWS::Route53::RecordSetGroup | Record sets sharing a name and type must use the same routing policy | ERROR | none |
 | `pf-route53-multivalue-alias` | AWS::Route53::RecordSet | MultiValueAnswer cannot be combined with AliasTarget | ERROR | none |
+| `pf-route53-multivalue-false` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | MultiValueAnswer must be omitted, not set to false | ERROR | none |
 | `pf-route53-naptr-field-count` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | A NAPTR record value needs exactly 6 space-separated fields | ERROR | none |
 | `pf-route53-naptr-flags-quotes` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | The NAPTR flags field must be quoted | ERROR | none |
 | `pf-route53-naptr-order-range` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | The NAPTR order must be 0-65535 | ERROR | none |
@@ -2909,12 +2962,14 @@
 | `pf-route53-record-comment-length` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | Comment is limited to 256 characters | ERROR | retired: engine F3033 covers it from aws-cdk-lib 2.269.0 |
 | `pf-route53-record-name-charset` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | A record name cannot contain a space | ERROR | none |
 | `pf-route53-record-name-label-length` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | Each label of a record name is limited to 63 bytes | ERROR | none |
+| `pf-route53-record-name-outside-zone` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | A record's Name must be the hosted zone's name or a subdomain of it | ERROR | none |
 | `pf-route53-record-name-punycode` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | A record name must be ASCII (IDNs go in as Punycode) | ERROR | none |
 | `pf-route53-record-name-total-length` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | A record name is limited to 253 characters | ERROR | none |
 | `pf-route53-record-name-wildcard-ns` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | An NS record set cannot use a wildcard name | ERROR | none |
 | `pf-route53-record-type-enum` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | Type must be one of the 17 record types Route 53 supports | ERROR | none |
 | `pf-route53-record-type-routing-policy` | AWS::Route53::RecordSet | NS records take no routing policy; CNAME cannot be multivalue | ERROR | none |
 | `pf-route53-record-value-source` | AWS::Route53::RecordSet | A record set needs AliasTarget or the full TTL+ResourceRecords pair | ERROR | none |
+| `pf-route53-recordsetgroup-empty` | AWS::Route53::RecordSetGroup | RecordSetGroup.RecordSets must not be empty | ERROR | pending-engine |
 | `pf-route53-recordsetgroup-max-1000-elements` | AWS::Route53::RecordSetGroup | One RecordSetGroup may carry at most 1000 ResourceRecords values in total | ERROR | none |
 | `pf-route53-recordsetgroup-max-32000-chars` | AWS::Route53::RecordSetGroup | One RecordSetGroup may carry at most 32000 characters of record data | ERROR | none |
 | `pf-route53-resourcerecord-value-length` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | A single ResourceRecords value is limited to 4000 characters | ERROR | retired: engine F3033 covers it from aws-cdk-lib 2.269.0 |
@@ -3033,7 +3088,7 @@
 | `pf-s3-lifecycle-delete-marker-exclusive` | AWS::S3::Bucket | ExpiredObjectDeleteMarker cannot be combined with an expiration or a tag filter | ERROR | none |
 | `pf-s3-lifecycle-expiration-positive` | AWS::S3::Bucket | ExpirationInDays must be a positive integer | ERROR | pending-engine |
 | `pf-s3-lifecycle-min-storage-duration-chain` | AWS::S3::Bucket | A transition must wait out the minimum storage duration of the class it leaves | ERROR | none |
-| `pf-s3-lifecycle-object-size-min` | AWS::S3::Bucket | Lifecycle ObjectSizeGreaterThan must be at least 0 and ObjectSizeLessThan at least 1 | ERROR | none |
+| `pf-s3-lifecycle-object-size-min` | AWS::S3::Bucket | Lifecycle ObjectSizeGreaterThan must be between 0 and 1099511627776000 and ObjectSizeLessThan at least 1 | ERROR | none |
 | `pf-s3-lifecycle-object-size-order` | AWS::S3::Bucket | ObjectSizeGreaterThan must be smaller than ObjectSizeLessThan | ERROR | none |
 | `pf-s3-lifecycle-rule-id-duplicate` | AWS::S3::Bucket | Lifecycle rule ids must be unique within a bucket | ERROR | none |
 | `pf-s3-lifecycle-rule-no-action` | AWS::S3::Bucket | A lifecycle rule needs at least one action | ERROR | none |
@@ -3044,27 +3099,34 @@
 | `pf-s3-metadata-kms-requires-key` | AWS::S3::Bucket | A KMS-encrypted metadata table needs a KmsKeyArn | ERROR | none |
 | `pf-s3-metadata-record-expiration-days` | AWS::S3::Bucket | Metadata journal record expiration must be at least 7 days | ERROR | none |
 | `pf-s3-metadata-v1-v2-exclusive` | AWS::S3::Bucket | MetadataConfiguration and MetadataTableConfiguration cannot both be set | ERROR | none |
+| `pf-s3-notification-destination-policy` | AWS::S3::Bucket<br>AWS::SQS::Queue<br>AWS::SNS::Topic<br>AWS::Lambda::Function<br>AWS::SQS::QueuePolicy<br>AWS::SQS::QueueInlinePolicy<br>AWS::SNS::TopicPolicy<br>AWS::SNS::TopicInlinePolicy<br>AWS::Lambda::Permission | An in-template notification destination needs a resource policy for S3 | ERROR | none |
 | `pf-s3-notification-destination-region` | AWS::S3::Bucket | A notification destination must live in the bucket region | ERROR | none |
 | `pf-s3-notification-duplicate-filter-type` | AWS::S3::Bucket | A notification filter may hold one prefix rule and one suffix rule | ERROR | none |
 | `pf-s3-notification-event-name` | AWS::S3::Bucket | The notification Event must be an S3 event type | ERROR | none |
-| `pf-s3-notification-fifo-queue` | AWS::S3::Bucket | S3 event notifications cannot target a FIFO SQS queue | ERROR | none |
-| `pf-s3-notification-fifo-topic` | AWS::S3::Bucket | S3 event notifications cannot target a FIFO SNS topic | ERROR | none |
+| `pf-s3-notification-fifo-queue` | AWS::S3::Bucket<br>AWS::SQS::Queue | S3 event notifications cannot target a FIFO SQS queue | ERROR | none |
+| `pf-s3-notification-fifo-topic` | AWS::S3::Bucket<br>AWS::SNS::Topic | S3 event notifications cannot target a FIFO SNS topic | ERROR | none |
+| `pf-s3-notification-filter-rule-name` | AWS::S3::Bucket | A notification filter rule must be named prefix or suffix | ERROR | none |
 | `pf-s3-notification-overlapping-filters` | AWS::S3::Bucket | Notification entries must not overlap for the same event type | ERROR | none |
 | `pf-s3-objectlock-requires-versioning` | AWS::S3::Bucket | ObjectLockConfiguration needs versioning enabled | ERROR | none |
 | `pf-s3-objectlock-retention-days-years-exclusive` | AWS::S3::Bucket | DefaultRetention takes exactly one of Days or Years | ERROR | none |
 | `pf-s3-objectlock-versioning-suspended` | AWS::S3::Bucket | Object Lock forbids suspending versioning | ERROR | none |
 | `pf-s3-policy-public-with-block-public-policy` | AWS::S3::BucketPolicy<br>AWS::S3::Bucket | A public bucket policy cannot be put on a bucket that blocks public policies | ERROR | none |
+| `pf-s3-replication-acl-translation-account-mismatch` | AWS::S3::Bucket | With AccessControlTranslation, Account must be the owner of the in-template destination bucket | ERROR | none |
 | `pf-s3-replication-acl-translation-needs-account` | AWS::S3::Bucket | AccessControlTranslation requires the destination Account | ERROR | none |
 | `pf-s3-replication-dest-versioning` | AWS::S3::Bucket | The replication destination bucket needs versioning enabled | ERROR | none |
 | `pf-s3-replication-destination-bucket-arn` | AWS::S3::Bucket | The replication destination must be a bucket ARN, not a bucket name | ERROR | none |
 | `pf-s3-replication-filter-requires-delete-marker` | AWS::S3::Bucket | A V2 replication rule with a Filter must also set Priority and DeleteMarkerReplication | ERROR | none |
+| `pf-s3-replication-metrics-event-threshold` | AWS::S3::Bucket | Metrics.EventThreshold goes with ReplicationTime: required when it is Enabled, rejected when it is absent | ERROR | none |
 | `pf-s3-replication-priority-duplicate` | AWS::S3::Bucket | Replication rule priorities must be unique | ERROR | none |
 | `pf-s3-replication-requires-versioning` | AWS::S3::Bucket | ReplicationConfiguration requires versioning to be enabled on the source bucket | ERROR | none |
 | `pf-s3-replication-role-trust` | AWS::S3::Bucket<br>AWS::IAM::Role | The replication role of a bucket must trust s3.amazonaws.com | ERROR | none |
+| `pf-s3-replication-rtc-metrics-status` | AWS::S3::Bucket | Metrics must be Enabled when ReplicationTime is Enabled | ERROR | none |
 | `pf-s3-replication-rtc-minutes-15` | AWS::S3::Bucket | Replication Time Control accepts only 15 minutes | ERROR | none |
 | `pf-s3-replication-rtc-needs-metrics` | AWS::S3::Bucket | Replication Time Control (ReplicationTime) needs Metrics | ERROR | none |
+| `pf-s3-replication-rules-empty` | AWS::S3::Bucket | ReplicationConfiguration.Rules must not be empty | ERROR | none |
 | `pf-s3-replication-sse-kms-needs-replica-key` | AWS::S3::Bucket | Replicating SSE-KMS objects requires a replica KMS key | ERROR | none |
 | `pf-s3-replication-tag-filter-delete-marker` | AWS::S3::Bucket | A tag-filtered replication rule must disable delete marker replication | ERROR | none |
+| `pf-s3-replication-v1-prefix-overlap` | AWS::S3::Bucket | Replication rules without a Filter (V1) must not have overlapping prefixes | ERROR | none |
 | `pf-s3-replication-v1-v2-mixed` | AWS::S3::Bucket | A replication rule must not mix the V1 Prefix with the V2 Filter | ERROR | none |
 | `pf-s3-storagelens-bucket-level-needs-account-level` | AWS::S3::StorageLens | A bucket-level advanced metric must also be enabled at the account level | ERROR | none |
 | `pf-s3-storagelens-buckets-arn` | AWS::S3::StorageLens | Storage Lens scope buckets are given as ARNs | ERROR | none |
@@ -3077,9 +3139,16 @@
 | `pf-s3-versioning-suspended-with-replication` | AWS::S3::Bucket | A replicating bucket must keep versioning enabled | ERROR | none |
 | `pf-s3-website-empty-condition` | AWS::S3::Bucket | A RoutingRuleCondition needs a key prefix or an HTTP error code | ERROR | retired: engine F3017 covers it from aws-cdk-lib 2.268.0 |
 | `pf-s3-website-empty-redirect-rule` | AWS::S3::Bucket | A RedirectRule must carry at least one element | ERROR | none |
+| `pf-s3-website-error-code` | AWS::S3::Bucket | A routing condition's HttpErrorCodeReturnedEquals must be one S3 accepts (400-417, 500-505) | ERROR | none |
+| `pf-s3-website-error-document-empty` | AWS::S3::Bucket | The website ErrorDocument must not be an empty string | ERROR | none |
+| `pf-s3-website-hostname-blank` | AWS::S3::Bucket | A website redirect HostName must not be an empty string | ERROR | none |
+| `pf-s3-website-index-suffix` | AWS::S3::Bucket | The website IndexDocument must be a non-empty suffix without a slash | ERROR | none |
+| `pf-s3-website-protocol-enum` | AWS::S3::Bucket | A website redirect Protocol must be lower-case http or https | ERROR | pending-engine |
+| `pf-s3-website-redirect-code` | AWS::S3::Bucket | A routing rule's HttpRedirectCode must be one S3 accepts (301-305, 307, 308) | ERROR | none |
 | `pf-s3-website-redirect-exclusive` | AWS::S3::Bucket | RedirectAllRequestsTo excludes every other website setting | ERROR | none |
 | `pf-s3-website-replace-key-exclusive` | AWS::S3::Bucket | ReplaceKeyWith and ReplaceKeyPrefixWith are mutually exclusive | ERROR | none |
-| `pf-s3-website-routing-rules-need-index` | AWS::S3::Bucket | RoutingRules require an IndexDocument | ERROR | none |
+| `pf-s3-website-routing-rules-max-50` | AWS::S3::Bucket | A website configuration holds at most 50 routing rules | ERROR | none |
+| `pf-s3-website-routing-rules-need-index` | AWS::S3::Bucket | A website configuration needs an IndexDocument unless it redirects all requests | ERROR | none |
 | `pf-s3express-ap-name-suffix` | AWS::S3Express::AccessPoint | An S3 Express access point name must end with --<availability-zone-id>--xa-s3 | ERROR | none |
 | `pf-s3express-ap-scope-permissions` | AWS::S3Express::AccessPoint | Access point scope permissions are bare API names, not s3: actions | WARN | cfn-schema |
 | `pf-s3express-ap-zone-mismatch` | AWS::S3Express::AccessPoint | An S3 Express access point must carry the same zone id as its bucket | ERROR | none |
@@ -3092,6 +3161,7 @@
 | `pf-s3express-bucket-zone-mismatch` | AWS::S3Express::DirectoryBucket | The zone id in a directory bucket name must equal LocationName | ERROR | none |
 | `pf-s3express-kms-key-alias` | AWS::S3Express::DirectoryBucket | A directory bucket KMS key must be given as a key id or ARN, not an alias | ERROR | none |
 | `pf-s3express-kms-key-with-aes256` | AWS::S3Express::DirectoryBucket | KMSMasterKeyID is only valid when SSEAlgorithm is aws:kms | ERROR | none |
+| `pf-s3express-lifecycle-expiration-positive` | AWS::S3Express::DirectoryBucket | Directory bucket ExpirationInDays must be a positive integer | ERROR | none |
 | `pf-s3express-lifecycle-object-size-order` | AWS::S3Express::DirectoryBucket | ObjectSizeGreaterThan must be smaller than ObjectSizeLessThan | ERROR | none |
 | `pf-s3express-lifecycle-rule-no-action` | AWS::S3Express::DirectoryBucket | A directory bucket lifecycle rule must declare an expiration or an abort action | ERROR | none |
 | `pf-scheduler-date-format` | AWS::Scheduler::Schedule | StartDate and EndDate need millisecond precision | ERROR | none |
@@ -3111,10 +3181,13 @@
 | `pf-secretsmanager-hosted-rotation` | AWS::SecretsManager::RotationSchedule | HostedRotationLambda needs the AWS::SecretsManager transform, a known RotationType, MasterSecretArn/SuperuserSecretArn only for *MultiUser types (never both) | ERROR | none |
 | `pf-secretsmanager-kms-key` | AWS::SecretsManager::Secret | KmsKeyId must be a key in the deploy region, and AWS managed keys of other services (alias/aws/<service>) cannot encrypt a secret | ERROR | none |
 | `pf-secretsmanager-replica-regions` | AWS::SecretsManager::Secret | ReplicaRegions must name other regions than the one the secret deploys to | ERROR | none |
+| `pf-secretsmanager-resource-policy-document` | AWS::SecretsManager::ResourcePolicy | A secret's resource policy needs Effect, Principal and Resource in every statement, at least one statement, a known Version, and only secretsmanager actions | ERROR | none |
+| `pf-secretsmanager-resource-policy-public-blocked` | AWS::SecretsManager::ResourcePolicy | With BlockPublicPolicy true, a secret's resource policy cannot allow every principal ("*") without a Condition | ERROR | none |
 | `pf-secretsmanager-rotation-lambda` | AWS::SecretsManager::RotationSchedule | A RotationSchedule needs exactly one of RotationLambdaARN (a Lambda ARN in the deploy region) or HostedRotationLambda | ERROR | none |
+| `pf-secretsmanager-rotation-lambda-permission` | AWS::SecretsManager::RotationSchedule<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | A RotationSchedule whose RotationLambdaARN is a function of this template needs a permission that lets secretsmanager.amazonaws.com invoke it | WARN | none |
 | `pf-secretsmanager-rotation-rules` | AWS::SecretsManager::RotationSchedule | RotationRules: AutomaticallyAfterDays (1..1000) or ScheduleExpression, not both; rate() every 4..23 hours or 1..1000 days; cron() with 6 fields, minute 0, year *, one of day-of-month/day-of-week ?, and hours at least 4 apart; Duration Nh in 1..24 that fits the rotation interval and the UTC day | ERROR | none |
 | `pf-secretsmanager-rotation-schedule-unique` | AWS::SecretsManager::RotationSchedule | A secret can have only one RotationSchedule | ERROR | none |
-| `pf-secretsmanager-secret-name` | AWS::SecretsManager::Secret | A secret Name may only contain ASCII letters, digits and -/_+=.@! (no spaces, colons, hashes or non-ASCII text) | ERROR | none |
+| `pf-secretsmanager-secret-name` | AWS::SecretsManager::Secret | A secret Name may only contain ASCII letters, digits and -/_+=.@ (no spaces, colons, hashes, ! or non-ASCII text) | ERROR | none |
 | `pf-secretsmanager-secret-string-exclusive` | AWS::SecretsManager::Secret | SecretString and GenerateSecretString cannot both be set on a secret | ERROR | none |
 | `pf-secretsmanager-target-attachment` | AWS::SecretsManager::SecretTargetAttachment | SecretTargetAttachment needs a TargetType from the documented list and a secret whose value is a JSON object (SecretString JSON or GenerateSecretString with SecretStringTemplate) | ERROR | none |
 | `pf-servicediscovery-http-namespace-name-charset` | AWS::ServiceDiscovery::HttpNamespace | An HTTP namespace name must be printable ASCII | ERROR | retired: engine F3031 covers it from aws-cdk-lib 2.269.0 |
@@ -3188,15 +3261,21 @@
 | `pf-sns-fifo-topic-name` | AWS::SNS::Topic | FIFO topic names must end with '.fifo' (and '.fifo' names require FifoTopic) | ERROR | none |
 | `pf-sns-fifo-topic-protocol` | AWS::SNS::Subscription<br>AWS::SNS::Topic | A FIFO topic only accepts sqs subscriptions (lambda, http/https, email, email-json, sms, firehose are rejected) | ERROR | none |
 | `pf-sns-filter-policy` | AWS::SNS::Subscription<br>AWS::SNS::Topic | FilterPolicy shape: at most 5 keys, every value an array or object, no empty arrays, no arrays inside arrays, nesting only with FilterPolicyScope MessageBody, and FilterPolicyScope is MessageAttributes or MessageBody | ERROR | none |
+| `pf-sns-filter-policy-combinations` | AWS::SNS::Subscription | A subscription filter policy allows at most 150 value combinations (the product of the values per key) | ERROR | none |
 | `pf-sns-firehose-subscription-role` | AWS::SNS::Subscription<br>AWS::SNS::Topic | A firehose subscription requires SubscriptionRoleArn | ERROR | none |
 | `pf-sns-large-message-subscription-protocol` | AWS::SNS::Topic<br>AWS::SNS::Subscription | Topics above 256 KiB accept only sqs, lambda and firehose subscriptions | ERROR | none |
 | `pf-sns-raw-message-delivery` | AWS::SNS::Subscription<br>AWS::SNS::Topic | RawMessageDelivery is only supported for sqs, http, https and firehose subscriptions | ERROR | none |
+| `pf-sns-subscription-dlq-fifo` | AWS::SNS::Subscription<br>AWS::SNS::Topic<br>AWS::SQS::Queue | A subscription to a FIFO topic needs a FIFO dead-letter queue | ERROR | none |
 | `pf-sns-subscription-endpoint` | AWS::SNS::Subscription<br>AWS::SNS::Topic | Subscription Protocol is one of the nine SNS protocols and the Endpoint matches it: an ARN of the right service for sqs/lambda/firehose/application, an email address, a URL with the same scheme for http/https, a phone number for sms | ERROR | none |
 | `pf-sns-subscription-lambda-permission` | AWS::SNS::Subscription<br>AWS::SNS::Topic<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | A lambda subscription needs a permission that lets sns.amazonaws.com invoke the function | WARN | none |
+| `pf-sns-subscription-queue-ref` | AWS::SNS::Subscription<br>AWS::SNS::Topic<br>AWS::SQS::Queue | Ref of an SQS queue is its URL: an sqs subscription endpoint and a dead-letter queue need Fn::GetAtt Queue.Arn | ERROR | none |
 | `pf-sns-subscription-redrive` | AWS::SNS::Subscription<br>AWS::SNS::Topic | Subscription RedrivePolicy needs deadLetterTargetArn, which must be an SQS queue ARN in the deploy region | ERROR | none |
 | `pf-sns-subscription-region` | AWS::SNS::Subscription | Subscription.Region must be the topic's region (the region in a literal TopicArn, or the deploy region for a topic in this template) | ERROR | none |
 | `pf-sns-topic-attribute-values` | AWS::SNS::Topic | Topic DisplayName is at most 100 characters, SignatureVersion is 1 or 2, and TracingConfig is PassThrough or Active | ERROR | none |
+| `pf-sns-topic-fifo-throughput-scope` | AWS::SNS::Topic | FifoThroughputScope of a FIFO topic is Topic or MessageGroup (case-sensitive) | ERROR | none |
+| `pf-sns-topic-logging-sample-rate` | AWS::SNS::Topic | DeliveryStatusLogging SuccessFeedbackSampleRate is an integer from 0 to 100 | ERROR | none |
 | `pf-sns-topic-name-format` | AWS::SNS::Topic | Topic names allow only letters, numbers, hyphen and underscore (plus a .fifo suffix) | ERROR | none |
+| `pf-sns-topic-policy-statement-effect` | AWS::SNS::TopicPolicy | Every statement of an SNS topic policy needs an Effect | ERROR | none |
 | `pf-sns-topic-policy-statement-sid-unique` | AWS::SNS::TopicPolicy | The statements of an SNS topic policy need unique Sids | ERROR | none |
 | `pf-sns-topic-policy-topics` | AWS::SNS::TopicPolicy | TopicPolicy.Topics takes topic ARNs (Ref Topic), not topic names | ERROR | none |
 | `pf-sqs-aws-managed-key-delivery` | AWS::SQS::Queue<br>AWS::SNS::Subscription<br>AWS::SNS::Topic<br>AWS::Events::Rule | SNS and EventBridge cannot deliver to a queue encrypted with the AWS managed key alias/aws/sqs | ERROR | none |
@@ -3206,15 +3285,16 @@
 | `pf-sqs-high-throughput-pairing` | AWS::SQS::Queue | FifoThroughputLimit perMessageGroupId requires DeduplicationScope messageGroup | ERROR | none |
 | `pf-sqs-queue-name-format` | AWS::SQS::Queue | Queue names allow only letters, numbers, hyphen and underscore (max 80, plus a .fifo suffix) | ERROR | none |
 | `pf-sqs-queue-policy-queues` | AWS::SQS::QueuePolicy | QueuePolicy.Queues takes queue URLs (Ref Queue), never ARNs (Fn::GetAtt Queue.Arn), and must not be empty | ERROR | none |
-| `pf-sqs-redrive-allow-policy` | AWS::SQS::Queue | RedriveAllowPolicy: redrivePermission is required (allowAll\|denyAll\|byQueue); byQueue needs 1..10 sourceQueueArns and the other two forbid them | ERROR | none |
+| `pf-sqs-redrive-allow-policy` | AWS::SQS::Queue | RedriveAllowPolicy: redrivePermission is required (allowAll\|denyAll\|byQueue); byQueue needs a list of 1..10 sourceQueueArns and the other two forbid them; a JSON-string policy must parse to an object | ERROR | none |
 | `pf-sqs-redrive-arn-region` | AWS::SQS::Queue | The dead-letter target and every RedriveAllowPolicy source queue must sit in the deploy region | ERROR | none |
-| `pf-sqs-redrive-policy` | AWS::SQS::Queue | RedrivePolicy needs deadLetterTargetArn (an SQS queue ARN) and maxReceiveCount in 1..1000 | ERROR | none |
+| `pf-sqs-redrive-policy` | AWS::SQS::Queue | RedrivePolicy needs deadLetterTargetArn (an SQS queue ARN) and maxReceiveCount in 1..1000, and a JSON-string RedrivePolicy must parse to an object | ERROR | none |
 | `pf-sqs-sse-exclusive` | AWS::SQS::Queue | SqsManagedSseEnabled: true and KmsMasterKeyId are mutually exclusive (one SSE type per queue) | ERROR | none |
 | `pf-ssm-association-automation-single-target` | AWS::SSM::Association | A rate-controlled Automation association (AutomationTargetParameterName set) takes one target, and that target one tag value or one resource group | ERROR | none |
 | `pf-ssm-association-document` | AWS::SSM::Association | Association document checks: no DocumentVersion on Amazon-owned documents (a new document in this stack only has version 1), the document must be in the deploy region, Session documents cannot be associated, SyncCompliance MANUAL needs an AssociationId parameter, Automation documents with Targets need AutomationTargetParameterName, and Parameters must match the document declaration | ERROR | none |
 | `pf-ssm-association-schedule` | AWS::SSM::Association | Association schedules: rate() of at least 30 minutes with matching singular/plural unit; cron() only in the accepted forms (every 30 minutes, every 1/2/4/8/12 hours, a time every day or on one weekday, nth or last weekday of the month); at() only with ApplyOnlyAtCronInterval; ApplyOnlyAtCronInterval not with rate(); ScheduleOffset only with ApplyOnlyAtCronInterval and a #n/L weekday cron | ERROR | none |
 | `pf-ssm-association-targets` | AWS::SSM::Association | An association needs InstanceId or Targets; target keys are InstanceIds, aws:NoOpAutomationTag, resource-groups:Name, tag-key or tag:<key>, with non-empty values and well-formed instance ids | ERROR | none |
 | `pf-ssm-document-content` | AWS::SSM::Document | Document Content must be JSON for DocumentFormat JSON, have mainSteps (2.x/0.3) or runtimeConfig (1.2), name every step uniquely with a known plugin/action, declare typed parameters that every {{ ref }} resolves to, and keep Automation step links (nextStep, onFailure, isEnd, outputs) consistent | ERROR | none |
+| `pf-ssm-document-enums` | AWS::SSM::Document | Document DocumentFormat is JSON, YAML or TEXT and DocumentType is spelled with AWS's case (CloudFormation validates the registry enum) | ERROR | cfn-schema |
 | `pf-ssm-document-name` | AWS::SSM::Document | Document Name must not start with aws-, amazon or amzn (case-insensitive) | ERROR | none |
 | `pf-ssm-document-schema` | AWS::SSM::Document | schemaVersion must match DocumentType (Command 1.0/1.2/2.0/2.2, Automation 0.3, Session 1.0, Policy 2.0/2.2), 2.2 needs an explicit DocumentType, ChangeCalendar needs DocumentFormat TEXT (and TEXT only ChangeCalendar), and ApplicationConfiguration needs Requires | ERROR | none |
 | `pf-ssm-maintenance-window-cutoff` | AWS::SSM::MaintenanceWindow | Cutoff must be smaller than Duration | ERROR | none |
@@ -3222,8 +3302,10 @@
 | `pf-ssm-maintenance-window-target` | AWS::SSM::MaintenanceWindowTarget | MaintenanceWindowTarget with ResourceType INSTANCE takes either a single InstanceIds target or up to five tag:/tag-key targets; RESOURCE_GROUP takes a resource-groups:Name target | ERROR | none |
 | `pf-ssm-maintenance-window-task` | AWS::SSM::MaintenanceWindowTask | RUN_COMMAND tasks need Targets; tasks with Targets need MaxConcurrency and MaxErrors (and targetless tasks must not set them); TaskInvocationParameters may only hold the block for the TaskType; target keys are InstanceIds or WindowTargetIds; a NotificationConfig needs ServiceRoleArn | ERROR | none |
 | `pf-ssm-parameter-allowed-pattern` | AWS::SSM::Parameter | Value (each item of a StringList) must match AllowedPattern | ERROR | none |
-| `pf-ssm-parameter-name` | AWS::SSM::Parameter | Parameter Name must not start with aws or ssm (case-insensitive), must not end with / or contain empty segments, uses only [A-Za-z0-9_.-] per segment, and with the ARN prefix must stay within 1011 characters | ERROR | none |
+| `pf-ssm-parameter-enums` | AWS::SSM::Parameter | Parameter Type is String or StringList and Tier is Standard, Advanced or Intelligent-Tiering, spelled exactly (CloudFormation validates the registry enum; SecureString is not creatable) | ERROR | cfn-schema |
+| `pf-ssm-parameter-name` | AWS::SSM::Parameter | Parameter Name must not start with aws or ssm (case-insensitive), must not end with / or contain empty segments, must start with / when it contains one, uses only [A-Za-z0-9_.-] per segment, and with the ARN prefix must stay within 1011 characters | ERROR | none |
 | `pf-ssm-parameter-policies` | AWS::SSM::Parameter | Policies is a JSON array of at most 10 {Type, Version "1.0", Attributes} entries: one Expiration with an ISO-8601 Timestamp, ExpirationNotification (Before + Unit) only alongside it, NoChangeNotification (After + Unit), Unit Days or Hours | ERROR | none |
+| `pf-ssm-parameter-tags` | AWS::SSM::Parameter | Tag keys of an SSM parameter are at most 128 characters and tag values at most 256 | ERROR | none |
 | `pf-ssm-parameter-tier` | AWS::SSM::Parameter | Standard-tier parameters hold at most 4096 characters and no Policies, every tier at most 8192; with Tier omitted the account default decides, so that case only warns | ERROR | none |
 | `pf-ssm-parameter-value` | AWS::SSM::Parameter | Value must be non-empty and must not contain {{ }}; DataType is text, aws:ec2:image or aws:ssm:integration (lowercase), and aws:ec2:image needs Type String with an ami-... value | ERROR | none |
 | `pf-sfn-asl-branch-shape` | AWS::StepFunctions::StateMachine | Parallel Branches is a non-empty array and every branch / Map ItemProcessor / Iterator carries both StartAt and States | ERROR | none |
@@ -3232,9 +3314,10 @@
 | `pf-sfn-asl-duplicate-state-name` | AWS::StepFunctions::StateMachine | ASL state names must be unique across the whole state machine, including Parallel branches and Map item processors | ERROR | none |
 | `pf-sfn-asl-integration-parameters` | AWS::StepFunctions::StateMachine | An arn:<partition>:states::: integration Task needs Parameters (JSONPath) or Arguments (JSONata), and the common integrations need their required fields (lambda:invoke FunctionName, sqs:sendMessage QueueUrl+MessageBody, sns:publish Message, dynamodb:putItem TableName+Item, dynamodb:getItem TableName+Key, states:startExecution StateMachineArn, events:putEvents Entries, ecs:runTask TaskDefinition, glue:startJobRun JobName) | ERROR | none |
 | `pf-sfn-asl-jsonpath-syntax` | AWS::StepFunctions::StateMachine | JSONPath fields start with $ (InputPath, OutputPath, *Path, Choice Variable), ResultPath/ItemsPath are Reference Paths (no *, .., ?, @), values of ".$" keys are a path or a States.* intrinsic, and Assign variable names are alphanumeric and not the reserved "states" | ERROR | none |
-| `pf-sfn-asl-map-distributed` | AWS::StepFunctions::StateMachine | Map ProcessorConfig and ItemReader shape: DISTRIBUTED requires ExecutionType (STANDARD\|EXPRESS) and INLINE forbids it; ItemReader.Resource is s3:getObject or s3:listObjectsV2; CSV input needs CSVHeaderLocation (GIVEN needs CSVHeaders) and JSON input forbids it | ERROR | none |
+| `pf-sfn-asl-map-distributed` | AWS::StepFunctions::StateMachine | Map ProcessorConfig and ItemReader shape: Mode is INLINE or DISTRIBUTED; DISTRIBUTED requires ExecutionType (STANDARD\|EXPRESS) and INLINE forbids it; ItemReader.Resource is s3:getObject or s3:listObjectsV2; CSV input needs CSVHeaderLocation (GIVEN needs CSVHeaders) and JSON input forbids it | ERROR | none |
 | `pf-sfn-asl-missing-state` | AWS::StepFunctions::StateMachine | ASL Next/Default/Choices[].Next/Catch[].Next must reference a state defined in the same States block, at every nesting level (a dangling StartAt is covered by engine rule E3601) | ERROR | none |
 | `pf-sfn-asl-name-limits` | AWS::StepFunctions::StateMachine | ASL state names are at most 80 characters; a Distributed Map Label is at most 40 characters and unique within the state machine | ERROR | none |
+| `pf-sfn-asl-nested-state-required` | AWS::StepFunctions::StateMachine | A state nested in a Parallel branch or a Map processor needs a Type (spelled in the right case) and its type's required field (Task Resource, Choice Choices, Wait time); the engine checks this only at the top level | ERROR | none |
 | `pf-sfn-asl-next-end` | AWS::StepFunctions::StateMachine | A Task/Pass/Wait/Parallel/Map state carries exactly one of Next or End: true | ERROR | none |
 | `pf-sfn-asl-numeric-ranges` | AWS::StepFunctions::StateMachine | ASL numeric fields have service-side ranges the schema does not carry: TimeoutSeconds/HeartbeatSeconds 1..99999999, Wait Seconds 0..99999999, MaxConcurrency >= 0, ToleratedFailurePercentage <= 100, Retry MaxAttempts 0..99999999, BackoffRate >= 1.0, MaxDelaySeconds 1..31622400, and integers must be numbers | ERROR | none |
 | `pf-sfn-asl-path-exclusive` | AWS::StepFunctions::StateMachine | A static ASL field and its Path variant are mutually exclusive (TimeoutSeconds/TimeoutSecondsPath, HeartbeatSeconds/HeartbeatSecondsPath, MaxConcurrency/MaxConcurrencyPath, ToleratedFailurePercentage/-Path, Error/ErrorPath, Cause/CausePath), and a Map state has exactly one of ItemProcessor / Iterator | ERROR | none |
@@ -3246,7 +3329,9 @@
 | `pf-sfn-asl-unreachable-state` | AWS::StepFunctions::StateMachine | Every ASL state must be reachable: a state that is not StartAt and that no other state transitions to fails creation | ERROR | none |
 | `pf-sfn-asl-wait-timing` | AWS::StepFunctions::StateMachine | A Wait state carries exactly one of Seconds / Timestamp / SecondsPath / TimestampPath, and a literal Timestamp is RFC3339 with T and Z (all four absent is covered by engine rule E3601) | ERROR | none |
 | `pf-sfn-definition-exactly-one` | AWS::StepFunctions::StateMachine | A state machine carries exactly one of Definition, DefinitionString or DefinitionS3Location | ERROR | none |
+| `pf-sfn-definition-json` | AWS::StepFunctions::StateMachine | A literal DefinitionString must parse as a JSON object | ERROR | none |
 | `pf-sfn-encryption-config` | AWS::StepFunctions::StateMachine<br>AWS::StepFunctions::Activity | EncryptionConfiguration: CUSTOMER_MANAGED_KMS_KEY requires KmsKeyId, and AWS_OWNED_KEY rejects KmsKeyId and KmsDataKeyReusePeriodSeconds (state machines and activities) | ERROR | none |
+| `pf-sfn-enum-values` | AWS::StepFunctions::StateMachine<br>AWS::StepFunctions::Activity | StateMachineType, LoggingConfiguration.Level and EncryptionConfiguration.Type (state machine and activity) are case-sensitive enums the bundled engine does not check | ERROR | cfn-schema |
 | `pf-sfn-express-unsupported` | AWS::StepFunctions::StateMachine | An EXPRESS state machine cannot use .sync / .waitForTaskToken integrations, Activity resources, or Distributed Map (at any nesting level) | ERROR | none |
 | `pf-sfn-kms-key-region` | AWS::StepFunctions::StateMachine<br>AWS::StepFunctions::Activity | EncryptionConfiguration.KmsKeyId must be a key in the deploy region (state machines and activities) | ERROR | none |
 | `pf-sfn-logging-destination` | AWS::StepFunctions::StateMachine | LoggingConfiguration with Level other than OFF needs exactly one Destinations entry carrying CloudWatchLogsLogGroup.LogGroupArn, and a literal ARN must be a CloudWatch Logs log-group ARN ending in :* | ERROR | none |
