@@ -17,6 +17,24 @@
         },
         "DomainName": "pf-probe-domain-name-0123456"
       }
+    },
+    "D2": {
+      "Type": "AWS::OpenSearchService::Domain",
+      "Properties": {
+        "EngineVersion": "OpenSearch_2.19",
+        "ClusterConfig": {
+          "InstanceType": "t3.small.search",
+          "InstanceCount": 1
+        },
+        "EBSOptions": {
+          "EBSEnabled": true,
+          "VolumeType": "gp3",
+          "VolumeSize": 10,
+          "Iops": 3000,
+          "Throughput": 125
+        },
+        "DomainName": "abc"
+      }
     }
   }
 }
