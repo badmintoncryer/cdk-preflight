@@ -100,6 +100,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-auto-scaling@^3',
     // emulator-sweep の CloudFront ファミリー（CreateDistribution / CreateCachePolicy / CreateFunction ほかと読み戻し）。
     '@aws-sdk/client-cloudfront@^3',
+    // emulator-sweep の EKS ファミリー（CreateCluster / CreateNodegroup / CreateFargateProfile / CreateAccessEntry ほかと読み戻し）。
+    '@aws-sdk/client-eks@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
