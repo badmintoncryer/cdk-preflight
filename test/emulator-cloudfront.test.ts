@@ -55,7 +55,7 @@ describe('emulator-sweep CloudFront mapper', () => {
     expect(dcOf(dist({ Enabled: true, Origins: [ORIGIN], DefaultCacheBehavior: BEHAVIOR })).DefaultCacheBehavior.MinTTL).toBeUndefined();
   });
 
-  test('a Quantity the template writes is sent as written', () => {
+  test('a Quantity the template writes is sent as written, except Members.Quantity, which CloudFormation recounts', () => {
     const dc = dcOf(dist({
       Enabled: true,
       Origins: [ORIGIN, { ...ORIGIN, Id: 'o2' }],
@@ -63,6 +63,14 @@ describe('emulator-sweep CloudFront mapper', () => {
       DefaultCacheBehavior: BEHAVIOR,
     }));
     expect(dc.OriginGroups.Items[0].FailoverCriteria.StatusCodes).toEqual({ Quantity: 2, Items: [500] });
+    expect(dc.OriginGroups.Items[0].Members.Quantity).toBe(2);
+    const three = dcOf(dist({
+      Enabled: true,
+      Origins: [ORIGIN, { ...ORIGIN, Id: 'o2' }],
+      OriginGroups: { Quantity: 1, Items: [{ Id: 'g', FailoverCriteria: { StatusCodes: { Quantity: 1, Items: [500] } }, Members: { Quantity: 3, Items: [{ OriginId: 'o1' }, { OriginId: 'o2' }] } }] },
+      DefaultCacheBehavior: BEHAVIOR,
+    }));
+    expect(three.OriginGroups.Items[0].Members.Quantity).toBe(2);
   });
 
   test('unknown fields, API names, legacy forms and unsupported types are errors, never dropped', () => {

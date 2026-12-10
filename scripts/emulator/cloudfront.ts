@@ -19,7 +19,8 @@
  *
  * プロパティは SDK のモデル（@aws-sdk/client-cloudfront の *$ スキーマ）をたどって写す。CloudFront の API は一覧を
  * { Quantity, Items } で包むので、モデルが Items を持つ構造体のところに CloudFormation が素のリストを書いていれば包み、
- * Quantity は数える（OriginGroups のように CloudFormation も Quantity を書くところは、書いた値のまま送る）。それ以外の差は
+ * Quantity は数える（OriginGroups のように CloudFormation も Quantity を書くところは、書いた値のまま送る。ただし
+ * Members.Quantity だけは CloudFormation が数え直す: 実測 2026-12-10）。それ以外の差は
  * CloudFormation のレジストリスキーマと SDK のモデルを機械的に突き合わせて見つけたもの（2026-12-10、client-cloudfront 3.1188.0）:
  *   名前の違い（RENAMES）: IPV6Enabled -> IsIPV6Enabled、OriginCustomHeaders -> CustomHeaders、OriginSSLProtocols ->
  *     OriginSslProtocols、ViewerCertificate の AcmCertificateArn / IamCertificateId / SslSupportMethod -> ACM... / IAM... / SSL...、
@@ -325,6 +326,9 @@ export function toShape(v: unknown, schema: any, where: string): unknown {
     // レガシーのキャッシュ動作（ForwardedValues）には CloudFormation が MinTTL の既定値 0 を入れる（API は必須。
     // 書かない pass テンプレート 52 本が本物でデプロイできている）。CachePolicyId の動作には足さない。
     if ((name === 'DefaultCacheBehavior' || name === 'CacheBehavior') && 'ForwardedValues' in out && !('MinTTL' in out)) out.MinTTL = 0;
+    // CloudFormation は OriginGroups の Members.Quantity を書いた値でなく数え直して送る（2 件に Quantity 3 の
+    // テンプレートが CREATE_COMPLETE、API 直叩きは InconsistentQuantities。2026-12-10 実測）。StatusCodes は書いた値のまま。
+    if (name === 'OriginGroupMembers' && Array.isArray(out.Items)) out.Quantity = out.Items.length;
     if (names.includes('Quantity') && names.includes('Items') && !('Quantity' in out)) {
       out.Quantity = Array.isArray(out.Items) ? out.Items.length : 0;
     }

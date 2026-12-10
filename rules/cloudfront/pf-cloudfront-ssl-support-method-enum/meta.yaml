@@ -1,0 +1,15 @@
+id: pf-cloudfront-ssl-support-method-enum
+service: cloudfront
+resourceTypes: [AWS::CloudFront::Distribution]
+severity: ERROR
+title: 'ViewerCertificate SslSupportMethod must be sni-only, vip or static-ip'
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-viewercertificate.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: 'bench 2026-12-10 us-east-1: SslSupportMethod SNI-ONLY -> Resource handler returned message: "Invalid request provided: 1 validation error detected: Value ''SNI-ONLY'' at ''distributionConfigWithTags.distributionConfig.viewerCertificate.sSLSupportMethod'' failed to satisfy constraint: Member must satisfy enum value set: [static-ip, sni-only, vip] (Service: CloudFront, Status Code: 400, Request ID: 518dff9d-8791-4c30-ac52-83600dc6dc96) (SDK Attempt Count: 1)" (RequestToken: b8589a4f-8e80-0611-73b4-a84cdc905f1f, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (sni-only) not deployed: it names a placeholder certificate, which fails for its own reason'
+  expect: "sSLSupportMethod' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-10
+benchRegion: us-east-1
+variants:
+  - { path: "DistributionConfig.ViewerCertificate.SslSupportMethod", to: "*", why: "the API model closes SSLSupportMethod with the enum [sni-only, vip, static-ip] and the service rejects anything else with the same 'Member must satisfy enum value set' error measured for SNI-ONLY on 2026-12-10, so any other value fails the deploy" }
