@@ -49,6 +49,38 @@
  *   あり、enum を前提に否定条件と組み合わせると「enum 外の値で発火する」ルールを
  *   誤って DEAD と判定しかねないため（プロパティ存在チェックと presence の扱いは
  *   等値の場合と同じ）。
+ *   split(SRC, "sep")（sep は空でない文字列リテラル、またはリテラルに束縛された
+ *   変数）は、定数インデックスの要素参照（parts[N] / split(...)[N]）と
+ *   count(parts) に限り写す: 使われる最大のインデックス K について
+ *   「SRC = e0 + sep + ... + eK、またはそれに sep + 残りが続く」「各 ei は
+ *   sep を含まない」という分解を課す。これは split の最初の K+1 要素への
+ *   正確な射影であり（要素参照は要素が存在しないと未定義になるため、
+ *   インデックス K の使用はちょうど「要素が K+1 個以上あり、最初が
+ *   e0..eK」を意味する）、count が同時に使われる場合は残りの有無と
+ *   count 変数を結ぶ（残り無し: count = K+1、残り有り: count >= K+2）。
+ *   インデックスが定数でない形（parts[count(parts)-1] 等）、要素の反復
+ *   （some x in parts）、空の区切り文字は写さず従来通り無視する。
+ *   lower(EXPR) は ASCII の大文字→小文字の置換（replaceAll の連鎖）として
+ *   写す。これは ASCII 入力では Go の strings.ToLower と一致する正確な
+ *   写像だが、非 ASCII の大文字は実物が折る文字でもモデルでは恒等のまま
+ *   になるため、lower の像は実物より広い側（過大近似）に倒れる。ただし
+ *   lower の入力が非 ASCII リテラルで直接縛られている代替案では、その
+ *   相互作用で誤った UNSAT になり得るため、その場合だけ lower 由来の
+ *   制約を落として無視側に戻す（dropRiskyLower）。リテラル入力の lower は
+ *   ASCII の場合のみその場で畳む。
+ *   resolve(V, sprintf("fmt", [リテラル...])) は、書式が %v / %s / %d / %%
+ *   だけで引数が全てリテラルの場合に限り、パス文字列を評価して通常の
+ *   resolve として写す。count(EXPR) は、引数が split の場合は上記の
+ *   分解と結び、それ以外は引数式の文字列をキーにした自由な数値変数として
+ *   写す（同じ count 式は同じ変数を共有するので、== 0 と >= 1 のような
+ *   矛盾は検出できる。値そのものの下限等は課さない従来通りの扱い）。
+ *   判定は2段構えにする: split / lower 由来でない制約だけの base モデルが
+ *   決着する場合はそれを採用し、全モデルは base が空か未決着の場合にだけ
+ *   引く。base の SAT は通常の過大近似の SAT であり、base の UNSAT は
+ *   全体の UNSAT を含意するので、どちらの決着も sound。一方で文字列
+ *   ソルバは変換の重い制約集合（replaceAll の連鎖や split の分解）で
+ *   タイムアウトし得るため、この段構えがないと、以前は SAT だった
+ *   ルールが変換制約の追加だけで UNKNOWN に悪化しかねない。
  *   enum 照合と resolve() パスの先頭セグメントの存在
  *   チェックにはプロバイダスキーマのスナップショット（scripts/satisfiability-enums.json、
  *   出典は同ファイルの source 欄）を使うが、**リソースタイプ別**に適用する:
@@ -306,6 +338,114 @@ function splitTop(s: string, sep = ','): string[] {
   }
   if (buf.length) parts.push(buf.join(''));
   return parts.map((p) => p.trim()).filter((p) => p.length > 0);
+}
+
+/** Index of the ')' matching the '(' at openIdx, or -1. Aware of "..." and `...` strings. */
+function scanParen(s: string, openIdx: number): number {
+  let depth = 0;
+  let inStr = false;
+  let inRaw = false;
+  for (let i = openIdx; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) {
+      if (c === '\\') i += 1;
+      else if (c === '"') inStr = false;
+    } else if (inRaw) {
+      if (c === '`') inRaw = false;
+    } else if (c === '"') {
+      inStr = true;
+    } else if (c === '`') {
+      inRaw = true;
+    } else if (c === '(' || c === '[' || c === '{') {
+      depth += 1;
+    } else if (c === ')' || c === ']' || c === '}') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/** If expr is exactly `fname(a, b, ...)`, return the top-level argument texts, else null. */
+function parseCallArgs(exprRaw: string, fname: string): string[] | null {
+  const expr = exprRaw.trim();
+  if (!expr.startsWith(`${fname}(`)) return null;
+  const close = scanParen(expr, fname.length);
+  if (close !== expr.length - 1) return null;
+  const inner = expr.slice(fname.length + 1, close);
+  return inner.trim() === '' ? [] : splitTop(inner);
+}
+
+/** If expr ends with a constant `[N]` index, return the indexed expression and N. */
+function parseTrailingIndex(exprRaw: string): { arr: string; index: number } | null {
+  const expr = exprRaw.trim();
+  const m = /\[(\d+)\]\s*$/.exec(expr);
+  if (!m) return null;
+  const arr = expr.slice(0, m.index).trim();
+  if (!arr) return null;
+  return { arr, index: parseInt(m[1], 10) };
+}
+
+function isAscii(s: string): boolean {
+  return /^[\x00-\x7F]*$/.test(s);
+}
+
+/**
+ * Evaluate sprintf("fmt", [literal, ...]) when every argument is a literal
+ * and the format uses only %v / %s / %d / %%. Anything else returns null
+ * (the caller leaves the expression unmodelled). %v on a string is the
+ * string itself, matching Go's fmt as used by Rego's sprintf.
+ */
+function evalSprintfText(text: string): string | null {
+  const args = parseCallArgs(text, 'sprintf');
+  if (!args || args.length !== 2) return null;
+  const fmt = parseLiteral(args[0]);
+  if (!fmt || fmt.t !== 'str') return null;
+  const arrText = args[1].trim();
+  if (!arrText.startsWith('[') || !arrText.endsWith(']')) return null;
+  const inner = arrText.slice(1, -1).trim();
+  const vals: Literal[] = [];
+  if (inner !== '') {
+    for (const t of splitTop(inner)) {
+      const lit = parseLiteral(t);
+      if (!lit) return null;
+      vals.push(lit);
+    }
+  }
+  let out = '';
+  let ai = 0;
+  const f = fmt.v;
+  for (let i = 0; i < f.length; i++) {
+    if (f[i] !== '%') {
+      out += f[i];
+      continue;
+    }
+    const verb = f[i + 1];
+    if (verb === '%') {
+      out += '%';
+      i += 1;
+      continue;
+    }
+    if (verb !== 'v' && verb !== 's' && verb !== 'd') return null;
+    if (ai >= vals.length) return null;
+    const a = vals[ai];
+    ai += 1;
+    if (verb === 'd') {
+      if (a.t !== 'int') return null;
+      out += String(a.v);
+    } else if (verb === 's') {
+      if (a.t !== 'str') return null;
+      out += a.v;
+    } else {
+      if (a.t === 'str') out += a.v;
+      else if (a.t === 'int') out += String(a.v);
+      else if (a.t === 'bool') out += a.v ? 'true' : 'false';
+      else out += 'null';
+    }
+    i += 1;
+  }
+  if (ai !== vals.length) return null;
+  return out;
 }
 
 export interface Block {
@@ -877,23 +1017,35 @@ const RGET_HELPERS = new Set([
 ]);
 
 // operand descriptor: ('value', objkey) | ('num', objkey) | ('free', name) | ('coll', name)
+// plus two structured forms: 'split' (one element of a split() result, see
+// SplitDef) and 'lower' (lower() applied to another string operand).
 export type Operand =
   | { readonly kind: 'lit'; readonly lit: Literal }
-  | { readonly kind: 'value' | 'num' | 'free' | 'coll'; readonly key: string };
+  | { readonly kind: 'value' | 'num' | 'free' | 'coll'; readonly key: string }
+  | { readonly kind: 'splitcoll'; readonly defId: string }
+  | { readonly kind: 'split'; readonly defId: string; readonly index: number }
+  | { readonly kind: 'lower'; readonly source: Operand };
+
+/** A split(source, sep) decomposition, registered per alternative. */
+interface SplitDef {
+  readonly source: Operand;
+  readonly sep: string;
+}
 
 export type Constraint =
   | { readonly type: 'present'; readonly key: string; readonly isPresent: boolean }
-  | { readonly type: 'in'; readonly op: Operand; readonly vals: Literal[] }
-  | { readonly type: 'notin'; readonly op: Operand; readonly vals: Literal[] }
+  | { readonly type: 'in'; readonly op: Operand; readonly vals: Literal[]; readonly line: string }
+  | { readonly type: 'notin'; readonly op: Operand; readonly vals: Literal[]; readonly line: string }
   | { readonly type: 'cmp'; readonly lo: Operand; readonly op: string; readonly ro: Operand; readonly line: string }
   | { readonly type: 'strpred'; readonly op: Operand; readonly fn: 'contains' | 'startswith' | 'endswith'; readonly arg: string; readonly negated: boolean; readonly line: string }
-  | { readonly type: 'regex'; readonly op: Operand; readonly parsed: ParsedRegex; readonly negated: boolean; readonly line: string };
+  | { readonly type: 'regex'; readonly op: Operand; readonly parsed: ParsedRegex; readonly pattern: string; readonly negated: boolean; readonly line: string };
 
 export class Alternative {
   readonly bindings = new Map<string, Operand>();
   readonly constraints: Constraint[] = [];
   readonly ignored: string[] = [];
   readonly notes: string[] = [];
+  readonly splitDefs = new Map<string, SplitDef>();
   private litNoteRecorded = false;
 
   constructor(private readonly setConsts: Map<string, Literal['v'][]> = new Map()) {}
@@ -908,6 +1060,92 @@ export class Alternative {
 
   valueKey(obj: string, key: string): string {
     return `${obj.trim()}|${key}`;
+  }
+
+  /** Stable identity string for an operand (used to key split defs and guards). */
+  operandId(op: Operand): string {
+    switch (op.kind) {
+      case 'lit': return `lit:${op.lit.t}:${JSON.stringify(op.lit.v)}`;
+      case 'splitcoll': return `splitcoll:${op.defId}`;
+      case 'split': return `${op.defId}[${op.index}]`;
+      case 'lower': return `lower(${this.operandId(op.source)})`;
+      default: return `${op.kind}:${op.key}`;
+    }
+  }
+
+  private registerSplit(source: Operand, sep: string): string {
+    const defId = `split(${this.operandId(source)}, ${JSON.stringify(sep)})`;
+    if (!this.splitDefs.has(defId)) this.splitDefs.set(defId, { source, sep });
+    return defId;
+  }
+
+  private static isStringSource(op: Operand): boolean {
+    return op.kind === 'value' || op.kind === 'free' || op.kind === 'split' || op.kind === 'lower'
+      || (op.kind === 'lit' && op.lit.t === 'str');
+  }
+
+  /** split(SRC, "sep") as a whole array: a 'splitcoll' operand, or null if unmodelled. */
+  splitArrayOperand(expr: string): Operand | null {
+    const args = parseCallArgs(expr, 'split');
+    if (!args || args.length !== 2) return null;
+    const src = this.resolveOperand(args[0]);
+    if (!src || !Alternative.isStringSource(src)) return null;
+    let sep: string | null = null;
+    const sepLit = parseLiteral(args[1]);
+    if (sepLit && sepLit.t === 'str') sep = sepLit.v;
+    else {
+      const so = this.resolveOperand(args[1]);
+      if (so && so.kind === 'lit' && so.lit.t === 'str') sep = so.lit.v;
+    }
+    // An empty separator splits into characters (OPA/Go semantics for
+    // split(s, "")); that form is deliberately not modelled.
+    if (sep === null || sep === '') return null;
+    return { kind: 'splitcoll', defId: this.registerSplit(src, sep) };
+  }
+
+  /** split(...)[N] or parts[N] where parts is bound to a split() result. */
+  splitElementOperand(expr: string): Operand | null {
+    const ti = parseTrailingIndex(expr);
+    if (!ti) return null;
+    const arr = this.splitArrayOperand(ti.arr);
+    if (arr && arr.kind === 'splitcoll') return { kind: 'split', defId: arr.defId, index: ti.index };
+    if (/^\w+$/.test(ti.arr)) {
+      const b = this.bindings.get(ti.arr);
+      if (b && b.kind === 'splitcoll') return { kind: 'split', defId: b.defId, index: ti.index };
+    }
+    return null;
+  }
+
+  /** lower(EXPR): ASCII case folding of the source operand (see header note). */
+  lowerOperand(expr: string): Operand | null {
+    const args = parseCallArgs(expr, 'lower');
+    if (!args || args.length !== 1) return null;
+    const src = this.resolveOperand(args[0]);
+    if (!src) return null;
+    if (src.kind === 'lit') {
+      // A literal source folds exactly iff it is ASCII; a non-ASCII literal
+      // may fold differently under Unicode rules, so it stays unmodelled.
+      if (src.lit.t === 'str' && isAscii(src.lit.v)) {
+        return { kind: 'lit', lit: { t: 'str', v: src.lit.v.toLowerCase() } };
+      }
+      return null;
+    }
+    if (src.kind === 'value' || src.kind === 'free' || src.kind === 'split' || src.kind === 'lower') {
+      return { kind: 'lower', source: src };
+    }
+    return null;
+  }
+
+  /** resolve(V, "path") and resolve(V, sprintf("fmt", [literals])) as a value operand. */
+  resolveCallOperand(expr: string): Operand | null {
+    const args = parseCallArgs(expr, 'resolve');
+    if (!args || args.length !== 2) return null;
+    if (!/^[\w.]+$/.test(args[0])) return null;
+    const p = parseLiteral(args[1]);
+    if (p && p.t === 'str') return { kind: 'value', key: this.valueKey(args[0], p.v) };
+    const path = evalSprintfText(args[1]);
+    if (path !== null) return { kind: 'value', key: this.valueKey(args[0], path) };
+    return null;
   }
 
   /** Return an operand descriptor for an operand expr. */
@@ -968,20 +1206,54 @@ export class Alternative {
     // _pf_ecs_cget(c, "K") is _pf_ecs_oget(c.value, "K").
     m = /^_pf_ecs_cget\(\s*([\w.]+)\s*,\s*"([^"]+)"\s*\)$/.exec(expr);
     if (m) return { kind: 'value', key: this.valueKey(`${m[1]}.value`, m[2]) };
+    // resolve() with a literal or constant-sprintf path, split() results
+    // (whole array and constant-index elements), and lower().
+    const rc = this.resolveCallOperand(expr);
+    if (rc) return rc;
+    const se = this.splitElementOperand(expr);
+    if (se) return se;
+    const sa = this.splitArrayOperand(expr);
+    if (sa) return sa;
+    const lw = this.lowerOperand(expr);
+    if (lw) return lw;
     m = RESOLVE_RE.exec(expr);
     if (m) return { kind: 'value', key: this.valueKey(m[1], m[2]) };
     m = OVAL_RE.exec(expr);
     if (m) return { kind: 'value', key: this.valueKey(m[1], m[2]) };
     m = GET_RE.exec(expr);
     if (m) return { kind: 'value', key: this.valueKey(m[1], m[2]) };
+    // _pf_tonum(EXPR) / to_number(EXPR) with a non-atomic inner expression
+    // (e.g. _pf_tonum(split(c, "/")[1])): the numeric read of a value operand
+    // keys like the value; anything else keeps the existing free-number
+    // treatment keyed by the inner expression text.
+    const tn = parseCallArgs(expr, '_pf_tonum') ?? parseCallArgs(expr, 'to_number');
+    if (tn && tn.length === 1) {
+      const inner = this.resolveOperand(tn[0]);
+      if (inner && inner.kind === 'value') return { kind: 'num', key: inner.key };
+      return { kind: 'free', key: `num:${tn[0]}` };
+    }
     m = TONUM_RE.exec(expr);
     if (m) {
       const inner = this.resolveOperand(m[1]);
       if (inner && inner.kind === 'value') return { kind: 'num', key: inner.key };
       return { kind: 'free', key: `num:${m[1]}` };
     }
-    m = /^count\(\s*([\w.]+)\s*\)$/.exec(expr);
-    if (m) return { kind: 'num', key: `count:${m[1]}` };
+    // count(EXPR): a split() result gets a dedicated numeric operand linked
+    // to the decomposition in Z3 (splitcount:); any other expression keeps
+    // the free-number treatment, now keyed by the full argument text so the
+    // same count() expression in several lines shares one variable
+    // (previously only count(ident) was recognised at all).
+    const cnt = parseCallArgs(expr, 'count');
+    if (cnt && cnt.length === 1) {
+      const arg = cnt[0];
+      const arr = this.splitArrayOperand(arg);
+      if (arr && arr.kind === 'splitcoll') return { kind: 'num', key: `splitcount:${arr.defId}` };
+      if (/^\w+$/.test(arg)) {
+        const b = this.bindings.get(arg);
+        if (b && b.kind === 'splitcoll') return { kind: 'num', key: `splitcount:${b.defId}` };
+      }
+      return { kind: 'num', key: `count:${arg}` };
+    }
     m = /^([\w]+)\[([\w.\[\]]+)\]$/.exec(expr); // table lookup
     if (m) return { kind: 'free', key: `table:${expr}` };
     if (/^[\w.\[\]]+$/.test(expr)) {
@@ -1009,7 +1281,8 @@ export class Alternative {
       return true;
     }
     const r = this.resolveOperand(rhs);
-    if (r && (r.kind === 'value' || r.kind === 'num')) {
+    if (r && (r.kind === 'value' || r.kind === 'num' || r.kind === 'splitcoll'
+      || r.kind === 'split' || r.kind === 'lower')) {
       this.bindings.set(ident, r);
       return true;
     }
@@ -1043,7 +1316,8 @@ export class Alternative {
       const op = this.resolveOperand(m[3]);
       const arg = parseLiteral(m[4]);
       if (op && arg && arg.t === 'str'
-        && (op.kind === 'value' || op.kind === 'free' || (op.kind === 'lit' && op.lit.t === 'str'))) {
+        && (op.kind === 'value' || op.kind === 'free' || op.kind === 'split' || op.kind === 'lower'
+          || (op.kind === 'lit' && op.lit.t === 'str'))) {
         this.constraints.push({
           type: 'strpred',
           op,
@@ -1066,8 +1340,9 @@ export class Alternative {
       const op = this.resolveOperand(m[3]);
       const parsed = pat && pat.t === 'str' ? parseRegexPattern(pat.v) : null;
       if (op && parsed
-        && (op.kind === 'value' || op.kind === 'free' || (op.kind === 'lit' && op.lit.t === 'str'))) {
-        this.constraints.push({ type: 'regex', op, parsed, negated: m[1] !== undefined, line });
+        && (op.kind === 'value' || op.kind === 'free' || op.kind === 'split' || op.kind === 'lower'
+          || (op.kind === 'lit' && op.lit.t === 'str'))) {
+        this.constraints.push({ type: 'regex', op, parsed, pattern: pat && pat.t === 'str' ? pat.v : '', negated: m[1] !== undefined, line });
       } else {
         this.ignored.push(line);
       }
@@ -1079,8 +1354,8 @@ export class Alternative {
     if (m) {
       const op = this.resolveOperand(m[1]);
       const vals = splitTop(m[2].slice(1, -1)).map((t) => parseLiteral(t)).filter((v): v is Literal => v !== null);
-      if (op && vals.some((v) => v.t === 'str')) {
-        this.constraints.push({ type: 'notin', op, vals });
+      if (op && op.kind !== 'coll' && op.kind !== 'splitcoll' && vals.some((v) => v.t === 'str')) {
+        this.constraints.push({ type: 'notin', op, vals, line });
       } else {
         this.ignored.push(line);
       }
@@ -1093,8 +1368,23 @@ export class Alternative {
       const vals = (this.setConsts.get(m[1]) ?? [])
         .map((v) => valueToLiteral(v))
         .filter((v): v is Literal => v !== null);
-      if (op && vals.some((v) => v.t === 'str')) {
-        this.constraints.push({ type: 'notin', op, vals });
+      if (op && op.kind !== 'coll' && op.kind !== 'splitcoll' && vals.some((v) => v.t === 'str')) {
+        this.constraints.push({ type: 'notin', op, vals, line });
+      } else {
+        this.ignored.push(line);
+      }
+      return;
+    }
+    // set-constant membership:  [not] operand in _pf_set
+    // (the same finite-set encoding as the literal-set forms above)
+    m = /^(not\s+)?(.+?)\s+in\s+(_pf_\w+)$/.exec(line);
+    if (m && this.setConsts.has(m[3])) {
+      const op = this.resolveOperand(m[2]);
+      const vals = (this.setConsts.get(m[3]) ?? [])
+        .map((v) => valueToLiteral(v))
+        .filter((v): v is Literal => v !== null);
+      if (op && op.kind !== 'coll' && op.kind !== 'splitcoll' && vals.some((v) => v.t === 'str')) {
+        this.constraints.push({ type: m[1] ? 'notin' : 'in', op, vals, line });
       } else {
         this.ignored.push(line);
       }
@@ -1105,8 +1395,8 @@ export class Alternative {
     if (m) {
       const op = this.resolveOperand(m[1]);
       const vals = splitTop(m[2].slice(1, -1)).map((t) => parseLiteral(t)).filter((v): v is Literal => v !== null);
-      if (op && vals.length) {
-        this.constraints.push({ type: 'in', op, vals });
+      if (op && op.kind !== 'coll' && op.kind !== 'splitcoll' && vals.length) {
+        this.constraints.push({ type: 'in', op, vals, line });
       } else {
         this.ignored.push(line);
       }
@@ -1127,7 +1417,8 @@ export class Alternative {
       }
       const lo = this.resolveOperand(lhs);
       const ro = this.resolveOperand(rhs);
-      if (lo && ro) {
+      if (lo && ro && lo.kind !== 'coll' && lo.kind !== 'splitcoll'
+        && ro.kind !== 'coll' && ro.kind !== 'splitcoll') {
         this.constraints.push({ type: 'cmp', lo, op, ro, line });
       } else {
         this.ignored.push(line);
@@ -1147,6 +1438,11 @@ type OperandExpr =
   | { readonly kind: 'null'; readonly expr: null }
   | { readonly kind: 'free'; readonly key: string };
 
+interface SplitNeed {
+  maxIndex: number;
+  count: boolean;
+}
+
 export class Z3Model {
   readonly solver: InstanceType<Z3Ctx['Solver']>;
   private readonly strVars = new Map<string, StrExpr>();
@@ -1154,6 +1450,8 @@ export class Z3Model {
   private readonly intVars = new Map<string, ArithExpr>();
   private readonly presentVars = new Map<string, BoolExpr>();
   private readonly skippedChecks = new Set<string>();
+  private readonly defState = new Map<string, { upto: number; segments: SeqExpr[] }>();
+  private readonly defNeeded = new Map<string, SplitNeed>();
   readonly reasons: string[] = [];
   /**
    * solver.add に渡した式の全記録。「モデル化できた」の基準は制約数では
@@ -1171,6 +1469,7 @@ export class Z3Model {
      * ために正規化キーを差し込む）。既定は恒等で、単一ルールの判定は不変。
      */
     private readonly keyFn: (key: string) => string = (k) => k,
+    private readonly splitDefs: ReadonlyMap<string, SplitDef> = new Map(),
   ) {
     this.solver = new Z3!.Solver();
     this.solver.set('timeout', SOLVER_TIMEOUT_MS);
@@ -1207,6 +1506,133 @@ export class Z3Model {
     const k = this.keyFn(key);
     if (!this.presentVars.has(k)) this.presentVars.set(k, Z3!.Bool.const(`p:${k}`));
     return this.presentVars.get(k)!;
+  }
+
+  private need(defId: string): SplitNeed {
+    if (!this.defNeeded.has(defId)) this.defNeeded.set(defId, { maxIndex: 0, count: false });
+    return this.defNeeded.get(defId)!;
+  }
+
+  /** Record which split decompositions the constraints actually need. */
+  private collectOperand(op: Operand): void {
+    if (op.kind === 'split') {
+      const n = this.need(op.defId);
+      n.maxIndex = Math.max(n.maxIndex, op.index);
+      const def = this.splitDefs.get(op.defId);
+      if (def) this.collectOperand(def.source);
+    } else if (op.kind === 'lower') {
+      this.collectOperand(op.source);
+    } else if (op.kind === 'num' && op.key.startsWith('splitcount:')) {
+      const defId = op.key.slice('splitcount:'.length);
+      this.need(defId).count = true;
+      const def = this.splitDefs.get(defId);
+      if (def) this.collectOperand(def.source);
+    }
+  }
+
+  /**
+   * The value-operand key at the bottom of a lower()/split() chain, or null.
+   * Presence and property-existence for a transformed operand are the
+   * underlying value's: lower(split(...)) is undefined exactly when the
+   * innermost resolve()/object.get is.
+   */
+  private valueKeyOf(op: Operand): string | null {
+    if (op.kind === 'value') return op.key;
+    if (op.kind === 'lower') return this.valueKeyOf(op.source);
+    if (op.kind === 'split') {
+      const def = this.splitDefs.get(op.defId);
+      return def ? this.valueKeyOf(def.source) : null;
+    }
+    return null;
+  }
+
+  /** Z3 string expression for a string-valued operand, or null if not expressible. */
+  private strExprOf(op: Operand): SeqExpr | null {
+    if (op.kind === 'lit') {
+      return op.lit.t === 'str' ? Z3!.String.val(op.lit.v) as unknown as SeqExpr : null;
+    }
+    if (op.kind === 'value') return this.svar(op.key) as unknown as SeqExpr;
+    if (op.kind === 'free') return this.svar(`free:${op.key}`) as unknown as SeqExpr;
+    if (op.kind === 'split') {
+      this.ensureDef(op.defId);
+      const st = this.defState.get(op.defId);
+      return st ? st.segments[op.index] ?? null : null;
+    }
+    if (op.kind === 'lower') {
+      const s = this.strExprOf(op.source);
+      return s === null ? null : this.lowerExpr(s);
+    }
+    return null;
+  }
+
+  /**
+   * ASCII case folding as a chain of single-character replaceAll calls.
+   * This is exactly Go's strings.ToLower for ASCII input. For non-ASCII
+   * input it is the identity on characters Unicode would fold, so the
+   * modelled lower() has a LARGER image than the real one: a SAT verdict
+   * may rest on a non-ASCII uppercase value the real lower() would fold
+   * (an over-approximation, the safe direction for this scanner), and an
+   * UNSAT verdict is exact whenever the source is not also pinned by a
+   * non-ASCII literal — extractAlternative drops lower-derived constraints
+   * in that one case, where the two could interact unsoundly.
+   */
+  private lowerExpr(s: SeqExpr): SeqExpr {
+    let e = s;
+    for (let c = 65; c <= 90; c++) {
+      e = e.replaceAll(String.fromCharCode(c), String.fromCharCode(c + 32)) as SeqExpr;
+    }
+    const note = 'lower() modelled as ASCII case folding (non-ASCII case mappings treated as identity: over-approximation)';
+    if (!this.skippedChecks.has(note)) {
+      this.skippedChecks.add(note);
+      this.reasons.push(note);
+    }
+    return e;
+  }
+
+  /**
+   * Assert the decomposition of one split() definition up to the largest
+   * index any constraint uses (K): source == e0 sep e1 ... sep eK, or
+   * source == e0 sep ... sep eK sep tail, with every ei separator-free.
+   * That is the exact projection of split() onto its first K+1 elements:
+   * an element access in Rego is undefined unless the element exists, so
+   * using index K is precisely "at least K+1 elements, the first K+1 being
+   * e0..eK". When count() of the same split is also used, the hasTail
+   * branch is linked to the count variable (no tail: count == K+1;
+   * tail: count >= K+2, and every such count is achievable).
+   */
+  private ensureDef(defId: string): void {
+    if (this.defState.has(defId)) return;
+    const def = this.splitDefs.get(defId);
+    const need = this.defNeeded.get(defId) ?? { maxIndex: 0, count: false };
+    const K = Math.max(0, need.maxIndex);
+    const segments: SeqExpr[] = [];
+    for (let i = 0; i <= K; i++) {
+      segments.push(this.svar(`split:${defId}[${i}]`) as unknown as SeqExpr);
+    }
+    this.defState.set(defId, { upto: K, segments });
+    if (!def) return;
+    const src = this.strExprOf(def.source);
+    if (src === null) return;
+    const sepE = Z3!.String.val(def.sep) as unknown as SeqExpr;
+    for (const seg of segments) this.solver.add(Z3!.Not(seg.contains(def.sep)));
+    let prefix = segments[0];
+    for (let i = 1; i <= K; i++) prefix = prefix.concat(sepE).concat(segments[i]) as SeqExpr;
+    const tail = this.svar(`split-tail:${defId}`) as unknown as SeqExpr;
+    const hasTail = this.bvar(`split-hastail:${defId}`);
+    this.solver.add(Z3!.Or(
+      Z3!.And(Z3!.Not(hasTail), src.eq(prefix)),
+      Z3!.And(hasTail, src.eq(prefix.concat(sepE).concat(tail))),
+    ));
+    if (need.count) {
+      const cnt = this.ivar(`splitcount:${defId}`);
+      this.solver.add(Z3!.Or(hasTail, cnt.eq(Z3!.Int.val(K + 1))));
+      this.solver.add(Z3!.Or(Z3!.Not(hasTail), cnt.ge(Z3!.Int.val(K + 2))));
+    }
+    const vk = this.valueKeyOf(def.source);
+    if (vk !== null) {
+      this.checkPropertyExists(vk);
+      this.solver.add(this.pvar(vk).eq(Z3!.Bool.val(true)));
+    }
   }
 
   private static propName(key: string): string {
@@ -1346,14 +1772,15 @@ export class Z3Model {
       this.reasons.push(`string predicate on non-string operand not modelled: ${c.line}`);
       return;
     }
-    if (c.op.kind === 'value') {
-      this.checkPropertyExists(c.op.key);
+    const vk = this.valueKeyOf(c.op);
+    if (vk !== null) {
+      this.checkPropertyExists(vk);
       // The predicate line can only succeed when the value is present (an
       // absent resolve() is undefined; a non-string default fails the
       // builtin), so presence is asserted exactly as for string comparisons.
       // No applyEnum here, by design (see the header note): string-shape
       // conditions judge values outside the schema enum.
-      this.solver.add(this.pvar(c.op.key).eq(Z3!.Bool.val(true)));
+      this.solver.add(this.pvar(vk).eq(Z3!.Bool.val(true)));
     }
     let pred: BoolExpr;
     if (c.type === 'strpred') {
@@ -1382,13 +1809,36 @@ export class Z3Model {
       return { kind: 'null', expr: null };
     }
     if (operand.kind === 'value') return { kind: 'str', expr: this.svar(operand.key) };
-    if (operand.kind === 'num') return { kind: 'int', expr: this.ivar(operand.key) };
+    if (operand.kind === 'split' || operand.kind === 'lower') {
+      const e = this.strExprOf(operand);
+      return e !== null
+        ? { kind: 'str', expr: e as unknown as StrExpr }
+        : { kind: 'null', expr: null };
+    }
+    if (operand.kind === 'num') {
+      if (operand.key.startsWith('splitcount:')) {
+        this.ensureDef(operand.key.slice('splitcount:'.length));
+      }
+      return { kind: 'int', expr: this.ivar(operand.key) };
+    }
     if (operand.kind === 'free') return { kind: 'free', key: operand.key };
     return { kind: 'null', expr: null };
   }
 
-  add(alt: Alternative): void {
+  add(alt: Alternative, include: (c: Constraint) => boolean = () => true): void {
+    // Pre-pass: work out how much of each split() decomposition the
+    // constraints need before any of it is asserted.
     for (const c of alt.constraints) {
+      if (!include(c)) continue;
+      if (c.type === 'in' || c.type === 'notin' || c.type === 'strpred' || c.type === 'regex') {
+        this.collectOperand(c.op);
+      } else if (c.type === 'cmp') {
+        this.collectOperand(c.lo);
+        this.collectOperand(c.ro);
+      }
+    }
+    for (const c of alt.constraints) {
+      if (!include(c)) continue;
       if (c.type === 'present') {
         this.solver.add(this.pvar(c.key).eq(Z3!.Bool.val(c.isPresent)));
         continue;
@@ -1396,9 +1846,10 @@ export class Z3Model {
       if (c.type === 'in' || c.type === 'notin') {
         const oe = this.operandExpr(c.op);
         if (oe.kind === 'str') {
-          if (c.op.kind === 'value') {
-            this.checkPropertyExists(c.op.key);
-            this.solver.add(this.pvar(c.op.key).eq(Z3!.Bool.val(true)));
+          const vk = this.valueKeyOf(c.op);
+          if (vk !== null) {
+            this.checkPropertyExists(vk);
+            this.solver.add(this.pvar(vk).eq(Z3!.Bool.val(true)));
           }
           const strs = c.vals
             .filter((v) => v.t === 'str')
@@ -1433,8 +1884,9 @@ export class Z3Model {
   private addCmp(lo: Operand, op: string, ro: Operand, line: string): void {
     // presence via != null / == null on a value operand
     for (const [side, other] of [[lo, ro], [ro, lo]] as [Operand, Operand][]) {
-      if (side.kind === 'value' && other.kind === 'lit' && other.lit.t === 'null') {
-        this.solver.add(this.pvar(side.key).eq(Z3!.Bool.val(op === '!=')));
+      const sk = this.valueKeyOf(side);
+      if (sk !== null && other.kind === 'lit' && other.lit.t === 'null') {
+        this.solver.add(this.pvar(sk).eq(Z3!.Bool.val(op === '!=')));
         return;
       }
     }
@@ -1444,14 +1896,16 @@ export class Z3Model {
     // parseLine only for atomic operands; free operands become int vars
     if (loE.kind === 'free') loE = { kind: 'int', expr: this.ivar(`free:${loE.key}`) };
     if (roE.kind === 'free') roE = { kind: 'int', expr: this.ivar(`free:${roE.key}`) };
-    if (loE.kind === 'str' && lo.kind === 'value') this.checkPropertyExists(lo.key);
-    if (roE.kind === 'str' && ro.kind === 'value') this.checkPropertyExists(ro.key);
+    const loVk = this.valueKeyOf(lo);
+    const roVk = this.valueKeyOf(ro);
+    if (loE.kind === 'str' && loVk !== null) this.checkPropertyExists(loVk);
+    if (roE.kind === 'str' && roVk !== null) this.checkPropertyExists(roVk);
     if (loE.kind === 'str' && roE.kind === 'str') {
-      if (lo.kind === 'value') {
-        this.solver.add(this.pvar(lo.key).eq(Z3!.Bool.val(true)));
+      if (loVk !== null) {
+        this.solver.add(this.pvar(loVk).eq(Z3!.Bool.val(true)));
       }
-      if (ro.kind === 'value') {
-        this.solver.add(this.pvar(ro.key).eq(Z3!.Bool.val(true)));
+      if (roVk !== null) {
+        this.solver.add(this.pvar(roVk).eq(Z3!.Bool.val(true)));
       }
       if (lo.kind === 'value' && ro.kind === 'lit' && ro.lit.t === 'str') {
         this.noteEnumOutside(lo.key, [ro.lit.v]);
@@ -1466,7 +1920,7 @@ export class Z3Model {
     }
     if (loE.kind === 'bool' || roE.kind === 'bool') {
       // bool-valued key: use bool var keyed by the value operand
-      const key = lo.kind === 'value' ? lo.key : ro.kind === 'value' ? ro.key : null;
+      const key = this.valueKeyOf(lo) ?? this.valueKeyOf(ro);
       if (key === null) return;
       const bv = this.bvar(key);
       const lit = loE.kind === 'bool' ? loE.expr : roE.kind === 'bool' ? roE.expr : null;
@@ -1537,7 +1991,7 @@ function linearExpr(expr: string, alt: Alternative, model: Z3Model): ArithExpr |
     if (op.kind === 'num') return model.ivar(op.key);
     if (op.kind === 'value') return model.ivar(`numof:${op.key}`);
     if (op.kind === 'lit') return model.ivar(`free:${JSON.stringify(op.lit)}`);
-    return model.ivar(`free:${op.key}`);
+    return model.ivar(`free:${alt.operandId(op)}`);
   }
 
   const v = parseExpr();
@@ -1545,12 +1999,94 @@ function linearExpr(expr: string, alt: Alternative, model: Z3Model): ArithExpr |
   return v;
 }
 
+/** All operand ids in an operand tree, including split-def sources. */
+function operandIdsDeep(alt: Alternative, op: Operand, into: Set<string>): void {
+  into.add(alt.operandId(op));
+  if (op.kind === 'lower') operandIdsDeep(alt, op.source, into);
+  if (op.kind === 'split') {
+    const def = alt.splitDefs.get(op.defId);
+    if (def) operandIdsDeep(alt, def.source, into);
+  }
+}
+
+function opHasRiskyLower(alt: Alternative, op: Operand, directNonAscii: Set<string>): boolean {
+  if (op.kind === 'lower') {
+    return directNonAscii.has(alt.operandId(op.source))
+      || opHasRiskyLower(alt, op.source, directNonAscii);
+  }
+  if (op.kind === 'split') {
+    const def = alt.splitDefs.get(op.defId);
+    return def ? opHasRiskyLower(alt, def.source, directNonAscii) : false;
+  }
+  return false;
+}
+
+/**
+ * lower() is modelled as ASCII case folding (see Z3Model.lowerExpr). That
+ * model is an over-approximation of the real lower() image, which is sound
+ * for this scanner UNLESS the lower() source is also pinned directly by a
+ * non-ASCII literal: a value like "ẞ" folds to "ß" under the real lower()
+ * but is the identity under ASCII folding, so a direct non-ASCII constraint
+ * and a lower() constraint on the same source could combine into a false
+ * UNSAT. Drop the lower-derived constraints in that case (they go back to
+ * ignored, with a note) instead of risking a false DEAD.
+ */
+function dropRiskyLower(alt: Alternative): void {
+  const direct = new Set<string>();
+  const note = (op: Operand, lits: (string | null)[]): void => {
+    if (op.kind === 'lower') return;
+    if (lits.some((l) => l !== null && !isAscii(l))) operandIdsDeep(alt, op, direct);
+  };
+  for (const c of alt.constraints) {
+    if (c.type === 'cmp') {
+      note(c.lo, [c.ro.kind === 'lit' && c.ro.lit.t === 'str' ? (c.ro.lit.v as string) : null]);
+      note(c.ro, [c.lo.kind === 'lit' && c.lo.lit.t === 'str' ? (c.lo.lit.v as string) : null]);
+    } else if (c.type === 'in' || c.type === 'notin') {
+      note(c.op, c.vals.map((v) => (v.t === 'str' ? (v.v as string) : null)));
+    } else if (c.type === 'strpred') {
+      note(c.op, [c.arg]);
+    } else if (c.type === 'regex') {
+      note(c.op, [c.pattern]);
+    }
+  }
+  if (direct.size === 0) return;
+  const kept: Constraint[] = [];
+  let dropped = 0;
+  for (const c of alt.constraints) {
+    const ops: Operand[] = c.type === 'cmp' ? [c.lo, c.ro] : c.type === 'present' ? [] : [c.op];
+    if (ops.some((o) => opHasRiskyLower(alt, o, direct))) {
+      dropped += 1;
+      if (c.type !== 'present') alt.ignored.push(c.line);
+    } else {
+      kept.push(c);
+    }
+  }
+  if (dropped > 0) {
+    alt.constraints.splice(0, alt.constraints.length, ...kept);
+    alt.notes.push(`lower() not modelled in ${dropped} constraint(s): the lower() source is also `
+      + 'constrained by a non-ASCII literal, where the ASCII case-folding model could interact unsoundly');
+  }
+}
+
+/** Does this operand involve a split() element or lower() transformation? */
+function operandHasTransform(op: Operand): boolean {
+  if (op.kind === 'split' || op.kind === 'lower') return true;
+  if (op.kind === 'num' && op.key.startsWith('splitcount:')) return true;
+  return false;
+}
+
+function isTransformDerived(c: Constraint): boolean {
+  if (c.type === 'cmp') return operandHasTransform(c.lo) || operandHasTransform(c.ro);
+  if (c.type === 'present') return false;
+  return operandHasTransform(c.op);
+}
+
 export function extractAlternative(
   body: string[],
   schemas: Map<string, TypeSchema>,
   setConsts: Map<string, Literal['v'][]> = new Map(),
   keyFn: (key: string) => string = (k) => k,
-): { alt: Alternative; model: Z3Model; ignored: string[] } {
+): { alt: Alternative; model: Z3Model; baseModel: Z3Model; baseCount: number; ignored: string[] } {
   const alt = new Alternative(setConsts);
   const deferred: string[] = [];
   for (const line of body) {
@@ -1558,8 +2094,21 @@ export function extractAlternative(
     alt.parseLine(line);
     if (alt.ignored.length > before) deferred.push(line);
   }
-  const model = new Z3Model(schemas, varTypesOf(body), keyFn);
+  dropRiskyLower(alt);
+  const model = new Z3Model(schemas, varTypesOf(body), keyFn, alt.splitDefs);
   model.add(alt);
+  // The base model holds only the constraints that do not derive from a
+  // split()/lower() transformation. It exists because the string solver can
+  // time out on transformation-heavy constraint sets (26-deep replaceAll
+  // chains, split decompositions): the verdict logic in checkRule consults
+  // the base model first, and both of its decisive answers are sound for
+  // the full set — SAT of a subset is this scanner's usual over-approximate
+  // SAT, and UNSAT of a subset implies UNSAT of the whole. The full model
+  // is only needed when the base set is empty or itself undecided, which
+  // is exactly where the transformation modelling adds verdicts.
+  const baseModel = new Z3Model(schemas, varTypesOf(body), keyFn, alt.splitDefs);
+  baseModel.add(alt, (c) => !isTransformDerived(c));
+  const baseCount = alt.constraints.filter((c) => !isTransformDerived(c)).length;
   // retry deferred lines as linear-arithmetic comparisons
   const stillIgnored: string[] = [];
   for (const line of deferred) {
@@ -1581,7 +2130,7 @@ export function extractAlternative(
     }
     if (!done) stillIgnored.push(line);
   }
-  return { alt, model, ignored: stillIgnored };
+  return { alt, model, baseModel, baseCount, ignored: stillIgnored };
 }
 
 // ------------------------------------------------------------------ rules ----
@@ -1625,12 +2174,32 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
     const { alts, notes } = expandAlternatives(violations[vi].body, helpers, setConsts);
     const altResults: AltResult[] = [];
     for (const body of alts) {
-      const { alt, model, ignored } = extractAlternative(body, schemas, setConsts);
-      const res = await model.solver.check();
+      const { alt, model, baseModel, baseCount, ignored } = extractAlternative(body, schemas, setConsts);
+      // Two-tier check (see extractAlternative): the base model (no
+      // split()/lower()-derived constraints) decides whenever it can;
+      // the full model is consulted only when the base set is empty or
+      // the base check itself is undecided.
+      let used = model;
+      let res: 'sat' | 'unsat' | 'unknown' | null = null;
+      let tierNote: string | null = null;
+      if (baseCount > 0 && baseCount < alt.constraints.length) {
+        const baseRes = await baseModel.solver.check();
+        if (baseRes === 'sat' || baseRes === 'unsat') {
+          used = baseModel;
+          res = baseRes;
+          tierNote = 'verdict decided by the non-split/lower constraint subset '
+            + '(sound for the full set: subset SAT is the usual over-approximation, subset UNSAT implies full UNSAT)';
+        }
+      }
+      if (res === null) {
+        used = model;
+        res = await model.solver.check();
+      }
       const solverNotes: string[] = [];
+      if (tierNote !== null) solverNotes.push(tierNote);
       if (res === 'unknown') {
         try {
-          solverNotes.push(`solver returned unknown: ${model.solver.reasonUnknown()}`);
+          solverNotes.push(`solver returned unknown: ${used.solver.reasonUnknown()}`);
         } catch {
           solverNotes.push('solver returned unknown');
         }
@@ -1648,7 +2217,7 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
       let modelStr: string | null = null;
       if (verdict === 'SAT' && model.formulas.length > 0) {
         try {
-          modelStr = String(model.solver.model());
+          modelStr = String(used.solver.model());
         } catch {
           modelStr = null;
         }
@@ -1658,7 +2227,7 @@ async function checkRule(ruleDir: string, schemas: Map<string, TypeSchema>): Pro
         n_constraints: alt.constraints.length,
         n_formulas: model.formulas.length,
         ignored_lines: ignored,
-        notes: [...notes, ...alt.notes, ...model.reasons, ...solverNotes],
+        notes: [...notes, ...alt.notes, ...used.reasons, ...solverNotes],
         model: modelStr,
       });
     }
