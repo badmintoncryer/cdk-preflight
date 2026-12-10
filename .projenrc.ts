@@ -43,6 +43,10 @@ const project = new awscdk.AwsCdkConstructLibrary({
       // v8 はプロセス内の全 JS（node_modules の検証エンジンを含む）を計測し、
       // coveragePathIgnorePatterns はレポート時に捨てるだけ。ルール表 1 シャードが 94s -> 40s。
       collectCoverage: false,
+      // omission ラチェット（test/omission.shard*.test.ts）は build の jest から外し、
+      // 下の専用ジョブが matrix で並列に回す。ジョブ側は CLI の --testPathIgnorePatterns で
+      // この除外を上書きしてシャードファイルだけを実行する。
+      testPathIgnorePatterns: ['/node_modules/', '/test/omission\\.shard\\d+\\.test\\.ts$'],
     },
   },
   devDeps: [
@@ -377,6 +381,31 @@ buildWorkflow.addJob('satisfiability', {
       if: 'always()',
       uses: 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a',
       with: { name: 'satisfiability-${{ matrix.name }}', path: 'bench/out/satisfiability-*.jsonl' },
+    },
+  ]),
+});
+
+// omission ラチェット（test/omission.shard*.test.ts）は jest 全体の最長ポールだった
+// （CI 約424s ≒ 評価約2.6万回が build ジョブの中で直列に乗っていた）ので、build の jest
+// から外し（上の testPathIgnorePatterns）、サービスを変異体数で均等化した 4 シャードを
+// matrix で並列に回す。シャード表の正は test/omission-table.ts で、matrix のシャード数が
+// 表と一致することは structure.test.ts が検査する（ずらすと「回っていないのに緑」になる）。
+// 検証内容は無区切りのラチェットと等価：シャードごとの突き合わせの和集合が全体と一致する
+// ことは、被覆の完全性（structure.test.ts）とシャード側の範囲絞りで担保する。
+buildWorkflow.addJob('omission', {
+  runsOn: ['ubuntu-latest'],
+  permissions: { contents: github.workflows.JobPermission.READ },
+  strategy: {
+    matrix: {
+      include: [1, 2, 3, 4].map((shard) => ({ shard })),
+    },
+    failFast: false,
+  },
+  steps: sweepJobSteps([
+    { name: 'Bundle rules', run: 'npx projen bundle-rules' },
+    {
+      name: 'Omission ratchet shard ${{ matrix.shard }}',
+      run: 'npx jest --testPathIgnorePatterns=/node_modules/ --runTestsByPath test/omission.shard${{ matrix.shard }}.test.ts',
     },
   ]),
 });
