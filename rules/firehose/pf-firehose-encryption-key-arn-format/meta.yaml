@@ -1,0 +1,17 @@
+id: pf-firehose-encryption-key-arn-format
+service: firehose
+resourceTypes: [AWS::KinesisFirehose::DeliveryStream]
+severity: ERROR
+title: Server-side encryption KeyARN is a KMS key ARN, not an alias ARN
+constraintSource: https://docs.aws.amazon.com/firehose/latest/APIReference/API_DeliveryStreamEncryptionConfigurationInput.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 ap-northeast-1: KeyARN \"arn:aws:kms:ap-northeast-1:123456789012:alias/aws/firehose\" -> ROLLBACK_COMPLETE (pass template CREATE_COMPLETE) with 1 validation error detected: Value at 'deliveryStreamEncryptionConfigurationInput.keyARN' failed to satisfy constraint: Member must satisfy regular expression pattern: arn:.*:kms:[a-zA-Z0-9\\-]+:\\d{12}:key/[a-zA-Z_0-9+=,.@\\-_/]+ (Service: Firehose, Status Code: 400, ...). api 2026-12-10 us-east-1 CreateDeliveryStream: KeyType CUSTOMER_MANAGED_CMK with the alias ARN of aws/firehose in the caller's account -> ValidationException with the same message. The registry schema only asks for arn:.*, so the bundled engine reports nothing. Found by the emulator sweep (firehose-deliverystream, AWS Emulator 1.0.1111 rejects the same way)."
+  expect: "Value at 'deliveryStreamEncryptionConfigurationInput.keyARN' failed to satisfy constraint: Member must satisfy regular expression pattern: arn:.*:kms:"
+addedOn: 2026-12-10
+variants:
+  - { path: "DeliveryStreamType", to: "DatabaseAsSource", why: "reviewed 2026-12-10 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_DeliveryStreamEncryptionConfigurationInput.html: the API checks this pattern on the request before any source-specific check (api 2026-12-10 us-east-1: with KinesisStreamAsSource the same ValidationException comes back), and the rule never reads DeliveryStreamType; with 'DatabaseAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "KinesisStreamAsSource", why: "reviewed 2026-12-10 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_DeliveryStreamEncryptionConfigurationInput.html: the API checks this pattern on the request before any source-specific check (api 2026-12-10 us-east-1: with KinesisStreamAsSource the same ValidationException comes back), and the rule never reads DeliveryStreamType; with 'KinesisStreamAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "MSKAsSource", why: "reviewed 2026-12-10 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_DeliveryStreamEncryptionConfigurationInput.html: the API checks this pattern on the request before any source-specific check (api 2026-12-10 us-east-1: with KinesisStreamAsSource the same ValidationException comes back), and the rule never reads DeliveryStreamType; with 'MSKAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamEncryptionConfigurationInput.KeyType", to: "AWS_OWNED_CMK", why: "reviewed 2026-12-10 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_DeliveryStreamEncryptionConfigurationInput.html: api 2026-12-10 us-east-1 CreateDeliveryStream with KeyType AWS_OWNED_CMK and the alias ARN returned the same keyARN pattern ValidationException before the KeyType check; with AWS_OWNED_CMK the same template is still rejected" }

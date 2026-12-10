@@ -1,0 +1,17 @@
+id: pf-firehose-file-extension-pattern
+service: firehose
+resourceTypes: [AWS::KinesisFirehose::DeliveryStream]
+severity: ERROR
+title: FileExtension is a period followed by lower-case letters, digits or a few symbols
+constraintSource: https://docs.aws.amazon.com/firehose/latest/APIReference/API_ExtendedS3DestinationConfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 ap-northeast-1: FileExtension \".json.GZ\" -> ROLLBACK_COMPLETE (pass template CREATE_COMPLETE) with 1 validation error detected: Value at 'extendedS3DestinationConfiguration.fileExtension' failed to satisfy constraint: Member must satisfy regular expression pattern: ^(|\\.[0-9a-z!\\-_.*'()]+)$ (Service: Firehose, Status Code: 400, ...). api 2026-12-10 us-east-1 CreateDeliveryStream: \".a b\", \".JSON\", \"json\" and \".json.GZ\" -> ValidationException with the same message; \".json.gz\" is accepted. The bundled engine rejects \".JSON\" (F3031) but not \".json.GZ\" or \".a b\": the registry schema pattern has no end anchor. Found by the emulator sweep (firehose-deliverystream, AWS Emulator 1.0.1111 rejects the same way)."
+  expect: "Value at 'extendedS3DestinationConfiguration.fileExtension' failed to satisfy constraint: Member must satisfy regular expression pattern"
+addedOn: 2026-12-10
+variants:
+  - { path: "DeliveryStreamType", to: "DatabaseAsSource", why: "reviewed 2026-12-10 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_ExtendedS3DestinationConfiguration.html: the API checks this pattern on the request before any source-specific check (api 2026-12-10 us-east-1: with KinesisStreamAsSource the same ValidationException comes back), and the rule never reads DeliveryStreamType; with 'DatabaseAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "KinesisStreamAsSource", why: "reviewed 2026-12-10 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_ExtendedS3DestinationConfiguration.html: the API checks this pattern on the request before any source-specific check (api 2026-12-10 us-east-1: with KinesisStreamAsSource the same ValidationException comes back), and the rule never reads DeliveryStreamType; with 'KinesisStreamAsSource' the same template is still rejected" }
+  - { path: "DeliveryStreamType", to: "MSKAsSource", why: "reviewed 2026-12-10 against https://docs.aws.amazon.com/firehose/latest/APIReference/API_ExtendedS3DestinationConfiguration.html: the API checks this pattern on the request before any source-specific check (api 2026-12-10 us-east-1: with KinesisStreamAsSource the same ValidationException comes back), and the rule never reads DeliveryStreamType; with 'MSKAsSource' the same template is still rejected" }
+  - { path: "ExtendedS3DestinationConfiguration.FileExtension", to: "*", why: "reviewed 2026-12-10 against the API model and https://docs.aws.amazon.com/firehose/latest/APIReference/API_ExtendedS3DestinationConfiguration.html: the rule fires only on values outside the API pattern ^(|\\.[0-9a-z!\\-_.*()]+)$, and api 2026-12-10 us-east-1 rejected .a b, .JSON, json and .json.GZ alike, so the deploy is rejected as it is for the measured .json.GZ" }
