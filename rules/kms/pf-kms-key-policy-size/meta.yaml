@@ -1,0 +1,14 @@
+id: pf-kms-key-policy-size
+service: kms
+resourceTypes: [AWS::KMS::Key]
+severity: ERROR
+title: "A KeyPolicy may be at most 32768 characters as KMS counts them (whitespace dropped, account root ARNs counted as the account id)"
+constraintSource: https://docs.aws.amazon.com/kms/latest/developerguide/resource-limits.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator-sweep 2026-12-09 (issue #503, AWS Emulator 1.0.1111): a 33000-character condition value in a key policy was rejected by CreateKey and no rule fired. CreateKey direct API 2026-12-09 us-east-1: LimitExceededException \"Keys support only policies up to 32768 characters long in this region. The supplied policy was 33296 characters long.\" for a 33332-byte compact policy; the same policy pretty-printed (33524 bytes) and without Version (33309 bytes) also reported 33296, a one-element Action list reported the same as the string, and each arn:aws:iam::<account>:root principal counted 18 characters less than its text (Principal * instead: no saving). The fail template's policy, sent the same way, reported \"The supplied policy was 32771 characters long.\" and the same policy two characters shorter \"32769 characters long\".; bench 2026-12-09 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Resource handler returned message: Keys support only policies up to 32768 characters long in this region. The supplied policy was 32771 characters long. (Service: Kms, Status Code: 400, ...)\"; pass template (32768 characters as KMS counts them, 32804 bytes compact) -> CREATE_COMPLETE"
+  expect: "Keys support only policies up to 32768 characters long"
+addedOn: 2026-12-09
+variants:
+  - { path: "KeyPolicy.Version", to: "*", why: "measured 2026-12-09 with CreateKey: the reported character count was the same with and without Version, so the limit does not depend on its value" }

@@ -73,6 +73,27 @@ _pf_kmslock_grants(s) if {
 	pr := object.get(s, "Principal", null)
 	_pf_kmslock_principal_ours(pr)
 	_pf_kmslock_action_covers(s)
+	_pf_kmslock_resource_covers(s)
+}
+
+# A statement applies to the new key only if its Resource can name it. The key id is not
+# known before CreateKey, so a Resource list of literal ARNs without wildcards never does
+# (CreateKey answers with the lockout error, measured 2026-12-09). A missing Resource
+# (pf-kms-key-policy-statement), NotResource, a wildcard or an unreadable value may.
+_pf_kmslock_resource_covers(s) if not "Resource" in object.keys(s)
+
+_pf_kmslock_resource_covers(s) if {
+	some r in _pf_kmslock_list(s.Resource)
+	not _pf_kmslock_exact_arn(r)
+}
+
+_pf_kmslock_resource_covers(s) if s.Resource == []
+
+_pf_kmslock_exact_arn(r) if {
+	is_string(r)
+	startswith(r, "arn:")
+	not contains(r, "*")
+	not contains(r, "?")
 }
 
 # A statement without Effect is a malformed policy (Effect is required), so it is
@@ -95,6 +116,7 @@ _pf_kmslock_grants(s) if {
 	pr := object.get(s, "Principal", null)
 	_pf_kmslock_principal_ours(pr)
 	_pf_kmslock_action_covers(s)
+	_pf_kmslock_resource_covers(s)
 }
 
 _pf_kmslock_principal_ours(pr) if pr == "*"
@@ -121,7 +143,7 @@ _pf_kmslock_action_covers(s) if {
 
 violation contains make_diag_full("pf-kms-key-policy-lockout", "ERROR", name,
 	"Properties.KeyPolicy",
-	"no Allow statement grants kms:PutKeyPolicy to a principal of this account, so the key would become unmanageable; CreateKey fails with \"The new key policy will not allow you to update the key policy in the future.\"",
+	"no principal of this account is left able to call kms:PutKeyPolicy on this key (no Allow grants it with Resource * or a wildcard, or an unconditional Deny takes it away), so the key would become unmanageable; CreateKey fails with \"The new key policy will not allow you to update the key policy in the future.\"",
 	_pf_kmslock_fix, _pf_kmslock_url) if {
 	some t in _pf_kmslock_types
 	some name in resources_of_type(t)
@@ -129,7 +151,49 @@ violation contains make_diag_full("pf-kms-key-policy-lockout", "ERROR", name,
 	not resolve(name, "Properties.BypassPolicyLockoutSafetyCheck") in {true, "true"}
 	stmts := _pf_kmslock_stmts(pol)
 	count(stmts) > 0
-	not _pf_kmslock_any(stmts)
+	_pf_kmslock_locked(stmts)
+}
+
+_pf_kmslock_locked(stmts) if not _pf_kmslock_any(stmts)
+
+# An unconditional Deny of kms:PutKeyPolicy to everyone, or to the deploying account as a
+# whole, overrides any Allow (CreateKey answers with the lockout error, measured 2026-12-09).
+_pf_kmslock_locked(stmts) if {
+	some s in stmts
+	_pf_kmslock_denies(s)
+}
+
+_pf_kmslock_denies(s) if {
+	is_object(s)
+	s.Effect == "Deny"
+	not "Condition" in object.keys(s)
+	not "NotPrincipal" in object.keys(s)
+	not "NotAction" in object.keys(s)
+	not "NotResource" in object.keys(s)
+	_pf_kmslock_deny_principal(object.get(s, "Principal", null))
+	some a in _pf_kmslock_list(object.get(s, "Action", []))
+	is_string(a)
+	_pf_kmslock_covers(a)
+	some r in _pf_kmslock_list(object.get(s, "Resource", []))
+	r == "*"
+}
+
+_pf_kmslock_deny_principal(pr) if pr == "*"
+
+_pf_kmslock_deny_principal(pr) if {
+	is_object(pr)
+	some p in _pf_kmslock_list(object.get(pr, "AWS", []))
+	_pf_kmslock_whole_account(p)
+}
+
+_pf_kmslock_whole_account(p) if p == "*"
+
+# The deploying account's root or id (known in enforce mode, where Fn::Sub / Fn::Join over
+# AWS::AccountId also resolve to it).
+_pf_kmslock_whole_account(p) if {
+	is_string(p)
+	regex.match(`^([0-9]{12}|arn:[a-z-]+:iam::[0-9]{12}:root)$`, p)
+	contains(p, sprintf("%s", [data.cdk_preflight.deploy_account]))
 }
 
 _pf_kmslock_any(stmts) if {

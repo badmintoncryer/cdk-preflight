@@ -2812,6 +2812,10 @@ describe('kms / secretsmanager / ssm rules', () => {
     expect(ids(diagnoseTemplate(key({ KeySpec: 'SM2', KeyUsage: 'SIGN_VERIFY' }), 'cn-north-1'))).toHaveLength(0);
     expect(ids(diagnoseTemplate(key({ KeySpec: 'SM2', KeyUsage: 'SIGN_VERIFY' })))).toHaveLength(0);
     expect(ids(diagnoseTemplate(key({ Origin: 'AWS_CLOUDHSM' })))).toContain('pf-kms-key-origin');
+    // Origin is a case-sensitive enum (CloudFormation model validation, 2026-12-10)
+    expect(ids(diagnoseTemplate(key({ Origin: 'aws_kms' })))).toContain('pf-kms-key-origin');
+    expect(ids(diagnoseTemplate(key({ Origin: 'EXTERNAL' })))).toHaveLength(0);
+    expect(ids(diagnoseTemplate({ Parameters: { P: { Type: 'String' } }, ...key({ Origin: { Ref: 'P' } }) }))).toHaveLength(0);
   });
 
   test('kms key policy statement shape, in object and JSON-string form', () => {
@@ -2820,6 +2824,22 @@ describe('kms / secretsmanager / ssm rules', () => {
     expect(ids(diagnoseTemplate(key({ KeyPolicy: JSON.stringify({ Version: '2012-10-17', Statement: [allow({}), { Effect: 'Allow', Principal: { AWS: ROOT }, Resource: '*' }] }) })))).toContain('pf-kms-key-policy-statement');
     expect(ids(diagnoseTemplate(key({ KeyPolicy: { Version: '2012-10-17', Statement: [allow({}), allow({ Principal: { AWS: 'not-an-arn' }, Action: 'kms:Encrypt' })] } })))).toContain('pf-kms-key-policy-statement');
     expect(ids(diagnoseTemplate(key({ KeyPolicy: { Version: '2012-10-17', Statement: [allow({ Principal: { AWS: [ROOT, '123456789012'] } })] } })))).toHaveLength(0);
+    // Effect is required; condition operators are case-sensitive IAM names; a string policy must be JSON (CreateKey 2026-12-09)
+    const noEffect: Record<string, unknown> = allow({ Action: 'kms:Encrypt' });
+    delete noEffect.Effect;
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: { Version: '2012-10-17', Statement: [allow({}), noEffect] } })))).toContain('pf-kms-key-policy-statement');
+    const cond = (op: string) => key({ KeyPolicy: { Version: '2012-10-17', Statement: [allow({ Condition: { [op]: { 'kms:CallerAccount': '123456789012' } } })] } });
+    for (const op of ['stringequals', 'StringEqualz', 'NullIfExists', 'forallvalues:StringLike']) expect(ids(diagnoseTemplate(cond(op)))).toContain('pf-kms-key-policy-statement');
+    for (const op of ['StringEquals', 'StringEqualsIgnoreCaseIfExists', 'ForAnyValue:StringLike', 'ForAllValues:ArnNotLike', 'Null', 'BoolIfExists', 'NotIpAddress', 'NumericGreaterThanEquals', 'DateLessThan', 'BinaryEquals']) {
+      expect(ids(diagnoseTemplate(cond(op)))).toHaveLength(0);
+    }
+    const ifTpl = { Parameters: { P: { Type: 'String' } }, Conditions: { C: { 'Fn::Equals': [{ Ref: 'P' }, 'x'] } }, ...key({ KeyPolicy: { Version: '2012-10-17', Statement: [allow({ Condition: { 'Fn::If': ['C', { StringEquals: { a: 'b' } }, { Ref: 'AWS::NoValue' }] } })] } }) };
+    expect(ids(diagnoseTemplate(ifTpl))).not.toContain('pf-kms-key-policy-statement');
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: '{"Version":"2012-10-17","Statement":[' })))).toContain('pf-kms-key-policy-statement');
+    // an assumed-role principal needs a session name of two or more characters (CreateKey InvalidArnException, 2026-12-10)
+    const session = (p: unknown) => key({ KeyPolicy: { Version: '2012-10-17', Statement: [allow({}), allow({ Principal: { AWS: p }, Action: 'kms:Encrypt' })] } });
+    for (const p of ['arn:aws:sts::123456789012:assumed-role/r/s', 'arn:aws:sts::123456789012:assumed-role/r', 'arn:aws:sts::123456789012:assumed-role/r/']) expect(ids(diagnoseTemplate(session(p)))).toContain('pf-kms-key-policy-statement');
+    for (const p of ['arn:aws:sts::123456789012:assumed-role/r/ss', 'arn:aws:sts::123456789012:federated-user/bob']) expect(ids(diagnoseTemplate(session(p)))).toHaveLength(0);
   });
 
   test('kms key policy lockout: deny-only, service-only, foreign account, and the escapes', () => {
@@ -2831,6 +2851,20 @@ describe('kms / secretsmanager / ssm rules', () => {
     expect(ids(diagnoseTemplate(key({ KeyPolicy: stmt(allow({ Principal: '*', Action: ['kms:Encrypt', 'kms:PutKeyPolicy'] })) })))).toHaveLength(0);
     expect(ids(diagnoseTemplate(key({ KeyPolicy: stmt(allow({ Principal: { AWS: { 'Fn::GetAtt': ['Role', 'Arn'] } } })) }, { Role: { Type: 'AWS::IAM::Role', Properties: { AssumeRolePolicyDocument: { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Principal: { Service: 'lambda.amazonaws.com' }, Action: 'sts:AssumeRole' }] } } } })))).toHaveLength(0);
     expect(ids(diagnoseTemplate(key({ BypassPolicyLockoutSafetyCheck: true, KeyPolicy: stmt(allow({ Effect: 'Deny' })) })))).toHaveLength(0);
+    // the only grant names another key, or an unconditional Deny of kms:PutKeyPolicy covers the account (CreateKey 2026-12-09)
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: stmt(allow({ Resource: 'arn:aws:kms:us-east-1:123456789012:key/11111111-1111-1111-1111-111111111111' })) })))).toContain('pf-kms-key-policy-lockout');
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: stmt(allow({ Resource: ['arn:aws:kms:us-east-1:123456789012:key/*'] })) })))).toHaveLength(0);
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: stmt(allow({ Resource: { 'Fn::Sub': 'arn:${AWS::Partition}:kms:${AWS::Region}:${AWS::AccountId}:key/x' } })) })))).toContain('pf-kms-key-policy-lockout');
+    expect(ids(diagnoseTemplate({ Parameters: { P: { Type: 'String' } }, ...key({ KeyPolicy: stmt(allow({ Resource: { Ref: 'P' } })) }) }))).toHaveLength(0);
+    const deny = (extra: Record<string, unknown>) => ({ Version: '2012-10-17', Statement: [allow({}), { Effect: 'Deny', Principal: { AWS: '*' }, Action: 'kms:PutKeyPolicy', Resource: '*', ...extra }] });
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: deny({}) })))).toContain('pf-kms-key-policy-lockout');
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: deny({ Principal: '*', Action: 'kms:*' }) })))).toContain('pf-kms-key-policy-lockout');
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: deny({ Principal: { AWS: { 'Fn::Sub': 'arn:${AWS::Partition}:iam::${AWS::AccountId}:root' } } }) }), 'us-east-1'))).toContain('pf-kms-key-policy-lockout');
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: deny({ Principal: { AWS: ROOT } }) }), 'us-east-1'))).toContain('pf-kms-key-policy-lockout');
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: deny({ Principal: { AWS: ROOT } }) })))).toHaveLength(0);
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: deny({ Condition: { Bool: { 'aws:MultiFactorAuthPresent': 'false' } } }) })))).toHaveLength(0);
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: deny({ Principal: { AWS: 'arn:aws:iam::123456789012:role/r' } }) }), 'us-east-1'))).toHaveLength(0);
+    expect(ids(diagnoseTemplate(key({ KeyPolicy: deny({ Action: 'kms:Decrypt' }) })))).toHaveLength(0);
   });
 
   test('kms key policy charset: Latin-1 passes, other scripts fail, also in JSON-string form', () => {

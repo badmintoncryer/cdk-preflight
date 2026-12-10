@@ -69,6 +69,7 @@ import { cognitoUserPoolClient } from './emulator/cognito-userpoolclient';
 import { ApiFamily, diffPaths, EmulatorConnection, EmulatorOutcome, MapperError } from './emulator/family';
 import { dynamodbTable } from './emulator/dynamodb-table';
 import { eventsRule } from './emulator/events-rule';
+import { kmsKey } from './emulator/kms-key';
 import { logs } from './emulator/logs';
 import { route53HealthCheck } from './emulator/route53-healthcheck';
 import { route53RecordSet } from './emulator/route53-recordset';
@@ -81,9 +82,9 @@ import { snsTopic } from './emulator/sns-topic';
 
 /** 資格判定をコミットした版。起動中の版が違えば警告する。 */
 export const EMULATOR_VERSION = '1.0.1111';
-const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument];
 import { ssmDocument } from './emulator/ssm-document';
 import { ssmParameter } from './emulator/ssm-parameter';
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey];
 /** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
 let ACTIVE: ApiFamily[] = FAMILIES;
 
