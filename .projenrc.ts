@@ -592,10 +592,15 @@ const selfMutationPush: github.workflows.JobStep = {
   env: { REF: '${{ github.ref_name }}' },
   run: 'git push origin "HEAD:$REF" || echo "push rejected (main moved) - the next release redoes it"',
 };
-// steps[4] = projen 生成の `release` ステップ。その直前に commit を差し込み、
-// push は steps の末尾に足す。projen 更新でステップ構成が変わったら添字を見直すこと。
-project.github!.tryFindWorkflow('release')!.file!.patch(
-  JsonPatch.add('/jobs/release/steps/4', selfMutationCommit),
+// projen 生成の `release` ステップの直前（= Install dependencies の後）に commit を差し込み、
+// push は steps の末尾に足す。添字は名前から引く。固定の 4 にしていた頃、pnpm 移行（#510）で
+// Setup pnpm が 1 段増えて commit が Install の前に入り、ts-node が無くて release が落ち続けた。
+const releaseWorkflow = project.github!.tryFindWorkflow('release')!;
+const releaseStepIndex = (releaseWorkflow.getJob('release') as github.workflows.Job).steps
+  .findIndex((s) => s.name === 'release');
+if (releaseStepIndex < 0) throw new Error('release workflow: the `release` step was not found');
+releaseWorkflow.file!.patch(
+  JsonPatch.add(`/jobs/release/steps/${releaseStepIndex}`, selfMutationCommit),
   JsonPatch.add('/jobs/release/steps/-', selfMutationPush),
 );
 
