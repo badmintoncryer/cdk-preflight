@@ -1,0 +1,15 @@
+id: pf-batch-sp-share-identifier-required
+service: batch
+resourceTypes: [AWS::Batch::SchedulingPolicy]
+benchRegion: us-east-1
+severity: ERROR
+title: Every ShareDistribution entry needs a ShareIdentifier
+constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_ShareAttributes.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1 (found by the emulator sweep (batch family, emulator 1.0.1111)): fail template (the pass template without ShareDistribution[0].ShareIdentifier) -> \"Error executing request, Exception : ShareIdentifier is required., RequestId: 5d8305ae-b655-4698-a24c-6cad6561c6b0\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
+  expect: "ShareIdentifier is required"
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::Batch::SchedulingPolicy.FairsharePolicy.ShareDistribution.*.ShareIdentifier"

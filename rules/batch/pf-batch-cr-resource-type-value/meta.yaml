@@ -1,0 +1,13 @@
+id: pf-batch-cr-resource-type-value
+service: batch
+resourceTypes: [AWS::Batch::ConsumableResource]
+benchRegion: us-east-1
+severity: ERROR
+title: ResourceType must be REPLENISHABLE or NON_REPLENISHABLE
+constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_CreateConsumableResource.html
+upstream: cfn-schema
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1 (found by the emulator sweep (batch family, emulator 1.0.1111)): fail template ResourceType replenishable -> \"Validation failed with 1 error(s) ... DescribeEvents: /Resources/Main/Properties/ResourceType: replenishable is not a valid enum value. Supported values: [REPLENISHABLE, NON_REPLENISHABLE]\" (ROLLBACK_COMPLETE; CloudFormation early validation from the registry schema enum, the bundled engine is silent); pass template CREATE_COMPLETE."
+  expect: "ResourceType: replenishable is not a valid enum value"
+addedOn: 2026-12-10

@@ -489,3 +489,71 @@ _pf_batch_ce_bestfit(name) if {
 _pf_batch_ce_bestfit(name) if {
 	_pf_batch_crget(name, "AllocationStrategy") == "BEST_FIT"
 }
+
+# ---- container objects, raw ------------------------------------------------
+
+# Every container object a job definition carries, with its property path:
+# ContainerProperties, a node range's Container, and each container of an ECS
+# task (top level and inside node ranges). Read from the raw document, so an
+# entry written as an intrinsic (Fn::If) is skipped rather than guessed.
+_pf_batch_container_list(name) := array.concat(
+	array.concat(
+		[{"path": "Properties.ContainerProperties", "c": c} |
+			c := _pf_batch_cp(name)
+		],
+		[{"path": sprintf("Properties.NodeProperties.NodeRangeProperties.%d.Container", [i]), "c": c} |
+			some i, r in object.get(object.get(_pf_batch_props(name), "NodeProperties", {}), "NodeRangeProperties", [])
+			c := _pf_batch_oget(r, "Container")
+			is_object(c)
+		],
+	),
+	array.concat(
+		[{"path": sprintf("Properties.EcsProperties.TaskProperties.%d.Containers.%d", [ti, ci]), "c": c} |
+			some ti, t in object.get(object.get(_pf_batch_props(name), "EcsProperties", {}), "TaskProperties", [])
+			some ci, c in object.get(t, "Containers", [])
+			is_object(c)
+		],
+		[{"path": sprintf("Properties.NodeProperties.NodeRangeProperties.%d.EcsProperties.TaskProperties.%d.Containers.%d", [i, ti, ci]), "c": c} |
+			some i, r in object.get(object.get(_pf_batch_props(name), "NodeProperties", {}), "NodeRangeProperties", [])
+			some ti, t in object.get(object.get(r, "EcsProperties", {}), "TaskProperties", [])
+			some ci, c in object.get(t, "Containers", [])
+			is_object(c)
+		],
+	),
+)
+
+# An object entry the template writes out, not an intrinsic standing in for one.
+_pf_batch_plain(o) if {
+	is_object(o)
+	not _pf_batch_intrinsic(o)
+}
+
+_pf_batch_intrinsic(o) if {
+	some k, _ in o
+	k == "Ref"
+}
+
+_pf_batch_intrinsic(o) if {
+	some k, _ in o
+	startswith(k, "Fn::")
+}
+
+# Every ResourceRequirements entry of every container, with its path.
+_pf_batch_rr_entries(name) := [{"path": sprintf("%s.ResourceRequirements.%d", [x.path, i]), "e": e} |
+	some x in _pf_batch_container_list(name)
+	rrs := object.get(x.c, "ResourceRequirements", [])
+	is_array(rrs)
+	some i, e in rrs
+	_pf_batch_plain(e)
+]
+
+# Every LinuxParameters.Devices entry of every container, with its path.
+_pf_batch_device_entries(name) := [{"path": sprintf("%s.LinuxParameters.Devices.%d", [x.path, i]), "e": e} |
+	some x in _pf_batch_container_list(name)
+	lp := object.get(x.c, "LinuxParameters", {})
+	is_object(lp)
+	ds := object.get(lp, "Devices", [])
+	is_array(ds)
+	some i, e in ds
+	_pf_batch_plain(e)
+]

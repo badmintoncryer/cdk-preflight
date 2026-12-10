@@ -1,0 +1,15 @@
+id: pf-batch-jd-resource-requirement-type-value
+service: batch
+resourceTypes: [AWS::Batch::JobDefinition]
+benchRegion: us-east-1
+severity: ERROR
+title: ResourceRequirements Type must be VCPU, MEMORY or GPU (case-sensitive)
+constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_ResourceRequirement.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1 (found by the emulator sweep (batch family, emulator 1.0.1111)): fail template Type vcpu -> \"Error executing request, Exception : vcpu is not a supported type for resourceRequirement., RequestId: 4a5c2dea-1e63-495b-b16e-fccd326f66ef\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
+  expect: "vcpu is not a supported type for resourceRequirement"
+addedOn: 2026-12-10
+variants:
+  - { path: "ContainerProperties.ResourceRequirements.0.Type", to: "*", why: "reviewed 2026-12-10 against the API model and https://docs.aws.amazon.com/batch/latest/APIReference/API_ResourceRequirement.html: the service accepts only GPU, VCPU and MEMORY, so PfOtherValue is rejected as it is for the measured 'vcpu'" }

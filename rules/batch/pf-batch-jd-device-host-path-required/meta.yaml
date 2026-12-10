@@ -1,0 +1,13 @@
+id: pf-batch-jd-device-host-path-required
+service: batch
+resourceTypes: [AWS::Batch::JobDefinition]
+benchRegion: us-east-1
+severity: ERROR
+title: Every LinuxParameters.Devices entry needs a HostPath
+constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_Device.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1 (found by the emulator sweep (batch family, emulator 1.0.1111)): fail template (the pass template without Devices[0].HostPath) -> \"Error executing request, Exception : HostPath must be provided in Device., RequestId: 68e3e7af-ea8a-468c-9d5b-a7b03aceffcd\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE. Triage the same day: an ECS task container device without HostPath -> the same message."
+  expect: "HostPath must be provided in Device"
+addedOn: 2026-12-10
