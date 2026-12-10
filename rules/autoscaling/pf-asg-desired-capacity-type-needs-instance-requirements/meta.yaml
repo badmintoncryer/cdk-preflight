@@ -1,0 +1,13 @@
+id: pf-asg-desired-capacity-type-needs-instance-requirements
+service: autoscaling
+resourceTypes: [AWS::AutoScaling::AutoScalingGroup]
+severity: ERROR
+title: vcpu and memory-mib capacity need InstanceRequirements overrides
+constraintSource: https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-mixed-instances-group-attribute-based-instance-type-selection.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "The DesiredCapacityType vcpu is only allowed in mixed instances groups containing InstanceRequirements"
+addedOn: 2026-12-10

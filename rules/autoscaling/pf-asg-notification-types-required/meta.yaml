@@ -1,0 +1,13 @@
+id: pf-asg-notification-types-required
+service: autoscaling
+resourceTypes: [AWS::AutoScaling::AutoScalingGroup]
+severity: ERROR
+title: A group notification configuration names at least one notification type
+constraintSource: https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutNotificationConfiguration.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "At least one Notification Type must be specified"
+addedOn: 2026-12-10

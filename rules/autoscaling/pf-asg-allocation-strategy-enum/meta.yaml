@@ -1,0 +1,14 @@
+id: pf-asg-allocation-strategy-enum
+service: autoscaling
+resourceTypes: [AWS::AutoScaling::AutoScalingGroup]
+severity: WARN
+title: On-Demand and Spot allocation strategies come from the published lists
+constraintSource: https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_InstancesDistribution.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "OnDemandAllocationStrategy is not valid. Valid options are: [prioritized, lowest-price]"
+  expect-spot: "SpotAllocationStrategy is not valid"
+addedOn: 2026-12-10

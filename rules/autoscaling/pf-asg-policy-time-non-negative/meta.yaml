@@ -1,0 +1,14 @@
+id: pf-asg-policy-time-non-negative
+service: autoscaling
+resourceTypes: [AWS::AutoScaling::ScalingPolicy]
+severity: ERROR
+title: A scaling policy Cooldown and EstimatedInstanceWarmup are not negative
+constraintSource: https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutScalingPolicy.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "at 'cooldown' failed to satisfy constraint: Member must have value greater than or equal to 0"
+  expect-warmup: "at 'instanceWarmup' failed to satisfy constraint: Member must have value greater than or equal to 0"
+addedOn: 2026-12-10

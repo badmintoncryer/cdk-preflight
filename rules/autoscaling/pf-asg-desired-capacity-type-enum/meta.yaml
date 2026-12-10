@@ -1,0 +1,13 @@
+id: pf-asg-desired-capacity-type-enum
+service: autoscaling
+resourceTypes: [AWS::AutoScaling::AutoScalingGroup]
+severity: ERROR
+title: DesiredCapacityType is units, vcpu or memory-mib
+constraintSource: https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CreateAutoScalingGroup.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "Invalid DesiredCapacityType value 'Units'"
+addedOn: 2026-12-10

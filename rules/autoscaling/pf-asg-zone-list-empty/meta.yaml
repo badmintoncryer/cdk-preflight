@@ -1,0 +1,14 @@
+id: pf-asg-zone-list-empty
+service: autoscaling
+resourceTypes: [AWS::AutoScaling::AutoScalingGroup]
+severity: ERROR
+title: AvailabilityZones and AvailabilityZoneIds are never empty lists
+constraintSource: https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CreateAutoScalingGroup.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "at 'availabilityZones' failed to satisfy constraint: Member must have length greater than or equal to 1"
+  expect-azid: "at 'availabilityZoneIds' failed to satisfy constraint: Member must have length greater than or equal to 1"
+addedOn: 2026-12-10

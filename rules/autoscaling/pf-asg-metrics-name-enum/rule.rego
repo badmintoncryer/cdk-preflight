@@ -10,7 +10,8 @@ _pf_asgmne_ok := {
 	"GroupInServiceCapacity", "GroupPendingCapacity", "GroupStandbyCapacity", "GroupTerminatingCapacity",
 	"GroupTotalCapacity", "WarmPoolDesiredCapacity", "WarmPoolWarmedCapacity", "WarmPoolPendingCapacity",
 	"WarmPoolTerminatingCapacity", "WarmPoolTotalCapacity", "GroupAndWarmPoolDesiredCapacity",
-	"GroupAndWarmPoolTotalCapacity",
+	"GroupAndWarmPoolTotalCapacity", "WarmPoolMinSize", "GroupTerminatingRetainedInstances",
+	"GroupTerminatingRetainedCapacity", "WarmPoolPendingRetainedCapacity", "WarmPoolTerminatingRetainedCapacity",
 }
 
 violation contains make_diag_full("pf-asg-metrics-name-enum", "WARN", name,

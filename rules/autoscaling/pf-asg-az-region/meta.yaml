@@ -1,0 +1,13 @@
+id: pf-asg-az-region
+service: autoscaling
+resourceTypes: [AWS::AutoScaling::AutoScalingGroup]
+severity: ERROR
+title: Availability Zones belong to the Region the group deploys into
+constraintSource: https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CreateAutoScalingGroup.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "Invalid availability zone: [us-west-2a]"
+addedOn: 2026-12-10
