@@ -18,7 +18,9 @@ describe('emulator-sweep CodeBuild mapper', () => {
       Source: { Type: 'NO_SOURCE', BuildSpec: 'version: 0.2', GitCloneDepth: '1' },
       Artifacts: { Type: 'S3', Location: 'b', EncryptionDisabled: 'true' },
       Environment: {
-        Type: 'LINUX_CONTAINER', ComputeType: 'BUILD_GENERAL1_SMALL', Image: 'i',
+        Type: 'LINUX_CONTAINER',
+        ComputeType: 'BUILD_GENERAL1_SMALL',
+        Image: 'i',
         EnvironmentVariables: [{ Name: 'A', Value: 1 }],
       },
       Cache: { Type: 'LOCAL', Modes: ['LOCAL_SOURCE_CACHE'] },

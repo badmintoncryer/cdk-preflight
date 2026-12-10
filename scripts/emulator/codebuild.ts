@@ -677,7 +677,10 @@ export const codebuild: ApiFamily = {
   resourceTypes: [PROJECT, REPORT_GROUP, SOURCE_CREDENTIAL],
   selectRules: (ids) => ids.filter((id) => id.startsWith('pf-codebuild-')).sort(),
   translationLoss: {},
-  notApplicable: {},
+  notApplicable: {
+    'pf-codebuild-sourcecredential-one-per-server-type': 'the CloudFormation handler refuses a second credential of a server type (AlreadyExists); '
+      + 'ImportSourceCredentials called directly overwrites the first instead (measured on real AWS 2026-12-10), so no single API call can show it',
+  },
   knownGaps: KNOWN_GAPS,
   toApiInput,
   canonical: canonicalJson,
