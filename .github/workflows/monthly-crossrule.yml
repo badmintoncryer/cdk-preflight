@@ -61,7 +61,9 @@ jobs:
         id: cross-rule_scan
         env:
           SERVICES: ${{ matrix.group.services }}
-        run: npx projen crossrule-scan -- $SERVICES
+        run: |-
+          npx projen crossrule-scan -- $SERVICES
+          if [ -f bench/out/crossrule-summary.md ]; then cat bench/out/crossrule-summary.md >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Upload results
         id: upload_results
         if: always()
