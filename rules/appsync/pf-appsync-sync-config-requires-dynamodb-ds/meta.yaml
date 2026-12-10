@@ -1,0 +1,14 @@
+id: pf-appsync-sync-config-requires-dynamodb-ds
+service: appsync
+resourceTypes: [AWS::AppSync::Resolver, AWS::AppSync::FunctionConfiguration, AWS::AppSync::DataSource, AWS::AppSync::GraphQLApi]
+benchRegion: us-east-1
+severity: ERROR
+title: SyncConfig needs a DynamoDB data source
+constraintSource: https://docs.aws.amazon.com/appsync/latest/devguide/conflict-detection-and-sync.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "real-deploy 2026-12-10 us-east-1: resolver with SyncConfig VERSION/OPTIMISTIC_CONCURRENCY on a NONE data source -> Resource handler returned message: \"SyncConfig can only be specified for a resolver attached to a DynamoDB data source. (Service: AppSync, Status Code: 400, Request ID: 4e86874c-8b84-4a93-9771-8d3331f0eecf) (SDK Attempt Count: 1)\" (RequestToken: 904302fb-2d3a-30fb-ffb9-c796965913f9, HandlerErrorCode: InvalidRequest) ROLLBACK_COMPLETE; fail.function (FunctionConfiguration, same SyncConfig, NONE data source) -> Resource handler returned message: \"SyncConfig can only be specified for a resolver attached to a DynamoDB data source. (Service: AppSync, Status Code: 400, Request ID: c3d88434-1c77-4473-b179-5d17f014cce8) (SDK Attempt Count: 1)\" (RequestToken: def43472-a21a-ad96-0f9c-b5c38fa1ebb0, HandlerErrorCode: GeneralServiceException) ROLLBACK_COMPLETE; pass (versioned AMAZON_DYNAMODB data source, delta sync TTLs 43200/1440, resolver and function with the same SyncConfig) -> CREATE_COMPLETE. API 2026-12-10: CreateResolver and CreateFunction with that SyncConfig on NONE, HTTP, AWS_LAMBDA and AMAZON_EVENTBRIDGE data sources -> BadRequestException with the same message (the four types the rule judges). Found by emulator-sweep, appsync family"
+  expect: "SyncConfig can only be specified for a resolver attached to a DynamoDB data source"
+  expect-function: "SyncConfig can only be specified for a resolver attached to a DynamoDB data source"
+addedOn: 2026-12-10

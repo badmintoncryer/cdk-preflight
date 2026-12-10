@@ -1,0 +1,13 @@
+id: pf-appsync-res-duplicate-field
+service: appsync
+resourceTypes: [AWS::AppSync::Resolver, AWS::AppSync::GraphQLApi]
+benchRegion: us-east-1
+severity: ERROR
+title: One resolver per field of an API
+constraintSource: https://docs.aws.amazon.com/appsync/latest/APIReference/API_CreateResolver.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "real-deploy 2026-12-10 us-east-1: second resolver on Query.hi (DependsOn the first) -> Resource handler returned message: \"Resource already exists: arn:aws:appsync:us-east-1:502761806921:apis/hbosfq6lpbedzefj4l6tw73oom/types/Query/resolvers/hi\" (RequestToken: a141e93a-179f-eb3e-a776-7bfbfcb949c8, HandlerErrorCode: AlreadyExists) ROLLBACK_COMPLETE; pass (second resolver on Query.ho) -> CREATE_COMPLETE. API 2026-12-10: CreateResolver on a field that has a resolver -> BadRequestException \"Only one resolver is allowed per field.\" (found by emulator-sweep, appsync family)"
+  expect: "Resource already exists"
+addedOn: 2026-12-10
