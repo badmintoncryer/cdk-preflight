@@ -1,0 +1,13 @@
+id: pf-lambda-esm-function-region
+service: lambda
+resourceTypes: [AWS::Lambda::EventSourceMapping]
+severity: ERROR
+title: "A mapping stays in the function region"
+constraintSource: https://docs.aws.amazon.com/lambda/latest/api/API_CreateEventSourceMapping.html
+benchRegion: us-east-1
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail template (SQS mapping whose FunctionName is a us-west-2 function ARN) -> \"Functions from 'us-west-2' are not reachable in this region ('us-east-1')\" ROLLBACK_COMPLETE; pass template CREATE_COMPLETE; region-dependent: silent when the stack region is not concrete"
+  expect: "are not reachable in this region"
+addedOn: 2026-12-10

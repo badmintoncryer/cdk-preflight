@@ -1,0 +1,15 @@
+id: pf-lambda-esm-event-source-required
+service: lambda
+resourceTypes: [AWS::Lambda::EventSourceMapping]
+severity: ERROR
+title: "A mapping needs an event source"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-lambda-eventsourcemapping.html
+benchRegion: us-east-1
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail template (mapping with FunctionName and BatchSize but neither EventSourceArn nor SelfManagedEventSource) -> \"Invalid request provided: Unrecognized event source.\" ROLLBACK_COMPLETE; pass template CREATE_COMPLETE; the emulator says \"Exactly one of EventSourceArn and SelfManagedEventSource must be specified to name the event source of the mapping\" instead; omission: the fail template is the pass template without AWS::Lambda::EventSourceMapping.EventSourceArn, so this deploy is also the omission measurement"
+  expect: "Unrecognized event source."
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::Lambda::EventSourceMapping.EventSourceArn"
