@@ -500,8 +500,11 @@ async function runPairs(
 
 async function selfTest(): Promise<number> {
   // S3 の裏取り済みペア（設計レポート §5）で判定器を検証する:
-  // 本物 6 件（EXCL 5 + SUBSUMES 1）は候補として残り、人工物 14 件は
+  // 本物 EXCL のうち残る 4 件は候補として残り、人工物は
   // 対策（式数基準・相手先分離・強弱の格付け）で消えるか弱に落ちること。
+  // 本物 SUBSUMES 1 件（versioning-suspended-with-replication ⇒
+  // replication-requires-versioning）は、包含される側のルールを削除して
+  // 診断を requires 側の分岐に統合したため解消済み（ペア自体が存在しない）。
   const { schemas } = loadSchemas();
   const rules = listRules().filter((r) => r.service === 's3');
   const { pairs } = candidatePairs(rules);
@@ -520,9 +523,6 @@ async function selfTest(): Promise<number> {
   expect('pf-s3-bucket-name-ip-address', 'pf-s3-bucket-name-reserved-prefix', isExcl, 'EXCL (verified)');
   expect('pf-s3-bucket-name-ip-address', 'pf-s3-bucket-name-reserved-suffix', isExcl, 'EXCL (verified)');
   expect('pf-s3-objectlock-versioning-suspended', 'pf-s3-replication-role-trust', isExcl, 'EXCL (verified)');
-  expect('pf-s3-replication-role-trust', 'pf-s3-versioning-suspended-with-replication', isExcl, 'EXCL (verified)');
-  expect('pf-s3-replication-requires-versioning', 'pf-s3-versioning-suspended-with-replication',
-    (r) => r.label === 'SUBSUMES-candidate' && r.subBA === true, 'SUBSUMES B=>A (verified)');
   // vacuity 人工物: zone-mismatch への SUBSUMES は式数基準で消える
   for (const other of ['pf-s3express-bucket-location-region', 'pf-s3express-bucket-redundancy-location',
     'pf-s3express-bucket-name-dot', 'pf-s3express-bucket-name-reserved-prefix', 'pf-s3express-bucket-name-suffix']) {
@@ -532,7 +532,7 @@ async function selfTest(): Promise<number> {
     }
   }
   // クロスリソース人工物: dest-versioning が絡む SUBSUMES/EQUIV は相手先分離で消える
-  for (const other of ['pf-s3-objectlock-versioning-suspended', 'pf-s3-versioning-suspended-with-replication']) {
+  for (const other of ['pf-s3-objectlock-versioning-suspended']) {
     const r = get(other, 'pf-s3-replication-dest-versioning');
     if (r && (r.label === 'SUBSUMES-candidate' || r.label === 'EQUIV-candidate')) {
       failures.push(`${other} x pf-s3-replication-dest-versioning: cross-resource artifact survived as ${r.label}`);
@@ -541,11 +541,6 @@ async function selfTest(): Promise<number> {
   // 証人共有の EXCL は弱（留保つき）に格付けされる
   expect('pf-s3-lifecycle-delete-marker-exclusive', 'pf-s3-lifecycle-rule-no-action',
     (r) => r.label === 'EXCL-candidate' && r.strength === 'weak', 'EXCL (weak, witness sharing)');
-  // 落ちた条件が決めた EQUIV 人工物は強にはならない
-  const eq = get('pf-s3-objectlock-versioning-suspended', 'pf-s3-versioning-suspended-with-replication');
-  if (eq && eq.label === 'EQUIV-candidate' && eq.strength === 'strong') {
-    failures.push('objectlock EQUIV artifact graded strong');
-  }
   if (results.some((r) => r.label === 'COVER-candidate')) failures.push('COVER candidate in s3');
   if (failures.length) {
     console.log('crossrule-scan --self-test FAILED:');
