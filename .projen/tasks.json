@@ -183,7 +183,7 @@
     },
     "crossrule-scan": {
       "name": "crossrule-scan",
-      "description": "List candidate relations between rules (EQUIV/SUBSUMES/COVER/EXCL); needs z3-solver (WASM), report-only",
+      "description": "List candidate relations between rules (EQUIV/SUBSUMES/COVER/EXCL), diffing candidates against scripts/crossrule-baseline.txt; needs z3-solver (WASM), report-only",
       "steps": [
         {
           "exec": "ts-node --project test/tsconfig.json scripts/crossrule-scan.ts",
