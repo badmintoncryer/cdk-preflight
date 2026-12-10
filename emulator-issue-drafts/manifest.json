@@ -1,0 +1,96 @@
+{
+  "issues": [
+    {
+      "key": "cloudwatch-alarm",
+      "title": "CloudWatch PutMetricAlarm / PutCompositeAlarm: accepts many alarms AWS rejects, rejects AT_LEAST and p100.99, and words several errors differently",
+      "file": "issues/cloudwatch-alarm.md"
+    },
+    {
+      "key": "cognito-userpool",
+      "title": "Cognito CreateUserPool / SetUserPoolMfaConfig: accepts 21 inputs that AWS rejects, and rejects LITE + Threat Protection that AWS accepts",
+      "file": "issues/cognito-userpool.md"
+    },
+    {
+      "key": "cognito-userpoolclient",
+      "title": "Cognito CreateUserPoolClient / CreateUserPoolDomain / DeleteUserPool: accept or reject requests differently from AWS",
+      "file": "issues/cognito-userpoolclient.md"
+    },
+    {
+      "key": "dynamodb-table",
+      "title": "DynamoDB CreateTable / UpdateContinuousBackups: accepts SSESpecification, RecoveryPeriodInDays and NotPrincipal policies that AWS rejects",
+      "file": "issues/dynamodb-table.md"
+    },
+    {
+      "key": "events-rule",
+      "title": "EventBridge PutTargets: target parameter checks differ from AWS (Batch / Redshift Data bounds, RoleArn, dead-letter Region, InputTransformer placeholders, SqsParameters)",
+      "file": "issues/events-rule.md"
+    },
+    {
+      "key": "kms-key",
+      "title": "KMS CreateKey / CreateAlias: accepts key specs, key policies and alias names that AWS rejects, and counts the key policy size differently",
+      "file": "issues/kms-key.md"
+    },
+    {
+      "key": "logs",
+      "title": "CloudWatch Logs: PutMetricFilter / PutSubscriptionFilter / PutDataProtectionPolicy accept requests AWS rejects, and several log-class and system-field checks differ",
+      "file": "issues/logs.md"
+    },
+    {
+      "key": "notification",
+      "title": "S3 PutBucketNotificationConfiguration accepts a destination in another Region, padded event names and empty FilterRules",
+      "file": "issues/notification.md"
+    },
+    {
+      "key": "replication",
+      "title": "S3 PutBucketReplication: validation differs from AWS (rule IDs, Priority, StorageClass, Account, metrics/RTC)",
+      "file": "issues/replication.md"
+    },
+    {
+      "key": "route53-healthcheck",
+      "title": "Route 53 CreateHealthCheck: accepts type-specific fields on the wrong type, documentation-range IPs and missing alarms that AWS rejects; rejects an empty SearchString that AWS accepts",
+      "file": "issues/route53-healthcheck.md"
+    },
+    {
+      "key": "route53-recordset",
+      "title": "Route 53 ChangeResourceRecordSets: accepts malformed RDATA, invalid names and routing combinations that AWS rejects; rejects DS records with a routing policy that AWS accepts",
+      "file": "issues/route53-recordset.md"
+    },
+    {
+      "key": "sns-topic",
+      "title": "SNS: Subscribe / SetTopicAttributes accept DeliveryPolicy, RedrivePolicy, MaximumMessageSize and topic-policy values that AWS rejects (and one the other way)",
+      "file": "issues/sns-topic.md"
+    },
+    {
+      "key": "sqs",
+      "title": "SQS CreateQueue: accepts a RedriveAllowPolicy without redrivePermission, and RedriveAllowPolicy / QueueUrl errors differ from AWS",
+      "file": "issues/sqs.md"
+    },
+    {
+      "key": "ssm-document",
+      "title": "SSM CreateDocument: schema-version, format, plugin and name checks differ from AWS",
+      "file": "issues/ssm-document.md"
+    },
+    {
+      "key": "ssm-parameter",
+      "title": "SSM PutParameter: accepts an empty Value, mis-cased DataType, over-long names and several invalid parameter policies that AWS rejects",
+      "file": "issues/ssm-parameter.md"
+    },
+    {
+      "key": "website",
+      "title": "S3 PutBucketWebsite: accepts redirect/error codes, blank host names and RoutingRules that AWS rejects",
+      "file": "issues/website.md"
+    }
+  ],
+  "comments": [
+    {
+      "issue": 375,
+      "file": "comments/375.md",
+      "from": "issue-sqs.md"
+    },
+    {
+      "issue": 589,
+      "file": "comments/589.md",
+      "from": "issue-sqs.md"
+    }
+  ]
+}
