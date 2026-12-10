@@ -40,12 +40,17 @@ describe('emulator-sweep EKS mapper', () => {
       nodegroupName: TOKEN.name('Main'),
     });
     const fp = mapEks('Fp', FARGATE, {
-      ClusterName: 'c', PodExecutionRoleArn: 'arn:aws:iam::999999999999:role/p', Selectors: [{ Namespace: 'default', Labels: [{ Key: 'a', Value: 'b' }] }],
+      ClusterName: 'c',
+      PodExecutionRoleArn: 'arn:aws:iam::999999999999:role/p',
+      Selectors: [{ Namespace: 'default', Labels: [{ Key: 'a', Value: 'b' }] }],
       Tags: [{ Key: 't', Value: 'v' }],
     }).input;
     expect(fp).toEqual({
-      clusterName: 'c', podExecutionRoleArn: 'arn:aws:iam::999999999999:role/p', selectors: [{ namespace: 'default', labels: { a: 'b' } }],
-      tags: { t: 'v' }, fargateProfileName: TOKEN.name('Fp'),
+      clusterName: 'c',
+      podExecutionRoleArn: 'arn:aws:iam::999999999999:role/p',
+      selectors: [{ namespace: 'default', labels: { a: 'b' } }],
+      tags: { t: 'v' },
+      fargateProfileName: TOKEN.name('Fp'),
     });
   });
 
@@ -58,13 +63,17 @@ describe('emulator-sweep EKS mapper', () => {
     expect(c).toEqual({ name: TOKEN.cluster('cdkpf-C'), logging: { clusterLogging: [{ types: ['api', 'audit'], enabled: true }] }, accessConfig: { authenticationMode: 'API' } });
     expect(mapEks('C', CLUSTER, { Logging: { ClusterLogging: { EnabledTypes: [] } } }).input.logging).toBeUndefined();
     const ae = mapEks('E', ACCESS_ENTRY, {
-      ClusterName: 'c', PrincipalArn: 'arn:aws:iam::123456789012:role/r', Type: 'STANDARD',
+      ClusterName: 'c',
+      PrincipalArn: 'arn:aws:iam::123456789012:role/r',
+      Type: 'STANDARD',
       AccessPolicies: [{ PolicyArn: 'arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy', AccessScope: { Type: 'namespace', Namespaces: ['a'] } }],
     });
     expect(ae.input).toEqual({ clusterName: 'c', principalArn: `arn:aws:iam::${EMULATOR_ACCOUNT}:role/r`, type: 'STANDARD' });
     expect(ae.accessPolicies).toEqual([{ policyArn: 'arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy', accessScope: { type: 'namespace', namespaces: ['a'] } }]);
     const idp = mapEks('I', IDP, {
-      ClusterName: 'c', Type: 'oidc', IdentityProviderConfigName: 'p',
+      ClusterName: 'c',
+      Type: 'oidc',
+      IdentityProviderConfigName: 'p',
       Oidc: { ClientId: 'id', IssuerUrl: 'https://x', RequiredClaims: [{ Key: 'k', Value: 'v' }] },
     }).input;
     expect(idp).toEqual({ clusterName: 'c', oidc: { clientId: 'id', issuerUrl: 'https://x', requiredClaims: { k: 'v' }, identityProviderConfigName: 'p' } });
@@ -92,7 +101,9 @@ describe('emulator-sweep EKS mapper', () => {
         Main: {
           Type: NODEGROUP,
           Properties: {
-            ClusterName: { Ref: 'Cluster' }, NodeRole: { 'Fn::GetAtt': ['ClusterRole', 'Arn'] }, Subnets: [{ Ref: 'SubnetA' }],
+            ClusterName: { Ref: 'Cluster' },
+            NodeRole: { 'Fn::GetAtt': ['ClusterRole', 'Arn'] },
+            Subnets: [{ Ref: 'SubnetA' }],
             LaunchTemplate: { Id: { Ref: 'Lt' }, Version: { 'Fn::GetAtt': ['Lt', 'LatestVersionNumber'] } },
           },
         },
