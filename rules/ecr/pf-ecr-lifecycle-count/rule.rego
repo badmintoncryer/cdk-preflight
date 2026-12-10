@@ -90,3 +90,20 @@ violation contains make_diag_full("pf-ecr-lifecycle-count", "ERROR", name,
 	cn >= 1
 	cn < 90
 }
+
+# sinceImageTransitioned counts days in the archive, so it only selects archived images: on the standard
+# storage class, written or left out (the default), PutLifecyclePolicy rejects the rule ("SINCE_IMAGE_TRANSITIONED
+# CountType can only be used with ARCHIVE storageClass" for an explicit standard, "instance failed to match
+# exactly one schema (matched 0 out of 4)" when storageClass is left out; 2026-12-10 us-east-1 API).
+violation contains make_diag_full("pf-ecr-lifecycle-count", "ERROR", name,
+	sprintf("%s[%d].selection", [_pf_ecrlib_prop(name), i]),
+	sprintf("countType is sinceImageTransitioned but storageClass is %s; sinceImageTransitioned only selects archived images, so PutLifecyclePolicy needs storageClass: archive", [_pf_ecrlpc_sc_text[sc]]),
+	_pf_ecrlpc_fix, _pf_ecrlpc_url) if {
+	some [name, i, rule] in _pf_ecrlib_rules
+	sel := _pf_ecrlib_selection(rule)
+	object.get(sel, "countType", null) == "sinceImageTransitioned"
+	sc := object.get(sel, "storageClass", "__pf_absent")
+	_pf_ecrlpc_sc_text[sc]
+}
+
+_pf_ecrlpc_sc_text := {"__pf_absent": "left out (standard)", "standard": "'standard'"}

@@ -21,6 +21,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-ecr",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-eventbridge",
       "version": "^3",
       "type": "build"
@@ -61,7 +66,17 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-secrets-manager",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-sesv2",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-sfn",
       "version": "^3",
       "type": "build"
     },

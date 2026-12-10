@@ -1,0 +1,25 @@
+id: pf-kinesis-resource-policy-required-fields
+service: kinesis
+resourceTypes: [AWS::Kinesis::ResourcePolicy]
+severity: ERROR
+title: "A Kinesis resource policy needs Version, a non-empty Statement, and Effect, Action and Resource in every statement"
+constraintSource: https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutResourcePolicy.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10: PutResourcePolicy with an empty Statement, an empty or missing Action, a missing Effect or Version 2012-10-18 -> InvalidArgumentException Policy validation error: This policy contains invalid Json (AWS Emulator 1.0.1111; it accepts a missing Version, a missing Resource and NotAction); real API 2026-12-10 us-east-1: the same inputs -> Missing required field Version / The policy must contain a valid version string / Could not parse the policy: Statement is empty! / Missing required field Effect / Invalid effect: Maybe / Missing required field Action / Missing required field Action cannot be empty! / Has prohibited field NotAction / Missing required field Resource; Effect allow (lower case) and Version 2008-10-17 accepted; bench 2026-12-10 ap-northeast-1: fail template (no Version) -> ROLLBACK_COMPLETE with \"Resource handler returned message: \\\"Policy validation error: Missing required field Version (Service: Kinesis, Status Code: 400, ...)\\\" (HandlerErrorCode: InvalidRequest)\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-10 ap-northeast-1 (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE: bad-version -> Policy validation error: The policy must contain a valid version string; empty-statement -> Policy validation error: Could not parse the policy: Statement is empty!; no-effect -> Policy validation error: Missing required field Effect; bad-effect -> Policy validation error: Invalid effect: Maybe; no-action -> Policy validation error: Missing required field Action; empty-action -> Policy validation error: Missing required field Action cannot be empty!; not-action -> Policy validation error: Has prohibited field NotAction; no-resource -> Policy validation error: Missing required field Resource; the no-version, no-effect, no-action and no-resource templates are the pass template minus that key (omissionFails)"
+  expect: "Policy validation error: Missing required field Version"
+  expect-bad-version: "Policy validation error: The policy must contain a valid version string"
+  expect-empty-statement: "Policy validation error: Could not parse the policy: Statement is empty!"
+  expect-no-effect: "Policy validation error: Missing required field Effect"
+  expect-bad-effect: "Policy validation error: Invalid effect: Maybe"
+  expect-no-action: "Policy validation error: Missing required field Action"
+  expect-empty-action: "Policy validation error: Missing required field Action cannot be empty!"
+  expect-not-action: "Policy validation error: Has prohibited field NotAction"
+  expect-no-resource: "Policy validation error: Missing required field Resource"
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::Kinesis::ResourcePolicy.ResourcePolicy.Version"
+  - "AWS::Kinesis::ResourcePolicy.ResourcePolicy.Statement.*.Effect"
+  - "AWS::Kinesis::ResourcePolicy.ResourcePolicy.Statement.*.Action"
+  - "AWS::Kinesis::ResourcePolicy.ResourcePolicy.Statement.*.Resource"

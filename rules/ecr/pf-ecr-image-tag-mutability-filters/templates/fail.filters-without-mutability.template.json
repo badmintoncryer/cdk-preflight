@@ -1,0 +1,16 @@
+{
+  "Resources": {
+    "Repo": {
+      "Type": "AWS::ECR::Repository",
+      "Properties": {
+        "EmptyOnDelete": true,
+        "ImageTagMutabilityExclusionFilters": [
+          {
+            "ImageTagMutabilityExclusionFilterType": "WILDCARD",
+            "ImageTagMutabilityExclusionFilterValue": "dev*"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+id: pf-secretsmanager-rotation-lambda-permission
+service: secretsmanager
+resourceTypes: [AWS::SecretsManager::RotationSchedule, AWS::Lambda::Function, AWS::Lambda::Permission]
+severity: WARN
+assumes: [outside-template]
+title: "A RotationSchedule whose RotationLambdaARN is a function of this template needs a permission that lets secretsmanager.amazonaws.com invoke it"
+constraintSource: https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets-required-permissions-function.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 ap-northeast-1: fail template (RotationSchedule on a function of the template, no AWS::Lambda::Permission) -> ROLLBACK_COMPLETE with \"Secrets Manager cannot invoke the specified Lambda function. Ensure that the function policy grants access to the principal secretsmanager.amazonaws.com.\" (HandlerErrorCode: AccessDenied); pass, the same template with a permission for secretsmanager.amazonaws.com and DependsOn -> CREATE_COMPLETE. api 2026-12-10 us-east-1 RotateSecret: the same AccessDeniedException with and without RotateImmediately. Found by the emulator sweep (secretsmanager-secret family, removed-permission mutants). WARN: on an update, a permission added outside the template to an existing function would let the call through"
+  expect: "Secrets Manager cannot invoke the specified Lambda function"
+addedOn: 2026-12-10

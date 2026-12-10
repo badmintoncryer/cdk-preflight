@@ -2919,6 +2919,8 @@ describe('kms / secretsmanager / ssm rules', () => {
     Role: { Type: 'AWS::IAM::Role', Properties: { AssumeRolePolicyDocument: { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Principal: { Service: 'lambda.amazonaws.com' }, Action: 'sts:AssumeRole' }] } } },
     Fn: { Type: 'AWS::Lambda::Function', Properties: { Runtime: 'python3.12', Handler: 'index.handler', Role: { 'Fn::GetAtt': ['Role', 'Arn'] }, Code: { ZipFile: 'def handler(e, c):\n    return None\n' } } },
     S: { Type: 'AWS::SecretsManager::Secret', Properties: { GenerateSecretString: TEMPLATE } },
+    // RotateSecret needs Secrets Manager to be allowed to invoke the function (pf-secretsmanager-rotation-lambda-permission)
+    Perm: { Type: 'AWS::Lambda::Permission', Properties: { FunctionName: { 'Fn::GetAtt': ['Fn', 'Arn'] }, Action: 'lambda:InvokeFunction', Principal: 'secretsmanager.amazonaws.com' } },
   };
   const LARN = { 'Fn::GetAtt': ['Fn', 'Arn'] };
   const TR = { Transform: 'AWS::SecretsManager-2024-09-16' };
@@ -3937,8 +3939,8 @@ describe('kinesis / managed flink rules', () => {
   test('stream mode drives ShardCount and warm throughput', () => {
     fires(stream({ StreamModeDetails: { StreamMode: 'ON_DEMAND' }, ShardCount: 1 }), 'pf-kinesis-on-demand-shard-count');
     fires(stream({ StreamModeDetails: { StreamMode: 'PROVISIONED' } }), 'pf-kinesis-provisioned-shard-count');
-    // neither property set at all is the service default and creates fine
-    silent(stream({}), 'pf-kinesis-provisioned-shard-count');
+    // neither property set: CloudFormation sends PROVISIONED and fails with "ShardCount is expected when StreamMode=PROVISIONED" (real deploy 2026-12-10, fail.no-mode)
+    fires(stream({}), 'pf-kinesis-provisioned-shard-count');
     silent(stream({ ShardCount: 1 }), 'pf-kinesis-provisioned-shard-count');
     fires(stream({ ShardCount: 1, WarmThroughputMiBps: 100 }), 'pf-kinesis-warm-throughput-shard-count');
     fires(stream({ StreamModeDetails: { StreamMode: 'PROVISIONED' }, WarmThroughputMiBps: 100 }), 'pf-kinesis-warm-throughput-shard-count');

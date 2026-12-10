@@ -1,0 +1,29 @@
+{
+  "Resources": {
+    "Key": {
+      "Type": "AWS::KMS::Key",
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "PendingWindowInDays": 7
+      }
+    },
+    "Tpl": {
+      "Type": "AWS::ECR::RepositoryCreationTemplate",
+      "Properties": {
+        "Prefix": "cdkpf-rct-kms-key-arn",
+        "AppliedFor": [
+          "CREATE_ON_PUSH"
+        ],
+        "EncryptionConfiguration": {
+          "EncryptionType": "KMS",
+          "KmsKey": {
+            "Fn::GetAtt": [
+              "Key",
+              "Arn"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

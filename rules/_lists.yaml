@@ -92,6 +92,10 @@ lists:
     name: _pf_sfnch_cmp
     kind: deny
     growth: grows
+  - file: stepfunctions/pf-sfn-asl-nested-state-required/rule.rego
+    name: _pf_sfnnest_types
+    kind: deny
+    growth: grows
   - file: apigateway/pf-apigw-method-http-verb/rule.rego
     name: _pf_apgmhv_verbs
     kind: allow

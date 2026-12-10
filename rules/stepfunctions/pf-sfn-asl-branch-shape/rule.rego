@@ -17,6 +17,17 @@ violation contains make_diag_full("pf-sfn-asl-branch-shape", "ERROR", name,
 	count(arr) == 0
 }
 
+# A Parallel state without Branches at all (measured 2026-12-10: "These fields are
+# required: [Branches]"; the bundled engine's E3601 does not report it at any depth).
+violation contains make_diag_full("pf-sfn-asl-branch-shape", "ERROR", name,
+	_pf_sfnlib_path(name, p, sname),
+	sprintf("Parallel state '%s' has no Branches; CreateStateMachine fails with \"SCHEMA_VALIDATION_FAILED: These fields are required: [Branches]\"", [sname]),
+	_pf_sfnbr_fix, _pf_sfnbr_url) if {
+	some [name, p, s, sname, st] in _pf_sfnlib_states
+	object.get(st, "Type", null) == "Parallel"
+	not _pf_sfnlib_has(st, "Branches")
+}
+
 violation contains make_diag_full("pf-sfn-asl-branch-shape", "ERROR", name,
 	sprintf("%s.Branches[%d]", [_pf_sfnlib_path(name, p, sname), i]),
 	sprintf("Parallel state '%s' branch %d has no %s; CreateStateMachine fails with \"SCHEMA_VALIDATION_FAILED: These fields are required: [%s]\"", [sname, i, req, req]),

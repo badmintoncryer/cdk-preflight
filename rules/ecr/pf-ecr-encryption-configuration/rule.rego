@@ -24,13 +24,15 @@ violation contains make_diag_full("pf-ecr-encryption-configuration", "ERROR", na
 
 # The key must exist in the repository's own region: ECR calls DescribeKey and
 # KMS answers "Invalid arn <region>" for a key ARN from anywhere else.
+# A repository creation template does not look the key up when it is created: a key ARN in
+# eu-west-1 deployed to us-east-1 reaches CREATE_COMPLETE (2026-12-10, #503), so this block
+# judges repositories only.
 violation contains make_diag_full("pf-ecr-encryption-configuration", "ERROR", name,
 	"Properties.EncryptionConfiguration.KmsKey",
 	sprintf("KmsKey is a key in region '%s' but the repository deploys to '%s'; the create call fails with a KmsException (\"Invalid arn %s\")", [parts[3], region, parts[3]]),
 	_pf_ecrenc_fix, _pf_ecrenc_url) if {
 	region := data.cdk_preflight.deploy_region
-	some t in _pf_ecrlib_repo_types
-	some name in resources_of_type(t)
+	some name in resources_of_type("AWS::ECR::Repository")
 	parts := _pf_ecrlib_arn(resolve(name, "Properties.EncryptionConfiguration.KmsKey"))
 	parts[2] == "kms"
 	parts[3] != region

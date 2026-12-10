@@ -77,3 +77,29 @@ violation contains make_diag_full("pf-ecr-lifecycle-policy-syntax", "ERROR", nam
 	some key in ["tagStatus", "countType", "countNumber"]
 	_pf_ecrlib_absent(sel, key)
 }
+
+# rulePriority and countNumber are JSON integers: a string ("1"), a fraction (1.5), a boolean or null is
+# rejected with "instance type (<type>) does not match any allowed primitive type (allowed: [\"integer\"])"
+# (2026-12-10 us-east-1 API). 30.0 is rejected too, but json.unmarshal reads it as 30, so it stays unseen.
+_pf_ecrlps_int_fields contains [name, i, "rulePriority", v] if {
+	some [name, i, rule] in _pf_ecrlib_rules
+	v := _pf_ecrlib_get(rule, "rulePriority")
+}
+
+_pf_ecrlps_int_fields contains [name, i, "selection.countNumber", v] if {
+	some [name, i, rule] in _pf_ecrlib_rules
+	v := _pf_ecrlib_get(_pf_ecrlib_selection(rule), "countNumber")
+}
+
+_pf_ecrlps_integer(v) if {
+	is_number(v)
+	floor(v) == v
+}
+
+violation contains make_diag_full("pf-ecr-lifecycle-policy-syntax", "ERROR", name,
+	sprintf("%s[%d].%s", [_pf_ecrlib_prop(name), i, key]),
+	sprintf("lifecycle rule %d has %s = %s; PutLifecyclePolicy accepts only a JSON integer there (\"does not match any allowed primitive type (allowed: [\\\"integer\\\"])\")", [i, key, json.marshal(v)]),
+	_pf_ecrlps_fix, _pf_ecrlps_url) if {
+	some [name, i, key, v] in _pf_ecrlps_int_fields
+	not _pf_ecrlps_integer(v)
+}

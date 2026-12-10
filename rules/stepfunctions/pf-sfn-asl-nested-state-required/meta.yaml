@@ -1,0 +1,16 @@
+id: pf-sfn-asl-nested-state-required
+service: stepfunctions
+resourceTypes: [AWS::StepFunctions::StateMachine]
+severity: ERROR
+title: "A state nested in a Parallel branch or a Map processor needs a Type (spelled in the right case) and its type's required field (Task Resource, Choice Choices, Wait time); the engine checks this only at the top level"
+constraintSource: https://docs.aws.amazon.com/step-functions/latest/dg/statemachine-structure.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 ap-northeast-1: fail template (Type pass inside a Parallel branch) -> ROLLBACK_COMPLETE with \"Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: The field 'Type' should have one of these values: [Task, Wait, Pass, Succeed, Fail, Choice, Parallel, Map] at /States/P/Branches[0]/States/X/Type'\"; pass template -> CREATE_COMPLETE; branch fail templates same day, each ROLLBACK_COMPLETE: no-type -> Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: The field 'Type' is required at /States/P/Branches[0]/States/X'; task-no-resource -> Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: These fields are required: [Resource] at /States/P/Branches[0]/States/X'; choice-no-choices -> Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: These fields are required: [Choices] at /States/P/Branches[0]/States/C'; wait-no-time -> Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: This object should have only one of the following fields: [SecondsPath, Seconds, TimestampPath, Timestamp] at /States/P/Branches[0]/States/X'. Found by the emulator sweep (sfn-statemachine); the same shapes at the top level are E3601 errors of the bundled engine."
+  expect: "The field 'Type' should have one of these values"
+  expect-no-type: "The field 'Type' is required"
+  expect-task-no-resource: "These fields are required: [Resource]"
+  expect-choice-no-choices: "These fields are required: [Choices]"
+  expect-wait-no-time: "This object should have only one of the following fields"
+addedOn: 2026-12-10

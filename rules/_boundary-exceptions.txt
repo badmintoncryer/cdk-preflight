@@ -118,3 +118,4 @@ pf-lambda-timeout-max  pass は境界の 1800 ではなく 900: 同梱エンジ�
 pf-eventsv2-subscriber-batch-size-target  上限は TargetArn のサービスごとの表（sqs 10 / lambda 100 / kinesis 500 …）で、キーはフィクスチャの値として現れない。fail/pass は SQS キューを Fn::GetAtt で指して MaxBatchSize 11 / 10 と境界ちょうどに置いてある
 pf-iam-role-inline-policies-total-size  しきい値 10240 は文書の文字数の合計と比べる。フィクスチャの数値としては現れず、fail は 5120 + 5121、pass は 5120 + 5120 文字のポリシー文書で境界ちょうどに置いてある
 pf-ssm-maintenance-window-schedule  しきい値 5 は cron のフィールド数で、フィクスチャの数値としては現れない。境界ちょうどの 5 フィールド（年なし）は pass.474 の cron(0 4 * * ?) が持ち、bench 2026-12-05 ap-northeast-1 で作成に成功している
+pf-kinesis-consumer-count  しきい値 20 は同じストリームを指す AWS::Kinesis::StreamConsumer リソースの数で、フィクスチャの数値としては現れない。fail は 21 個、pass は 20 個のコンシューマーで境界ちょうどに置いてある（bench 2026-12-10 ap-northeast-1）
