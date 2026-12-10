@@ -1,0 +1,14 @@
+id: pf-kinesis-encryption-key-id-format
+service: kinesis
+resourceTypes: [AWS::Kinesis::Stream]
+severity: ERROR
+title: "StreamEncryption.KeyId must be a key ARN, alias ARN, alias/ name or key id"
+constraintSource: https://docs.aws.amazon.com/kinesis/latest/APIReference/API_StartStreamEncryption.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10: StartStreamEncryption KeyId aws/kinesis -> KMSNotFoundException Key 'aws/kinesis' does not exist (AWS Emulator 1.0.1111); real API 2026-12-10 us-east-1: StartStreamEncryption --key-id aws/kinesis -> KMSNotFoundException: Invalid keyId 'aws/kinesis'; the same call with my-key, aws_kinesis, cdkpf/missing and 1234abcd -> KMSNotFoundException: Invalid keyId <value>; bench 2026-12-10 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Resource handler returned message: \\\"Invalid keyId 'aws/kinesis' (Service: Kinesis, Status Code: 400, ...)\\\" (HandlerErrorCode: GeneralServiceException)\"; pass template (alias/aws/kinesis) -> CREATE_COMPLETE"
+  expect: "Invalid keyId"
+addedOn: 2026-12-10
+variants:
+  - { path: "StreamEncryption.KeyId", to: "*", why: "real API 2026-12-10 us-east-1: StartStreamEncryption (what the handler relays) answers KMSNotFoundException Invalid keyId '<value>' for my-key, aws_kinesis, cdkpf/missing and 1234abcd as for aws/kinesis; KMS key identifiers are a key ARN, alias ARN, alias/ name or key id (https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#key-id)" }

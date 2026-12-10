@@ -1,0 +1,12 @@
+id: pf-kinesis-consumer-count
+service: kinesis
+resourceTypes: [AWS::Kinesis::StreamConsumer]
+severity: ERROR
+title: "A stream cannot have more than 20 registered consumers"
+constraintSource: https://docs.aws.amazon.com/streams/latest/dev/service-sizes-and-limits.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10: 21st RegisterStreamConsumer -> LimitExceededException (AWS Emulator 1.0.1111); real API 2026-12-10 us-east-1: 21st RegisterStreamConsumer on one stream -> LimitExceededException ... Maximum number of consumers (enhanced fan-out and queues combined) per stream: 20 (not listed in Service Quotas for kinesis); bench 2026-12-10 ap-northeast-1: fail template (21 consumers) -> ROLLBACK_COMPLETE with \"This request exceeds the limit on the number of allowable consumers for a stream for this account. Stream: cdkpf-pf-kinesis-consumer-count-fail-S-kugGswZ8BTqh. Maximum number of consumers (enhanced fan-out and queues combined) per stream: 20. Number of existing enhanced fan-out consumers for this stream: 20. Number of existing queues for this stream: 0. (Service: Kinesis, Status Code: 400, ...)\"; pass template (20 consumers) -> CREATE_COMPLETE"
+  expect: "Maximum number of consumers (enhanced fan-out and queues combined) per stream: 20"
+addedOn: 2026-12-10
