@@ -6,7 +6,6 @@ import rego.v1
 # refuses an odd InstanceCount: "You must choose an even number of data nodes
 # for a two Availability Zone deployment". Three zones take any count from three
 # up (4 over 3 deployed, see pf-opensearch-az-count-min), so only two is judged.
-# A count below the zone count is pf-opensearch-az-count-min's finding.
 violation contains make_diag_full("pf-opensearch-az-data-count-even", "ERROR", name,
 	"Properties.ClusterConfig.InstanceCount",
 	sprintf("%v data nodes over 2 Availability Zones; CreateDomain answers \"You must choose an even number of data nodes for a two Availability Zone deployment\"", [n]),
@@ -16,7 +15,6 @@ violation contains make_diag_full("pf-opensearch-az-data-count-even", "ERROR", n
 	_pf_os_on(name, "ClusterConfig", "ZoneAwarenessEnabled")
 	_pf_osaze_az(name) == 2
 	n := _pf_os_num(_pf_os_opt(name, "ClusterConfig", "InstanceCount"))
-	n >= 2
 	n % 2 == 1
 }
 

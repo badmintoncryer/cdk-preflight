@@ -219,6 +219,10 @@ lists:
     name: _pf_osmc_never_master
     kind: deny
     growth: grows
+  - file: opensearch/pf-opensearch-graviton-min-version/rule.rego
+    name: _pf_osgv_families
+    kind: deny
+    growth: grows
   - file: wafv2/pf-wafv2-token-domains/rule.rego
     name: _pf_waftd_psl
     kind: deny
