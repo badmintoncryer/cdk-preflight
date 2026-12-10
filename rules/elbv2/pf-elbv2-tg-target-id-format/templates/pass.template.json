@@ -10,8 +10,7 @@
         "TargetType": "ip",
         "Targets": [
           {
-            "Id": "172.31.0.10",
-            "AvailabilityZone": "all"
+            "Id": "172.31.0.10"
           }
         ]
       }
