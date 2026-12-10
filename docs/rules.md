@@ -239,6 +239,7 @@
 | `pf-appsync-domain-cert-region` | AWS::AppSync::DomainName | The custom domain certificate lives in us-east-1 | ERROR | none |
 | `pf-appsync-ds-config-matches-type` | AWS::AppSync::DataSource | Only the configuration block matching Type may be set | ERROR | none |
 | `pf-appsync-ds-delta-sync-requires-versioned` | AWS::AppSync::DataSource | DeltaSyncConfig needs a versioned table | ERROR | none |
+| `pf-appsync-ds-duplicate-name` | AWS::AppSync::DataSource<br>AWS::AppSync::GraphQLApi<br>AWS::AppSync::Api | Data source names are unique within an API | ERROR | none |
 | `pf-appsync-ds-dynamodb-region-mismatch` | AWS::AppSync::DataSource | DynamoDBConfig.AwsRegion must be a region name | ERROR | none |
 | `pf-appsync-ds-dynamodb-requires-config` | AWS::AppSync::DataSource | A AMAZON_DYNAMODB data source needs DynamoDBConfig | ERROR | none |
 | `pf-appsync-ds-eventbridge-requires-config` | AWS::AppSync::DataSource | A AMAZON_EVENTBRIDGE data source needs EventBridgeConfig | ERROR | none |
@@ -268,8 +269,8 @@
 | `pf-appsync-fn-runtime-name-value` | AWS::AppSync::FunctionConfiguration | Runtime.Name takes APPSYNC_JS | ERROR | pending-engine |
 | `pf-appsync-fn-runtime-requires-code` | AWS::AppSync::FunctionConfiguration | A Runtime needs Code | ERROR | none |
 | `pf-appsync-fn-runtime-version-value` | AWS::AppSync::FunctionConfiguration | The APPSYNC_JS runtime version is 1.0.0 | ERROR | none |
-| `pf-appsync-fn-sync-conflict-detection-none-with-handler` | AWS::AppSync::FunctionConfiguration | ConflictDetection NONE takes no ConflictHandler | ERROR | none |
-| `pf-appsync-fn-sync-conflict-handler-lambda-requires-config` | AWS::AppSync::FunctionConfiguration | A LAMBDA conflict handler needs LambdaConflictHandlerConfig | ERROR | none |
+| `pf-appsync-fn-sync-conflict-detection-none-with-handler` | AWS::AppSync::FunctionConfiguration | ConflictDetection NONE takes no ConflictHandler | WARN | none |
+| `pf-appsync-fn-sync-conflict-handler-lambda-requires-config` | AWS::AppSync::FunctionConfiguration | A LAMBDA conflict handler needs LambdaConflictHandlerConfig | WARN | none |
 | `pf-appsync-fn-vtl-requires-function-version` | AWS::AppSync::FunctionConfiguration | A VTL function needs FunctionVersion | ERROR | none |
 | `pf-appsync-ns-auth-mode-in-api-providers` | AWS::AppSync::ChannelNamespace | A namespace may only use auth modes its API configures | ERROR | none |
 | `pf-appsync-ns-code-handlers-s3-exclusive` | AWS::AppSync::ChannelNamespace | CodeHandlers and CodeS3Location are exclusive | ERROR | none |
@@ -281,6 +282,7 @@
 | `pf-appsync-res-code-and-s3-location-exclusive` | AWS::AppSync::Resolver | Code and CodeS3Location are exclusive | ERROR | none |
 | `pf-appsync-res-code-requires-runtime` | AWS::AppSync::Resolver | Code needs a Runtime | ERROR | none |
 | `pf-appsync-res-data-source-exists` | AWS::AppSync::Resolver | DataSourceName names a data source on the same API | ERROR | none |
+| `pf-appsync-res-duplicate-field` | AWS::AppSync::Resolver<br>AWS::AppSync::GraphQLApi | One resolver per field of an API | ERROR | none |
 | `pf-appsync-res-field-in-schema` | AWS::AppSync::Resolver | FieldName must exist on the type | ERROR | none |
 | `pf-appsync-res-kind-value` | AWS::AppSync::Resolver | Kind takes UNIT / PIPELINE | ERROR | pending-engine |
 | `pf-appsync-res-max-batch-size-requires-lambda-ds` | AWS::AppSync::Resolver | MaxBatchSize only applies to a Lambda data source | ERROR | none |
@@ -291,8 +293,8 @@
 | `pf-appsync-res-runtime-name-value` | AWS::AppSync::Resolver | Runtime.Name takes APPSYNC_JS | ERROR | pending-engine |
 | `pf-appsync-res-runtime-requires-code` | AWS::AppSync::Resolver | A Runtime needs Code | ERROR | none |
 | `pf-appsync-res-runtime-version-value` | AWS::AppSync::Resolver | The APPSYNC_JS runtime version is 1.0.0 | ERROR | none |
-| `pf-appsync-res-sync-conflict-detection-none-with-handler` | AWS::AppSync::Resolver | ConflictDetection NONE takes no ConflictHandler | ERROR | none |
-| `pf-appsync-res-sync-conflict-handler-lambda-requires-config` | AWS::AppSync::Resolver | A LAMBDA conflict handler needs LambdaConflictHandlerConfig | ERROR | none |
+| `pf-appsync-res-sync-conflict-detection-none-with-handler` | AWS::AppSync::Resolver | ConflictDetection NONE takes no ConflictHandler | WARN | none |
+| `pf-appsync-res-sync-conflict-handler-lambda-requires-config` | AWS::AppSync::Resolver | A LAMBDA conflict handler needs LambdaConflictHandlerConfig | WARN | none |
 | `pf-appsync-res-type-field-in-schema` | AWS::AppSync::Resolver | TypeName must exist in the schema | ERROR | none |
 | `pf-appsync-res-unit-forbids-pipeline-config` | AWS::AppSync::Resolver | A UNIT resolver takes no PipelineConfig | ERROR | none |
 | `pf-appsync-res-unit-requires-data-source` | AWS::AppSync::Resolver | A UNIT resolver needs DataSourceName | ERROR | none |
@@ -311,6 +313,7 @@
 | `pf-appsync-source-api-merge-type-value` | AWS::AppSync::SourceApiAssociation | MergeType is AUTO_MERGE or MANUAL_MERGE | ERROR | cfn-schema |
 | `pf-appsync-source-api-merged-not-source` | AWS::AppSync::SourceApiAssociation | A merged API cannot be a source API | ERROR | none |
 | `pf-appsync-source-api-not-merged-target` | AWS::AppSync::SourceApiAssociation | The association target must be a MERGED API | ERROR | none |
+| `pf-appsync-sync-config-requires-dynamodb-ds` | AWS::AppSync::Resolver<br>AWS::AppSync::FunctionConfiguration<br>AWS::AppSync::DataSource<br>AWS::AppSync::GraphQLApi | SyncConfig needs a DynamoDB data source | ERROR | none |
 | `pf-aps-ad-alias-charset` | AWS::APS::AnomalyDetector | An anomaly detector alias starts alphanumeric and stays in the allowed charset | ERROR | none |
 | `pf-aps-ad-alias-max-64` | AWS::APS::AnomalyDetector | An anomaly detector alias is at most 64 characters | ERROR | none |
 | `pf-aps-ad-evaluation-interval-range` | AWS::APS::AnomalyDetector | An anomaly detector evaluation interval is between 30 and 86400 seconds | ERROR | none |
@@ -361,10 +364,14 @@
 | `pf-athena-wg-output-location-s3-uri` | AWS::Athena::WorkGroup | The query result OutputLocation must be an s3:// URI | ERROR | none |
 | `pf-athena-wg-spark-requires-execution-role` | AWS::Athena::WorkGroup | A PySpark workgroup must set an ExecutionRole | ERROR | none |
 | `pf-athena-wg-sse-kms-requires-key` | AWS::Athena::WorkGroup | SSE_KMS result encryption requires a KmsKey | ERROR | none |
+| `pf-asg-allocation-strategy-enum` | AWS::AutoScaling::AutoScalingGroup | On-Demand and Spot allocation strategies come from the published lists | WARN | none |
+| `pf-asg-az-region` | AWS::AutoScaling::AutoScalingGroup | Availability Zones belong to the Region the group deploys into | ERROR | none |
 | `pf-asg-az-xor-azid` | AWS::AutoScaling::AutoScalingGroup | A group names zones by name or by id, not both | ERROR | none |
 | `pf-asg-capacity-reservation-none-target-exclusive` | AWS::AutoScaling::AutoScalingGroup | A capacity reservation target needs the capacity-reservations-only preference | ERROR | none |
 | `pf-asg-cooldown-non-negative` | AWS::AutoScaling::AutoScalingGroup | Cooldown cannot be negative | ERROR | none |
 | `pf-asg-desired-capacity-range` | AWS::AutoScaling::AutoScalingGroup | DesiredCapacity must sit between MinSize and MaxSize | ERROR | none |
+| `pf-asg-desired-capacity-type-enum` | AWS::AutoScaling::AutoScalingGroup | DesiredCapacityType is units, vcpu or memory-mib | ERROR | none |
+| `pf-asg-desired-capacity-type-needs-instance-requirements` | AWS::AutoScaling::AutoScalingGroup | vcpu and memory-mib capacity need InstanceRequirements overrides | ERROR | none |
 | `pf-asg-distribution-segment-on-demand-last` | AWS::AutoScaling::AutoScalingGroup | on-demand must be the last TargetCapacityTypes entry of a distribution segment | ERROR | none |
 | `pf-asg-exactcapacity-nonnegative` | AWS::AutoScaling::ScalingPolicy | ExactCapacity takes no negative ScalingAdjustment | ERROR | none |
 | `pf-asg-health-check-grace-period` | AWS::AutoScaling::AutoScalingGroup | HealthCheckGracePeriod cannot be negative | ERROR | none |
@@ -373,6 +380,7 @@
 | `pf-asg-instance-requirements-allowed-xor-excluded` | AWS::AutoScaling::AutoScalingGroup | Instance requirements allow types or exclude them, not both | ERROR | none |
 | `pf-asg-instance-requirements-spot-price-protection-xor` | AWS::AutoScaling::AutoScalingGroup | Spot price protection takes one baseline, not two | ERROR | none |
 | `pf-asg-instance-requirements-vcpu-min-max` | AWS::AutoScaling::AutoScalingGroup | Instance requirement ranges run from Min up to Max | ERROR | none |
+| `pf-asg-instances-distribution-range` | AWS::AutoScaling::AutoScalingGroup | InstancesDistribution floors and Spot pool range | ERROR | none |
 | `pf-asg-lh-default-result-enum` | AWS::AutoScaling::LifecycleHook | A lifecycle hook DefaultResult is CONTINUE or ABANDON | ERROR | pending-engine |
 | `pf-asg-lh-fifo-queue-unsupported` | AWS::AutoScaling::LifecycleHook | A FIFO SQS queue cannot be a lifecycle hook target | ERROR | none |
 | `pf-asg-lh-heartbeat-timeout-range` | AWS::AutoScaling::LifecycleHook | A lifecycle hook HeartbeatTimeout runs from 30 to 7200 seconds | ERROR | none |
@@ -395,6 +403,7 @@
 | `pf-asg-notification-sns-topics-max-10` | AWS::AutoScaling::AutoScalingGroup | A group notifies at most ten topics | ERROR | none |
 | `pf-asg-notification-topic-cross-region-rejected` | AWS::AutoScaling::AutoScalingGroup | A notification topic lives in the deploy region | ERROR | none |
 | `pf-asg-notification-type-enum` | AWS::AutoScaling::AutoScalingGroup | A notification type comes from the published five | ERROR | none |
+| `pf-asg-notification-types-required` | AWS::AutoScaling::AutoScalingGroup | A group notification configuration names at least one notification type | ERROR | none |
 | `pf-asg-ondemand-allocation-prioritized-invalid-with-instance-requirements` | AWS::AutoScaling::AutoScalingGroup | Prioritized On-Demand allocation does not go with instance requirements | ERROR | none |
 | `pf-asg-ondemand-percentage-max` | AWS::AutoScaling::AutoScalingGroup | OnDemandPercentageAboveBaseCapacity tops out at 100 | ERROR | none |
 | `pf-asg-overrides-instance-requirements-max-4` | AWS::AutoScaling::AutoScalingGroup | At most four overrides pick instances by requirements | ERROR | none |
@@ -402,6 +411,7 @@
 | `pf-asg-overrides-instancetype-duplicate-rejected` | AWS::AutoScaling::AutoScalingGroup | An instance type appears once across the overrides | ERROR | none |
 | `pf-asg-overrides-instancetype-max-40` | AWS::AutoScaling::AutoScalingGroup | A mixed instances policy lists at most 40 overrides | ERROR | none |
 | `pf-asg-overrides-weighted-capacity-uniform` | AWS::AutoScaling::AutoScalingGroup | Instance weights go on every override or none | ERROR | none |
+| `pf-asg-policy-time-non-negative` | AWS::AutoScaling::ScalingPolicy | A scaling policy Cooldown and EstimatedInstanceWarmup are not negative | ERROR | none |
 | `pf-asg-predictive-alb-requires-resourcelabel` | AWS::AutoScaling::ScalingPolicy | A predictive ALB metric needs a ResourceLabel | ERROR | none |
 | `pf-asg-predictive-buffer-forbidden-with-honormax` | AWS::AutoScaling::ScalingPolicy | MaxCapacityBuffer only goes with IncreaseMaxCapacity | ERROR | none |
 | `pf-asg-predictive-buffer-requires-increasemode` | AWS::AutoScaling::ScalingPolicy | IncreaseMaxCapacity needs a MaxCapacityBuffer | ERROR | none |
@@ -464,6 +474,7 @@
 | `pf-asg-wp-spot-incompatible` | AWS::AutoScaling::WarmPool<br>AWS::EC2::LaunchTemplate | A group asking for Spot instances takes no warm pool | ERROR | none |
 | `pf-asg-wp-weighted-mixed-instances-incompatible` | AWS::AutoScaling::WarmPool<br>AWS::AutoScaling::AutoScalingGroup | A weighted mixed instances policy takes no warm pool | ERROR | none |
 | `pf-asg-zonalshift-cross-zone-disabled-requires-skip-validation` | AWS::AutoScaling::AutoScalingGroup | Zonal shift needs cross-zone load balancing on its target groups | ERROR | none |
+| `pf-asg-zone-list-empty` | AWS::AutoScaling::AutoScalingGroup | AvailabilityZoneIds is never an empty list | ERROR | none |
 | `pf-asg-zone-or-subnet-required` | AWS::AutoScaling::AutoScalingGroup | A group needs AvailabilityZones, AvailabilityZoneIds, or subnets | ERROR | none |
 | `pf-backup-advanced-setting-backup-options-values` | AWS::Backup::BackupPlan | BackupOptions only accepts WindowsVSS set to enabled or disabled | ERROR | none |
 | `pf-backup-advanced-setting-resource-type-ec2-only` | AWS::Backup::BackupPlan | AdvancedBackupSettings only accepts the EC2 resource type | ERROR | none |
@@ -534,11 +545,13 @@
 | `pf-batch-ce-security-groups-required` | AWS::Batch::ComputeEnvironment | Compute resources require SecurityGroupIds unless a launch template supplies them | ERROR | none |
 | `pf-batch-ce-spot-fleet-role` | AWS::Batch::ComputeEnvironment | SPOT compute resources on the BEST_FIT strategy require SpotIamFleetRole | ERROR | none |
 | `pf-batch-ce-state-enabled` | AWS::Batch::ComputeEnvironment | A compute environment must be created in the ENABLED state | ERROR | none |
+| `pf-batch-ce-subnets-required` | AWS::Batch::ComputeEnvironment | Managed compute resources require at least one subnet | ERROR | none |
 | `pf-batch-ce-unmanaged-service-linked-role` | AWS::Batch::ComputeEnvironment | The Batch service-linked role cannot serve an UNMANAGED compute environment | ERROR | none |
 | `pf-batch-ce-unmanaged-service-role` | AWS::Batch::ComputeEnvironment | An UNMANAGED compute environment must name a ServiceRole | ERROR | none |
 | `pf-batch-ce-unmanaged-vcpus` | AWS::Batch::ComputeEnvironment | UnmanagedvCpus is only accepted on an UNMANAGED compute environment | ERROR | none |
 | `pf-batch-ce-vcpus-order` | AWS::Batch::ComputeEnvironment | MaxvCpus must be at least MinvCpus | ERROR | none |
 | `pf-batch-cr-name` | AWS::Batch::ConsumableResource | Consumable resource names allow only letters, numbers, hyphen and underscore | ERROR | none |
+| `pf-batch-cr-resource-type-value` | AWS::Batch::ConsumableResource | ResourceType must be REPLENISHABLE or NON_REPLENISHABLE | ERROR | cfn-schema |
 | `pf-batch-cr-total-quantity-negative` | AWS::Batch::ConsumableResource | TotalQuantity may not be negative | ERROR | none |
 | `pf-batch-fargate-ce-fields` | AWS::Batch::ComputeEnvironment | Fargate compute environments reject the EC2-only compute resource fields | ERROR | none |
 | `pf-batch-fargate-cpu-memory` | AWS::Batch::JobDefinition | Fargate job definitions must use a supported vCPU/memory combination | ERROR | none |
@@ -547,6 +560,7 @@
 | `pf-batch-jd-consumable-resource-duplicate` | AWS::Batch::JobDefinition | A job must not declare the same consumable resource twice | ERROR | none |
 | `pf-batch-jd-consumable-resource-list-max` | AWS::Batch::JobDefinition | A job may declare at most 5 consumable resources | ERROR | none |
 | `pf-batch-jd-container-type-requires-props` | AWS::Batch::JobDefinition | A container job definition must carry one of the container property blocks | ERROR | none |
+| `pf-batch-jd-device-host-path-required` | AWS::Batch::JobDefinition | Every LinuxParameters.Devices entry needs a HostPath | ERROR | none |
 | `pf-batch-jd-device-permissions-value` | AWS::Batch::JobDefinition | Device.Permissions must be READ, WRITE or MKNOD | ERROR | none |
 | `pf-batch-jd-ecs-container-name-unique` | AWS::Batch::JobDefinition | Container names must be unique within a task element | ERROR | none |
 | `pf-batch-jd-ecs-depends-on-condition-value` | AWS::Batch::JobDefinition | DependsOn.Condition must be START, COMPLETE or SUCCESS | ERROR | none |
@@ -587,6 +601,7 @@
 | `pf-batch-jd-eks-node-properties` | AWS::Batch::JobDefinition | EksProperties and NodeProperties are mutually exclusive | ERROR | none |
 | `pf-batch-jd-eks-propagate-tags` | AWS::Batch::JobDefinition | Batch on EKS does not support tag propagation | ERROR | none |
 | `pf-batch-jd-eks-resource-key-unsupported` | AWS::Batch::JobDefinition | EKS resource keys are limited to cpu, memory and nvidia.com/gpu | ERROR | none |
+| `pf-batch-jd-eks-resource-value-empty` | AWS::Batch::JobDefinition | EKS container Limits and Requests values may not be empty | ERROR | none |
 | `pf-batch-jd-eks-resources-required` | AWS::Batch::JobDefinition | An EKS container must request cpu and memory | ERROR | none |
 | `pf-batch-jd-eks-volume-mount-name-exists` | AWS::Batch::JobDefinition | A volume mount must name a volume declared in the pod | ERROR | none |
 | `pf-batch-jd-env-name-required` | AWS::Batch::JobDefinition | Every Environment entry needs a Name | ERROR | none |
@@ -632,6 +647,8 @@
 | `pf-batch-jd-props-container-and-ecs` | AWS::Batch::JobDefinition | ContainerProperties and EcsProperties are mutually exclusive | ERROR | none |
 | `pf-batch-jd-props-container-and-eks` | AWS::Batch::JobDefinition | ContainerProperties and EksProperties are mutually exclusive | ERROR | none |
 | `pf-batch-jd-props-ecs-and-eks` | AWS::Batch::JobDefinition | EcsProperties and EksProperties are mutually exclusive | ERROR | none |
+| `pf-batch-jd-resource-requirement-fields` | AWS::Batch::JobDefinition | Every ResourceRequirements entry needs a Type and a non-empty Value | ERROR | none |
+| `pf-batch-jd-resource-requirement-type-value` | AWS::Batch::JobDefinition | ResourceRequirements Type must be VCPU, MEMORY or GPU (case-sensitive) | ERROR | none |
 | `pf-batch-jd-resource-requirements-duplicate-type` | AWS::Batch::JobDefinition | ResourceRequirements must not repeat a type | ERROR | none |
 | `pf-batch-jd-resource-requirements-gpu-integer` | AWS::Batch::JobDefinition | A GPU resource requirement must be a whole number | ERROR | none |
 | `pf-batch-jd-resource-requirements-gpu-not-fargate` | AWS::Batch::JobDefinition | GPU resource requirements are not supported on Fargate | ERROR | none |
@@ -674,13 +691,16 @@
 | `pf-batch-se-capacity-unit-value` | AWS::Batch::ServiceEnvironment | CapacityUnit must be NUM_INSTANCES or a SageMaker instance type | ERROR | none |
 | `pf-batch-se-max-capacity-min` | AWS::Batch::ServiceEnvironment | MaxCapacity must be at least 1 | ERROR | none |
 | `pf-batch-se-name` | AWS::Batch::ServiceEnvironment | Service environment names allow only letters, numbers, hyphen and underscore | ERROR | none |
+| `pf-batch-se-type-value` | AWS::Batch::ServiceEnvironment | ServiceEnvironmentType must be SAGEMAKER_TRAINING | ERROR | none |
 | `pf-batch-sp-fairshare-quotashare-exclusive` | AWS::Batch::SchedulingPolicy | FairsharePolicy and QuotaSharePolicy are mutually exclusive | ERROR | none |
 | `pf-batch-sp-name` | AWS::Batch::SchedulingPolicy | Scheduling policy names allow only letters, numbers, hyphen and underscore | ERROR | none |
+| `pf-batch-sp-quota-share-idle-strategy-required` | AWS::Batch::SchedulingPolicy | QuotaSharePolicy needs an IdleResourceAssignmentStrategy | ERROR | none |
 | `pf-batch-sp-quota-share-idle-strategy-value` | AWS::Batch::SchedulingPolicy | QuotaSharePolicy.IdleResourceAssignmentStrategy must be FIFO | ERROR | cfn-schema |
 | `pf-batch-sp-share-distribution-max` | AWS::Batch::SchedulingPolicy | A fair-share policy supports at most 500 share identifiers | ERROR | none |
 | `pf-batch-sp-share-identifier-duplicate` | AWS::Batch::SchedulingPolicy | ShareDistribution entries need unique share identifiers | ERROR | none |
 | `pf-batch-sp-share-identifier-overlap` | AWS::Batch::SchedulingPolicy | A share identifier prefix may not cover another share identifier | ERROR | none |
 | `pf-batch-sp-share-identifier-pattern` | AWS::Batch::SchedulingPolicy | Share identifiers allow letters, numbers, hyphen, underscore and a trailing wildcard | ERROR | none |
+| `pf-batch-sp-share-identifier-required` | AWS::Batch::SchedulingPolicy | Every ShareDistribution entry needs a ShareIdentifier | ERROR | none |
 | `pf-batch-sp-weight-factor-range` | AWS::Batch::SchedulingPolicy | WeightFactor must be between 0.0001 and 999.9999 | ERROR | none |
 | `pf-batch-timeout-minimum` | AWS::Batch::JobDefinition | Timeout.AttemptDurationSeconds must be at least 60 | ERROR | none |
 | `pf-batch-unmanaged-fargate` | AWS::Batch::ComputeEnvironment | UNMANAGED compute environments cannot be Fargate | ERROR | none |
@@ -926,25 +946,30 @@
 | `pf-cloudfront-custom-error-response-code` | AWS::CloudFront::Distribution | CustomErrorResponses ErrorCode must be one of the codes CloudFront caches | ERROR | pending-engine |
 | `pf-cloudfront-custom-error-response-page-path-format` | AWS::CloudFront::Distribution | ResponsePagePath must start with / | ERROR | none |
 | `pf-cloudfront-custom-error-response-page-path-pair` | AWS::CloudFront::Distribution | ResponsePagePath and ResponseCode must be specified together | ERROR | none |
+| `pf-cloudfront-custom-error-response-response-code` | AWS::CloudFront::Distribution | CustomErrorResponses ResponseCode must be a status code CloudFront can return | ERROR | none |
 | `pf-cloudfront-edge-lambda-region` | AWS::CloudFront::Distribution | Lambda@Edge functions associated with a distribution must be in us-east-1 | ERROR | none |
 | `pf-cloudfront-edge-lambda-version` | AWS::CloudFront::Distribution | Lambda@Edge associations must reference a version ARN, not an alias or $LATEST | ERROR | none |
 | `pf-cloudfront-function-association-event-type` | AWS::CloudFront::Distribution | CloudFront Functions only support viewer-request and viewer-response | ERROR | none |
 | `pf-cloudfront-function-association-event-type-unique` | AWS::CloudFront::Distribution | Each CloudFront Function EventType can appear only once per cache behavior | ERROR | none |
+| `pf-cloudfront-function-code-empty` | AWS::CloudFront::Function | CloudFront Function code must not be empty | ERROR | none |
 | `pf-cloudfront-function-code-size` | AWS::CloudFront::Function | CloudFront Function code is limited to 10 KB | ERROR | none |
 | `pf-cloudfront-function-kvs-association-count` | AWS::CloudFront::Function | A CloudFront Function can associate at most one key value store | ERROR | none |
 | `pf-cloudfront-function-kvs-requires-runtime-2` | AWS::CloudFront::Function | KeyValueStoreAssociations require the cloudfront-js-2.0 runtime | ERROR | none |
 | `pf-cloudfront-function-runtime-enum` | AWS::CloudFront::Function | CloudFront Function Runtime must be cloudfront-js-1.0 or cloudfront-js-2.0 | ERROR | pending-engine |
 | `pf-cloudfront-geo-restriction-country-code` | AWS::CloudFront::Distribution | GeoRestriction locations must be two-letter uppercase country codes | ERROR | pending-engine |
 | `pf-cloudfront-geo-restriction-locations-exclusive` | AWS::CloudFront::Distribution | RestrictionType none cannot carry Locations | ERROR | none |
+| `pf-cloudfront-geo-restriction-type-enum` | AWS::CloudFront::Distribution | GeoRestriction RestrictionType must be none, whitelist or blacklist | ERROR | none |
 | `pf-cloudfront-grpc-requires-http2` | AWS::CloudFront::Distribution | GrpcConfig requires an HTTP/2 capable HttpVersion | ERROR | none |
 | `pf-cloudfront-grpc-requires-post-method` | AWS::CloudFront::Distribution | GrpcConfig requires POST in AllowedMethods | ERROR | none |
 | `pf-cloudfront-http-version-enum` | AWS::CloudFront::Distribution | HttpVersion must be http1.1, http2, http2and3 or http3 | ERROR | pending-engine |
 | `pf-cloudfront-key-group-item-unique` | AWS::CloudFront::KeyGroup | A key group must not list the same public key twice | ERROR | none |
 | `pf-cloudfront-key-value-store-import-source-arn` | AWS::CloudFront::KeyValueStore | KeyValueStore ImportSource SourceArn must be an S3 object ARN | ERROR | none |
 | `pf-cloudfront-key-value-store-import-source-type` | AWS::CloudFront::KeyValueStore | KeyValueStore ImportSource SourceType must be S3 | ERROR | pending-engine |
+| `pf-cloudfront-lambda-association-event-type-enum` | AWS::CloudFront::Distribution | Lambda@Edge association EventType must be one of the four event types | ERROR | none |
 | `pf-cloudfront-lambda-association-event-type-unique` | AWS::CloudFront::Distribution | Each Lambda@Edge EventType can appear only once per cache behavior | ERROR | none |
 | `pf-cloudfront-lambda-association-include-body-event-type` | AWS::CloudFront::Distribution | IncludeBody is only valid for viewer-request and origin-request | ERROR | none |
 | `pf-cloudfront-logging-bucket-format` | AWS::CloudFront::Distribution | Logging.Bucket must be the S3 bucket DNS name, not the bare bucket name | ERROR | none |
+| `pf-cloudfront-min-ttl-negative` | AWS::CloudFront::Distribution | Cache behavior MinTTL must not be negative | ERROR | none |
 | `pf-cloudfront-oac-excludes-origin-access-identity` | AWS::CloudFront::Distribution | OriginAccessControlId and S3OriginConfig.OriginAccessIdentity are mutually exclusive | ERROR | none |
 | `pf-cloudfront-origin-config-required` | AWS::CloudFront::Distribution | Every origin must declare exactly one origin type configuration | ERROR | none |
 | `pf-cloudfront-origin-connection-attempts-range` | AWS::CloudFront::Distribution | ConnectionAttempts must be between 1 and 3 | ERROR | none |
@@ -954,6 +979,7 @@
 | `pf-cloudfront-origin-group-failover-status-codes` | AWS::CloudFront::Distribution | Origin group failover status codes are limited to a fixed set | ERROR | none |
 | `pf-cloudfront-origin-group-id-collides-with-origin` | AWS::CloudFront::Distribution | An origin group Id cannot reuse an origin Id | ERROR | none |
 | `pf-cloudfront-origin-group-member-origin` | AWS::CloudFront::Distribution | Origin group members must reference an origin declared in the distribution | ERROR | none |
+| `pf-cloudfront-origin-group-quantity-match` | AWS::CloudFront::Distribution | OriginGroups FailoverCriteria.StatusCodes Quantity must match the number of Items | ERROR | none |
 | `pf-cloudfront-origin-http-port-range` | AWS::CloudFront::Distribution | HTTPPort must be 80, 443 or in 1024-65535 | ERROR | none |
 | `pf-cloudfront-origin-https-port-range` | AWS::CloudFront::Distribution | HTTPSPort must be 80, 443 or in 1024-65535 | ERROR | none |
 | `pf-cloudfront-origin-id-unique` | AWS::CloudFront::Distribution | Origin Id values must be unique within a distribution | ERROR | none |
@@ -983,6 +1009,7 @@
 | `pf-cloudfront-rhp-xss-protection-report-uri-mode-block` | AWS::CloudFront::ResponseHeadersPolicy | XSSProtection cannot set both ReportUri and ModeBlock | ERROR | none |
 | `pf-cloudfront-rhp-xss-protection-report-uri-requires-protection` | AWS::CloudFront::ResponseHeadersPolicy | XSSProtection ReportUri requires Protection true | ERROR | none |
 | `pf-cloudfront-s3-website-endpoint-custom-origin` | AWS::CloudFront::Distribution | An S3 website endpoint origin must use CustomOriginConfig, not S3OriginConfig | ERROR | none |
+| `pf-cloudfront-ssl-support-method-enum` | AWS::CloudFront::Distribution | ViewerCertificate SslSupportMethod must be sni-only, vip or static-ip | ERROR | none |
 | `pf-cloudfront-staging-requires-no-aliases` | AWS::CloudFront::Distribution | A staging distribution cannot have Aliases | ERROR | none |
 | `pf-cloudfront-trusted-key-groups-excludes-trusted-signers` | AWS::CloudFront::Distribution | TrustedKeyGroups and TrustedSigners cannot both be used on a cache behavior | ERROR | none |
 | `pf-cloudfront-trusted-signers-account-format` | AWS::CloudFront::Distribution | TrustedSigners entries must be self or a 12-digit account id | ERROR | none |

@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3585-blue" alt="3585 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3612-blue" alt="3612 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -268,12 +268,12 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **ApiGateway** | `ApiKey` (1), `Authorizer` (5), `Deployment` (3), `DocumentationPart` (1), `DomainName` (4), `GatewayResponse` (1), `Method` (16), `Model` (3), `Resource` (2), `RestApi` (6), `Stage` (9), `UsagePlan` (5), `VpcLink` (1) |
 | **ApiGatewayV2** | `Api` (10), `Authorizer` (11), `DomainName` (3), `Integration` (19), `IntegrationResponse` (1), `Model` (2), `Route` (7), `RouteResponse` (2), `Stage` (9), `VpcLink` (1) |
 | **ApplicationAutoScaling** | `ScalableTarget` (19), `ScalingPolicy` (30) |
-| **AppSync** | `Api` (7), `ApiCache` (4), `ApiKey` (2), `ChannelNamespace` (5), `DataSource` (15), `DomainName` (1), `FunctionConfiguration` (24), `GraphQLApi` (16), `GraphQLSchema` (12), `Resolver` (32), `SourceApiAssociation` (3) |
+| **AppSync** | `Api` (8), `ApiCache` (4), `ApiKey` (2), `ChannelNamespace` (5), `DataSource` (17), `DomainName` (1), `FunctionConfiguration` (25), `GraphQLApi` (19), `GraphQLSchema` (12), `Resolver` (34), `SourceApiAssociation` (3) |
 | **APS** | `AnomalyDetector` (9), `ResourcePolicy` (5), `RuleGroupsNamespace` (10), `Workspace` (12) |
 | **Athena** | `DataCatalog` (6), `WorkGroup` (8) |
-| **AutoScaling** | `AutoScalingGroup` (39), `LifecycleHook` (8), `ScalingPolicy` (41), `ScheduledAction` (13), `WarmPool` (4) |
+| **AutoScaling** | `AutoScalingGroup` (46), `LifecycleHook` (8), `ScalingPolicy` (42), `ScheduledAction` (13), `WarmPool` (4) |
 | **Backup** | `BackupPlan` (12), `BackupSelection` (5), `BackupVault` (4), `Framework` (3), `LogicallyAirGappedBackupVault` (2), `ReportPlan` (2), `RestoreTestingPlan` (5), `RestoreTestingSelection` (3) |
-| **Batch** | `ComputeEnvironment` (40), `ConsumableResource` (2), `JobDefinition` (109), `JobQueue` (18), `SchedulingPolicy` (8), `ServiceEnvironment` (6) |
+| **Batch** | `ComputeEnvironment` (41), `ConsumableResource` (3), `JobDefinition` (113), `JobQueue` (18), `SchedulingPolicy` (10), `ServiceEnvironment` (7) |
 | **BCM** | `ScheduledReport` (1) |
 | **Bedrock** | `ApplicationInferenceProfile` (2), `AutomatedReasoningPolicy` (3), `Blueprint` (3), `DataAutomationProject` (8), `DataSource` (12), `Flow` (14), `Guardrail` (19), `IntelligentPromptRouter` (5), `KnowledgeBase` (18), `Prompt` (4) |
 | **BedrockAgentCore** | `ApiKeyCredentialProvider` (1), `BrowserCustom` (1), `BrowserProfile` (1), `CapacityProvider` (8), `CodeInterpreterCustom` (1), `ConfigurationBundle` (3), `Dataset` (2), `Evaluator` (3), `Gateway` (16), `GatewayRateLimit` (5), `GatewayRule` (5), `GatewayTarget` (11), `Harness` (3), `HarnessEndpoint` (2), `Memory` (14), `OAuth2CredentialProvider` (5), `OnlineEvaluationConfig` (3), `PaymentCredentialProvider` (1), `PaymentManager` (1), `Policy` (3), `ResourcePolicy` (1), `Runtime` (16), `RuntimeEndpoint` (1) |
@@ -281,7 +281,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **Cassandra** | `Keyspace` (2), `Table` (21), `Type` (12) |
 | **CertificateManager** | `Certificate` (4) |
 | **CloudFormation** | `GuardHook` (1), `Stack` (2), `StackSet` (6) |
-| **CloudFront** | `AnycastIpList` (1), `CachePolicy` (7), `ContinuousDeploymentPolicy` (5), `Distribution` (54), `Function` (4), `KeyGroup` (1), `KeyValueStore` (2), `OriginRequestPolicy` (5), `PublicKey` (1), `RealtimeLogConfig` (3), `ResponseHeadersPolicy` (8), `VpcOrigin` (2) |
+| **CloudFront** | `AnycastIpList` (1), `CachePolicy` (7), `ContinuousDeploymentPolicy` (5), `Distribution` (60), `Function` (5), `KeyGroup` (1), `KeyValueStore` (2), `OriginRequestPolicy` (5), `PublicKey` (1), `RealtimeLogConfig` (3), `ResponseHeadersPolicy` (8), `VpcOrigin` (2) |
 | **CloudTrail** | `EventDataStore` (1), `Trail` (20) |
 | **CloudWatch** | `Alarm` (34), `Alert` (5), `AnomalyDetector` (6), `CompositeAlarm` (7), `Dashboard` (14), `InsightRule` (7), `LogAlarm` (2), `MetricStream` (6), `Space` (3) |
 | **CodeBuild** | `Project` (37), `ReportGroup` (2), `SourceCredential` (4) |
