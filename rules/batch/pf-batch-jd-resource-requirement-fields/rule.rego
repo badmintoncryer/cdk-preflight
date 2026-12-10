@@ -12,7 +12,7 @@ violation contains make_diag_full("pf-batch-jd-resource-requirement-fields", "ER
 	"https://docs.aws.amazon.com/batch/latest/APIReference/API_ResourceRequirement.html") if {
 	some name in resources_of_type("AWS::Batch::JobDefinition")
 	some x in _pf_batch_rr_entries(name)
-	object.get(x.e, "Value", "") == ""
+	_pf_batch_rrf_no_value(x.e)
 }
 
 violation contains make_diag_full("pf-batch-jd-resource-requirement-fields", "ERROR", name,
@@ -24,3 +24,8 @@ violation contains make_diag_full("pf-batch-jd-resource-requirement-fields", "ER
 	some x in _pf_batch_rr_entries(name)
 	not _pf_batch_ohas(x.e, "Type")
 }
+
+# An omitted Value and an empty one are both refused (measured; omission declared in meta.yaml).
+_pf_batch_rrf_no_value(e) if not _pf_batch_ohas(e, "Value")
+
+_pf_batch_rrf_no_value(e) if e.Value == ""

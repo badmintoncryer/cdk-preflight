@@ -2,7 +2,7 @@ package cdk_preflight
 
 import rego.v1
 
-violation contains make_diag_full("pf-appsync-res-sync-conflict-handler-lambda-requires-config", "ERROR", name,
+violation contains make_diag_full("pf-appsync-res-sync-conflict-handler-lambda-requires-config", "WARN", name,
 	"Properties.SyncConfig.LambdaConflictHandlerConfig",
 	"SyncConfig.ConflictHandler is LAMBDA but LambdaConflictHandlerConfig is not set; the resolver create fails because there is no function to resolve conflicts with",
 	"Set SyncConfig.LambdaConflictHandlerConfig, or use a different ConflictHandler",
