@@ -2,13 +2,15 @@ id: pf-kms-key-policy-lockout
 service: kms
 resourceTypes: [AWS::KMS::Key, AWS::KMS::ReplicaKey]
 severity: ERROR
-title: "A KeyPolicy must let a principal of the deploying account call kms:PutKeyPolicy, unless BypassPolicyLockoutSafetyCheck is true"
+title: "A KeyPolicy must let a principal of the deploying account call kms:PutKeyPolicy on the key itself (not only on other key ARNs) and must not deny it unconditionally to the whole account, unless BypassPolicyLockoutSafetyCheck is true"
 constraintSource: https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"The new key policy will not allow you to update the key policy in the future.\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-25 ap-northeast-1: pass template without AWS::KMS::Key.KeyPolicy.Statement.*.Principal -> ROLLBACK_COMPLETE with \"Policy contains a statement with no principal.\"; pass template without AWS::KMS::Key.KeyPolicy.Statement.*.Action -> ROLLBACK_COMPLETE with \"Missing required field Action\""
+  evidence: "bench 2026-09-05 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"The new key policy will not allow you to update the key policy in the future.\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-25 ap-northeast-1: pass template without AWS::KMS::Key.KeyPolicy.Statement.*.Principal -> ROLLBACK_COMPLETE with \"Policy contains a statement with no principal.\"; pass template without AWS::KMS::Key.KeyPolicy.Statement.*.Action -> ROLLBACK_COMPLETE with \"Missing required field Action\"; emulator-sweep 2026-12-09 (issue #503, AWS Emulator 1.0.1111) found two more shapes CreateKey rejects with the lockout error and no rule caught, confirmed by CreateKey direct API 2026-12-09 us-east-1 (\"The new key policy will not allow you to update the key policy in the future.\" for a root kms:* grant whose Resource is another key ARN, and for a root kms:* grant next to a Deny of kms:PutKeyPolicy to the root); branch fail templates 2026-12-09 ap-northeast-1 (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE: resource-not-this-key -> Resource handler returned message: \"The new key policy will not allow you to update the key policy in the future. (Service: Kms, Status Code: 400, ...)\"; deny-put-key-policy -> the same message"
   expect: "The new key policy will not allow you to update the key policy in the future"
+  expect-resource-not-this-key: "The new key policy will not allow you to update the key policy in the future"
+  expect-deny-put-key-policy: "The new key policy will not allow you to update the key policy in the future"
 addedOn: 2026-09-05
 omissionFails:
   - "AWS::KMS::Key.KeyPolicy.Statement.*.Principal"

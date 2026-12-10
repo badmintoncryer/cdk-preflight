@@ -64,6 +64,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-cognito-identity-provider@^3',
     // emulator-sweep の EventBridge ルール ファミリー（PutRule / PutTargets / DescribeRule / ListTargetsByRule）。
     '@aws-sdk/client-eventbridge@^3',
+    // emulator-sweep の KMS キー ファミリー（CreateKey / CreateAlias / ReplicateKey と読み戻し）。
+    '@aws-sdk/client-kms@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
