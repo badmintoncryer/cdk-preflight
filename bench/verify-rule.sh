@@ -239,6 +239,8 @@ cleanup() { # 無人運用前提: DELETE_FAILED で固着したら retain 削除
   for rid in $real; do
     rtype=$(aws cloudformation describe-stack-resources --stack-name "$stack" --region "$REGION" --logical-resource-id "$rid" \
       --query "StackResources[0].ResourceType" --output text 2>>"$LOG")
+    # 型が読めなかったら課金物かもしれないので、retain せず人に渡す側に倒す
+    if [ -z "$rtype" ] || [ "$rtype" = None ]; then billed="$billed(unreadable:$rid) "; continue; fi
     grep -qE "$BILLED_TYPES" <<<"$rtype" && billed="$billed$rtype "
   done
   if [ -n "$billed" ]; then
