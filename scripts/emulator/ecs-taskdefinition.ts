@@ -12,8 +12,10 @@
  *   AWS::ECS::Cluster           -> CreateCluster。名前が無ければ `cdkpf-<論理 ID>-<乱数>`（API だけなら名前なしは
  *                                  `default` クラスターになるが、CloudFormation は名前を生成して送る）。DescribeClusters
  *                                  （CONFIGURATIONS / SETTINGS / TAGS）で往復を確かめ、DeleteCluster で消す。
- *   AWS::ECS::TaskDefinition    -> RegisterTaskDefinition。Family が無ければ `cdkpf-<論理 ID>`（CloudFormation は
- *                                  スタック名と論理 ID から生成する）。DescribeTaskDefinition（TAGS）で往復を確かめ、
+ *   AWS::ECS::TaskDefinition    -> RegisterTaskDefinition。Family が無ければ `cdkpf-<論理 ID>-<乱数>`（CloudFormation は
+ *                                  スタック名と論理 ID から生成する。エミュレータは 1 ファミリーに 512 リビジョンまでで、
+ *                                  DeleteTaskDefinitions で消しても数が戻らないので、書かれた Family の変異体を何百も回すときは
+ *                                  エミュレータを起動し直す）。DescribeTaskDefinition（TAGS）で往復を確かめ、
  *                                  DeregisterTaskDefinition + DeleteTaskDefinitions で消す。
  * ほかのリソースタイプ（ECS サービス、EFS、ロードバランサー……）は MapperError。
  *
@@ -288,7 +290,8 @@ export function mapTaskDefinition(props: unknown, logicalId: string, resources: 
   if (!isObj(p)) throw new MapperError(`${logicalId}.Properties: not an object`);
   const input = toShape(resolveValue(p, resources, `${logicalId}.Properties`), TD_SCHEMA, `${logicalId}.Properties`) as Record<string, unknown>;
   // Family は API では必須。CloudFormation は書かれていなければスタック名と論理 ID から生成する
-  if (input.family === undefined) input.family = `cdkpf-${logicalId}`;
+  // （呼び出しごとに乱数に替える: エミュレータ 1.0.1111 は 1 つのファミリーに 512 リビジョンまでしか持たず、消しても数が戻らない）
+  if (input.family === undefined) input.family = nameToken(logicalId);
   return input;
 }
 
@@ -366,6 +369,22 @@ export function roundTripView(input: Record<string, unknown>): Record<string, un
   return strip(rest) as Record<string, unknown>;
 }
 
+/**
+ * クラスターを消す。キャパシティプロバイダーを付けたクラスターは作った直後しばらく消せない（エミュレータ 1.0.1111 で実測:
+ * 消し損ねたクラスターが残り、64 個の上限に当たって以降の CreateCluster がすべて断られた）ので、消えるまで待つ。
+ */
+async function deleteCluster(ecs: ECSClient, arn: string): Promise<void> {
+  for (let i = 0; ; i++) {
+    try {
+      await ecs.send(new DeleteClusterCommand({ cluster: arn }));
+      return;
+    } catch (e) {
+      if (serviceError(e)?.code === 'ClusterNotFoundException' || i >= 40) throw e;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+}
+
 const byKey = (xs: any[]) => [...xs].sort((a, b) => String(a.key).localeCompare(String(b.key)));
 
 async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOutcome> {
@@ -385,6 +404,8 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
     const se = serviceError(e);
     if (!se) return fail(stage, e);
     if (se.status === 501 || se.code === 'NotImplemented') return { outcome: 'inconclusive', stage: 'emulator-501', errorCode: se.code, errorMessage: se.message };
+    // エミュレータ自身の上限（1 ファミリー 512 リビジョン）。テンプレートの判定ではない
+    if (/this emulator holds at most/.test(se.message)) return { outcome: 'inconclusive', stage: 'emulator-cap', errorCode: se.code, errorMessage: se.message };
     return { outcome: 'rejected', errorCode: se.code, errorMessage: se.message };
   };
   const hex = randomBytes(4).toString('hex');
@@ -425,7 +446,7 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
         return fail(`prerequisite ${id}`, e);
       }
     }
-    for (const cl of input.clusters) names[nameToken(cl.logicalId)] = `cdkpf-${cl.logicalId}-${hex}`;
+    for (const r of [...input.clusters, ...input.taskDefinitions]) names[nameToken(r.logicalId)] = `cdkpf-${r.logicalId}-${hex}`;
     const created: { kind: 'cluster' | 'td'; logicalId: string; input: Record<string, unknown>; arn: string }[] = [];
     for (const cl of input.clusters) {
       let send: Record<string, unknown>;
@@ -441,7 +462,7 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
       } catch (e) {
         return reject(e, `create_cluster ${cl.logicalId}`);
       }
-      cleanup.push(() => c.ecs.send(new DeleteClusterCommand({ cluster: arn })));
+      cleanup.push(() => deleteCluster(c.ecs, arn));
       refs[cl.logicalId] = String(send.clusterName);
       arns[cl.logicalId] = arn;
       created.push({ kind: 'cluster', logicalId: cl.logicalId, input: send, arn });
@@ -522,8 +543,11 @@ type P = Record<string, any>;
 type Path = (string | number)[];
 type Gen = Iterable<readonly [string, P]>;
 
+/** 組み込み関数（Ref / Fn::*）の中は揺らさない（参照先が壊れるだけで、マッパーが受けない）。 */
+const intrinsic = (v: unknown): boolean => isObj(v) && Object.keys(v).some((k) => k === 'Ref' || k.startsWith('Fn::'));
+
 function leaves(v: unknown, at: Path = [], depth = 0): [Path, unknown][] {
-  if (depth > 6) return [];
+  if (depth > 6 || intrinsic(v)) return [];
   if (Array.isArray(v)) return v.flatMap((x, i) => leaves(x, [...at, i], depth + 1));
   if (isObj(v)) return Object.entries(v).flatMap(([k, x]) => leaves(x, [...at, k], depth + 1));
   return [[at, v]];
@@ -532,6 +556,7 @@ function leaves(v: unknown, at: Path = [], depth = 0): [Path, unknown][] {
 function nodes(v: unknown, at: Path = [], depth = 0): [Path, unknown][] {
   if (depth > 6) return [];
   const here: [Path, unknown][] = at.length ? [[at, v]] : [];
+  if (intrinsic(v)) return here;
   if (Array.isArray(v)) return [...here, ...v.flatMap((x, i) => nodes(x, [...at, i], depth + 1))];
   if (isObj(v)) return [...here, ...Object.entries(v).flatMap(([k, x]) => nodes(x, [...at, k], depth + 1))];
   return here;
@@ -649,7 +674,51 @@ function* gFargate(base: P): Gen {
   }
 }
 
-const GENERIC = [gOmission, gValues, gDuplicates, gContainers];
+const NAMES = ['a'.repeat(255), 'a'.repeat(256), 'a b', 'a.b', 'a_b-C9', '-a', ''];
+
+/** 名前（Family / コンテナ名 / ClusterName）の文字種と長さの両側。 */
+function* gNames(base: P): Gen {
+  if ('Family' in base) for (const n of NAMES) yield ['name', { ...clone(base), Family: n }];
+  if ('ClusterName' in base) for (const n of [...NAMES, 'default']) yield ['name', { ...clone(base), ClusterName: n }];
+  const cs = base.ContainerDefinitions;
+  if (Array.isArray(cs) && isObj(cs[0])) for (const n of NAMES) yield ['name', setAt(base, ['ContainerDefinitions', 0, 'Name'], n)];
+}
+
+const PROVIDER_SETS: unknown[][] = [[], ['FARGATE'], ['FARGATE_SPOT'], ['FARGATE', 'FARGATE_SPOT'], ['FARGATE', 'FARGATE'], ['NOPE']];
+const STRATEGIES: unknown[][] = [
+  [], [{ CapacityProvider: 'FARGATE', Weight: 1 }], [{ CapacityProvider: 'FARGATE', Weight: 0 }],
+  [{ CapacityProvider: 'FARGATE', Weight: 0 }, { CapacityProvider: 'FARGATE_SPOT', Weight: 0 }],
+  [{ CapacityProvider: 'FARGATE', Base: 1, Weight: 1 }, { CapacityProvider: 'FARGATE_SPOT', Base: 1, Weight: 1 }],
+  [{ CapacityProvider: 'FARGATE', Base: 1, Weight: 1 }, { CapacityProvider: 'FARGATE_SPOT', Base: 0, Weight: 1 }],
+  [{ CapacityProvider: 'FARGATE', Base: 100000, Weight: 1000 }], [{ CapacityProvider: 'FARGATE', Base: 100001, Weight: 1 }],
+  [{ CapacityProvider: 'FARGATE', Weight: 1001 }], [{ CapacityProvider: 'FARGATE', Weight: 1 }, { CapacityProvider: 'FARGATE', Weight: 1 }],
+  [{ CapacityProvider: 'FARGATE_SPOT', Weight: 1 }], [{ CapacityProvider: 'FARGATE' }],
+];
+const LOG_CONFIGS: (unknown | undefined)[] = [undefined, {}, { CloudWatchLogGroupName: 'cdkpf-exec' }, { S3BucketName: 'cdkpf-exec-bucket' },
+  { CloudWatchLogGroupName: 'cdkpf-exec', CloudWatchEncryptionEnabled: true }, { S3BucketName: 'cdkpf-exec-bucket', S3EncryptionEnabled: true, S3KeyPrefix: 'p/' }];
+const SETTINGS: unknown[][] = [[], [{ Name: 'containerInsights', Value: 'enabled' }], [{ Name: 'containerInsights', Value: 'disabled' }],
+  [{ Name: 'containerInsights', Value: 'enhanced' }], [{ Name: 'containerInsights', Value: 'on' }], [{ Name: 'bogus', Value: 'enabled' }],
+  [{ Name: 'containerInsights', Value: 'enabled' }, { Name: 'containerInsights', Value: 'disabled' }]];
+
+/** クラスター: キャパシティプロバイダーと既定の戦略の組、ECS Exec のログ設定の組、クラスター設定。 */
+function* gCluster(base: P): Gen {
+  if (!('ContainerDefinitions' in base)) {
+    for (const cps of PROVIDER_SETS) {
+      for (const st of STRATEGIES) yield ['capacity-strategy', { ...clone(base), CapacityProviders: clone(cps), DefaultCapacityProviderStrategy: clone(st) }];
+    }
+    for (const logging of [undefined, 'NONE', 'DEFAULT', 'OVERRIDE', 'override']) {
+      for (const lc of LOG_CONFIGS) {
+        const ec: P = {};
+        if (logging !== undefined) ec.Logging = logging;
+        if (lc !== undefined) ec.LogConfiguration = clone(lc);
+        yield ['execute-command', { ...clone(base), Configuration: { ExecuteCommandConfiguration: ec } }];
+      }
+    }
+    for (const st of SETTINGS) yield ['cluster-settings', { ...clone(base), ClusterSettings: clone(st) }];
+  }
+}
+
+const GENERIC = [gOmission, gValues, gDuplicates, gContainers, gNames, gCluster];
 
 // ---------------------------------------------------------------- known gaps
 

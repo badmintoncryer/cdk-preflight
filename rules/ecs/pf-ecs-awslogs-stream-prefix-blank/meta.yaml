@@ -1,0 +1,13 @@
+id: pf-ecs-awslogs-stream-prefix-blank
+service: ecs
+benchRegion: us-east-1
+resourceTypes: [AWS::ECS::TaskDefinition]
+severity: ERROR
+title: "The awslogs stream prefix must not be blank"
+constraintSource: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_awslogs.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, ecs-taskdefinition family); real API 2026-12-10 us-east-1 RegisterTaskDefinition awslogs-stream-prefix '' on FARGATE, '' on EC2 and ' ' on EC2 -> ClientException Log driver awslogs option 'awslogs-stream-prefix' should not be blank; bench 2026-12-10 us-east-1: fail EC2 awslogs-stream-prefix ' ' -> ROLLBACK_COMPLETE with \"Invalid request provided: Create TaskDefinition: Log driver awslogs option 'awslogs-stream-prefix' should not be blank\"; pass awslogs-stream-prefix 'a' -> CREATE_COMPLETE"
+  expect: "Log driver awslogs option 'awslogs-stream-prefix' should not be blank"
+addedOn: 2026-12-10
