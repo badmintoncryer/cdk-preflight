@@ -1,0 +1,15 @@
+id: pf-sfn-enum-values
+service: stepfunctions
+resourceTypes: [AWS::StepFunctions::StateMachine, AWS::StepFunctions::Activity]
+severity: ERROR
+title: "StateMachineType, LoggingConfiguration.Level and EncryptionConfiguration.Type (state machine and activity) are case-sensitive enums the bundled engine does not check"
+constraintSource: https://docs.aws.amazon.com/step-functions/latest/apireference/API_CreateStateMachine.html
+upstream: cfn-schema
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 ap-northeast-1: fail template (StateMachineType express) -> ROLLBACK_COMPLETE with \"Model validation failed (#/StateMachineType: #: only 1 subschema matches out of 2) #/StateMachineType: failed validation constraint for keyword [enum] (#/StateMachineType)\"; pass template (EXPRESS, Level OFF, AWS_OWNED_KEY on the machine and the activity) -> CREATE_COMPLETE; branch fail templates same day, each ROLLBACK_COMPLETE: logging-level -> Model validation failed (#/LoggingConfiguration/Level: #: only 1 subschema matches out of 2) #/LoggingConfiguration/Level: failed validation constraint for keyword [enum] (#/LoggingConfiguration/Level); encryption-type -> Model validation failed (#/EncryptionConfiguration/Type: #: only 1 subschema matches out of 2) #/EncryptionConfiguration/Type: failed validation constraint for keyword [enum] (#/EncryptionConfiguration/Type); activity-encryption-type -> Validation failed with 1 error(s). Call DescribeEvents to retrieve the full list of issues with resource and property details, resolve each error, then retry the operation. [DescribeEvents: PROPERTY_VALIDATION Act /Resources/Act/Properties/EncryptionConfiguration/Type: aws_owned_key is not a valid enum value. Supported values: [CUSTOMER_MANAGED_KMS_KEY, AWS_OWNED_KEY]]. Found by the emulator sweep (sfn-statemachine); the CreateStateMachine API answers the same values with ValidationException \"Member must satisfy enum value set\" (us-east-1, same day)."
+  expect: "#/StateMachineType: failed validation constraint for keyword [enum]"
+  expect-logging-level: "#/LoggingConfiguration/Level: failed validation constraint for keyword [enum]"
+  expect-encryption-type: "#/EncryptionConfiguration/Type: failed validation constraint for keyword [enum]"
+  expect-activity-encryption-type: "aws_owned_key is not a valid enum value. Supported values: [CUSTOMER_MANAGED_KMS_KEY, AWS_OWNED_KEY]"
+addedOn: 2026-12-10

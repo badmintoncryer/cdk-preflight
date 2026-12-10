@@ -1,0 +1,13 @@
+id: pf-sfn-definition-json
+service: stepfunctions
+resourceTypes: [AWS::StepFunctions::StateMachine]
+severity: ERROR
+title: "A literal DefinitionString must parse as a JSON object"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-stepfunctions-statemachine.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 ap-northeast-1: fail template (trailing comma) -> ROLLBACK_COMPLETE with \"Invalid State Machine Definition: 'INVALID_JSON_DESCRIPTION: Unexpected character ('}' (code 125)): was expecting double-quote to start field name at [Source: (String)\"{\"StartAt\":\"A\",\"States\":{\"A\":{\"Type\":\"Pass\",\"End\":true}},}\"; line: 1, column: 58] at [Source: (String)\"{\"StartAt\":\"A\",\"States\":{\"A\":{\"Type\":\"Pass\",\"End\":true}},}\"; line: 1, column: 58]'\"; pass template -> CREATE_COMPLETE; branch fail template same day, ROLLBACK_COMPLETE: not-an-object -> Invalid State Machine Definition: 'SCHEMA_VALIDATION_FAILED: Definition must be a valid JSON object at null'. Found by the emulator sweep (sfn-statemachine)."
+  expect: "INVALID_JSON_DESCRIPTION"
+  expect-not-an-object: "Definition must be a valid JSON object"
+addedOn: 2026-12-10

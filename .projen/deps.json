@@ -66,6 +66,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-sfn",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-sns",
       "version": "^3",
       "type": "build"
