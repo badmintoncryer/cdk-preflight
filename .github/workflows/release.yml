@@ -48,6 +48,9 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
+      - name: Install dependencies
+        id: install_dependencies
+        run: pnpm i --frozen-lockfile
       - name: Self mutation
         run: |-
           npx projen bundle-docs
@@ -55,9 +58,6 @@ jobs:
             git add -A
             git commit -m "chore: self mutation"
           fi
-      - name: Install dependencies
-        id: install_dependencies
-        run: pnpm i --frozen-lockfile
       - name: release
         id: release
         run: pnpm exec projen release
