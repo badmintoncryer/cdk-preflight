@@ -430,3 +430,9 @@ pf-eks-accessentry-requires-api-auth-mode:
     value: "CONFIG_MAP"
     basis: docs
     source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eks-cluster-accessconfig.html: \"If you create a cluster by using the EKS API, AWS SDKs, or AWS CloudFormation, the default is CONFIG_MAP.\""
+
+"pf-opensearch-az-data-count-even":
+  "ZoneAwarenessConfig.AvailabilityZoneCount":
+    value: 2
+    basis: deploy
+    source: "rules/opensearch/pf-opensearch-az-data-count-even/meta.yaml repro.evidence: real API 2026-12-10 us-east-1, CreateDomain with ZoneAwarenessEnabled, no ZoneAwarenessConfig and InstanceCount 3 -> \"You must choose an even number of data nodes for a two Availability Zone deployment\" (with MultiAZWithStandbyEnabled the same omission was created over 3 zones, so the rule leaves standby out)"

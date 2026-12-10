@@ -1,7 +1,7 @@
 /**
  * emulator-sweep の OpenSearch Service ドメイン ファミリー（AWS::OpenSearchService::Domain）。
  *
- * CloudFormation のスタックはデプロイしない。テンプレートのドメイン 1 つを `CreateDomain` で作り、`DescribeDomain`
+ * CloudFormation のスタックはデプロイしない。テンプレートのドメインを論理 ID 順に 1 つずつ `CreateDomain` で作り、`DescribeDomain`
  * （タグは `ListTags`）で往復を確かめ、`DeleteDomain` で消す。エミュレータ 1.0.1111 の CreateDomain は同期の検証
  * （ゾーン数とデータノード数、専用マスター、EBS、FGAC の前提など）を本物と同じ文面で返し、ドメインは
  * Processing のまま作られる。CloudFormation が待つ構築の完了は待たない（拒否は作成の呼び出しで決まる）。
@@ -25,7 +25,8 @@
  * 別のリージョン・別のアカウントの ARN はそのまま送る（それを見るルールがある）。
  *
  * 参照: Ref（擬似パラメータ）/ Fn::Sub / Fn::Join。AWS::AccountId はエミュレータのアカウント（000000000000）。
- * ドメイン以外のリソースはマッパーエラー（ルールのテンプレートはどれもドメイン 1 つだけ）。
+ * ドメイン以外のリソースはマッパーエラー（ルールのテンプレートはドメインだけで、境界の両端を 2 つのドメインで持つものがある）。
+ * 変異はそのうち論理 ID 順で最初のドメインにだけ掛ける。
  */
 import { execFileSync } from 'child_process';
 import { randomBytes } from 'crypto';
@@ -186,7 +187,9 @@ const SCHEMA = (osSdk as any)['CreateDomainRequest$'];
 
 // ---------------------------------------------------------------- mapper
 
-export interface DomainApiInput { readonly logicalId: string; readonly input: Record<string, unknown> }
+export interface DomainCall { readonly logicalId: string; readonly input: Record<string, unknown> }
+/** テンプレートのドメイン（論理 ID 順。境界の両端を 2 つのドメインで持つ pass テンプレートがある）。 */
+export interface DomainApiInput { readonly domains: DomainCall[] }
 
 const TOP_FIELDS = ['Type', 'Properties', 'DependsOn', 'Metadata', 'DeletionPolicy', 'UpdateReplacePolicy', 'UpdatePolicy'];
 
@@ -205,7 +208,7 @@ export function toApiInput(template: any): DomainApiInput {
     if (!['AWSTemplateFormatVersion', 'Description', 'Resources', 'Outputs', 'Metadata'].includes(k)) throw new MapperError(`unhandled fields in template: ${k}`);
   }
   const ids = Object.keys(template.Resources).sort();
-  const domains: DomainApiInput[] = [];
+  const domains: DomainCall[] = [];
   for (const id of ids) {
     const r = template.Resources[id];
     if (!isObj(r)) throw new MapperError(`${id}: not an object`);
@@ -214,8 +217,10 @@ export function toApiInput(template: any): DomainApiInput {
     if (r.Type !== DOMAIN) throw new MapperError(`${id}: resource type ${String(r.Type)} is not mapped`);
     domains.push({ logicalId: id, input: mapDomain(r.Properties, id) });
   }
-  if (domains.length !== 1) throw new MapperError(`expected exactly one ${DOMAIN}, found ${domains.length}`);
-  return domains[0];
+  if (!domains.length) throw new MapperError(`no ${DOMAIN}`);
+  const names = domains.map((d) => d.input.DomainName).filter((n) => n !== NAME_TOKEN);
+  if (new Set(names).size !== names.length) throw new MapperError('two domains with the same DomainName');
+  return { domains };
 }
 
 // ---------------------------------------------------------------- account state (once per connection)
@@ -350,62 +355,67 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
   } catch (e) {
     return fail('account state', e);
   }
-  let send: Record<string, any>;
+  const sends: { logicalId: string; send: Record<string, any> }[] = [];
   try {
-    send = substitute(api.input, sh, `cdkpf-${randomBytes(4).toString('hex')}`);
+    for (const d of api.domains) sends.push({ logicalId: d.logicalId, send: substitute(d.input, sh, `cdkpf-${randomBytes(4).toString('hex')}`) });
   } catch (e) {
     return { outcome: 'inconclusive', stage: 'mapper', errorMessage: String((e as Error).message) };
   }
   try {
-    for (const g of ownLogGroups(send)) {
-      if (sh.logGroups.has(g)) continue;
-      await c.logs.send(new CreateLogGroupCommand({ logGroupName: g })).catch((e) => { if (serviceError(e)?.code !== 'ResourceAlreadyExistsException') throw e; });
-      sh.logGroups.add(g);
+    for (const { send } of sends) {
+      for (const g of ownLogGroups(send)) {
+        if (sh.logGroups.has(g)) continue;
+        await c.logs.send(new CreateLogGroupCommand({ logGroupName: g })).catch((e) => { if (serviceError(e)?.code !== 'ResourceAlreadyExistsException') throw e; });
+        sh.logGroups.add(g);
+      }
     }
   } catch (e) {
     return fail('log group', e);
   }
-  const name = String(send.DomainName);
-  let created = false;
+  const created: string[] = [];
   try {
-    let arn: string;
-    try {
-      arn = String((await c.os.send(new CreateDomainCommand(send as any))).DomainStatus?.ARN);
-      created = true;
-    } catch (e) {
-      const se = serviceError(e);
-      if (!se) return fail('create', e);
-      if (se.status === 501 || se.code === 'NotImplemented') return { outcome: 'inconclusive', stage: 'emulator-501', errorCode: se.code, errorMessage: se.message };
-      if (/this emulator holds at most/.test(se.message)) return { outcome: 'inconclusive', stage: 'emulator-cap', errorCode: se.code, errorMessage: se.message };
-      if (se.code === 'ResourceAlreadyExistsException') return fail('create (name taken)', e);
-      return { outcome: 'rejected', errorCode: se.code, errorMessage: se.message };
-    }
-    let got: any;
-    let tags: any[];
-    try {
-      got = (await c.os.send(new DescribeDomainCommand({ DomainName: name }))).DomainStatus ?? {};
-      tags = (await c.os.send(new ListTagsCommand({ ARN: arn }))).TagList ?? [];
-    } catch (e) {
-      return fail('get', e);
-    }
-    const mismatches = subsetMismatches(canonicalJson(roundTripView(send)), canonicalJson(got), 'Domain.');
-    if (send.AccessPolicies !== undefined && JSON.stringify(canonicalJson(parseJson(send.AccessPolicies))) !== JSON.stringify(canonicalJson(parseJson(got.AccessPolicies)))) {
-      mismatches.push('Domain.AccessPolicies: differs in Describe response');
-    }
-    if (Array.isArray(send.TagList)) {
-      const want = send.TagList.map((t: any) => `${t.Key}=${t.Value}`).sort();
-      const have = tags.map((t: any) => `${t.Key}=${t.Value}`).sort();
-      if (JSON.stringify(want) !== JSON.stringify(have)) mismatches.push(`Domain.TagList: submitted ${JSON.stringify(want)} != returned ${JSON.stringify(have)}`);
+    const mismatches: string[] = [];
+    for (const { logicalId, send } of sends) {
+      const name = String(send.DomainName);
+      let arn: string;
+      try {
+        arn = String((await c.os.send(new CreateDomainCommand(send as any))).DomainStatus?.ARN);
+        created.push(name);
+      } catch (e) {
+        const se = serviceError(e);
+        if (!se) return fail('create', e);
+        if (se.status === 501 || se.code === 'NotImplemented') return { outcome: 'inconclusive', stage: 'emulator-501', errorCode: se.code, errorMessage: se.message };
+        if (/this emulator holds at most/.test(se.message)) return { outcome: 'inconclusive', stage: 'emulator-cap', errorCode: se.code, errorMessage: se.message };
+        if (se.code === 'ResourceAlreadyExistsException') return fail('create (name taken)', e);
+        return { outcome: 'rejected', errorCode: se.code, errorMessage: se.message };
+      }
+      let got: any;
+      let tags: any[];
+      try {
+        got = (await c.os.send(new DescribeDomainCommand({ DomainName: name }))).DomainStatus ?? {};
+        tags = (await c.os.send(new ListTagsCommand({ ARN: arn }))).TagList ?? [];
+      } catch (e) {
+        return fail('get', e);
+      }
+      mismatches.push(...subsetMismatches(canonicalJson(roundTripView(send)), canonicalJson(got), `${logicalId}.`));
+      if (send.AccessPolicies !== undefined && JSON.stringify(canonicalJson(parseJson(send.AccessPolicies))) !== JSON.stringify(canonicalJson(parseJson(got.AccessPolicies)))) {
+        mismatches.push(`${logicalId}.AccessPolicies: differs in Describe response`);
+      }
+      if (Array.isArray(send.TagList)) {
+        const want = send.TagList.map((t: any) => `${t.Key}=${t.Value}`).sort();
+        const have = tags.map((t: any) => `${t.Key}=${t.Value}`).sort();
+        if (JSON.stringify(want) !== JSON.stringify(have)) mismatches.push(`${logicalId}.TagList: submitted ${JSON.stringify(want)} != returned ${JSON.stringify(have)}`);
+      }
     }
     return { outcome: 'accepted', roundTripMismatches: mismatches };
   } finally {
-    if (created) await c.os.send(new DeleteDomainCommand({ DomainName: name })).catch(() => undefined);
+    for (const name of created.reverse()) await c.os.send(new DeleteDomainCommand({ DomainName: name })).catch(() => undefined);
   }
 }
 
 // ---------------------------------------------------------------- template helpers
 
-/** 変異の対象にするドメイン（ルールのテンプレートはどれもドメイン 1 つ）。 */
+/** 変異の対象にするドメイン（論理 ID 順で最初のもの）。 */
 export function targetOf(template: any): string {
   const rs: Record<string, any> = template?.Resources ?? {};
   const id = Object.keys(rs).sort().find((x) => rs[x]?.Type === DOMAIN);
