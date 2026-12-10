@@ -46,7 +46,9 @@ describe('emulator-sweep Batch mapper', () => {
     expect(jd.containerProperties.volumes).toEqual([{ name: 'v', s3filesVolumeConfiguration: { fileSystemArn: 'arn:x' } }]);
     expect(jd.resourceRetentionPolicy).toBeUndefined();
     const ce = mapResource(CE, {
-      Type: 'MANAGED', ReplaceComputeEnvironment: false, UpdatePolicy: { TerminateJobsOnUpdate: false },
+      Type: 'MANAGED',
+      ReplaceComputeEnvironment: false,
+      UpdatePolicy: { TerminateJobsOnUpdate: false },
       ComputeResources: { Type: 'FARGATE', MaxvCpus: 4, Subnets: ['subnet-1'], UpdateToLatestImageVersion: true },
     }, 'Main').input;
     expect(ce).toEqual({ type: 'MANAGED', computeResources: { type: 'FARGATE', maxvCpus: 4, subnets: ['subnet-1'] }, computeEnvironmentName: nameToken('Main') });
@@ -85,7 +87,10 @@ describe('emulator-sweep Batch mapper', () => {
             Type: 'MANAGED',
             ServiceRole: { 'Fn::GetAtt': ['Role', 'Arn'] },
             ComputeResources: {
-              Type: 'EC2', MaxvCpus: 4, Subnets: [{ Ref: 'Subnet' }], SecurityGroupIds: [{ 'Fn::GetAtt': ['Sg', 'GroupId'] }],
+              Type: 'EC2',
+              MaxvCpus: 4,
+              Subnets: [{ Ref: 'Subnet' }],
+              SecurityGroupIds: [{ 'Fn::GetAtt': ['Sg', 'GroupId'] }],
               InstanceRole: { 'Fn::Sub': 'arn:aws:iam::${AWS::AccountId}:instance-profile/p' },
               LaunchTemplate: { LaunchTemplateId: { 'Fn::GetAtt': ['Lt', 'LaunchTemplateId'] }, Version: { 'Fn::GetAtt': ['Lt', 'LatestVersionNumber'] } },
             },

@@ -8,7 +8,10 @@ constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_Reso
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
+  evidence: "bench 2026-12-10 us-east-1 (found by the emulator sweep (batch family, emulator 1.0.1111)): fail template (the pass template without ResourceRequirements[1].Value) -> \"Error executing request, Exception : Value must be provided in resourceRequirement., RequestId: 59c50f4c-ee4f-4404-ae32-93c39ea8c9a2\" (ROLLBACK_COMPLETE); fail.type-missing (the pass template without ResourceRequirements[1].Type) -> \"Error executing request, Exception : Type must be provided in resourceRequirement., RequestId: 4d46080e-3e43-44ea-9ca6-64c2b0da60b2\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE. Triage the same day: Value \"\" -> the same Value message; a node range Container without a GPU Value and an ECS task container entry without Type -> the same messages."
   expect: "Value must be provided in resourceRequirement"
   expect-type-missing: "Type must be provided in resourceRequirement"
 addedOn: 2026-12-10
+omissionFails:
+  - "AWS::Batch::JobDefinition.ContainerProperties.ResourceRequirements.*.Type"
+  - "AWS::Batch::JobDefinition.ContainerProperties.ResourceRequirements.*.Value"

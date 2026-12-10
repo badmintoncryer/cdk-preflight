@@ -2126,6 +2126,13 @@ describe('batch rules', () => {
     expect(ids(diagnoseTemplate(fargateJd('8', '17000')))).toContain('pf-batch-fargate-cpu-memory');
   });
 
+  test('fargate combo: a VCPU written twice is the duplicate-type rule, not a runtime error that stops every Batch rule', () => {
+    // emulator sweep 2026-12-10: two VCPU values made _pf_batchfcm_req produce multiple outputs.
+    const t = fargateJd('0.25', '512');
+    (t.Resources.J.Properties.ContainerProperties.ResourceRequirements as any[]).push({ Type: 'VCPU', Value: '512' });
+    expect(ids(diagnoseTemplate(t))).toContain('pf-batch-jd-resource-requirements-duplicate-type');
+  });
+
   test('fargate combo and exec-role rules stay silent for EC2-platform job definitions', () => {
     // A whole vCPU, because EC2 jobs carry their own floor (pf-batch-jd-resource-requirements-vcpu-min).
     const t = fargateJd('1', '2048');

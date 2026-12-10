@@ -8,6 +8,8 @@ constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_Crea
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
+  evidence: "bench 2026-12-10 us-east-1 (found by the emulator sweep (batch family, emulator 1.0.1111)): fail template ServiceEnvironmentType sagemaker_training -> \"Error executing request, Exception : Invalid service environment type sagemaker_training. Valid service environment types are [\"SAGEMAKER_TRAINING\"]., RequestId: 20331a6f-f2b0-439e-9236-77eb66ae45c3\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
   expect: "Invalid service environment type sagemaker_training"
 addedOn: 2026-12-10
+variants:
+  - { path: "ServiceEnvironmentType", to: "*", why: "reviewed 2026-12-10 against https://docs.aws.amazon.com/batch/latest/APIReference/API_CreateServiceEnvironment.html: the service accepts only SAGEMAKER_TRAINING, so PfOtherValue is rejected as it is for the measured 'sagemaker_training'" }
