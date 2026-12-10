@@ -43,6 +43,19 @@ violation contains make_diag_full("pf-sfn-asl-map-distributed", "ERROR", name,
 	_pf_sfnlib_has(cfg, "ExecutionType")
 }
 
+# ProcessorConfig.Mode is INLINE or DISTRIBUTED, case-sensitive (measured 2026-12-10:
+# "inline" -> "The field 'Mode' should have one of these values: [INLINE, DISTRIBUTED]";
+# the bundled engine reports nothing).
+violation contains make_diag_full("pf-sfn-asl-map-distributed", "ERROR", name,
+	sprintf("%s.%s.ProcessorConfig.Mode", [_pf_sfnlib_path(name, p, sname), key]),
+	sprintf("Map state '%s' ProcessorConfig.Mode '%s' is not INLINE or DISTRIBUTED; CreateStateMachine fails with \"SCHEMA_VALIDATION_FAILED: The field 'Mode' should have one of these values: [INLINE, DISTRIBUTED]\"", [sname, mode]),
+	_pf_sfnmd_fix, _pf_sfnmd_url) if {
+	some [name, p, sname, key, cfg] in _pf_sfnmd_cfg
+	mode := object.get(cfg, "Mode", null)
+	is_string(mode)
+	not mode in {"INLINE", "DISTRIBUTED"}
+}
+
 _pf_sfnmd_reader contains [name, p, sname, ir] if {
 	some [name, p, s, sname, st] in _pf_sfnlib_states
 	object.get(st, "Type", null) == "Map"

@@ -1,0 +1,13 @@
+{
+  "Resources": {
+    "Act": {
+      "Type": "AWS::StepFunctions::Activity",
+      "Properties": {
+        "Name": "cdkpf-enum-act",
+        "EncryptionConfiguration": {
+          "Type": "aws_owned_key"
+        }
+      }
+    }
+  }
+}
