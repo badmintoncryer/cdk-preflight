@@ -2,8 +2,12 @@
  * ③ 反証工程（scripts/omission-sweep.ts）。全ルールの pass テンプレートからプロパティを 1 つずつ
  * 抜き、ルールが「省略すると落ちる」と主張していないかを調べる。主張は meta.omissionFails に
  * 実測付きで書くか、既存分なら rules/_omission-baseline.txt に載っていなければならない。
+ *
+ * 重いラチェット本体は test/omission.shard*.test.ts（サービス単位の 4 シャード）にあり、
+ * CI の専用ジョブが matrix で回す（build の jest からは除外）。ここには純粋関数の単体テストだけを残す。
+ * ローカルで全件回すときは scripts/omission-sweep.ts を引数なしで実行する。
  */
-import { claimKey, declaredOmissions, omissionClaims, omissionProblems, propertyPaths, readOmissionBaseline, without } from '../scripts/omission-sweep';
+import { claimKey, omissionProblems, propertyPaths, without } from '../scripts/omission-sweep';
 
 test('mutants drop one property at a time, down to three levels, through the first array element', () => {
   const props = { A: 1, B: { C: 2, D: [{ E: 3 }] }, F: { 'Fn::GetAtt': ['X', 'Y'] } };
@@ -22,7 +26,3 @@ test('the ratchet: undeclared claims, stale baseline lines and stale declaration
     expect.stringMatching(/'pf-b T.Z' is no longer claimed/),
   ].sort());
 });
-
-test('no rule claims that omitting a property fails the deploy without evidence', () => {
-  expect(omissionProblems(omissionClaims(), declaredOmissions(), readOmissionBaseline())).toEqual([]);
-}, 30 * 60 * 1000);

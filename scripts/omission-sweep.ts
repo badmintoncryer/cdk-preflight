@@ -123,6 +123,18 @@ export function readOmissionBaseline(): Set<string> {
   return new Set(fs.readFileSync(BASELINE, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((l) => l.split(/\s+/).slice(0, 2).join(' ')));
 }
 
+/**
+ * サービスで区切ったラチェット（test/omission.shard*.test.ts 用）。シャードは自分のサービス分の
+ * 主張だけを、自分のサービス分の宣言・ベースラインと突き合わせる。区切りが全サービスを漏れなく
+ * 重複なく覆えば（test/structure.test.ts が検査する）、全シャードの和集合は無区切りの
+ * omissionProblems(omissionClaims(), declaredOmissions(), readOmissionBaseline()) と等価になる。
+ */
+export function omissionProblemsForServices(services: string[]): string[] {
+  const mine = new Set(BUNDLED_RULES.filter((r) => services.includes(r.service)).map((r) => r.id));
+  const pick = (set: Set<string>) => new Set([...set].filter((k) => mine.has(k.split(' ')[0])));
+  return omissionProblems(omissionClaims(services), pick(declaredOmissions()), pick(readOmissionBaseline()));
+}
+
 /** 宣言もベースラインも無い主張は問題。主張しなくなったのにベースラインに残る行も問題（ラチェット）。 */
 export function omissionProblems(claims: OmissionClaim[], declared: Set<string>, baseline: Set<string>): string[] {
   const found = new Set(claims.map((c) => `${c.rule} ${c.key}`));
