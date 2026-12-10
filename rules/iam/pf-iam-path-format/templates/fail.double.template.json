@@ -1,0 +1,10 @@
+{
+  "Resources": {
+    "G": {
+      "Type": "AWS::IAM::Group",
+      "Properties": {
+        "Path": "//"
+      }
+    }
+  }
+}

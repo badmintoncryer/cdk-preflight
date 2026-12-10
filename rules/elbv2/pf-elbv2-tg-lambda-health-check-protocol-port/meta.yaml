@@ -1,0 +1,14 @@
+id: pf-elbv2-tg-lambda-health-check-protocol-port
+service: elbv2
+resourceTypes: [AWS::ElasticLoadBalancingV2::TargetGroup]
+severity: ERROR
+title: "A Lambda target group takes no HealthCheckProtocol or HealthCheckPort"
+constraintSource: https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_CreateTargetGroup.html
+benchRegion: us-east-1
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail (TargetType lambda, HealthCheckProtocol HTTP) -> \"Health check protocol cannot be set for target groups with target type 'lambda'\" (ROLLBACK_COMPLETE); fail.port (TargetType lambda, HealthCheckPort 80) -> \"Health check port cannot be set for target groups with target type 'lambda'\"; pass (TargetType lambda, HealthCheckEnabled true, HealthCheckPath /) -> CREATE_COMPLETE. api 2026-12-10 us-east-1: the same three CreateTargetGroup calls -> the same results; ProtocolVersion HTTP1 on a lambda target group -> accepted"
+  expect: "Health check protocol cannot be set for target groups with target type 'lambda'"
+  expect-port: "Health check port cannot be set for target groups with target type 'lambda'"
+addedOn: 2026-12-10

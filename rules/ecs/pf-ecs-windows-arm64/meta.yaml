@@ -2,12 +2,12 @@ id: pf-ecs-windows-arm64
 service: ecs
 benchRegion: us-east-1
 resourceTypes: [AWS::ECS::TaskDefinition]
-severity: ERROR
+severity: WARN
 title: CpuArchitecture ARM64 is not available for Windows
 constraintSource: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE (Create TaskDefinition: No Fargate configuration exists for given values: 256 CPU, 512 memory. See the Amazon ECS documentation for the valid values.), pass template -> CREATE_COMPLETE. Log: bench/logs/pf-ecs-windows-arm64.log"
+  evidence: "bench 2026-09-08 us-east-1: fail template -> ROLLBACK_COMPLETE (Create TaskDefinition: No Fargate configuration exists for given values: 256 CPU, 512 memory. See the Amazon ECS documentation for the valid values.), pass template -> CREATE_COMPLETE. Log: bench/logs/pf-ecs-windows-arm64.log; BROKEN 2026-12-10 (emulator sweep, ecs-taskdefinition family): the 256 CPU fail template fails on the Windows 1-vCPU floor, not on ARM64. real API 2026-12-10 us-east-1 RegisterTaskDefinition FARGATE WINDOWS_SERVER_2019_CORE + ARM64 with cpu 1024 / memory 2048 -> accepted, and on EC2 with memory 2048 -> accepted; bench 2026-12-10 us-east-1: the fail template with Cpu 1024 / Memory 2048 -> CREATE_COMPLETE; WARN until re-measured"
   expect: "Create TaskDefinition: No Fargate configuration exists for given values: 256 CPU, 512 memory. See the Amazon ECS documentation for the valid values"
 addedOn: 2026-09-08

@@ -1,0 +1,13 @@
+id: pf-ecs-fargate-swappiness
+service: ecs
+benchRegion: us-east-1
+resourceTypes: [AWS::ECS::TaskDefinition]
+severity: ERROR
+title: "LinuxParameters.Swappiness is not supported on Fargate"
+constraintSource: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, ecs-taskdefinition family); real API 2026-12-10 us-east-1 RegisterTaskDefinition FARGATE linuxParameters.swappiness 10 without maxSwap -> ClientException Fargate compatible task definitions do not support swappiness; the same on EC2 -> accepted; bench 2026-12-10 us-east-1: fail FARGATE Swappiness 0 -> ROLLBACK_COMPLETE with \"Invalid request provided: Create TaskDefinition: Fargate compatible task definitions do not support swappiness\"; pass FARGATE LinuxParameters {InitProcessEnabled: true} -> CREATE_COMPLETE"
+  expect: "Fargate compatible task definitions do not support swappiness"
+addedOn: 2026-12-10

@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-08 us-east-1: fail template -> \"Invalid mapping expression specified: Validation Result: warnings : [], errors : [Invalid mapping expression specified: method.request.foo.bar]\" (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-08 us-east-1: fail template -> \"Invalid mapping expression specified: Validation Result: warnings : [], errors : [Invalid mapping expression specified: method.request.foo.bar]\" (ROLLBACK_COMPLETE); emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, apigateway-restapi family): the rule allowed method.request.multivaluequerystring.* and .multivalueheader.*, which the emulator rejected; real API 2026-12-10 us-east-1: PutMethod requestParameters method.request.multivaluequerystring.q and method.request.multivalueheader.x -> BadRequestException Invalid mapping expression specified: Validation Result: warnings : [], errors : [Invalid mapping expression specified: <key>]; bench 2026-12-10 us-east-1: fail.multivalue RequestParameters method.request.multivaluequerystring.q -> ROLLBACK_COMPLETE with \"Invalid mapping expression specified: Validation Result: warnings : [], errors : [Invalid mapping expression specified: method.request.multivaluequerystring.q]\""
   expect: "Invalid mapping expression specified: Validation Result: warnings"
+  expect-multivalue: "Invalid mapping expression specified: Validation Result: warnings"
 addedOn: 2026-09-08

@@ -1,0 +1,15 @@
+id: pf-iam-path-format
+service: iam
+benchRegion: us-east-1
+resourceTypes: [AWS::IAM::Role, AWS::IAM::User, AWS::IAM::Group, AWS::IAM::InstanceProfile]
+severity: ERROR
+title: An IAM path ends with a slash and holds no spaces
+constraintSource: https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateRole.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1 (account workload-dev): fail, a role with Path /a -> The specified value for path is invalid. It must begin and end with / and contain only alphanumeric characters and/or / characters. (Service: Iam, Status Code: 400, Request ID: b0dd650a-b852-4294-8d49-6ec4d598c1b2) (ROLLBACK_COMPLETE); fail.space, an instance profile with Path '/a b/' -> The specified value for path is invalid. It must begin and end with / and contain only alphanumeric characters and/or / characters. (Service: Iam, Status Code: 400, Request ID: 0c751906-3a99-41e1-bfc3-0fdaf4cadd3f) (ROLLBACK_COMPLETE); fail.double, a group with Path // -> The specified value for path is invalid. It must begin and end with / and contain only alphanumeric characters and/or / characters. (Service: Iam, Status Code: 400, Request ID: 32fcd505-cf2d-4c45-ad27-6d58a32c138f) (ROLLBACK_COMPLETE); pass, role /a/b/, user /, group /g-1/, instance profile /a.b/ -> CREATE_COMPLETE. api 2026-12-10: CreateRole --path /a, //, '/a b/' and CreateInstanceProfile / CreateGroup with '/a b/' and /a -> ValidationError with the same message; CreateRole --path '/!a~/' -> ValidationError \"It must begin and end with / and must be alphanumeric, including the following common characters: equal (=), comma (,), period (.), at (@), and hyphen (-)\" (so roles accept less than printable ASCII; the rule judges only what every type rejects); CreateRole --path /// -> created. The engine already rejects a path not starting with / and one longer than 512 (F3031 / F3033) and every bad ManagedPolicy path. Found by the emulator sweep (iam-role family)."
+  expect: "The specified value for path is invalid"
+  expect-space: "The specified value for path is invalid"
+  expect-double: "The specified value for path is invalid"
+addedOn: 2026-12-10

@@ -1,0 +1,18 @@
+id: pf-elbv2-tg-target-id-format
+service: elbv2
+resourceTypes: [AWS::ElasticLoadBalancingV2::TargetGroup]
+severity: ERROR
+title: "A target Id must have the shape its TargetType expects"
+constraintSource: https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_CreateTargetGroup.html
+benchRegion: us-east-1
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail (instance target group, Targets [{Id: 10.0.1.5}]) -> \"Instance ID '10.0.1.5' is not valid\" (ROLLBACK_COMPLETE); fail.ip (ip target group, Id i-0123456789abcdef0) -> \"The IP address 'i-0123456789abcdef0' is not a valid IPv4 address\"; fail.lambda (lambda target group, Id 10.0.1.5) -> \"Invalid Lambda function ARN\"; fail.alb (alb target group, Id 10.0.1.5) -> \"'10.0.1.5' is not a valid load balancer ARN\"; pass (ip target group, Id 172.31.0.10 in the default VPC) -> CREATE_COMPLETE. api 2026-12-10 us-east-1: RegisterTargets with the same four pairs -> the same four messages"
+  expect: "Instance ID '10.0.1.5' is not valid"
+  expect-ip: "is not a valid IPv4 address"
+  expect-lambda: "Invalid Lambda function ARN"
+  expect-alb: "is not a valid load balancer ARN"
+variants:
+  - { path: "Targets.0.Id", to: "*", why: "measured api 2026-12-10 us-east-1: RegisterTargets on an instance target group checks the id shape before any lookup and rejected 10.0.1.5 with 'Instance ID ... is not valid'; every instance id starts with i-, and an i- id that does not exist fails anyway ('not valid instances'), so any value without the i- prefix is rejected as the measured one" }
+addedOn: 2026-12-10

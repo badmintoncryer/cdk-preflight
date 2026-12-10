@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "IP": {
+      "Type": "AWS::IAM::InstanceProfile",
+      "Properties": {
+        "Path": "/a b/",
+        "Roles": []
+      }
+    }
+  }
+}

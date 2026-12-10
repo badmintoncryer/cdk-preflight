@@ -1,0 +1,16 @@
+id: pf-iam-user-group-inline-policies-total-size
+service: iam
+benchRegion: us-east-1
+resourceTypes: [AWS::IAM::User, AWS::IAM::Group, AWS::IAM::Policy, AWS::IAM::UserPolicy, AWS::IAM::GroupPolicy]
+severity: ERROR
+title: "The inline policies on a user (2,048) or group (5,120) share one character limit"
+constraintSource: https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1 (account workload-dev): fail, a user whose Policies entry (1024 characters) and an AWS::IAM::UserPolicy on it (1025) add up to 2049 -> Maximum policy size of 2048 bytes exceeded for user cdkpf-pf-iam-user-group-inline-policies-total-siz-U-gcHjW8reI1Sz (Service: Iam, Status Code: 409, Request ID: 30226f8e-8b27-40a7-96cf-03093870c5a7) (ROLLBACK_COMPLETE); fail.group, a group whose Policies entry (2560) and an AWS::IAM::Policy on it (2561) add up to 5121 -> Maximum policy size of 5120 bytes exceeded for group cdkpf-pf-iam-user-group-inline-policies-total-siz-G-QF4o8XHux7lD (Service: Iam, Status Code: 409, Request ID: a6e8df0a-ebf7-4d93-aaa7-498a4e0acdd2) (ROLLBACK_COMPLETE); pass, user 1024 + 1024 = 2048 and group 2560 + 2560 = 5120 -> CREATE_COMPLETE. Found by the emulator sweep (iam-role family): PutUserPolicy over the user total is rejected while pf-iam-inline-policy-size, which reads each document alone, stays silent. A first group fixture with one 2,500-character Resource string failed with \"The policy failed legacy parsing\" instead (see pf-iam-policy-resource-length), so the fixtures split the documents into Resource lists of short ARNs."
+  expect: "Maximum policy size of 2048 bytes exceeded for user"
+  expect-group: "Maximum policy size of 5120 bytes exceeded for group"
+addedOn: 2026-12-10
+variants:
+  - { path: "Policies.0.PolicyDocument.Version", to: "*", why: "reviewed 2026-12-10 as for pf-iam-role-inline-policies-total-size against the API model and https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_version.html: a Version other than 2012-10-17 / 2008-10-17 is rejected on its own (pf-iam-policy-version), so the deploy fails as for the measured '2012-10-17'" }

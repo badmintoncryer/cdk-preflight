@@ -1,0 +1,12 @@
+{
+  "Resources": {
+    "U": {
+      "Type": "AWS::IAM::User",
+      "Properties": {
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/aws-service-role/AmazonECSServiceRolePolicy"
+        ]
+      }
+    }
+  }
+}
