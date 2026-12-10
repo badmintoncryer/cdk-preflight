@@ -1,0 +1,15 @@
+id: pf-apigw-private-api-resource-policy
+service: apigateway
+benchRegion: us-east-1
+resourceTypes: [AWS::ApiGateway::Deployment, AWS::ApiGateway::RestApi]
+severity: ERROR
+title: "A PRIVATE REST API needs a resource policy before it is deployed"
+constraintSource: https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-private-api-create.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "Private REST API doesn't have a resource policy attached to it"
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::ApiGateway::RestApi.Policy"

@@ -1,0 +1,13 @@
+id: pf-apigw-resource-path-part-duplicate
+service: apigateway
+benchRegion: us-east-1
+resourceTypes: [AWS::ApiGateway::Resource]
+severity: ERROR
+title: "Sibling REST API resources need distinct path parts"
+constraintSource: https://docs.aws.amazon.com/apigateway/latest/api/API_CreateResource.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "Another resource with the same parent already has this name: a"
+addedOn: 2026-12-10
