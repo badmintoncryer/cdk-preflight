@@ -1,0 +1,20 @@
+{
+  "Resources": {
+    "D": {
+      "Type": "AWS::OpenSearchService::Domain",
+      "Properties": {
+        "DomainName": "pfos-graviton-f",
+        "EngineVersion": "Elasticsearch_7.8",
+        "ClusterConfig": {
+          "InstanceType": "m6g.large.search",
+          "InstanceCount": 1
+        },
+        "EBSOptions": {
+          "EBSEnabled": true,
+          "VolumeType": "gp2",
+          "VolumeSize": 10
+        }
+      }
+    }
+  }
+}

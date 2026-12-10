@@ -1,0 +1,13 @@
+id: pf-opensearch-graviton-min-version
+service: opensearch
+benchRegion: us-east-1
+resourceTypes: [AWS::OpenSearchService::Domain]
+severity: ERROR
+title: "Graviton instance families need Elasticsearch 7.9 or later"
+constraintSource: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/supported-instance-types.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, opensearch-domain family): m6g.large.search on Elasticsearch_6.0 was rejected with \"Invalid instance type: m6g.large.search\" and no rule fired; list-instance-type-details 2026-12-10 us-east-1: Elasticsearch_7.8 returns 88 types and none of the families c6g c7g c8g i4g i8g i8ge im4gn m6g m7g m8g r6g r6gd r7g r7gd r8g r8gd (nor do Elasticsearch_6.8 and 5.6), Elasticsearch_7.9 returns 201 with all sixteen (as do 7.10, OpenSearch_1.0 and OpenSearch_2.19); bench 2026-12-10 us-east-1: fail (m6g.large.search x1, gp2 10 GiB, Elasticsearch_7.8) -> \"Invalid request provided: Invalid instance type: m6g.large.search\" (ROLLBACK_COMPLETE); pass (the same template on Elasticsearch_7.9, the first version that lists m6g.large.search) not deployed (--fail-only: an OpenSearch domain takes 15-25 min to build); the boundary rests on list-instance-type-details."
+  expect: "Invalid instance type: m6g.large.search"
+addedOn: 2026-12-10
