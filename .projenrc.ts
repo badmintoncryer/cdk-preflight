@@ -424,6 +424,14 @@ buildWorkflow.addJob('omission', {
       name: 'Omission ratchet shard ${{ matrix.shard }}',
       run: 'npx jest --testPathIgnorePatterns=/node_modules/ --runTestsByPath test/omission.shard${{ matrix.shard }}.test.ts',
     },
+    {
+      // 事前フィルタ（案C）シャドー検査の集計。予測と実際の棄却の不一致実測で、
+      // 有効化（評価スキップ）に進んでよいかの判断材料。ジョブサマリにも出る。
+      name: 'Upload omission shadow tally',
+      if: 'always()',
+      uses: 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a',
+      with: { name: 'omission-shadow-${{ matrix.shard }}', path: 'omission-shadow-shard${{ matrix.shard }}.json' },
+    },
   ]),
 });
 

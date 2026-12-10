@@ -460,6 +460,13 @@ jobs:
       - name: Omission ratchet shard ${{ matrix.shard }}
         id: omission_ratchet_shard_matrix_shard
         run: npx jest --testPathIgnorePatterns=/node_modules/ --runTestsByPath test/omission.shard${{ matrix.shard }}.test.ts
+      - name: Upload omission shadow tally
+        id: upload_omission_shadow_tally
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: omission-shadow-${{ matrix.shard }}
+          path: omission-shadow-shard${{ matrix.shard }}.json
     strategy:
       fail-fast: false
       matrix:
