@@ -1,0 +1,12 @@
+id: pf-logs-field-index-field-name-length
+service: logs
+resourceTypes: [AWS::Logs::LogGroup]
+severity: ERROR
+title: "An indexed field name is at most 100 characters"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatchLogs-Field-Indexing.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 ap-northeast-1: fail (one 101-character field name) -> ROLLBACK_COMPLETE with \"Policy document should not contain field name(s) longer than 100 characters.\"; pass (100 characters) -> CREATE_COMPLETE. api probe 2026-12-09 us-east-1: 101 rejected with the same sentence, 100 accepted. Found by the emulator sweep (logs family); bare engine clean (the policy is typed as Json)."
+  expect: "Policy document should not contain field name(s) longer than 100 characters"
+addedOn: 2026-12-09

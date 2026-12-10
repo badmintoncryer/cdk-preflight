@@ -1,0 +1,12 @@
+id: pf-logs-log-group-name-aws-prefix
+service: logs
+resourceTypes: [AWS::Logs::LogGroup]
+severity: ERROR
+title: "Log group names starting with aws/ are reserved"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_CreateLogGroup.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-09 ap-northeast-1: fail (LogGroupName aws/cdkpf-reserved) -> ROLLBACK_FAILED with \"Log groups starting with AWS/ are reserved for AWS.\" (the stack was then deleted); pass (/aws/cdkpf-reserved) -> CREATE_COMPLETE. api probe 2026-12-09 us-east-1: aws/, AWS/ and Aws/ prefixes rejected with the same sentence; /aws/cdkpf-x and awscdkpf-x accepted. Found by the emulator sweep (logs family; the emulator rejects it with its own wording). Bare engine clean: the registry pattern allows the name."
+  expect: "Log groups starting with AWS/ are reserved for AWS"
+addedOn: 2026-12-09

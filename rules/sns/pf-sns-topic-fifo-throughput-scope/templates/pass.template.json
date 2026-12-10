@@ -1,0 +1,5 @@
+{
+  "Resources": {
+    "T": { "Type": "AWS::SNS::Topic", "Properties": { "FifoTopic": true, "FifoThroughputScope": "Topic" } }
+  }
+}
