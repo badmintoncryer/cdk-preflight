@@ -81,6 +81,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-sfn@^3',
     // emulator-sweep の ECR リポジトリ ファミリー（CreateRepository / PutLifecyclePolicy / CreateRepositoryCreationTemplate / PutReplicationConfiguration）。
     '@aws-sdk/client-ecr@^3',
+    // emulator-sweep の Secrets Manager ファミリー（CreateSecret / PutResourcePolicy / RotateSecret と読み戻し）。
+    '@aws-sdk/client-secrets-manager@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
