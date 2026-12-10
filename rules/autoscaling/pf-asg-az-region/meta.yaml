@@ -8,6 +8,6 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-10 us-east-1: AvailabilityZones [us-west-2a] -> \"You must use a valid fully-formed launch template. Invalid availability zone: [us-west-2a]\" ROLLBACK_COMPLETE; pass AvailabilityZones [us-east-1a] -> CREATE_COMPLETE. api 2026-12-10 us-east-1 CreateAutoScalingGroup: us-west-2a and us-east-1z both answer \"Invalid availability zone: [...]\"; the rule only names the Region-prefix mismatch, because which letters exist depends on the account."
   expect: "Invalid availability zone: [us-west-2a]"
 addedOn: 2026-12-10

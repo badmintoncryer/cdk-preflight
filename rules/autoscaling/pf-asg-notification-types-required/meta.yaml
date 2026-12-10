@@ -8,6 +8,9 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "TBD"
-  expect: "At least one Notification Type must be specified"
+  evidence: "bench 2026-12-10 us-east-1: NotificationConfigurations entry with TopicARN only -> \"1 validation error detected: Value null at 'notificationTypes' failed to satisfy constraint: Member must not be null\" ROLLBACK_COMPLETE; variant empty, NotificationTypes [] -> \" At least one Notification Type must be specified.\" ROLLBACK_COMPLETE; pass NotificationTypes [autoscaling:EC2_INSTANCE_LAUNCH] -> CREATE_COMPLETE. The main fail template is the pass template with NotificationTypes left out, so omitting it fails the deploy."
+  expect: "Value null at 'notificationTypes' failed to satisfy constraint: Member must not be null"
+  expect-empty: "At least one Notification Type must be specified"
 addedOn: 2026-12-10
+omissionFails:
+  - "AWS::AutoScaling::AutoScalingGroup.NotificationConfigurations.*.NotificationTypes"

@@ -8,6 +8,6 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-09 us-east-1: Valid metrics collection types are: [GroupMinSize, GroupMaxSize, GroupDesiredCapacity, GroupInServiceInstances, GroupInServiceCapacity, GroupPendingInstances, GroupPendingCapacity, GroupTerminatingInstances, GroupTerminatingCapacity, GroupTerminatingRetainedI… -> ROLLBACK_COMPLETE. pass template CREATE_COMPLETE."
+  evidence: "bench 2026-09-09 us-east-1: Valid metrics collection types are: [GroupMinSize, GroupMaxSize, GroupDesiredCapacity, GroupInServiceInstances, GroupInServiceCapacity, GroupPendingInstances, GroupPendingCapacity, GroupTerminatingInstances, GroupTerminatingCapacity, GroupTerminatingRetainedI… -> ROLLBACK_COMPLETE. pass template CREATE_COMPLETE. bench 2026-12-10 us-east-1: the 2026-09 allow-list lacked WarmPoolMinSize, GroupTerminatingRetainedInstances, GroupTerminatingRetainedCapacity, WarmPoolPendingRetainedCapacity and WarmPoolTerminatingRetainedCapacity, which the service lists (a false positive: api 2026-12-10 EnableMetricsCollection WarmPoolMinSize accepted); pass now collects GroupTotalInstances and WarmPoolMinSize -> CREATE_COMPLETE."
   expect: "Valid metrics collection types are"
 addedOn: 2026-09-09

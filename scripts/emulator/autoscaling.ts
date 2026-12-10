@@ -287,7 +287,7 @@ function mapJudged(id: string, type: string, p: Record<string, any>, res: Resour
   const w = `${id}.Properties`;
   const rest = clone(p);
   const input: Record<string, any> = {};
-  const extra: Partial<Step> = {};
+  const extra: { -readonly [K in keyof Step]?: Step[K] } = {};
   if (type === ASG) {
     if (rest.Cooldown !== undefined) { input.DefaultCooldown = num(rest.Cooldown, `${w}.Cooldown`); delete rest.Cooldown; }
     if (rest.VPCZoneIdentifier !== undefined) {
@@ -544,7 +544,7 @@ export function maskIds(message: string, made: Made): string {
     ...Object.entries(made.atts).map(([k, v]): [string, string] => [v, `<${k}>`]),
     ...Object.entries(made.refs).map(([k, v]): [string, string] => [v, `<${k}>`]),
     ...Object.entries(made.names).map(([k, v]): [string, string] => [v, `<name:${k}>`]),
-    [made.stack, '<stack>'],
+    [made.stack, '<stack>'] as [string, string],
   ].filter(([v]) => typeof v === 'string' && v.length > 3).sort((a, b) => b[0].length - a[0].length);
   let m = message;
   for (const [v, label] of pairs) m = m.split(v).join(label);

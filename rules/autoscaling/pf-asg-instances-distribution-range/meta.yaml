@@ -8,7 +8,7 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-10 us-east-1: OnDemandBaseCapacity -1 -> \"OnDemandBaseCapacity cannot be less than zero.\" ROLLBACK_COMPLETE; variant percentage, OnDemandPercentageAboveBaseCapacity -1 -> \"1 validation error detected: Value '-1' at 'mixedInstancesPolicy.launchStrategy.onDemandCapacityOverBasePercentage' failed to satisfy constraint: Member must have value greater than or equal to 0\" ROLLBACK_COMPLETE; variant spot-pools, SpotInstancePools 21 with lowest-price -> \"The number of SpotInstancePools must be between 1 and 20.\" ROLLBACK_COMPLETE; pass 0 / 0 / 20 pools -> CREATE_COMPLETE."
   expect: "OnDemandBaseCapacity cannot be less than zero"
   expect-percentage: "at 'mixedInstancesPolicy.launchStrategy.onDemandCapacityOverBasePercentage' failed to satisfy constraint: Member must have value greater than or equal to 0"
   expect-spot-pools: "The number of SpotInstancePools must be between 1 and 20"

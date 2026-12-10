@@ -12,8 +12,11 @@ const lt = { Type: LT, Properties: { LaunchTemplateData: { ImageId: SSM_AMI, Ins
 const group = (props: Record<string, unknown> = {}) => ({
   Type: ASG,
   Properties: {
-    MinSize: '0', MaxSize: '1', AvailabilityZones: ['us-east-1a'],
-    LaunchTemplate: { LaunchTemplateId: { Ref: 'LT' }, Version: { 'Fn::GetAtt': ['LT', 'LatestVersionNumber'] } }, ...props,
+    MinSize: '0',
+    MaxSize: '1',
+    AvailabilityZones: ['us-east-1a'],
+    LaunchTemplate: { LaunchTemplateId: { Ref: 'LT' }, Version: { 'Fn::GetAtt': ['LT', 'LatestVersionNumber'] } },
+    ...props,
   },
 });
 const tpl = (extra: Record<string, unknown> = {}, g: Record<string, unknown> = {}) => ({ Resources: { LT: lt, G: group(g), ...extra } });
@@ -24,11 +27,16 @@ describe('emulator-sweep EC2 Auto Scaling mapper', () => {
     expect(order(t.Resources)).toEqual(['LT', 'G', 'P']);
     const steps = toApiInput(t);
     expect(stepOf(steps, 'LT')).toEqual({
-      id: 'LT', type: LT, judged: false,
+      id: 'LT',
+      type: LT,
+      judged: false,
       input: { LaunchTemplateName: TOKEN.name('LT'), LaunchTemplateData: { ImageId: TOKEN.ssm('/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64'), InstanceType: 't3.micro' } },
     });
     expect(stepOf(steps, 'G').input).toEqual({
-      AutoScalingGroupName: TOKEN.name('G'), MinSize: 0, MaxSize: 1, AvailabilityZones: ['us-east-1a'],
+      AutoScalingGroupName: TOKEN.name('G'),
+      MinSize: 0,
+      MaxSize: 1,
+      AvailabilityZones: ['us-east-1a'],
       LaunchTemplate: { LaunchTemplateId: TOKEN.ref('LT'), Version: TOKEN.att('LT', 'LatestVersionNumber') },
     });
     expect(stepOf(steps, 'P')).toMatchObject({
@@ -48,7 +56,10 @@ describe('emulator-sweep EC2 Auto Scaling mapper', () => {
         G: {
           Type: ASG,
           Properties: {
-            MinSize: 0, MaxSize: 1, Cooldown: '120', VPCZoneIdentifier: [{ Ref: 'S1' }, { Ref: 'S2' }],
+            MinSize: 0,
+            MaxSize: 1,
+            Cooldown: '120',
+            VPCZoneIdentifier: [{ Ref: 'S1' }, { Ref: 'S2' }],
             LaunchTemplate: { LaunchTemplateId: { Ref: 'LT' }, Version: '1' },
             NotificationConfigurations: [{ TopicARN: { Ref: 'T' }, NotificationTypes: ['autoscaling:EC2_INSTANCE_LAUNCH'] }],
             NotificationConfiguration: { TopicARN: { 'Fn::Sub': 'arn:aws:sns:us-west-2:${AWS::AccountId}:x' }, NotificationTypes: ['autoscaling:TEST_NOTIFICATION'] },
@@ -94,7 +105,8 @@ describe('emulator-sweep EC2 Auto Scaling mapper', () => {
     expect(() => toApiInput(tpl({ C: { Type: 'AWS::AutoScaling::LaunchConfiguration', Properties: { ImageId: 'ami-1', InstanceType: 't3.micro' } } }))).toThrow(/UnsupportedOperation/);
     expect(() => toApiInput(tpl({ Q: { Type: 'AWS::S3::Bucket' } }))).toThrow(MapperError);
     expect(() => toApiInput({ Resources: { LT: { Type: LT, Properties: { LaunchTemplateData: { ImageId: '{{resolve:ssm:/my/ami}}' } } }, G: group() } })).toThrow(MapperError);
-    expect(() => toApiInput({ Resources: { LT: { Type: LT, Properties: { LaunchTemplateData: { ElasticGpuSpecifications: [] } } }, G: group() } })).toThrow(MapperError);
+    const gpu = { Type: LT, Properties: { LaunchTemplateData: { ElasticGpuSpecifications: [] } } };
+    expect(() => toApiInput({ Resources: { LT: gpu, G: group() } })).toThrow(MapperError);
     expect(() => toApiInput({ Resources: { LT: lt } })).toThrow(MapperError);
     expect(() => toApiInput({ Parameters: {}, Resources: { LT: lt, G: group() } })).toThrow(MapperError);
     expect(() => toApiInput(tpl({}, { MinSize: { 'Fn::If': ['c', 1, 0] } }))).toThrow(MapperError);

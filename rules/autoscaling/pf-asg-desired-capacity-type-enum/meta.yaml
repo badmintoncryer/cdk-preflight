@@ -8,6 +8,8 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-10 us-east-1: DesiredCapacityType Units with an InstanceRequirements MixedInstancesPolicy -> \"Invalid DesiredCapacityType value 'Units', it should be one of vcpu, memory-mib, units\" ROLLBACK_COMPLETE; pass DesiredCapacityType units -> CREATE_COMPLETE. The value is case-sensitive."
   expect: "Invalid DesiredCapacityType value 'Units'"
 addedOn: 2026-12-10
+variants:
+  - { path: "DesiredCapacityType", to: "*", why: "measured 2026-12-10 us-east-1 CreateAutoScalingGroup: DesiredCapacityType Foo is rejected with \"Invalid DesiredCapacityType value 'Foo', it should be one of vcpu, memory-mib, units\", as the measured Units is, so any value outside the list is rejected" }

@@ -14,6 +14,9 @@
       "Properties": {
         "MinSize": "0",
         "MaxSize": "1",
+        "AvailabilityZones": [
+          "us-east-1a"
+        ],
         "LaunchTemplate": {
           "LaunchTemplateId": {
             "Ref": "LT"
@@ -25,29 +28,18 @@
             ]
           }
         },
-        "AvailabilityZoneIds": [],
-        "VPCZoneIdentifier": [
+        "NotificationConfigurations": [
           {
-            "Ref": "SubA"
+            "TopicARN": {
+              "Ref": "Topic"
+            },
+            "NotificationTypes": []
           }
         ]
       }
     },
-    "Vpc": {
-      "Type": "AWS::EC2::VPC",
-      "Properties": {
-        "CidrBlock": "10.0.0.0/16"
-      }
-    },
-    "SubA": {
-      "Type": "AWS::EC2::Subnet",
-      "Properties": {
-        "VpcId": {
-          "Ref": "Vpc"
-        },
-        "CidrBlock": "10.0.1.0/24",
-        "AvailabilityZone": "us-east-1a"
-      }
+    "Topic": {
+      "Type": "AWS::SNS::Topic"
     }
   }
 }
