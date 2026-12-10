@@ -16,6 +16,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-cloudfront",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-cloudwatch-logs",
       "version": "^3",
       "type": "build"

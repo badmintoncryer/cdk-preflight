@@ -92,6 +92,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-acm@^3',
     // emulator-sweep の API Gateway REST ファミリー（CreateRestApi / CreateResource / PutMethod / PutIntegration / CreateStage ほかと読み戻し）。
     '@aws-sdk/client-api-gateway@^3',
+    // emulator-sweep の CloudFront ファミリー（CreateDistribution / CreateCachePolicy / CreateFunction ほかと読み戻し）。
+    '@aws-sdk/client-cloudfront@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
