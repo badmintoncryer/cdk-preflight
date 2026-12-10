@@ -3,8 +3,9 @@ package cdk_preflight
 import rego.v1
 
 # The key is a mapping expression, not a name: schema types it as a plain
-# string map.
-_pf_apgmrpk_ok(k) if regex.match(`^method\.request\.(querystring|path|header|multivaluequerystring|multivalueheader)\.[^ ]+$`, k)
+# string map. The multivalue forms are integration-side sources only: PutMethod
+# rejects method.request.multivaluequerystring.* and .multivalueheader.* (measured 2026-12-10).
+_pf_apgmrpk_ok(k) if regex.match(`^method\.request\.(querystring|path|header)\.[^ ]+$`, k)
 
 violation contains make_diag_full("pf-apigw-method-request-parameter-key", "ERROR", name,
 	sprintf("Properties.RequestParameters.%s", [k]),

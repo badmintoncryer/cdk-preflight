@@ -1,0 +1,15 @@
+id: pf-apigw-deployment-method-integration
+service: apigateway
+benchRegion: us-east-1
+resourceTypes: [AWS::ApiGateway::Deployment, AWS::ApiGateway::Method]
+severity: ERROR
+title: "A Deployment cannot include a Method without an Integration"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-apigateway-deployment.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, apigateway-restapi family); real API 2026-12-10 us-east-1: CreateDeployment on an API with a method that has no integration -> BadRequestException No integration defined for method; bench 2026-12-10 us-east-1: fail Deployment DependsOn a Method without Integration (the pass template minus AWS::ApiGateway::Method.Integration) -> ROLLBACK_COMPLETE with \"No integration defined for method\"; pass the same Method with a MOCK Integration -> CREATE_COMPLETE. Judged only for a method named in DependsOn: without it the order of method and deployment is a race"
+  expect: "No integration defined for method"
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::ApiGateway::Method.Integration"

@@ -90,6 +90,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     // emulator-sweep の ELBv2 ファミリー（CreateTargetGroup / CreateLoadBalancer / CreateListener / CreateRule と読み戻し）。
     '@aws-sdk/client-elastic-load-balancing-v2@^3',
     '@aws-sdk/client-acm@^3',
+    // emulator-sweep の API Gateway REST ファミリー（CreateRestApi / CreateResource / PutMethod / PutIntegration / CreateStage ほかと読み戻し）。
+    '@aws-sdk/client-api-gateway@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

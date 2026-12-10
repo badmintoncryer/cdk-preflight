@@ -93,11 +93,12 @@ import { ssmParameter } from './emulator/ssm-parameter';
 import { sfnStateMachine } from './emulator/sfn-statemachine';
 import { ec2SecurityGroup } from './emulator/ec2-securitygroup';
 import { firehoseDeliveryStream } from './emulator/firehose-deliverystream';
+import { apigatewayRestApi } from './emulator/apigateway-restapi';
 import { apigatewayv2Api } from './emulator/apigatewayv2-api';
 import { iamRole } from './emulator/iam-role';
 import { ecsTaskDefinition } from './emulator/ecs-taskdefinition';
 import { elbv2 } from './emulator/elbv2';
-const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction, ec2SecurityGroup, firehoseDeliveryStream, apigatewayv2Api, iamRole, ecsTaskDefinition, elbv2];
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction, ec2SecurityGroup, firehoseDeliveryStream, apigatewayv2Api, iamRole, ecsTaskDefinition, elbv2, apigatewayRestApi];
 /** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
 let ACTIVE: ApiFamily[] = FAMILIES;
 

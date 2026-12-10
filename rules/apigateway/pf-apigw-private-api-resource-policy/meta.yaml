@@ -1,0 +1,15 @@
+id: pf-apigw-private-api-resource-policy
+service: apigateway
+benchRegion: us-east-1
+resourceTypes: [AWS::ApiGateway::Deployment, AWS::ApiGateway::RestApi]
+severity: ERROR
+title: "A PRIVATE REST API needs a resource policy before it is deployed"
+constraintSource: https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-private-api-create.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep lead 2026-12-10 (AWS Emulator 1.0.1111, apigateway-restapi family); real API 2026-12-10 us-east-1: CreateDeployment (with and without stageName) on a PRIVATE REST API with a MOCK method and no policy -> BadRequestException Private REST API doesn't have a resource policy attached to it; bench 2026-12-10 us-east-1: fail PRIVATE RestApi without Policy (the pass template minus AWS::ApiGateway::RestApi.Policy) and a Deployment -> ROLLBACK_COMPLETE with \"Private REST API doesn't have a resource policy attached to it\"; pass the same API with an execute-api:Invoke Allow policy -> CREATE_COMPLETE"
+  expect: "Private REST API doesn't have a resource policy attached to it"
+addedOn: 2026-12-10
+omissionFails:
+  - "AWS::ApiGateway::RestApi.Policy"
