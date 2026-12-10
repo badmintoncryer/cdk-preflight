@@ -1,0 +1,15 @@
+id: pf-ecr-repository-enum
+service: ecr
+resourceTypes: [AWS::ECR::Repository, AWS::ECR::RepositoryCreationTemplate]
+severity: ERROR
+title: "ImageTagMutability, EncryptionType and the exclusion filter type are case-sensitive enums"
+constraintSource: https://docs.aws.amazon.com/AmazonECR/latest/APIReference/API_CreateRepository.html
+upstream: cfn-schema
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: ImageTagMutability mutable -> \"Model validation failed (#/ImageTagMutability: #: only 1 subschema matches out of 2) #/ImageTagMutability: failed validation constraint for keyword [enum] (#/ImageTagMutability)\" (InvalidRequest, ROLLBACK_COMPLETE); pass IMMUTABLE_WITH_EXCLUSION + two WILDCARD filters + AES256 -> CREATE_COMPLETE; branch fail templates 2026-12-10 us-east-1 (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE: encryption-type (EncryptionType aes256) -> \"#/EncryptionConfiguration/EncryptionType: failed validation constraint for keyword [enum] (#/EncryptionConfiguration/EncryptionType)\"; filter-type (ImageTagMutabilityExclusionFilterType PREFIX) -> \"#/ImageTagMutabilityExclusionFilters/0/ImageTagMutabilityExclusionFilterType: failed validation constraint for keyword [enum] (#/ImageTagMutabilityExclusionFilters/0/ImageTagMutabilityExclusionFilterType)\". The bundled engine passes all three clean. api 2026-12-10 us-east-1 (emulator-sweep #503 triage): CreateRepository mutable -> \"Member must satisfy enum value set: [IMMUTABLE, MUTABLE, MUTABLE_WITH_EXCLUSION, IMMUTABLE_WITH_EXCLUSION]\", aes256 -> \"Member must satisfy enum value set: [AES256, KMS_DSSE, KMS]\", PREFIX -> \"Member must satisfy enum value set: [WILDCARD]\"; CreateRepositoryCreationTemplate mutable -> the same ImageTagMutability enum error"
+  expect: "failed validation constraint for keyword [enum] (#/ImageTagMutability)"
+  expect-encryption-type: "failed validation constraint for keyword [enum] (#/EncryptionConfiguration/EncryptionType)"
+  expect-filter-type: "failed validation constraint for keyword [enum] (#/ImageTagMutabilityExclusionFilters/0/ImageTagMutabilityExclusionFilterType)"
+addedOn: 2026-12-10
+benchRegion: us-east-1
