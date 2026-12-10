@@ -135,6 +135,10 @@
   "jest": {
     "coverageProvider": "v8",
     "collectCoverage": false,
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/test/omission\\.shard\\d+\\.test\\.ts$"
+    ],
     "testMatch": [
       "<rootDir>/@(src|test)/**/*(*.)@(spec|test).ts?(x)",
       "<rootDir>/@(src|test)/**/__tests__/**/*.ts?(x)",
@@ -151,10 +155,8 @@
     ],
     "coverageDirectory": "coverage",
     "coveragePathIgnorePatterns": [
-      "/node_modules/"
-    ],
-    "testPathIgnorePatterns": [
-      "/node_modules/"
+      "/node_modules/",
+      "/test/omission\\.shard\\d+\\.test\\.ts$"
     ],
     "watchPathIgnorePatterns": [
       "/node_modules/"

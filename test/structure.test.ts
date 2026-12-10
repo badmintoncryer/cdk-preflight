@@ -9,9 +9,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as YAML from 'yaml';
+import { OMISSION_SHARD_SERVICES } from './omission-table';
 import { boundaryProblem, crossFieldProblem, collectLibs, collectRules, defaultsProblems, DEFAULTS_MODULE, docOnlyProblem, evidenceProblem, EXPECT_REQUIRED_FROM, expectProblem, headerProblem, nameCollisions, readDefaults, regressionProblem, variantProblem, monthlySkipProblem, renderDocs, renderGenerated, renderSupported, severityProblem, supersededProblem, topLevelNames, uncoveredFindings } from '../scripts/bundle-rules';
 import { confidenceProblems, listRegistryProblems, literalLists, readLists, violationBlocks } from '../scripts/confidence';
 import { lintProblems, lintRego, lintRules, readAbsentBaseline } from '../scripts/lint-rules';
+import { readOmissionBaseline } from '../scripts/omission-sweep';
 import { BUNDLED_LIBS, BUNDLED_RULES } from '../src/rules.generated';
 
 const root = path.join(__dirname, '..');
@@ -63,6 +65,28 @@ test('the rule-table shards cover every rule exactly once', () => {
   const total = calls[0][1];
   expect(calls.map((c) => c[1])).toEqual(calls.map(() => total));
   expect(calls.map((c) => c[0]).sort((a, b) => a - b)).toEqual([...Array(total).keys()]);
+});
+
+// omission ラチェットは test/omission.shard*.test.ts にサービス単位で分割し、CI の専用ジョブが
+// matrix で回す（build の jest からは除外）。分割が漏れると、そのサービス分の主張は誰にも
+// 検査されなくなるので、被覆の完全性と CI 側のシャード数をここで機械的に担保する。
+test('the omission shards cover every service exactly once, and CI runs every shard', () => {
+  const dir = path.join(root, 'test');
+  const calls = fs.readdirSync(dir)
+    .filter((f) => /^omission\.shard\d+\.test\.ts$/.test(f))
+    .map((f) => fs.readFileSync(path.join(dir, f), 'utf8').match(/describeOmissionShard\((\d+)\)/))
+    .map((m) => Number(m![1]));
+  expect(calls.sort((a, b) => a - b)).toEqual(OMISSION_SHARD_SERVICES.map((_, i) => i));
+  // 全サービスがちょうど 1 回ずつ（ソートして比べれば重複も漏れも落ちる）
+  const services = [...new Set(BUNDLED_RULES.map((r) => r.service))].sort();
+  expect(OMISSION_SHARD_SERVICES.flat().sort()).toEqual(services);
+  // ベースラインが実在しないルールを指していると、どのシャードの範囲にも入らず陳腐化を検出できない
+  const ruleIds = new Set(BUNDLED_RULES.map((r) => r.id));
+  for (const line of readOmissionBaseline()) expect(ruleIds.has(line.split(' ')[0])).toBe(true);
+  // CI の matrix がシャードを取りこぼすと「回っていないのに緑」になる
+  const workflow = YAML.parse(fs.readFileSync(path.join(root, '.github', 'workflows', 'build.yml'), 'utf8'));
+  const shards = workflow.jobs.omission.strategy.matrix.include.map((i: any) => i.shard);
+  expect(shards).toEqual(OMISSION_SHARD_SERVICES.map((_, i) => i + 1));
 });
 
 test('every bundled rule declares the package cdk_preflight and rego.v1', () => {

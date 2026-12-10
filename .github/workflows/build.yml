@@ -430,3 +430,41 @@ jobs:
             services: route53 ecs cloudfront cloudwatch glue dynamodb applicationautoscaling iam backup codedeploy wafv2 cloudformation cloudtrail ssm athena codecommit directoryservice memorydb acm mediatailor budgets fsx
           - name: satisfiability-4
             services: lambda cognito s3 eks rds verifiedpermissions apigateway codebuild servicediscovery logs cassandra stepfunctions docdb kinesis ecr efs kms pipes eventschemas neptunegraph transfer
+  omission:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+      - name: Setup Node.js
+        id: setup_node_js
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version: "24"
+      - name: Setup pnpm
+        id: setup_pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - name: Install dependencies
+        id: install_dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Bundle rules
+        id: bundle_rules
+        run: npx projen bundle-rules
+      - name: Omission ratchet shard ${{ matrix.shard }}
+        id: omission_ratchet_shard_matrix_shard
+        run: npx jest --testPathIgnorePatterns=/node_modules/ --runTestsByPath test/omission.shard${{ matrix.shard }}.test.ts
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 1
+          - shard: 2
+          - shard: 3
+          - shard: 4
