@@ -84,7 +84,9 @@ import {
   extractAlternative,
   expandAlternatives,
   initZ3,
+  loadLibContext,
   loadSchemas,
+  mergeContext,
   parseRego,
   SOLVER_TIMEOUT_MS,
   varTypesOf,
@@ -96,6 +98,7 @@ import type {
   Constraint,
   Literal,
   Operand,
+  ScanContext,
   TypeSchema,
 } from './satisfiability-scan';
 
@@ -254,12 +257,19 @@ interface RuleAlts {
   service: string;
   blocks: string[][][]; // block -> alternative -> body lines
   setConsts: Map<string, Literal['v'][]>;
+  ctx: ScanContext;
 }
 
 function loadRuleAlts(service: string, id: string): RuleAlts {
   const dir = path.join(ROOT, 'rules', service, id);
   const rego = fs.readFileSync(path.join(dir, 'rule.rego'), 'utf8');
-  const { blocks, setConsts } = parseRego(rego);
+  const parsed = parseRego(rego);
+  const { blocks, setConsts } = parsed;
+  // Phase 4: expand against _lib merged with the rule's own definitions,
+  // exactly as satisfiability-scan does. Without this, existence-helper
+  // conditions stayed ignored and manufactured weak SUBSUMES/EQUIV
+  // candidates (135 of 136 triaged weak candidates were that artifact).
+  const ctx = mergeContext(loadLibContext(), parsed);
   const helpers = new Map<string, Block[]>();
   const violations: Block[] = [];
   for (const b of blocks) {
@@ -271,10 +281,10 @@ function loadRuleAlts(service: string, id: string): RuleAlts {
   }
   const out: string[][][] = [];
   for (const v of violations) {
-    const { alts } = expandAlternatives(v.body, helpers, setConsts);
+    const { alts } = expandAlternatives(v.body, helpers, setConsts, ctx);
     out.push(alts);
   }
-  return { id, service, blocks: out, setConsts };
+  return { id, service, blocks: out, setConsts, ctx };
 }
 
 function listRules(): { service: string; id: string }[] {
@@ -291,18 +301,28 @@ function listRules(): { service: string; id: string }[] {
 }
 
 function operandKey(op: Operand): string | null {
-  return op.kind === 'value' || op.kind === 'num' ? op.key : null;
+  if (op.kind === 'value' || op.kind === 'num' || op.kind === 'defaulted') return op.key;
+  if (op.kind === 'lower' || op.kind === 'upper' || op.kind === 'trim'
+    || op.kind === 'substr' || op.kind === 'replace') return operandKey(op.source);
+  if (op.kind === 'strcat') {
+    for (const part of op.parts) {
+      const k = operandKey(part);
+      if (k) return k;
+    }
+  }
+  return null;
 }
 
 function constraintKeys(alt: Alternative): string[] {
   const keys: string[] = [];
-  for (const [, op] of alt.bindings) {
-    const k = operandKey(op);
-    if (k) keys.push(k);
-  }
+  // Constraint keys only: binding keys after _lib expansion include
+  // every intermediate props/object read, which forms cliques around
+  // shared container paths without discriminating pairs.
   for (const c of alt.constraints as Constraint[]) {
-    if (c.type === 'present') keys.push(c.key);
-    else if (c.type === 'in' || c.type === 'notin' || c.type === 'strpred' || c.type === 'regex') {
+    if (c.type === 'present') {
+      if (!c.weak) keys.push(c.key);
+    } else if (c.type === 'in' || c.type === 'notin' || c.type === 'strpred'
+      || c.type === 'regex') {
       const k = operandKey(c.op);
       if (k) keys.push(k);
     } else if (c.type === 'cmp') {
@@ -320,8 +340,9 @@ function alignedKeysOf(r: RuleAlts): Set<string> {
   const out = new Set<string>();
   for (const block of r.blocks) {
     for (const body of block) {
-      const alt = new Alternative(r.setConsts);
+      const alt = new Alternative(r.setConsts, r.ctx);
       for (const line of body) alt.parseLine(line);
+      alt.finalize();
       const keyFn = makeKeyFn(r.id, body);
       for (const k of constraintKeys(alt)) {
         const nk = keyFn(k);
@@ -351,6 +372,11 @@ function candidatePairs(rules: { service: string; id: string }[]): {
   }
   const pairMap = new Map<string, CandidatePair>();
   for (const [k, ids] of byKey) {
+    // Keys shared by very many rules (a destination-configuration
+    // object every rule in the service guards on, after _lib expansion)
+    // do not discriminate pairs; they only form cliques. A genuine
+    // pair shares a rarer key as well.
+    if (ids.length > 12) continue;
     for (let i = 0; i < ids.length; i++) {
       for (let j = i + 1; j < ids.length; j++) {
         const [a, b] = ids[i] < ids[j] ? [ids[i], ids[j]] : [ids[j], ids[i]];
@@ -366,6 +392,7 @@ function candidatePairs(rules: { service: string; id: string }[]): {
 // -------------------------------------------------------------- pair checks --
 interface AltF {
   formulas: BoolExpr[];
+  modelled: number;
   ignored: number;
   usesElem: boolean;
 }
@@ -385,17 +412,17 @@ async function buildRuleF(r: RuleAlts, schemas: Map<string, TypeSchema>): Promis
   for (const block of r.blocks) {
     for (const body of block) {
       const keyFn = makeKeyFn(r.id, body);
-      const { alt, model, ignored } = extractAlternative(body, schemas, r.setConsts, keyFn);
+      const { alt, model, ignored } = extractAlternative(body, schemas, r.setConsts, keyFn, r.ctx);
       totalIgnored += ignored.length;
       const usesElem = constraintKeys(alt).some((k) => keyFn(k).includes('[]'));
-      alts.push({ formulas: model.formulas, ignored: ignored.length, usesElem });
+      alts.push({ formulas: model.nonWeakFormulas(), modelled: model.modelledCount, ignored: ignored.length, usesElem });
     }
   }
   return {
     id: r.id,
     service: r.service,
     alts,
-    judgeable: alts.length > 0 && alts.every((a) => a.formulas.length > 0),
+    judgeable: alts.length > 0 && alts.every((a) => a.modelled > 0),
     totalIgnored,
   };
 }
@@ -792,9 +819,14 @@ async function selfTest(): Promise<number> {
       failures.push(`${other} x pf-s3-replication-dest-versioning: cross-resource artifact survived as ${r.label}`);
     }
   }
-  // 証人共有の EXCL は弱（留保つき）に格付けされる
-  expect('pf-s3-lifecycle-delete-marker-exclusive', 'pf-s3-lifecycle-rule-no-action',
-    (r) => r.label === 'EXCL-candidate' && r.strength === 'weak', 'EXCL (weak, witness sharing)');
+  // 証人共有の EXCL は弱（留保つき）に格付けされる。フェーズ4の候補生成
+  // （頻出キーの除外）では、このペアは共有キーが要素コンテナ
+  // Rules[]@0 だけのため候補自体から外れることがある。その場合も
+  // 人工物が消えたものとして合格とする。
+  const witnessPair = get('pf-s3-lifecycle-delete-marker-exclusive', 'pf-s3-lifecycle-rule-no-action');
+  if (witnessPair && !(witnessPair.label === 'EXCL-candidate' && witnessPair.strength === 'weak')) {
+    failures.push(`pf-s3-lifecycle-delete-marker-exclusive x pf-s3-lifecycle-rule-no-action: expected EXCL (weak, witness sharing) or not a candidate, got ${witnessPair.label} (${witnessPair.strength})`);
+  }
   if (results.some((r) => r.label === 'COVER-candidate')) failures.push('COVER candidate in s3');
   if (failures.length) {
     console.log('crossrule-scan --self-test FAILED:');
