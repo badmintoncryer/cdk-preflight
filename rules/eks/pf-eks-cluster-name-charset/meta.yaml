@@ -1,0 +1,13 @@
+id: pf-eks-cluster-name-charset
+service: eks
+resourceTypes: [AWS::EKS::Cluster]
+benchRegion: us-east-1
+severity: ERROR
+title: "Cluster Name must start with a letter or digit and hold only letters, digits, hyphens and underscores"
+constraintSource: https://docs.aws.amazon.com/eks/latest/APIReference/API_CreateCluster.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-10 us-east-1: fail template (Name \"cdkpf.c1-name\") -> ROLLBACK_FAILED, \"The parameter name contains invalid characters. It should conform to the regular expression \"^[0-9A-Za-z][A-Za-z0-9-_]*\"In other words, it should start with a number or letter, and can contain numbers, letters, dashes, and underscores.\" (HandlerErrorCode: InvalidRequest); the rollback fails too because DeleteCluster runs the same name check, and no cluster is ever created (bench/verify-rule.sh retain-deletes it as never created). Found by the emulator sweep (emulator 1.0.1111 refused the name mutants \"a b\" and \"a.b\" with the same message); the same day a direct CreateCluster with subnet ids that do not exist drew it for \"a b\" and \"a.b\" before any subnet check. The registry schema pattern ^[0-9A-Za-z][A-Za-z0-9\\-_]* has no end anchor, so CloudFormation and the bundled engine let these names through. fail-only."
+  expect: "In other words, it should start with a number or letter, and can contain numbers, letters, dashes, and underscores"
+addedOn: 2026-12-10

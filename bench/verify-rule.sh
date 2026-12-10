@@ -215,15 +215,6 @@ cleanup() { # 無人運用前提: DELETE_FAILED で固着したら retain 削除
     echo "LEFTOVER: $stack ($REGION) delete did not complete" | tee -a "$LOG"
     return 0
   fi
-  # 時間課金のリソースを retain で切り離すと、スタックは消えて課金物だけが孤児で残り、cdkpf-* の
-  # 一覧からも辿れなくなる（#372）。スタックごと残して LEFTOVER で人に渡す
-  billed=$(aws cloudformation describe-stack-resources --stack-name "$stack" --region "$REGION" \
-    --query "StackResources[?ResourceStatus=='DELETE_FAILED'].ResourceType" --output text 2>>"$LOG" |
-    tr '\t' '\n' | grep -E "$BILLED_TYPES" | sort -u | tr '\n' ' ')
-  if [ -n "$billed" ]; then
-    echo "LEFTOVER: $stack ($REGION) stuck with hourly-billed resources, not retained: $billed" | tee -a "$LOG"
-    return 0
-  fi
   # 作られなかったリソース（CREATE_COMPLETE も物理 ID も一度も無い）は、retain しても何も残らない。
   # ロールバックで消そうとして NotFound になり DELETE_FAILED になるだけなので、LEFTOVER と言わない
   # （2026-12 の月次で LEFTOVER 49 件のほとんどがこれで、実物は 1 つも残っていなかった）。
@@ -239,6 +230,21 @@ cleanup() { # 無人運用前提: DELETE_FAILED で固着したら retain 削除
       real="$real $id"
     fi
   done
+  # 時間課金のリソースを retain で切り離すと、スタックは消えて課金物だけが孤児で残り、cdkpf-* の
+  # 一覧からも辿れなくなる（#372）。スタックごと残して LEFTOVER で人に渡す。作られなかったもの（上の ghost）は
+  # 型が課金物でも何も残っていないので数えない（名前の検証で倒れた EKS クラスターは、ロールバックの
+  # DeleteCluster も同じ名前の検証で倒れて DELETE_FAILED になる。2026-12-10 に pf-eks-cluster-name-charset で実測）
+  local rid rtype
+  billed=""
+  for rid in $real; do
+    rtype=$(aws cloudformation describe-stack-resources --stack-name "$stack" --region "$REGION" --logical-resource-id "$rid" \
+      --query "StackResources[0].ResourceType" --output text 2>>"$LOG")
+    grep -qE "$BILLED_TYPES" <<<"$rtype" && billed="$billed$rtype "
+  done
+  if [ -n "$billed" ]; then
+    echo "LEFTOVER: $stack ($REGION) stuck with hourly-billed resources, not retained: $billed" | tee -a "$LOG"
+    return 0
+  fi
   aws cloudformation delete-stack --stack-name "$stack" --region "$REGION" --retain-resources $ids >>"$LOG" 2>&1
   if aws cloudformation wait stack-delete-complete --stack-name "$stack" --region "$REGION" >>"$LOG" 2>&1; then
     [ -n "$ghost" ] && echo "cleanup: $stack ($REGION) retained resources that were never created:$ghost" >> "$LOG"
