@@ -1141,6 +1141,7 @@
 | `pf-codebuild-lambda-compute-no-privileged-mode` | AWS::CodeBuild::Project | PrivilegedMode is not set on the Lambda compute mode | ERROR | none |
 | `pf-codebuild-local-source-cache-needs-source` | AWS::CodeBuild::Project | LOCAL_SOURCE_CACHE goes with a project that has a source | ERROR | none |
 | `pf-codebuild-logs-s3-requires-location` | AWS::CodeBuild::Project | Enabled S3 build logs name the bucket and prefix | ERROR | none |
+| `pf-codebuild-no-source-requires-buildspec` | AWS::CodeBuild::Project | A NO_SOURCE project carries an inline BuildSpec | ERROR | none |
 | `pf-codebuild-privileged-mode-not-on-windows` | AWS::CodeBuild::Project | PrivilegedMode is not set on a Windows environment | ERROR | none |
 | `pf-codebuild-project-description-length` | AWS::CodeBuild::Project | The project description stays within 255 characters | ERROR | retired: engine F3033 covers it from aws-cdk-lib 2.278.0 |
 | `pf-codebuild-project-name-length` | AWS::CodeBuild::Project | The project name stays within 150 characters | ERROR | retired: engine F3031 covers it from aws-cdk-lib 2.278.0 |
@@ -1162,6 +1163,7 @@
 | `pf-codebuild-sourcecredential-codeconnections-arn` | AWS::CodeBuild::SourceCredential | A CODECONNECTIONS credential carries a connection ARN as its Token | ERROR | none |
 | `pf-codebuild-sourcecredential-oauth-not-supported` | AWS::CodeBuild::SourceCredential | OAUTH source credentials are not imported through CloudFormation | ERROR | none |
 | `pf-codebuild-sourcecredential-one-per-server-type` | AWS::CodeBuild::SourceCredential | One source credential per server type per Region | ERROR | none |
+| `pf-codebuild-sourcecredential-secrets-manager-arn` | AWS::CodeBuild::SourceCredential | A SECRETS_MANAGER credential carries a Secrets Manager ARN as its Token | ERROR | none |
 | `pf-codebuild-vpc-security-groups-max-5` | AWS::CodeBuild::Project | VpcConfig names at most 5 security groups | ERROR | retired: engine F3032 covers it from aws-cdk-lib 2.278.0 |
 | `pf-codebuild-vpc-subnets-max-16` | AWS::CodeBuild::Project | VpcConfig names at most 16 subnets | ERROR | retired: engine F3032 covers it from aws-cdk-lib 2.278.0 |
 | `pf-codecommit-code-branch-name-valid` | AWS::CodeCommit::Repository | Code.BranchName must be a valid Git branch name | ERROR | none |
@@ -1721,6 +1723,7 @@
 | `pf-eks-accessentry-requires-api-auth-mode` | AWS::EKS::AccessEntry<br>AWS::EKS::Cluster | Access entries need a cluster whose authentication mode includes API | ERROR | none |
 | `pf-eks-accessentry-scope-cluster-forbids-namespaces` | AWS::EKS::AccessEntry | A cluster-scoped access policy cannot name namespaces | ERROR | none |
 | `pf-eks-accessentry-scope-namespace-requires-namespaces` | AWS::EKS::AccessEntry | A namespace-scoped access policy must name at least one namespace | ERROR | none |
+| `pf-eks-accessentry-type-case` | AWS::EKS::AccessEntry | An access entry Type is case-sensitive and must be written in upper case | ERROR | none |
 | `pf-eks-accessentry-username-only-standard` | AWS::EKS::AccessEntry | A node-type access entry cannot carry a Username | ERROR | none |
 | `pf-eks-accessentry-username-reserved-prefix` | AWS::EKS::AccessEntry | An access entry Username may not start with a prefix EKS reserves | ERROR | none |
 | `pf-eks-addon-configuration-values-json` | AWS::EKS::Addon | ConfigurationValues that opens as a JSON object must parse | ERROR | none |
@@ -1737,6 +1740,7 @@
 | `pf-eks-cluster-endpoint-both-disabled` | AWS::EKS::Cluster | A cluster must keep at least one of the public and private API endpoints enabled | ERROR | none |
 | `pf-eks-cluster-event-ttl-range` | AWS::EKS::Cluster | KubeApiServerConfig.EventTtl must be between 10m and 60m | ERROR | none |
 | `pf-eks-cluster-ipv6-forbids-service-ipv4-cidr` | AWS::EKS::Cluster | An ipv6 cluster may not carry a ServiceIpv4Cidr | ERROR | none |
+| `pf-eks-cluster-name-charset` | AWS::EKS::Cluster | Cluster Name must start with a letter or digit and hold only letters, digits, hyphens and underscores | ERROR | none |
 | `pf-eks-cluster-node-port-min-le-max` | AWS::EKS::Cluster | ServiceNodePortRange MinPort must not exceed MaxPort | ERROR | none |
 | `pf-eks-cluster-node-port-range` | AWS::EKS::Cluster | ServiceNodePortRange ports must be between 10260 and 32767 | ERROR | none |
 | `pf-eks-cluster-remote-network-overlaps-service-cidr` | AWS::EKS::Cluster | Remote networks may not overlap the Kubernetes service range | ERROR | none |
@@ -1748,6 +1752,7 @@
 | `pf-eks-cluster-scoring-strategy-type` | AWS::EKS::Cluster | NodeResourcesFit ScoringStrategy.Type must be LeastAllocated or MostAllocated | ERROR | none |
 | `pf-eks-cluster-service-ipv4-cidr-prefix-range` | AWS::EKS::Cluster | ServiceIpv4Cidr must have a netmask between /12 and /24 | ERROR | none |
 | `pf-eks-cluster-service-ipv4-cidr-private-range` | AWS::EKS::Cluster | ServiceIpv4Cidr must sit inside an RFC 1918 block | ERROR | none |
+| `pf-eks-cluster-service-ipv4-cidr-vpc-overlap` | AWS::EKS::Cluster<br>AWS::EC2::Subnet<br>AWS::EC2::VPC | ServiceIpv4Cidr must not overlap the cluster VPC's CIDR block | ERROR | none |
 | `pf-eks-cluster-sg-and-subnets-same-vpc` | AWS::EKS::Cluster<br>AWS::EC2::SecurityGroup<br>AWS::EC2::Subnet | A cluster's security groups and subnets must belong to one VPC | ERROR | none |
 | `pf-eks-cluster-subnets-two-azs` | AWS::EKS::Cluster<br>AWS::EC2::Subnet | A cluster's subnets must cover at least two availability zones | ERROR | none |
 | `pf-eks-cluster-version-unsupported` | AWS::EKS::Cluster | Version must be a Kubernetes minor version EKS still creates clusters on | ERROR | none |
@@ -2734,6 +2739,7 @@
 | `pf-opensearch-audit-logs-requires-fgac` | AWS::OpenSearchService::Domain | Audit log publishing requires fine-grained access control | ERROR | none |
 | `pf-opensearch-az-count-min` | AWS::OpenSearchService::Domain | A zone-aware domain needs at least one data node per Availability Zone | ERROR | none |
 | `pf-opensearch-az-count-valid` | AWS::OpenSearchService::Domain | AvailabilityZoneCount is either 2 or 3 | ERROR | none |
+| `pf-opensearch-az-data-count-even` | AWS::OpenSearchService::Domain | A two-zone domain has an even number of data nodes | ERROR | none |
 | `pf-opensearch-cognito-pool-region-match` | AWS::OpenSearchService::Domain | The Cognito user pool and identity pool must be in the same Region | ERROR | none |
 | `pf-opensearch-cognito-requires-ids` | AWS::OpenSearchService::Domain | Cognito authentication needs RoleArn, UserPoolId and IdentityPoolId | ERROR | none |
 | `pf-opensearch-cognito-role-arn-account` | AWS::OpenSearchService::Domain | The Cognito access role must be in the deploying account | ERROR | none |
@@ -2742,7 +2748,7 @@
 | `pf-opensearch-custom-endpoint-cert-region` | AWS::OpenSearchService::Domain | The custom endpoint certificate must be in the domain's Region | ERROR | none |
 | `pf-opensearch-custom-endpoint-requires-name-and-cert` | AWS::OpenSearchService::Domain | A custom endpoint needs both the name and the certificate | ERROR | none |
 | `pf-opensearch-data-nodes-without-master-max` | AWS::OpenSearchService::Domain | More than 10 data nodes need dedicated master nodes | ERROR | none |
-| `pf-opensearch-domain-name-length` | AWS::OpenSearchService::Domain | DomainName is at most 28 characters | ERROR | none |
+| `pf-opensearch-domain-name-length` | AWS::OpenSearchService::Domain | DomainName is 3 to 28 characters | ERROR | none |
 | `pf-opensearch-domain-name-pattern` | AWS::OpenSearchService::Domain | DomainName is lower-case letters, digits and hyphens | ERROR | none |
 | `pf-opensearch-ebs-forbidden-on-instance-store-type` | AWS::OpenSearchService::Domain | Instance-store families cannot take EBS storage | ERROR | none |
 | `pf-opensearch-ebs-gp3-iops-min` | AWS::OpenSearchService::Domain | gp3 volumes start at 3000 IOPS | ERROR | none |
@@ -2753,6 +2759,7 @@
 | `pf-opensearch-ebs-throughput-only-gp3` | AWS::OpenSearchService::Domain | Throughput belongs to gp3 volumes only | ERROR | none |
 | `pf-opensearch-ebs-volume-size-min` | AWS::OpenSearchService::Domain | EBS volumes start at 10 GiB | ERROR | none |
 | `pf-opensearch-ebs-volume-type-supported` | AWS::OpenSearchService::Domain | Newer instance families do not offer gp2 | ERROR | none |
+| `pf-opensearch-ebs-volume-type-valid` | AWS::OpenSearchService::Domain | EBS VolumeType is one of gp2, gp3, io1 and standard | ERROR | none |
 | `pf-opensearch-encryption-at-rest-min-version` | AWS::OpenSearchService::Domain | Encryption at rest needs Elasticsearch 5.1 or later | ERROR | none |
 | `pf-opensearch-encryption-not-supported-on-instance-type` | AWS::OpenSearchService::Domain | The t2 and r3 families cannot encrypt at rest | ERROR | none |
 | `pf-opensearch-engine-version-pattern` | AWS::OpenSearchService::Domain | EngineVersion must be Elasticsearch_x.y or OpenSearch_x.y | ERROR | none |
@@ -2763,7 +2770,9 @@
 | `pf-opensearch-fgac-requires-enforce-https` | AWS::OpenSearchService::Domain | Fine-grained access control requires EnforceHTTPS | ERROR | none |
 | `pf-opensearch-fgac-requires-master-user` | AWS::OpenSearchService::Domain | Without the internal user database a master user ARN is required | ERROR | none |
 | `pf-opensearch-fgac-requires-node-to-node` | AWS::OpenSearchService::Domain | Fine-grained access control requires node-to-node encryption | ERROR | none |
+| `pf-opensearch-graviton-min-version` | AWS::OpenSearchService::Domain | Graviton instance families need Elasticsearch 7.9 or later | ERROR | none |
 | `pf-opensearch-iam-federation-requires-fgac` | AWS::OpenSearchService::Domain | IAM federation needs fine-grained access control | ERROR | none |
+| `pf-opensearch-instance-count-min` | AWS::OpenSearchService::Domain | A domain has at least one data node | ERROR | none |
 | `pf-opensearch-ip-address-type-valid` | AWS::OpenSearchService::Domain | IPAddressType is ipv4 or dualstack | WARN | none |
 | `pf-opensearch-jwt-requires-fgac` | AWS::OpenSearchService::Domain | JWT authentication needs fine-grained access control | ERROR | none |
 | `pf-opensearch-kms-key-region` | AWS::OpenSearchService::Domain | The encryption key must live in the deploy Region | ERROR | none |
@@ -2813,6 +2822,7 @@
 | `pf-rds-cluster-express-default-port` | AWS::RDS::DBCluster | An express cluster keeps the default port 5432 | ERROR | pending-engine |
 | `pf-rds-cluster-express-postgresql-only` | AWS::RDS::DBCluster | WithExpressConfiguration is only for aurora-postgresql | ERROR | pending-engine |
 | `pf-rds-cluster-instance-class-aurora` | AWS::RDS::DBCluster | DBClusterInstanceClass is only for Multi-AZ DB clusters, not Aurora | ERROR | none |
+| `pf-rds-cluster-iops-aurora` | AWS::RDS::DBCluster | Iops is not supported on Aurora clusters | ERROR | none |
 | `pf-rds-cluster-logs-exports-engine` | AWS::RDS::DBCluster | Cluster EnableCloudwatchLogsExports values depend on the Aurora engine | ERROR | none |
 | `pf-rds-cluster-port-range` | AWS::RDS::DBCluster | DBCluster Port must be between 1150 and 65535 | ERROR | none |
 | `pf-rds-cluster-publicly-accessible-aurora` | AWS::RDS::DBCluster | PubliclyAccessible is only for Multi-AZ DB clusters, not Aurora | ERROR | none |
@@ -2827,6 +2837,7 @@
 | `pf-rds-domain-selfmanaged-complete` | AWS::RDS::DBInstance | RDS self-managed AD (DomainFqdn) needs DomainOu, DomainAuthSecretArn and DomainDnsIps | ERROR | none |
 | `pf-rds-engine-mode-serverless-retired` | AWS::RDS::DBCluster | EngineMode: serverless (Aurora Serverless v1) can no longer be created | ERROR | none |
 | `pf-rds-event-subscription-categories` | AWS::RDS::EventSubscription | EventCategories must exist for the SourceType | ERROR | none |
+| `pf-rds-event-subscription-categories-require-type` | AWS::RDS::EventSubscription | EventCategories requires SourceType | ERROR | none |
 | `pf-rds-event-subscription-source-ids-require-type` | AWS::RDS::EventSubscription | SourceIds requires SourceType | ERROR | none |
 | `pf-rds-event-subscription-source-type-values` | AWS::RDS::EventSubscription | SourceType must be one of the RDS event source types | ERROR | none |
 | `pf-rds-global-write-forwarding-requires-global` | AWS::RDS::DBCluster | EnableGlobalWriteForwarding requires GlobalClusterIdentifier | ERROR | none |
@@ -2842,11 +2853,13 @@
 | `pf-rds-master-username-length` | AWS::RDS::DBInstance | MasterUsername length limit depends on the engine | ERROR | none |
 | `pf-rds-master-username-reserved` | AWS::RDS::DBInstance | MasterUsername must not be an engine reserved word | ERROR | none |
 | `pf-rds-max-allocated-storage` | AWS::RDS::DBInstance | MaxAllocatedStorage must be greater than AllocatedStorage | ERROR | none |
+| `pf-rds-max-allocated-storage-increment` | AWS::RDS::DBInstance | MaxAllocatedStorage above AllocatedStorage must be at least 10 percent above it | ERROR | none |
 | `pf-rds-monitoring-interval-values` | AWS::RDS::DBInstance<br>AWS::RDS::DBCluster | MonitoringInterval must be one of 0, 1, 5, 10, 15, 30, 60 | ERROR | none |
 | `pf-rds-monitoring-role-required` | AWS::RDS::DBInstance<br>AWS::RDS::DBCluster | MonitoringRoleArn is required when MonitoringInterval is not 0 | ERROR | none |
 | `pf-rds-multiaz-availability-zone` | AWS::RDS::DBInstance | MultiAZ and AvailabilityZone are mutually exclusive | ERROR | none |
 | `pf-rds-option-group-engine` | AWS::RDS::DBInstance<br>AWS::RDS::OptionGroup | OptionGroup EngineName must match the engine of the instance that uses it | ERROR | none |
 | `pf-rds-parameter-group-family-engine` | AWS::RDS::DBInstance<br>AWS::RDS::DBParameterGroup | DBParameterGroup Family must match the engine of the instance that uses it | ERROR | none |
+| `pf-rds-password-max-length` | AWS::RDS::DBInstance<br>AWS::RDS::DBCluster | MasterUserPassword must not exceed the engine's maximum length | ERROR | none |
 | `pf-rds-password-valid` | AWS::RDS::DBInstance<br>AWS::RDS::DBCluster | MasterUserPassword must be at least 8 characters without '/', '@', '\"' or spaces | ERROR | none |
 | `pf-rds-pi-retention-period` | AWS::RDS::DBInstance | PerformanceInsightsRetentionPeriod must be 7, 731, or a multiple of 31 up to 713 | ERROR | none |
 | `pf-rds-pi-retention-requires-enable` | AWS::RDS::DBInstance | PerformanceInsightsRetentionPeriod requires EnablePerformanceInsights: true | ERROR | none |

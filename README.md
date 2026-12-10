@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3612-blue" alt="3612 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3625-blue" alt="3625 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -284,7 +284,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **CloudFront** | `AnycastIpList` (1), `CachePolicy` (7), `ContinuousDeploymentPolicy` (5), `Distribution` (60), `Function` (5), `KeyGroup` (1), `KeyValueStore` (2), `OriginRequestPolicy` (5), `PublicKey` (1), `RealtimeLogConfig` (3), `ResponseHeadersPolicy` (8), `VpcOrigin` (2) |
 | **CloudTrail** | `EventDataStore` (1), `Trail` (20) |
 | **CloudWatch** | `Alarm` (34), `Alert` (5), `AnomalyDetector` (6), `CompositeAlarm` (7), `Dashboard` (14), `InsightRule` (7), `LogAlarm` (2), `MetricStream` (6), `Space` (3) |
-| **CodeBuild** | `Project` (37), `ReportGroup` (2), `SourceCredential` (4) |
+| **CodeBuild** | `Project` (38), `ReportGroup` (2), `SourceCredential` (5) |
 | **CodeCommit** | `Repository` (11) |
 | **CodeDeploy** | `Application` (7), `DeploymentConfig` (12), `DeploymentGroup` (23) |
 | **CodePipeline** | `CustomActionType` (3), `Pipeline` (25), `Webhook` (2) |
@@ -296,11 +296,11 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **DocDB** | `DBCluster` (14), `DBInstance` (1), `DBSubnetGroup` (2), `EventSubscription` (1) |
 | **DocDBElastic** | `Cluster` (7) |
 | **DynamoDB** | `GlobalTable` (25), `Table` (37) |
-| **EC2** | `ClientVpnAuthorizationRule` (1), `ClientVpnEndpoint` (6), `DHCPOptions` (2), `EIPAssociation` (1), `FlowLog` (4), `Instance` (10), `InstanceEventWindow` (2), `KeyPair` (1), `LaunchTemplate` (12), `NatGateway` (2), `NetworkAclEntry` (1), `NetworkInterface` (2), `PlacementGroup` (3), `PrefixList` (3), `Route` (1), `SecondaryNetwork` (1), `SecurityGroup` (14), `SecurityGroupEgress` (8), `SecurityGroupIngress` (8), `Subnet` (16), `SubnetCidrReservation` (1), `TrafficMirrorTarget` (1), `TransitGateway` (2), `TransitGatewayRoute` (1), `Volume` (6), `VPC` (2), `VPCCidrBlock` (1), `VPCEndpoint` (4), `VPCGatewayAttachment` (1), `VPNConnection` (5) |
+| **EC2** | `ClientVpnAuthorizationRule` (1), `ClientVpnEndpoint` (6), `DHCPOptions` (2), `EIPAssociation` (1), `FlowLog` (4), `Instance` (10), `InstanceEventWindow` (2), `KeyPair` (1), `LaunchTemplate` (12), `NatGateway` (2), `NetworkAclEntry` (1), `NetworkInterface` (2), `PlacementGroup` (3), `PrefixList` (3), `Route` (1), `SecondaryNetwork` (1), `SecurityGroup` (14), `SecurityGroupEgress` (8), `SecurityGroupIngress` (8), `Subnet` (17), `SubnetCidrReservation` (1), `TrafficMirrorTarget` (1), `TransitGateway` (2), `TransitGatewayRoute` (1), `Volume` (6), `VPC` (3), `VPCCidrBlock` (1), `VPCEndpoint` (4), `VPCGatewayAttachment` (1), `VPNConnection` (5) |
 | **ECR** | `PullThroughCacheRule` (3), `RegistryScanningConfiguration` (1), `ReplicationConfiguration` (1), `Repository` (9), `RepositoryCreationTemplate` (11), `SigningConfiguration` (1) |
 | **ECS** | `CapacityProvider` (3), `Cluster` (5), `Service` (39), `TaskDefinition` (76), `TaskSet` (2) |
 | **EFS** | `AccessPoint` (1), `FileSystem` (7), `MountTarget` (4) |
-| **EKS** | `AccessEntry` (14), `Addon` (5), `Cluster` (26), `FargateProfile` (5), `IdentityProviderConfig` (3), `Nodegroup` (21), `PodIdentityAssociation` (5) |
+| **EKS** | `AccessEntry` (15), `Addon` (5), `Cluster` (28), `FargateProfile` (5), `IdentityProviderConfig` (3), `Nodegroup` (21), `PodIdentityAssociation` (5) |
 | **ElastiCache** | `CacheCluster` (9), `ReplicationGroup` (14), `ServerlessCache` (2), `User` (2), `UserGroup` (1) |
 | **ElasticBeanstalk** | `Application` (2), `ConfigurationTemplate` (36), `Environment` (34) |
 | **ElasticLoadBalancingV2** | `Listener` (57), `ListenerCertificate` (2), `ListenerRule` (38), `LoadBalancer` (37), `TargetGroup` (63), `TrustStore` (1), `TrustStoreRevocation` (1) |
@@ -327,9 +327,9 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **NeptuneGraph** | `Graph` (2), `PrivateGraphEndpoint` (1) |
 | **NetworkFirewall** | `ContainerAssociation` (1), `FirewallPolicy` (18), `RuleGroup` (34), `TLSInspectionConfiguration` (7) |
 | **OpenSearchServerless** | `AccessPolicy` (7), `Collection` (2), `CollectionGroup` (3), `LifecyclePolicy` (4), `SecurityConfig` (5), `SecurityPolicy` (14) |
-| **OpenSearchService** | `Domain` (65) |
+| **OpenSearchService** | `Domain` (69) |
 | **Pipes** | `Pipe` (9) |
-| **RDS** | `DBCluster` (21), `DBInstance` (38), `DBParameterGroup` (2), `DBProxy` (4), `DBProxyTargetGroup` (2), `DBShardGroup` (1), `DBSubnetGroup` (3), `EventSubscription` (3), `OptionGroup` (1) |
+| **RDS** | `DBCluster` (23), `DBInstance` (40), `DBParameterGroup` (2), `DBProxy` (4), `DBProxyTargetGroup` (2), `DBShardGroup` (1), `DBSubnetGroup` (3), `EventSubscription` (4), `OptionGroup` (1) |
 | **Redshift** | `Cluster` (21), `EventSubscription` (2), `ScheduledAction` (2), `Snapshot` (1), `UsageLimit` (2) |
 | **RedshiftServerless** | `Namespace` (5), `Workgroup` (6) |
 | **Route53** | `CidrCollection` (11), `DNSSEC` (3), `HealthCheck` (32), `HostedZone` (15), `KeySigningKey` (9), `QueryLoggingConfig` (3), `RecordSet` (77), `RecordSetGroup` (80) |
