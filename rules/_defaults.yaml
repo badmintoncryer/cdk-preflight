@@ -91,6 +91,12 @@ pf-ecr-lifecycle-rule-priority:
     basis: docs
     source: "https://docs.aws.amazon.com/AmazonECR/latest/userguide/lifecycle_policy_parameters.html: storageClass \"If you omit this, the value of standard will be used.\""
 
+pf-eks-cluster-endpoint-both-disabled:
+  "EndpointPrivateAccess":
+    value: false
+    basis: deploy
+    source: "rules/eks/pf-eks-cluster-endpoint-both-disabled/meta.yaml repro.evidence: bench 2026-12-10 us-east-1, EndpointPublicAccess false with EndpointPrivateAccess omitted -> \"Private and public endpoint access cannot be false\" (the omitted flag was read as false, as the CloudFormation page says: \"The default value for this parameter is false\")"
+
 pf-eks-cluster-encryption-kms-key-region:
   "Provider.KeyArn":
     value: ""

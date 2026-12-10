@@ -8,6 +8,9 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-25 us-east-1: EndpointPublicAccess false + EndpointPrivateAccess false -> ROLLBACK_COMPLETE, \"Private and public endpoint access cannot be false\" (HandlerErrorCode: InvalidRequest). fail-only, and no cluster is ever created: CreateCluster refuses the request synchronously, so the fail stack costs nothing."
+  evidence: "bench 2026-09-25 us-east-1: EndpointPublicAccess false + EndpointPrivateAccess false -> ROLLBACK_COMPLETE, \"Private and public endpoint access cannot be false\" (HandlerErrorCode: InvalidRequest). fail-only, and no cluster is ever created: CreateCluster refuses the request synchronously, so the fail stack costs nothing. bench 2026-12-10 us-east-1, fail.private-omitted (EndpointPublicAccess false, EndpointPrivateAccess left out) -> ROLLBACK_COMPLETE, \"Private and public endpoint access cannot be false\" (HandlerErrorCode: InvalidRequest): the omitted private flag is read as false. Found by the emulator sweep (emulator 1.0.1111 refused the pass template minus EndpointPrivateAccess with the same message); a direct CreateCluster the same day agreed."
   expect: "Private and public endpoint access cannot be false"
+  expect-private-omitted: "Private and public endpoint access cannot be false"
 addedOn: 2026-09-25
+omissionFails:
+  - "AWS::EKS::Cluster.ResourcesVpcConfig.EndpointPrivateAccess"
