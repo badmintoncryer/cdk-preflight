@@ -85,6 +85,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-secrets-manager@^3',
     // emulator-sweep の API Gateway v2 ファミリー（CreateApi / CreateRoute / CreateIntegration / CreateStage / CreateAuthorizer ほかと読み戻し）。
     '@aws-sdk/client-apigatewayv2@^3',
+    // emulator-sweep の API Gateway REST ファミリー（CreateRestApi / CreateResource / PutMethod / PutIntegration / CreateStage ほかと読み戻し）。
+    '@aws-sdk/client-api-gateway@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
