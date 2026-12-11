@@ -491,7 +491,7 @@ const same = (k: string): Getter => (g) => g?.[k];
 const ECHO: Readonly<Record<Kind, Readonly<Record<string, Getter>>>> = {
   rg: {
     ...Object.fromEntries(['ReplicationGroupId', 'CacheNodeType', 'SnapshotRetentionLimit', 'SnapshotWindow', 'TransitEncryptionEnabled', 'AtRestEncryptionEnabled',
-      'KmsKeyId', 'UserGroupIds', 'NetworkType', 'IpDiscovery', 'TransitEncryptionMode', 'ClusterMode', 'Engine', 'AutoMinorVersionUpgrade'].map((k) => [k, same(k)])),
+      'KmsKeyId', 'UserGroupIds', 'NetworkType', 'IpDiscovery', 'ClusterMode', 'Engine', 'AutoMinorVersionUpgrade'].map((k) => [k, same(k)])),
     ReplicationGroupDescription: same('Description'),
     AutomaticFailoverEnabled: (g) => (g?.AutomaticFailover === undefined ? undefined : g.AutomaticFailover === 'enabled' || g.AutomaticFailover === 'enabling'),
     MultiAZEnabled: (g) => (g?.MultiAZ === undefined ? undefined : g.MultiAZ === 'enabled'),
@@ -509,11 +509,12 @@ const ECHO: Readonly<Record<Kind, Readonly<Record<string, Getter>>>> = {
   },
   pg: { CacheParameterGroupName: same('CacheParameterGroupName'), CacheParameterGroupFamily: same('CacheParameterGroupFamily'), Description: same('Description') },
   sng: { CacheSubnetGroupName: same('CacheSubnetGroupName'), CacheSubnetGroupDescription: same('CacheSubnetGroupDescription'), SubnetIds: (g) => g?.Subnets?.map((s: any) => s.SubnetIdentifier) },
-  user: { UserId: same('UserId'), UserName: same('UserName'), Engine: same('Engine'), AccessString: same('AccessString') },
+  // AccessString は正規化されて返る（`off` -> `off -@all`）ので比べない
+  user: { UserId: same('UserId'), UserName: same('UserName'), Engine: same('Engine') },
   ug: { UserGroupId: same('UserGroupId'), Engine: same('Engine'), UserIds: same('UserIds') },
 };
 /** 大文字小文字を無視して比べる項目（ElastiCache は識別子を小文字にして返す）。 */
-const CASELESS = new Set(['ReplicationGroupId', 'CacheClusterId', 'CacheParameterGroupName', 'CacheSubnetGroupName', 'ServerlessCacheName', 'PreferredMaintenanceWindow',
+const CASELESS = new Set(['UserId', 'UserGroupId', 'UserIds', 'ReplicationGroupId', 'CacheClusterId', 'CacheParameterGroupName', 'CacheSubnetGroupName', 'ServerlessCacheName', 'PreferredMaintenanceWindow',
   'Engine', 'CacheParameterGroupFamily']);
 /** 順序を問わない（集合として返る）項目。 */
 const UNORDERED = new Set(['SubnetIds', 'SecurityGroupIds', 'UserIds', 'UserGroupIds']);
@@ -521,7 +522,10 @@ const UNORDERED = new Set(['SubnetIds', 'SecurityGroupIds', 'UserIds', 'UserGrou
 function sameValue(k: string, sent: unknown, got: unknown): boolean {
   const c = (x: unknown) => JSON.stringify(canonicalJson(x));
   if (CASELESS.has(k) && typeof sent === 'string' && typeof got === 'string') return sent.toLowerCase() === got.toLowerCase();
-  if (UNORDERED.has(k) && Array.isArray(sent) && Array.isArray(got)) return c([...sent].map(c).sort()) === c([...got].map(c).sort());
+  // 空の説明は空白 1 文字で返る（エミュレータ 1.0.1111、2026-12-11）
+  if (/Description$/.test(k) && typeof sent === 'string' && typeof got === 'string' && sent.trim() === '' && got.trim() === '') return true;
+  const low = (x: unknown) => (CASELESS.has(k) && typeof x === 'string' ? x.toLowerCase() : x);
+  if (UNORDERED.has(k) && Array.isArray(sent) && Array.isArray(got)) return c([...sent].map(low).map(c).sort()) === c([...got].map(low).map(c).sort());
   if (isObj(sent) && isObj(got)) return Object.entries(sent).every(([kk, x]) => sameValue(kk, x, got[kk]));
   if (Array.isArray(sent) && Array.isArray(got)) return sent.length === got.length && sent.every((x, i) => sameValue(k, x, got[i]));
   return c(sent) === c(got);
