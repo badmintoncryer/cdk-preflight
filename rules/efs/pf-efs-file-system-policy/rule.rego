@@ -73,3 +73,20 @@ _pf_efspol_all_principals(s) if {
 	is_object(p)
 	"*" in _pf_efspol_list(object.get(p, "AWS", []))
 }
+
+# A policy without a statement (Statement left out or written as an empty list)
+# is not a policy to EFS. A Statement that is a Ref or Fn::If is a marker object
+# in the raw document, so it is neither absent nor an empty list here.
+violation contains make_diag_full("pf-efs-file-system-policy", "ERROR", name,
+	"Properties.FileSystemPolicy.Statement",
+	"the policy has no statement; PutFileSystemPolicy fails with \"Invalid policy JSON structure.\"",
+	"Give the policy at least one statement (for example Allow elasticfilesystem:ClientMount to your account root), or leave FileSystemPolicy out to use the default policy that allows every client with network access",
+	_pf_efspol_url) if {
+	some name in resources_of_type("AWS::EFS::FileSystem")
+	pol := _pf_efspol_pol(name)
+	_pf_efspol_no_statement(pol)
+}
+
+_pf_efspol_no_statement(pol) if object.get(pol, "Statement", "__pf_absent") == "__pf_absent"
+
+_pf_efspol_no_statement(pol) if object.get(pol, "Statement", null) == []

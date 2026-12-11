@@ -2,14 +2,16 @@ id: pf-efs-mount-target-ip-address
 service: efs
 resourceTypes: [AWS::EFS::MountTarget]
 severity: ERROR
-title: "IpAddress must fall inside the subnet CIDR and match IpAddressType, and IPv6 needs an IPv6 subnet"
+title: "IpAddress must fall inside the subnet CIDR, avoid its five reserved addresses and match IpAddressType, and IPv6 or dual stack needs an IPv6 subnet"
 constraintSource: https://docs.aws.amazon.com/efs/latest/APIReference/API_CreateMountTarget.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Address does not fall within the subnet's address range\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: ipv4-address-on-ipv6-only (ipv4 address on ipv6 only) -> The provided IP address does not match the specified IpAddressType.; ipv6-address-on-ipv4-only (ipv6 address on ipv4 only) -> The provided IP address does not match the specified IpAddressType.; ipv6-only-on-ipv4-subnet (ipv6 only on ipv4 subnet) -> The provided subnet does not support IPv6-only address type."
+  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"Address does not fall within the subnet's address range\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: ipv4-address-on-ipv6-only (ipv4 address on ipv6 only) -> The provided IP address does not match the specified IpAddressType.; ipv6-address-on-ipv4-only (ipv6 address on ipv4 only) -> The provided IP address does not match the specified IpAddressType.; ipv6-only-on-ipv4-subnet (ipv6 only on ipv4 subnet) -> The provided subnet does not support IPv6-only address type. Emulator sweep (efs family) 2026-12-11, then us-east-1 (workload-dev), each ROLLBACK_COMPLETE: reserved-address (IpAddress 10.0.1.3 in 10.0.1.0/24) -> Address is in subnet's reserved address range; dual-stack-on-ipv4-subnet (IpAddressType DUAL_STACK, subnet without IPv6) -> The provided subnet does not have dual stack support. CreateMountTarget direct calls the same day: 10.0.1.0, 10.0.1.1, 10.0.1.3 and 10.0.1.255 in a /24 -> BadRequest Address is in subnet's reserved address range."
   expect: "Address does not fall within the subnet's address range"
   expect-ipv4-address-on-ipv6-only: "The provided IP address does not match the specified IpAddressType"
   expect-ipv6-address-on-ipv4-only: "The provided IP address does not match the specified IpAddressType"
   expect-ipv6-only-on-ipv4-subnet: "The provided subnet does not support IPv6-only address type"
+  expect-reserved-address: "Address is in subnet's reserved address range"
+  expect-dual-stack-on-ipv4-subnet: "The provided subnet does not have dual stack support"
 addedOn: 2026-09-06

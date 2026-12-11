@@ -1,0 +1,17 @@
+{
+  "Resources": {
+    "FS": {
+      "Type": "AWS::EFS::FileSystem",
+      "Properties": {
+        "FileSystemTags": [
+          {
+            "Key": "cdkpf",
+            "Value": "bench"
+          }
+        ],
+        "PerformanceMode": "generalPurpose",
+        "ThroughputMode": "Elastic"
+      }
+    }
+  }
+}

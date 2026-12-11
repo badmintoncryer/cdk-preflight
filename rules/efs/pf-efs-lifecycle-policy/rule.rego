@@ -4,7 +4,7 @@ import rego.v1
 
 _pf_efslc_url := "https://docs.aws.amazon.com/efs/latest/APIReference/API_PutLifecycleConfiguration.html"
 
-_pf_efslc_fix := "Write one object per transition — [{\"TransitionToIA\":\"AFTER_30_DAYS\"},{\"TransitionToArchive\":\"AFTER_90_DAYS\"}] — keep Archive later than IA, and use ThroughputMode elastic or provisioned when you archive"
+_pf_efslc_fix := "Write one object per transition, each naming exactly one — [{\"TransitionToIA\":\"AFTER_30_DAYS\"},{\"TransitionToArchive\":\"AFTER_90_DAYS\"}] — keep Archive later than IA, and use ThroughputMode elastic when you archive (provisioned throughput does not support Archive either)"
 
 _pf_efslc_keys := {"TransitionToIA", "TransitionToArchive", "TransitionToPrimaryStorageClass"}
 
@@ -45,6 +45,19 @@ violation contains make_diag_full("pf-efs-lifecycle-policy", "ERROR", name,
 }
 
 violation contains make_diag_full("pf-efs-lifecycle-policy", "ERROR", name,
+	sprintf("Properties.LifecyclePolicies[%d]", [i]),
+	"this LifecyclePolicy object holds no transition; PutLifecycleConfiguration wants exactly one per object and fails with \"One or more LifecyclePolicy objects specified are malformed.\"",
+	_pf_efslc_fix, _pf_efslc_url) if {
+	some name in resources_of_type("AWS::EFS::FileSystem")
+	# raw document: a key whose value is a Ref or Fn::If is still a key there
+	raw := input.resources[name].properties.LifecyclePolicies
+	is_array(raw)
+	some i, p in raw
+	is_object(p)
+	count(p) == 0
+}
+
+violation contains make_diag_full("pf-efs-lifecycle-policy", "ERROR", name,
 	sprintf("Properties.LifecyclePolicies[%d].%s", [i, key]),
 	sprintf("%s is set by more than one LifecyclePolicy object; PutLifecycleConfiguration fails with \"Duplicate LifecyclePolicy transition types are not allowed.\"", [key]),
 	_pf_efslc_fix, _pf_efslc_url) if {
@@ -65,15 +78,15 @@ violation contains make_diag_full("pf-efs-lifecycle-policy", "ERROR", name,
 	_pf_efslc_days[av] <= _pf_efslc_days[iv]
 }
 
-# Archive storage needs Elastic or Provisioned throughput; Bursting is the
-# CloudFormation default, so an archive policy on a plain file system fails.
+# Archive storage needs Elastic throughput: Bursting (the CloudFormation default)
+# and Provisioned both fail (provisioned measured 2026-12-11, see meta.yaml).
 violation contains make_diag_full("pf-efs-lifecycle-policy", "ERROR", name,
 	sprintf("Properties.LifecyclePolicies[%d].TransitionToArchive", [i]),
-	sprintf("TransitionToArchive is set but ThroughputMode is %s; PutLifecycleConfiguration fails with \"The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or Provisioned\"", [mode]),
+	sprintf("TransitionToArchive is set but ThroughputMode is %s; PutLifecycleConfiguration fails with \"The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or remove the TransitionToArchive parameter.\"", [mode]),
 	_pf_efslc_fix, _pf_efslc_url) if {
 	some [name, i, "TransitionToArchive", _] in _pf_efslc_entries
 	mode := _pf_efslc_mode(name)
-	not mode in {"elastic", "provisioned"}
+	mode != "elastic"
 }
 
 _pf_efslc_mode(name) := m if {

@@ -1,0 +1,13 @@
+id: pf-efs-mode-case
+service: efs
+resourceTypes: [AWS::EFS::FileSystem]
+severity: ERROR
+title: "PerformanceMode and ThroughputMode are case-sensitive (generalPurpose, maxIO, bursting, provisioned, elastic)"
+constraintSource: https://docs.aws.amazon.com/efs/latest/APIReference/API_CreateFileSystem.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-11 us-east-1 (workload-dev): fail template (ThroughputMode Elastic) -> ROLLBACK_COMPLETE with \"1 validation error detected: Value 'Elastic' at 'throughputMode' failed to satisfy constraint: Member must be a valid enum value\"; pass template (generalPurpose / elastic) -> CREATE_COMPLETE; branch fail template performance-mode-case (PerformanceMode GENERAL_PURPOSE) -> ROLLBACK_COMPLETE with \"1 validation error detected: Value 'GENERAL_PURPOSE' at 'performanceMode' failed to satisfy constraint: Member must be a valid enum value\". Found by the emulator sweep (efs family, mutants pf-efs-performance-mode#6 and pf-efs-throughput-mode#49); the registry schema has no enum for either property, so the bundled engine is silent."
+  expect: "Member must be a valid enum value"
+  expect-performance-mode-case: "Member must be a valid enum value"
+addedOn: 2026-12-11
