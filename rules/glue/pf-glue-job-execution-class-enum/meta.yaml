@@ -1,0 +1,37 @@
+id: pf-glue-job-execution-class-enum
+service: glue
+resourceTypes: [AWS::Glue::Job]
+benchRegion: us-east-1
+severity: ERROR
+title: ExecutionClass must be STANDARD or FLEX
+constraintSource: https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-11 us-east-1: fail template (ExecutionClass 'standard') -> \"1 validation error detected: Value 'standard' at 'executionClass' failed to satisfy constraint: Member must satisfy enum value set: [FLEX, STANDARD]\" (ROLLBACK_COMPLETE); pass template (ExecutionClass STANDARD) -> CREATE_COMPLETE. Found by the emulator sweep (glue family)."
+  expect: "1 validation error detected: Value 'standard' at 'executionClass' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-11
+variants:
+  - { path: "WorkerType", to: "Standard", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'Standard' the same template is still rejected" }
+  - { path: "WorkerType", to: "G.2X", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'G.2X' the same template is still rejected" }
+  - { path: "WorkerType", to: "G.025X", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'G.025X' the same template is still rejected" }
+  - { path: "WorkerType", to: "G.4X", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'G.4X' the same template is still rejected" }
+  - { path: "WorkerType", to: "G.8X", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'G.8X' the same template is still rejected" }
+  - { path: "WorkerType", to: "Z.2X", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'Z.2X' the same template is still rejected" }
+  - { path: "WorkerType", to: "G.12X", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'G.12X' the same template is still rejected" }
+  - { path: "WorkerType", to: "G.16X", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'G.16X' the same template is still rejected" }
+  - { path: "WorkerType", to: "R.1X", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'R.1X' the same template is still rejected" }
+  - { path: "WorkerType", to: "R.2X", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'R.2X' the same template is still rejected" }
+  - { path: "WorkerType", to: "R.4X", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'R.4X' the same template is still rejected" }
+  - { path: "WorkerType", to: "R.8X", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'R.8X' the same template is still rejected" }
+  - { path: "WorkerType", to: "G.1X.GRAVITON", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'G.1X.GRAVITON' the same template is still rejected" }
+  - { path: "WorkerType", to: "G.2X.GRAVITON", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'G.2X.GRAVITON' the same template is still rejected" }
+  - { path: "WorkerType", to: "G.4X.GRAVITON", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'G.4X.GRAVITON' the same template is still rejected" }
+  - { path: "WorkerType", to: "G.8X.GRAVITON", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'G.8X.GRAVITON' the same template is still rejected" }
+  - { path: "WorkerType", to: "G.12X.GRAVITON", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'G.12X.GRAVITON' the same template is still rejected" }
+  - { path: "WorkerType", to: "G.16X.GRAVITON", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'G.16X.GRAVITON' the same template is still rejected" }
+  - { path: "WorkerType", to: "R.1X.GRAVITON", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'R.1X.GRAVITON' the same template is still rejected" }
+  - { path: "WorkerType", to: "R.2X.GRAVITON", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'R.2X.GRAVITON' the same template is still rejected" }
+  - { path: "WorkerType", to: "R.4X.GRAVITON", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'R.4X.GRAVITON' the same template is still rejected" }
+  - { path: "WorkerType", to: "R.8X.GRAVITON", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/glue/latest/webapi/API_CreateJob.html: the rule never reads WorkerType and the constraint it measured does not depend on it; with 'R.8X.GRAVITON' the same template is still rejected" }
+  - { path: "ExecutionClass", to: "*", why: "reviewed 2026-12-11: the API model enumerates exactly STANDARD and FLEX for ExecutionClass (the measured rejection lists that set); any other value, like the measured 'standard', fails the same enum check" }
