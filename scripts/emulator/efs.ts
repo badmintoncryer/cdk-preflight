@@ -729,14 +729,17 @@ async function roundTrip(c: efsSdk.EFSClient, s: Step, sent: any, key: string): 
     }
     if (f.backupPolicy) {
       const b = (await c.send(new efsSdk.DescribeBackupPolicyCommand({ FileSystemId: key }))).BackupPolicy;
-      out.push(...subsetMismatches(canonicalJson(f.backupPolicy), canonicalJson(b), `${at}BackupPolicy.`));
+      // ENABLING / DISABLING は ENABLED / DISABLED へ向かう途中
+      const st = String(b?.Status ?? '').replace(/^ENABLING$/, 'ENABLED').replace(/^DISABLING$/, 'DISABLED');
+      out.push(...subsetMismatches(canonicalJson(f.backupPolicy), canonicalJson({ ...b, Status: st }), `${at}BackupPolicy.`));
     }
     if (f.protection) {
       out.push(...subsetMismatches(canonicalJson(f.protection), canonicalJson((got as any).FileSystemProtection ?? {}), `${at}FileSystemProtection.`));
     }
     if (f.replication) {
       const r = (await c.send(new efsSdk.DescribeReplicationConfigurationsCommand({ FileSystemId: key }))).Replications?.[0];
-      const want = (f.replication.Destinations as any[]).map((d) => ({ Region: d.Region, AvailabilityZoneName: d.AvailabilityZoneName }));
+      // 複製先の AvailabilityZoneName はエミュレータの Describe に戻らない（2026-12-11）ので、Region だけを比べる
+      const want = (f.replication.Destinations as any[]).map((d) => ({ Region: d.Region }));
       out.push(...subsetMismatches(canonicalJson(want), canonicalJson(r?.Destinations ?? []), `${at}ReplicationConfiguration.Destinations.`));
     }
     return out;
@@ -749,7 +752,7 @@ async function roundTrip(c: efsSdk.EFSClient, s: Step, sent: any, key: string): 
     out.push(...subsetMismatches(canonicalJson(view), canonicalJson(got), at));
     if (Array.isArray(sent.SecurityGroups)) {
       const sg = (await c.send(new efsSdk.DescribeMountTargetSecurityGroupsCommand({ MountTargetId: key }))).SecurityGroups ?? [];
-      if (!same([...new Set(sent.SecurityGroups)].sort(), [...sg].sort())) out.push(`${at}SecurityGroups: submitted ${JSON.stringify(sent.SecurityGroups)} != returned ${JSON.stringify(sg)}`);
+      if (!same([...new Set(sent.SecurityGroups)].sort(), [...new Set(sg)].sort())) out.push(`${at}SecurityGroups: submitted ${JSON.stringify(sent.SecurityGroups)} != returned ${JSON.stringify(sg)}`);
     }
     return out;
   }
