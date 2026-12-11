@@ -1,0 +1,49 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Svc": {
+      "Type": "AWS::VpcLattice::Service",
+      "Properties": {}
+    },
+    "Lis": {
+      "Type": "AWS::VpcLattice::Listener",
+      "Properties": {
+        "ServiceIdentifier": {
+          "Ref": "Svc"
+        },
+        "Protocol": "HTTP",
+        "DefaultAction": {
+          "FixedResponse": {
+            "StatusCode": 404
+          }
+        }
+      }
+    },
+    "Rule": {
+      "Type": "AWS::VpcLattice::Rule",
+      "Properties": {
+        "ServiceIdentifier": {
+          "Ref": "Svc"
+        },
+        "ListenerIdentifier": {
+          "Ref": "Lis"
+        },
+        "Priority": 10,
+        "Match": {
+          "HttpMatch": {
+            "PathMatch": {
+              "Match": {
+                "Prefix": "/a"
+              }
+            }
+          }
+        },
+        "Action": {
+          "FixedResponse": {
+            "StatusCode": 501
+          }
+        }
+      }
+    }
+  }
+}

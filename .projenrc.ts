@@ -108,6 +108,12 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-eks@^3',
     // emulator-sweep の OpenSearch Service ドメイン ファミリー（CreateDomain / DescribeDomain / DeleteDomain）。
     '@aws-sdk/client-opensearch@^3',
+    // emulator-sweep の VPC Lattice ファミリー（CreateServiceNetwork / CreateService / CreateTargetGroup / CreateListener / CreateRule ほかと読み戻し）。
+    '@aws-sdk/client-vpc-lattice@^3',
+    // emulator-sweep の ElastiCache ファミリー（CreateReplicationGroup / CreateCacheCluster / CreateUser ほかと読み戻し）。
+    '@aws-sdk/client-elasticache@^3',
+    // emulator-sweep の EFS ファミリー（CreateFileSystem / CreateMountTarget / CreateAccessPoint と読み戻し）。
+    '@aws-sdk/client-efs@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

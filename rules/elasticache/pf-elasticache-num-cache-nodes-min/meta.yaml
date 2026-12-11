@@ -1,0 +1,12 @@
+id: pf-elasticache-num-cache-nodes-min
+service: elasticache
+resourceTypes: [AWS::ElastiCache::CacheCluster]
+severity: ERROR
+title: "A cache cluster needs at least one node"
+constraintSource: https://docs.aws.amazon.com/AmazonElastiCache/latest/APIReference/API_CreateCacheCluster.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-11 us-east-1: fail template (memcached CacheCluster, NumCacheNodes 0, own VPC, subnet group and security group) -> ROLLBACK_COMPLETE with \"The parameter NumCacheNodes must be provided and must be greater than 0. (Service: ElastiCache, Status Code: 400 ...)\"; pass template (NumCacheNodes 1) -> CREATE_COMPLETE. The same cluster with engine redis and NumCacheNodes 0 -> \"NumCacheNodes should be 1 if engine is redis\" (the handler, InvalidRequest), so the floor holds for both engines; without VpcSecurityGroupIds the handler fails first with \"VpcSecurityGroupIds must be specified\". Found by the emulator sweep (emulator 1.0.1111: \"NumCacheNodes must be greater than or equal to 1.\")."
+  expect: "The parameter NumCacheNodes must be provided and must be greater than 0"
+addedOn: 2026-12-11

@@ -1,0 +1,16 @@
+id: pf-vpclattice-fixed-response-status-code
+service: vpclattice
+benchRegion: us-east-1
+resourceTypes: [AWS::VpcLattice::Listener, AWS::VpcLattice::Rule]
+severity: ERROR
+title: "A listener or rule FixedResponse StatusCode must be 404 or 500"
+constraintSource: https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_FixedResponseAction.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-11 us-east-1 (verify-rule.sh, found by emulator-sweep #503): fail HTTP listener with DefaultAction FixedResponse StatusCode 403 -> ROLLBACK_COMPLETE (Resource handler returned message: Provided status code is not supported. (Service: VpcLattice, Status Code: 400)); pass listener 404 + rule 500 -> CREATE_COMPLETE. Branch rule (fail.rule): rule Action FixedResponse StatusCode 501 under a 404 listener -> ROLLBACK_COMPLETE (Provided status code is not supported.). CreateListener directly on 2026-12-11: 404 and 500 accepted, 100 / 200 / 403 / 503 / 599 rejected with the same message (API_FixedResponseAction: Only 404 and 500 status codes are supported)."
+  expect: "Provided status code is not supported"
+  expect-rule: "Provided status code is not supported"
+addedOn: 2026-12-11
+variants:
+  - { path: "Protocol", to: "HTTPS", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_FixedResponseAction.html: Only 404 and 500 status codes are supported for any fixed response, whatever the listener protocol; the rule never reads Protocol except to skip TLS_PASSTHROUGH, where a fixed response is pf-vpclattice-listener-tls-fixed-response" }

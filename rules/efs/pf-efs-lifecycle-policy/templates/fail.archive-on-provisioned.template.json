@@ -1,0 +1,25 @@
+{
+  "Resources": {
+    "FS": {
+      "Type": "AWS::EFS::FileSystem",
+      "Properties": {
+        "FileSystemTags": [
+          {
+            "Key": "cdkpf",
+            "Value": "bench"
+          }
+        ],
+        "ThroughputMode": "provisioned",
+        "LifecyclePolicies": [
+          {
+            "TransitionToIA": "AFTER_30_DAYS"
+          },
+          {
+            "TransitionToArchive": "AFTER_90_DAYS"
+          }
+        ],
+        "ProvisionedThroughputInMibps": 1
+      }
+    }
+  }
+}

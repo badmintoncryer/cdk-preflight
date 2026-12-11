@@ -2,16 +2,19 @@ id: pf-efs-lifecycle-policy
 service: efs
 resourceTypes: [AWS::EFS::FileSystem]
 severity: ERROR
-title: "Each LifecyclePolicy object carries exactly one transition, transitions cannot repeat, Archive must be later than IA and needs elastic or provisioned throughput"
+title: "Each LifecyclePolicy object carries exactly one transition, transitions cannot repeat, Archive must be later than IA and needs elastic throughput"
 constraintSource: https://docs.aws.amazon.com/efs/latest/APIReference/API_PutLifecycleConfiguration.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"One or more LifecyclePolicy objects specified are malformed.\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::EFS::FileSystem.ThroughputMode -> ROLLBACK_COMPLETE with \"The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or remove the Transition...\"; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: archive-not-after-ia (archive not after ia) -> One or more LifecyclePolicy objects specified are malformed.; archive-on-bursting (archive on bursting) -> The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or remove the TransitionToArchive parameter.; duplicate-transition (duplicate transition) -> Duplicate LifecyclePolicy transition types are not allowed."
+  evidence: "bench 2026-09-06 ap-northeast-1: fail template -> ROLLBACK_COMPLETE with \"One or more LifecyclePolicy objects specified are malformed.\"; pass template -> CREATE_COMPLETE; omission bench 2026-11-26 ap-northeast-1: pass template without AWS::EFS::FileSystem.ThroughputMode -> ROLLBACK_COMPLETE with \"The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or remove the Transition...\"; branch fail templates 2026-12-06 ap-northeast-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: archive-not-after-ia (archive not after ia) -> One or more LifecyclePolicy objects specified are malformed.; archive-on-bursting (archive on bursting) -> The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or remove the TransitionToArchive parameter.; duplicate-transition (duplicate transition) -> Duplicate LifecyclePolicy transition types are not allowed. Emulator sweep (efs family) 2026-12-11, then us-east-1 (workload-dev), each ROLLBACK_COMPLETE: archive-on-provisioned (ThroughputMode provisioned, 1 MiBps, with TransitionToArchive; the rule used to allow provisioned) -> The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or remove the TransitionToArchive parameter.; policy-object-without-transition (pass template without LifecyclePolicies[1].TransitionToArchive, leaving an empty object) -> One or more LifecyclePolicy objects specified are malformed.; pass template without LifecyclePolicies[0].TransitionToIA (measured as a one-off variant, not kept) -> One or more LifecyclePolicy objects specified are malformed."
   expect: "One or more LifecyclePolicy objects specified are malformed"
   expect-archive-not-after-ia: "One or more LifecyclePolicy objects specified are malformed"
   expect-archive-on-bursting: "The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or remove the TransitionToArchive parameter"
   expect-duplicate-transition: "Duplicate LifecyclePolicy transition types are not allowed"
+  expect-archive-on-provisioned: "The ThroughputMode value for the file system does not support TransitionToArchive. Either change the ThroughputMode value to Elastic or remove the TransitionToArchive parameter"
+  expect-policy-object-without-transition: "One or more LifecyclePolicy objects specified are malformed"
 addedOn: 2026-09-06
 omissionFails:
   - "AWS::EFS::FileSystem.ThroughputMode"
+  - "AWS::EFS::FileSystem.LifecyclePolicies.*.TransitionToIA"

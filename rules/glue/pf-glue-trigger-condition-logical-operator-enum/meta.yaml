@@ -1,0 +1,15 @@
+id: pf-glue-trigger-condition-logical-operator-enum
+service: glue
+resourceTypes: [AWS::Glue::Trigger]
+benchRegion: us-east-1
+severity: ERROR
+title: A condition LogicalOperator must be EQUALS
+constraintSource: https://docs.aws.amazon.com/glue/latest/webapi/API_Condition.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-11 us-east-1: fail template (Conditions[0].LogicalOperator 'equals') -> \"1 validation error detected: Value 'equals' at 'predicate.conditions.1.member.logicalOperator' failed to satisfy constraint: Member must satisfy enum value set: [EQUALS]\" (ROLLBACK_COMPLETE); pass template (LogicalOperator EQUALS) -> CREATE_COMPLETE. Found by the emulator sweep (glue family)."
+  expect: "1 validation error detected: Value 'equals' at 'predicate.conditions.1.member.logicalOperator' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-11
+variants:
+  - { path: "Predicate.Conditions.0.LogicalOperator", to: "*", why: "reviewed 2026-12-11: the API model enumerates only EQUALS for Condition.LogicalOperator (the measured rejection lists that set); any other value, like the measured 'equals', fails the same enum check" }
