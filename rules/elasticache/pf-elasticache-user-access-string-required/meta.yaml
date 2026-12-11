@@ -11,4 +11,6 @@ repro:
   expect: "The access-string cannot be null"
 omissionFails:
   - "AWS::ElastiCache::User.AccessString"
+variants:
+  - { path: Engine, to: valkey, why: "bench 2026-12-11 us-east-1: the fail template with Engine valkey (and a password, since valkey refuses password-less users) -> ROLLBACK_COMPLETE with \"The access-string cannot be null.\"" }
 addedOn: 2026-12-11

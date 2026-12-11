@@ -10,4 +10,6 @@ repro:
   evidence: "bench 2026-12-11 us-east-1: fail template (AuthenticationMode Type iam with NoPasswordRequired true) -> ROLLBACK_COMPLETE with \"No password required flag is true but provided authentication type is iam (Service: ElastiCache, Status Code: 400 ...)\"; pass template (Type iam alone, UserName equal to UserId) -> CREATE_COMPLETE; branch fail template passwords (Type iam with Passwords) -> ROLLBACK_COMPLETE with \"Password field is not allowed with authentication type: iam (Service: ElastiCache, Status Code: 400 ...)\". Found by the emulator sweep (emulator 1.0.1111 rejects both with the same text)."
   expect: "No password required flag is true but provided authentication type is iam"
   expect-passwords: "Password field is not allowed with authentication type: iam"
+variants:
+  - { path: Engine, to: valkey, why: "bench 2026-12-11 us-east-1: the fail template with Engine valkey -> ROLLBACK_COMPLETE with \"No password required flag is true but provided authentication type is iam\"" }
 addedOn: 2026-12-11

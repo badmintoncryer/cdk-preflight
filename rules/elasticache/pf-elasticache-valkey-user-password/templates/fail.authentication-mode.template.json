@@ -1,0 +1,16 @@
+{
+  "Resources": {
+    "U": {
+      "Type": "AWS::ElastiCache::User",
+      "Properties": {
+        "Engine": "valkey",
+        "UserId": "cdkpf-u-valkeypw-am",
+        "UserName": "cdkpfu",
+        "AccessString": "on ~* +@all",
+        "AuthenticationMode": {
+          "Type": "no-password-required"
+        }
+      }
+    }
+  }
+}
