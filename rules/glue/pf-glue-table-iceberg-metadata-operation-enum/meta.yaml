@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-11 us-east-1: fail template (IcebergInput.MetadataOperation 'create') -> \"1 validation error detected: Value 'create' at 'openTableFormatInput.icebergInput.metadataOperation' failed to satisfy constraint: Member must satisfy enum value set: [CREATE]\" (ROLLBACK_COMPLETE); pass template (MetadataOperation CREATE) -> CREATE_COMPLETE. Found by the emulator sweep (glue family)."
   expect: "1 validation error detected: Value 'create' at 'openTableFormatInput.icebergInput.metadataOperation' failed to satisfy constraint: Member must satisfy enum value set"
 addedOn: 2026-12-11
+variants:
+  - { path: "OpenTableFormatInput.IcebergInput.MetadataOperation", to: "*", why: "reviewed 2026-12-11: the API model enumerates only CREATE for IcebergInput.MetadataOperation (the measured rejection lists that set); any other value, like the measured 'create', fails the same enum check" }

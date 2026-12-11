@@ -16,6 +16,7 @@ violation contains make_diag_full("pf-glue-table-iceberg-location-required", "ER
 	"Set TableInput.StorageDescriptor.Location to the s3:// prefix the Iceberg metadata goes to",
 	"https://docs.aws.amazon.com/glue/latest/webapi/API_CreateTable.html") if {
 	some name in resources_of_type("AWS::Glue::Table")
+	is_object(_pf_gluelib_get(name, "TableInput"))
 	otf := _pf_gluelib_get(name, "OpenTableFormatInput")
 	is_object(otf)
 	ii := object.get(otf, "IcebergInput", null)

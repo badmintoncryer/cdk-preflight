@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-11 us-east-1: fail template (Predicate.Logical 'and') -> \"1 validation error detected: Value 'and' at 'predicate.logical' failed to satisfy constraint: Member must satisfy enum value set: [ANY, AND]\" (ROLLBACK_COMPLETE); pass template (Logical AND) -> CREATE_COMPLETE. Found by the emulator sweep (glue family)."
   expect: "1 validation error detected: Value 'and' at 'predicate.logical' failed to satisfy constraint: Member must satisfy enum value set"
 addedOn: 2026-12-11
+variants:
+  - { path: "Predicate.Logical", to: "*", why: "reviewed 2026-12-11: the API model enumerates exactly AND and ANY for Predicate.Logical (the measured rejection lists that set); any other value, like the measured 'and', fails the same enum check" }

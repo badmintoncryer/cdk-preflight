@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-11 us-east-1: fail template (Type 'on_demand') -> \"1 validation error detected: Value 'on_demand' at 'type' failed to satisfy constraint: Member must satisfy enum value set: [CONDITIONAL, ON_DEMAND, SCHEDULED, EVENT]\" (ROLLBACK_COMPLETE); pass template (Type ON_DEMAND) -> CREATE_COMPLETE. Found by the emulator sweep (glue family)."
   expect: "1 validation error detected: Value 'on_demand' at 'type' failed to satisfy constraint: Member must satisfy enum value set"
 addedOn: 2026-12-11
+variants:
+  - { path: "Type", to: "*", why: "reviewed 2026-12-11: the API model enumerates exactly SCHEDULED, CONDITIONAL, ON_DEMAND and EVENT for Trigger.Type (the measured rejection lists that set); any other value, like the measured 'on_demand', fails the same enum check" }
