@@ -1,0 +1,16 @@
+id: pf-elasticache-user-access-string-required
+service: elasticache
+resourceTypes: [AWS::ElastiCache::User]
+severity: ERROR
+title: "A user needs an AccessString"
+constraintSource: https://docs.aws.amazon.com/AmazonElastiCache/latest/APIReference/API_CreateUser.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-11 us-east-1: fail template (the pass template without AccessString) -> ROLLBACK_COMPLETE with \"The access-string cannot be null. (Service: ElastiCache, Status Code: 400 ...)\"; pass template -> CREATE_COMPLETE. The fail template is the pass template minus AccessString, hence omissionFails. Found by the emulator sweep (emulator 1.0.1111: \"The parameter AccessString must be provided.\")."
+  expect: "The access-string cannot be null"
+omissionFails:
+  - "AWS::ElastiCache::User.AccessString"
+variants:
+  - { path: Engine, to: valkey, why: "bench 2026-12-11 us-east-1: the fail template with Engine valkey (and a password, since valkey refuses password-less users) -> ROLLBACK_COMPLETE with \"The access-string cannot be null.\"" }
+addedOn: 2026-12-11

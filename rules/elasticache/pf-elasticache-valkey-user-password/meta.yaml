@@ -1,0 +1,13 @@
+id: pf-elasticache-valkey-user-password
+service: elasticache
+resourceTypes: [AWS::ElastiCache::User]
+severity: ERROR
+title: "A Valkey user cannot be password-less"
+constraintSource: https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Clusters.RBAC.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-11 us-east-1: fail template (Engine valkey, NoPasswordRequired true) -> ROLLBACK_COMPLETE with \"No-password-required is not allowed for a user with engine Valkey (Service: ElastiCache, Status Code: 400 ...)\"; pass template (Engine valkey with one password) -> CREATE_COMPLETE; branch fail template authentication-mode (AuthenticationMode Type no-password-required) -> ROLLBACK_COMPLETE with the same text. Found while measuring the valkey variant of pf-elasticache-user-access-string-required."
+  expect: "No-password-required is not allowed for a user with engine Valkey"
+  expect-authentication-mode: "No-password-required is not allowed for a user with engine Valkey"
+addedOn: 2026-12-11
