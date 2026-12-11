@@ -808,12 +808,28 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
       }
     }
     const created: Created[] = [];
+    let scratchRegistry: string | undefined;
     for (const r of input.calls) {
       let send: Record<string, any>;
       try {
         send = replaceTokens(r.input, arns, names);
       } catch (e) {
         return fail('tokens', e);
+      }
+      if (r.kind === 'schema' && send.RegistryId === undefined) {
+        // エミュレータ 1.0.1111 は DeleteSchema を実装していない（NotImplemented、2026-12-11 に実測）。既定の
+        // default-registry に作ると名前が残って次の呼び出しが AlreadyExists になるので、呼び出しごとのレジストリに作る
+        if (scratchRegistry === undefined) {
+          const regName = `cdkpf-reg-${hex}`;
+          try {
+            await c.send(cmd('CreateRegistry', { RegistryName: regName }));
+          } catch (e) {
+            return fail('scratch registry', e);
+          }
+          cleanup.push(() => c.send(cmd('DeleteRegistry', { RegistryId: { RegistryName: regName } })));
+          scratchRegistry = regName;
+        }
+        send = { ...send, RegistryId: { RegistryName: scratchRegistry } };
       }
       let out: any;
       try {

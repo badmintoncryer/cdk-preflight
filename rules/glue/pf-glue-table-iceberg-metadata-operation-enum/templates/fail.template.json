@@ -1,0 +1,50 @@
+{
+  "Resources": {
+    "Db": {
+      "Type": "AWS::Glue::Database",
+      "Properties": {
+        "CatalogId": {
+          "Ref": "AWS::AccountId"
+        },
+        "DatabaseInput": {
+          "Name": {
+            "Fn::Sub": "${AWS::StackName}"
+          }
+        }
+      }
+    },
+    "Main": {
+      "Type": "AWS::Glue::Table",
+      "Properties": {
+        "CatalogId": {
+          "Ref": "AWS::AccountId"
+        },
+        "DatabaseName": {
+          "Ref": "Db"
+        },
+        "TableInput": {
+          "Name": {
+            "Fn::Sub": "${AWS::StackName}-t"
+          },
+          "TableType": "EXTERNAL_TABLE",
+          "StorageDescriptor": {
+            "Columns": [
+              {
+                "Name": "c1",
+                "Type": "string"
+              }
+            ],
+            "Location": {
+              "Fn::Sub": "s3://cdkpf-fixtures-${AWS::AccountId}/ice/${AWS::StackName}/"
+            }
+          }
+        },
+        "OpenTableFormatInput": {
+          "IcebergInput": {
+            "MetadataOperation": "create"
+          }
+        }
+      }
+    }
+  }
+}

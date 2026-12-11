@@ -1,0 +1,12 @@
+{
+  "Resources": {
+    "Main": {
+      "Type": "AWS::Glue::Trigger",
+      "Properties": {
+        "Type": "ON_DEMAND",
+        "Actions": [],
+        "StartOnCreation": false
+      }
+    }
+  }
+}

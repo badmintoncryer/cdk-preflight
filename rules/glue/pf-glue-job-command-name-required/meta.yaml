@@ -1,0 +1,15 @@
+id: pf-glue-job-command-name-required
+service: glue
+resourceTypes: [AWS::Glue::Job]
+benchRegion: us-east-1
+severity: ERROR
+title: A job Command needs a Name
+constraintSource: https://docs.aws.amazon.com/glue/latest/webapi/API_JobCommand.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-11 us-east-1: fail template (glueetl job with Command {ScriptLocation, PythonVersion} and no Name; this is the pass template minus Command.Name) -> \"Command name should not be null or empty.\" (ROLLBACK_COMPLETE); pass template (Command.Name glueetl) -> CREATE_COMPLETE. AWS Emulator 1.0.1111 accepts this CreateJob. Found by the emulator sweep (glue family)."
+  expect: "Command name should not be null or empty"
+addedOn: 2026-12-11
+omissionFails:
+  - "AWS::Glue::Job.Command.Name"

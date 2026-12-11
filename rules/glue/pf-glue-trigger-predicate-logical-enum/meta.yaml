@@ -1,0 +1,13 @@
+id: pf-glue-trigger-predicate-logical-enum
+service: glue
+resourceTypes: [AWS::Glue::Trigger]
+benchRegion: us-east-1
+severity: ERROR
+title: Predicate Logical must be AND or ANY
+constraintSource: https://docs.aws.amazon.com/glue/latest/webapi/API_Predicate.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-11 us-east-1: fail template (Predicate.Logical 'and') -> \"1 validation error detected: Value 'and' at 'predicate.logical' failed to satisfy constraint: Member must satisfy enum value set: [ANY, AND]\" (ROLLBACK_COMPLETE); pass template (Logical AND) -> CREATE_COMPLETE. Found by the emulator sweep (glue family)."
+  expect: "1 validation error detected: Value 'and' at 'predicate.logical' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-11

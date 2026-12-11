@@ -1,0 +1,15 @@
+id: pf-glue-table-iceberg-location-required
+service: glue
+resourceTypes: [AWS::Glue::Table]
+benchRegion: us-east-1
+severity: ERROR
+title: An Iceberg table needs a location
+constraintSource: https://docs.aws.amazon.com/glue/latest/webapi/API_CreateTable.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-11 us-east-1: fail template (IcebergInput {MetadataOperation CREATE}, no IcebergTableInput and no TableInput.StorageDescriptor.Location; this is the pass template minus StorageDescriptor.Location) -> \"Location information cannot be null while creating an iceberg table\" (ROLLBACK_COMPLETE); pass template (StorageDescriptor.Location s3://cdkpf-fixtures-<account>/ice/<stack>/) -> CREATE_COMPLETE. Found by the emulator sweep (glue family)."
+  expect: "Location information cannot be null while creating an iceberg table"
+addedOn: 2026-12-11
+omissionFails:
+  - "AWS::Glue::Table.TableInput.StorageDescriptor.Location"

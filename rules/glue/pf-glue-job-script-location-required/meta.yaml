@@ -1,0 +1,15 @@
+id: pf-glue-job-script-location-required
+service: glue
+resourceTypes: [AWS::Glue::Job]
+benchRegion: us-east-1
+severity: ERROR
+title: A job Command needs a ScriptLocation
+constraintSource: https://docs.aws.amazon.com/glue/latest/webapi/API_JobCommand.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-11 us-east-1: fail template (Command {Name glueetl, PythonVersion} and no ScriptLocation; this is the pass template minus Command.ScriptLocation) -> \"Script location cannot be null or empty for glueetl command\" (ROLLBACK_COMPLETE); pass template (Command.ScriptLocation s3://cdkpf-fixtures-<account>/s.py) -> CREATE_COMPLETE. CreateJob the same day without ScriptLocation: the same message for pythonshell (\"for pythonshell command\") and for JobMode VISUAL and NOTEBOOK. Found by the emulator sweep (glue family)."
+  expect: "Script location cannot be null or empty for glueetl command"
+addedOn: 2026-12-11
+omissionFails:
+  - "AWS::Glue::Job.Command.ScriptLocation"
