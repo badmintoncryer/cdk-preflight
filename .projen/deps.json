@@ -71,12 +71,22 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-efs",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-eks",
       "version": "^3",
       "type": "build"
     },
     {
       "name": "@aws-sdk/client-elastic-load-balancing-v2",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-elasticache",
       "version": "^3",
       "type": "build"
     },

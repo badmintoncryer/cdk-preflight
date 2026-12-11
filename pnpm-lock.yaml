@@ -66,12 +66,18 @@ importers:
       '@aws-sdk/client-ecs':
         specifier: ^3
         version: 3.1188.0
+      '@aws-sdk/client-efs':
+        specifier: ^3
+        version: 3.1189.0
       '@aws-sdk/client-eks':
         specifier: ^3
         version: 3.1188.0
       '@aws-sdk/client-elastic-load-balancing-v2':
         specifier: ^3
         version: 3.1188.0
+      '@aws-sdk/client-elasticache':
+        specifier: ^3
+        version: 3.1189.0
       '@aws-sdk/client-eventbridge':
         specifier: ^3
         version: 3.1187.0
@@ -279,12 +285,20 @@ packages:
     resolution: {integrity: sha512-8+JzhuLqlDgG6Ete1/rNIIRsJhaQdQfvcG9sFYPCMjxErucVfIHXWmvmEs/QYVHR6nECJLTQPOx8XTXHBSNN+g==}
     engines: {node: '>=20.0.0'}
 
+  '@aws-sdk/client-efs@3.1189.0':
+    resolution: {integrity: sha512-3StvhJ/oeKX4h8LmDXzc56AeIj/Y/kPozjItbU1ZvtFI2IMUOR9JZULaZnZ5nvSKKFv1qzaN6kKtY4/Z9eoKqw==}
+    engines: {node: '>=20.0.0'}
+
   '@aws-sdk/client-eks@3.1188.0':
     resolution: {integrity: sha512-EASrvTpJgvOFkATouYXuHh4yUpf9rpif7FHcB6yxTwCv/qGJBfMzgDHC91Gy7lEFpJ2AslqERgu8u1w7f1MisA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-elastic-load-balancing-v2@3.1188.0':
     resolution: {integrity: sha512-AXwiHSbNPwZfJPEycFcU/dzgoEs5ADd3bipWHFbwRUdNXEDAmOmMgv4fuAjTQ/GdewhRqA3ZzqcA89oc6Mzj+A==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-elasticache@3.1189.0':
+    resolution: {integrity: sha512-jZHhJVkpjc5feVKrZ12B1/LUL0vk+rhMHLYOeVelN3I0p+WVX9qCMbzgf2ik3GTlzXC7gguwzlm0b3XzTNXggA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-eventbridge@3.1187.0':
@@ -3813,6 +3827,17 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
+  '@aws-sdk/client-efs@3.1189.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.4
+      '@aws-sdk/credential-provider-node': 3.972.102
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
   '@aws-sdk/client-eks@3.1188.0':
     dependencies:
       '@aws-sdk/core': 3.981.4
@@ -3825,6 +3850,17 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/client-elastic-load-balancing-v2@3.1188.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.4
+      '@aws-sdk/credential-provider-node': 3.972.102
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-elasticache@3.1189.0':
     dependencies:
       '@aws-sdk/core': 3.981.4
       '@aws-sdk/credential-provider-node': 3.972.102
