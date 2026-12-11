@@ -4,7 +4,7 @@ import rego.v1
 
 _pf_efsmtip_url := "https://docs.aws.amazon.com/efs/latest/APIReference/API_CreateMountTarget.html"
 
-_pf_efsmtip_fix := "Pick an address from the subnet CIDR (or leave IpAddress out and let EFS choose), and only ask for IPv6 on a subnet that has an IPv6 CIDR"
+_pf_efsmtip_fix := "Pick an address from the subnet CIDR other than its first four and its last (or leave IpAddress out and let EFS choose), and only ask for IPv6 or DUAL_STACK on a subnet that has an IPv6 CIDR"
 
 violation contains make_diag_full("pf-efs-mount-target-ip-address", "ERROR", name,
 	"Properties.IpAddress",
@@ -16,6 +16,34 @@ violation contains make_diag_full("pf-efs-mount-target-ip-address", "ERROR", nam
 	is_string(cidr)
 	_pf_efslib_ip(ip)
 	not _pf_efslib_in_cidr(ip, cidr)
+}
+
+violation contains make_diag_full("pf-efs-mount-target-ip-address", "ERROR", name,
+	"Properties.IpAddress",
+	sprintf("IpAddress %s is one of the five addresses AWS reserves in subnet CIDR %s (the first four and the last); CreateMountTarget fails with \"Address is in subnet's reserved address range\"", [ip, cidr]),
+	_pf_efsmtip_fix, _pf_efsmtip_url) if {
+	some name in resources_of_type("AWS::EFS::MountTarget")
+	ip := resolve(name, "Properties.IpAddress")
+	cidr := resolve(_pf_efslib_subnet_of(name), "Properties.CidrBlock")
+	is_string(cidr)
+	_pf_efslib_in_cidr(ip, cidr)
+	_pf_efsmtip_reserved(ip, cidr)
+}
+
+# Offset of the address inside the block: 0-3 and the last one are reserved
+# (https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html).
+_pf_efsmtip_reserved(ip, cidr) if {
+	[_, size] := _pf_efslib_cidr(cidr)
+	n := _pf_efslib_ip(ip)
+	off := n - (floor(n / size) * size)
+	off < 4
+}
+
+_pf_efsmtip_reserved(ip, cidr) if {
+	[_, size] := _pf_efslib_cidr(cidr)
+	n := _pf_efslib_ip(ip)
+	off := n - (floor(n / size) * size)
+	off == size - 1
 }
 
 violation contains make_diag_full("pf-efs-mount-target-ip-address", "ERROR", name,
@@ -44,6 +72,18 @@ violation contains make_diag_full("pf-efs-mount-target-ip-address", "ERROR", nam
 	some name in resources_of_type("AWS::EFS::MountTarget")
 	t := _pf_efsmtip_type(name)
 	t == "IPV6_ONLY"
+	sub := _pf_efslib_subnet_of(name)
+	_pf_efslib_absent(sub, "Ipv6CidrBlock")
+	_pf_efslib_absent(sub, "Ipv6CidrBlocks")
+	not _pf_efsmtip_assoc(sub)
+}
+
+violation contains make_diag_full("pf-efs-mount-target-ip-address", "ERROR", name,
+	"Properties.IpAddressType",
+	sprintf("IpAddressType is DUAL_STACK but subnet '%s' has no IPv6 CIDR; CreateMountTarget fails with \"The provided subnet does not have dual stack support\"", [sub]),
+	_pf_efsmtip_fix, _pf_efsmtip_url) if {
+	some name in resources_of_type("AWS::EFS::MountTarget")
+	_pf_efsmtip_type(name) == "DUAL_STACK"
 	sub := _pf_efslib_subnet_of(name)
 	_pf_efslib_absent(sub, "Ipv6CidrBlock")
 	_pf_efslib_absent(sub, "Ipv6CidrBlocks")

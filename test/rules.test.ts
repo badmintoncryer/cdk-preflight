@@ -3714,7 +3714,10 @@ describe('ecr / efs rules', () => {
     fires(efs({ ThroughputMode: 'elastic', LifecyclePolicies: [{ TransitionToIA: 'AFTER_90_DAYS' }, { TransitionToArchive: 'AFTER_90_DAYS' }] }), ID);
     fires(efs({ LifecyclePolicies: [{ TransitionToIA: 'AFTER_30_DAYS' }, { TransitionToArchive: 'AFTER_90_DAYS' }] }), ID);
     fires(efs({ ThroughputMode: 'bursting', LifecyclePolicies: [{ TransitionToArchive: 'AFTER_90_DAYS' }] }), ID);
-    silent(efs({ ThroughputMode: 'provisioned', ProvisionedThroughputInMibps: 100, LifecyclePolicies: [{ TransitionToIA: 'AFTER_30_DAYS' }, { TransitionToArchive: 'AFTER_90_DAYS' }] }), ID);
+    // provisioned throughput does not support Archive either (measured 2026-12-11, us-east-1)
+    fires(efs({ ThroughputMode: 'provisioned', ProvisionedThroughputInMibps: 100, LifecyclePolicies: [{ TransitionToIA: 'AFTER_30_DAYS' }, { TransitionToArchive: 'AFTER_90_DAYS' }] }), ID);
+    fires(efs({ ThroughputMode: 'elastic', LifecyclePolicies: [{ TransitionToIA: 'AFTER_30_DAYS' }, {}] }), ID);
+    silent(efs({ ThroughputMode: 'elastic', LifecyclePolicies: [{ TransitionToArchive: 'AFTER_90_DAYS' }] }), ID);
     silent(efs({ LifecyclePolicies: [{ TransitionToIA: 'AFTER_30_DAYS' }, { TransitionToPrimaryStorageClass: 'AFTER_1_ACCESS' }] }), ID);
   });
 
@@ -3729,6 +3732,18 @@ describe('ecr / efs rules', () => {
     fires(pol2(deny), 'pf-efs-file-system-policy');
     silent(pol2(deny, { BypassPolicyLockoutSafetyCheck: true }), 'pf-efs-file-system-policy');
     silent(pol2({ Effect: 'Allow', Principal: { AWS: `arn:aws:iam::${ACCT}:root` }, Action: 'elasticfilesystem:ClientMount', Resource: '*' }), 'pf-efs-file-system-policy');
+    fires(efs({ FileSystemPolicy: {} }), 'pf-efs-file-system-policy');
+    fires(efs({ FileSystemPolicy: { Version: '2012-10-17', Statement: [] } }), 'pf-efs-file-system-policy');
+    silent(efs({ FileSystemPolicy: { Version: '2012-10-17', Statement: { 'Fn::If': ['C', [], [deny]] } } }), 'pf-efs-file-system-policy');
+  });
+
+  test('mode-case: PerformanceMode and ThroughputMode are case-sensitive', () => {
+    const ID = 'pf-efs-mode-case';
+    fires(efs({ ThroughputMode: 'Elastic' }), ID);
+    fires(efs({ PerformanceMode: 'GENERAL_PURPOSE' }), ID);
+    fires(efs({ PerformanceMode: 'MaxIO' }), ID);
+    silent(efs({ PerformanceMode: 'generalPurpose', ThroughputMode: 'elastic' }), ID);
+    silent(efs({ ThroughputMode: 'turbo' }), ID);
   });
 
   test('mount target: zones, network and addresses', () => {
@@ -3765,6 +3780,14 @@ describe('ecr / efs rules', () => {
     fires(net({ MT: mt('SubA', { IpAddressType: 'IPV6_ONLY' }) }), 'pf-efs-mount-target-ip-address');
     silent(net({ MT: mt('SubA', { IpAddress: '10.0.1.5' }) }), 'pf-efs-mount-target-ip-address');
     silent(net({ MT: mt('SubB', { IpAddress: '10.0.3.5' }) }), 'pf-efs-mount-target-ip-address');
+    // the first four and the last address of the subnet are reserved (measured 2026-12-11, us-east-1)
+    fires(net({ MT: mt('SubA', { IpAddress: '10.0.1.0' }) }), 'pf-efs-mount-target-ip-address');
+    fires(net({ MT: mt('SubA', { IpAddress: '10.0.1.3' }) }), 'pf-efs-mount-target-ip-address');
+    fires(net({ MT: mt('SubA', { IpAddress: '10.0.1.255' }) }), 'pf-efs-mount-target-ip-address');
+    fires(net({ MT: mt('SubB', { IpAddress: '10.0.3.255' }) }), 'pf-efs-mount-target-ip-address');
+    silent(net({ MT: mt('SubA', { IpAddress: '10.0.1.4' }) }), 'pf-efs-mount-target-ip-address');
+    silent(net({ MT: mt('SubB', { IpAddress: '10.0.2.255' }) }), 'pf-efs-mount-target-ip-address');
+    fires(net({ MT: mt('SubA', { IpAddressType: 'DUAL_STACK' }) }), 'pf-efs-mount-target-ip-address');
   });
 
   test('file system reference region', () => {
