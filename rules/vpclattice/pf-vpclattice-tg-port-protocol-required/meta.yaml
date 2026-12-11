@@ -1,0 +1,17 @@
+id: pf-vpclattice-tg-port-protocol-required
+service: vpclattice
+benchRegion: us-east-1
+resourceTypes: [AWS::VpcLattice::TargetGroup]
+severity: ERROR
+title: "An INSTANCE, IP or ALB target group needs Config.Port and Config.Protocol"
+constraintSource: https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-11 us-east-1 (verify-rule.sh, found by emulator-sweep #503): fail INSTANCE TG with Protocol and VpcIdentifier but no Port -> ROLLBACK_COMPLETE (Resource handler returned message: Config fields port|protocol|vpcIdentifier must not be null for INSTANCE Target Group (Service: VpcLattice, Status Code: 400)); pass INSTANCE TG with Port, Protocol and VpcIdentifier -> CREATE_COMPLETE. Branch protocol (fail.protocol): no Protocol -> ROLLBACK_COMPLETE (Config fields port|protocol|vpcIdentifier must not be null for INSTANCE Target Group). Both fail templates are the pass template without that property (omissionFails). CreateTargetGroup directly on 2026-12-11: IP and ALB without Port or Protocol -> Config fields port|protocol|vpcIdentifier must not be null for IP / ALB Target Group (API_TargetGroupConfig says HTTP defaults to port 80; the API does not apply it)."
+  expect: "Config fields port|protocol|vpcIdentifier must not be null for INSTANCE Target Group"
+  expect-protocol: "Config fields port|protocol|vpcIdentifier must not be null for INSTANCE Target Group"
+addedOn: 2026-12-11
+omissionFails:
+  - "AWS::VpcLattice::TargetGroup.Config.Port"
+  - "AWS::VpcLattice::TargetGroup.Config.Protocol"
