@@ -4,7 +4,7 @@
       "Type": "AWS::ElastiCache::User",
       "Properties": {
         "Engine": "redis",
-        "UserId": "cdkpf-u-userid-a",
+        "UserId": "cdkpf-u-userid-xxxxxxxxxxxxxxxxxxxxxxxxx",
         "UserName": "cdkpfu",
         "NoPasswordRequired": true,
         "AccessString": "on ~* +@all"
