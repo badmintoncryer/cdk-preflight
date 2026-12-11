@@ -1,0 +1,14 @@
+{
+  "Resources": {
+    "U": {
+      "Type": "AWS::ElastiCache::User",
+      "Properties": {
+        "Engine": "redis",
+        "UserId": "cdkpf-u-iamauth",
+        "UserName": "cdkpf-u-iamauth",
+        "AccessString": "on ~* +@all",
+        "AuthenticationMode": { "Type": "iam" }
+      }
+    }
+  }
+}

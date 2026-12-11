@@ -962,7 +962,18 @@ const GENERIC = [gOmission, gValues, gDuplicates, gNames];
 // ---------------------------------------------------------------- known gaps
 
 /** 本物の AWS で測った API と CloudFormation の差（疑いは real-deploy ゲートで確かめてから足す）。 */
-export const KNOWN_GAPS: KnownGap[] = [];
+export const KNOWN_GAPS: KnownGap[] = [
+  {
+    id: 'cluster-mode-failover-off',
+    why: 'CreateReplicationGroup refuses a cluster-mode-enabled group with AutomaticFailoverEnabled false, but CloudFormation deploys the same template (its handler turns failover on)',
+    evidence: '2026-12-11 us-east-1: CreateReplicationGroup NumNodeGroups 2, ReplicasPerNodeGroup 0, --no-automatic-failover-enabled, default.redis7.cluster.on -> '
+      + 'InvalidParameterValue "Redis with cluster mode enabled cannot be created with auto failover turned off."; a CloudFormation stack with the same group '
+      + '(AutomaticFailoverEnabled: false, a parameter group with cluster-enabled yes) -> CREATE_COMPLETE',
+    matches: (apiInput, emu) => emu.outcome === 'rejected'
+      && /AutomaticFailoverEnabled must be enabled for a cluster mode enabled|cluster mode enabled cannot be created with auto failover/.test(emu.errorMessage ?? '')
+      && ((apiInput as ElastiCacheApiInput)?.calls ?? []).some((c) => c.kind === 'rg' && c.input.AutomaticFailoverEnabled === false),
+  },
+];
 
 // ---------------------------------------------------------------- family
 
