@@ -35,8 +35,13 @@ describe('emulator-sweep VPC Lattice mapper', () => {
       AllowAssociationToSharableServiceNetwork: true,
       ResourceConfigurationDefinition: { IpResource: '10.0.0.1' },
     }, 'R').input).toEqual({
-      name: 'r', type: 'SINGLE', protocol: 'TCP', resourceGatewayIdentifier: 'rgw-1', portRanges: ['443'],
-      allowAssociationToShareableServiceNetwork: true, resourceConfigurationDefinition: { ipResource: { ipAddress: '10.0.0.1' } },
+      name: 'r',
+      type: 'SINGLE',
+      protocol: 'TCP',
+      resourceGatewayIdentifier: 'rgw-1',
+      portRanges: ['443'],
+      allowAssociationToShareableServiceNetwork: true,
+      resourceConfigurationDefinition: { ipResource: { ipAddress: '10.0.0.1' } },
     });
     expect(mapResource(`${NS}ResourceConfiguration`, { Name: 'r', ResourceConfigurationType: 'ARN', ResourceConfigurationDefinition: { ArnResource: 'arn:aws:rds:x' } }, 'R').input)
       .toEqual({ name: 'r', type: 'ARN', resourceConfigurationDefinition: { arnResource: { arn: 'arn:aws:rds:x' } } });

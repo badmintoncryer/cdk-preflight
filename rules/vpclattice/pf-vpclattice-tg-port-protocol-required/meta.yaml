@@ -15,3 +15,8 @@ addedOn: 2026-12-11
 omissionFails:
   - "AWS::VpcLattice::TargetGroup.Config.Port"
   - "AWS::VpcLattice::TargetGroup.Config.Protocol"
+variants:
+  - { path: "Type", to: "IP", why: "measured 2026-12-11 with CreateTargetGroup in us-east-1: an IP target group without Port or Protocol fails with Config fields port|protocol|vpcIdentifier must not be null for IP Target Group" }
+  - { path: "Type", to: "ALB", why: "measured 2026-12-11 with CreateTargetGroup in us-east-1: an ALB target group without Protocol fails with Config fields port|protocol|vpcIdentifier must not be null for ALB Target Group" }
+  - { path: "Config.Protocol", to: "HTTPS", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: the required-field check names port, protocol and vpcIdentifier for every non-LAMBDA type, independent of the protocol value; HTTPS is not given a default port by the API either" }
+  - { path: "Config.Protocol", to: "TCP", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: the required-field check names port, protocol and vpcIdentifier for every non-LAMBDA type, independent of the protocol value" }

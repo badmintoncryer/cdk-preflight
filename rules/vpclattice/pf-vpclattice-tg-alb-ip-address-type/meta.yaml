@@ -11,3 +11,7 @@ repro:
   evidence: "bench 2026-12-11 us-east-1 (verify-rule.sh, found by emulator-sweep #503): fail ALB TG with Config.IpAddressType IPV4 -> ROLLBACK_COMPLETE (Resource handler returned message: ALB Target Group does not support IP address type in config (Service: VpcLattice, Status Code: 400)); pass ALB TG without IpAddressType -> CREATE_COMPLETE. CreateTargetGroup directly on 2026-12-11: INSTANCE with IpAddressType IPV4 or IPV6 is accepted, so only ALB is checked (LAMBDA is pf-vpclattice-tg-lambda-config-port)."
   expect: "ALB Target Group does not support IP address type in config"
 addedOn: 2026-12-11
+variants:
+  - { path: "Config.Protocol", to: "HTTPS", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: ipAddressType is supported only for target group type IP; the rule never reads Protocol and the rejection does not depend on it" }
+  - { path: "Config.Protocol", to: "TCP", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: ipAddressType is supported only for target group type IP; the rule never reads Protocol and the rejection does not depend on it" }
+  - { path: "Config.IpAddressType", to: "IPV6", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_TargetGroupConfig.html: the ALB type takes no ipAddressType at all (the message names the field, not the value), so IPV6 is rejected like IPV4" }

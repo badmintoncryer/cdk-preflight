@@ -12,3 +12,5 @@ repro:
   expect: "Provided status code is not supported"
   expect-rule: "Provided status code is not supported"
 addedOn: 2026-12-11
+variants:
+  - { path: "Protocol", to: "HTTPS", why: "reviewed 2026-12-11 against https://docs.aws.amazon.com/vpc-lattice/latest/APIReference/API_FixedResponseAction.html: Only 404 and 500 status codes are supported for any fixed response, whatever the listener protocol; the rule never reads Protocol except to skip TLS_PASSTHROUGH, where a fixed response is pf-vpclattice-listener-tls-fixed-response" }
