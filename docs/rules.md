@@ -1701,12 +1701,13 @@
 | `pf-ecs-volumesfrom-source-container-missing` | AWS::ECS::TaskDefinition | VolumesFrom.SourceContainer must name a container of the task definition | ERROR | none |
 | `pf-ecs-windows-arm64` | AWS::ECS::TaskDefinition | CpuArchitecture ARM64 is not available for Windows | WARN | none |
 | `pf-efs-availability-zone-region` | AWS::EFS::FileSystem | AvailabilityZoneName must name an Availability Zone of the deploy region | ERROR | none |
-| `pf-efs-file-system-policy` | AWS::EFS::FileSystem | A file system policy may only name its own file system and must not lock out PutFileSystemPolicy | ERROR | none |
+| `pf-efs-file-system-policy` | AWS::EFS::FileSystem | A file system policy needs a statement, may only name its own file system and must not lock out PutFileSystemPolicy | ERROR | none |
 | `pf-efs-file-system-reference-region` | AWS::EFS::MountTarget<br>AWS::EFS::AccessPoint | A file system ARN passed as FileSystemId must be in the deploy region | ERROR | none |
 | `pf-efs-kms-key` | AWS::EFS::FileSystem | KmsKeyId requires Encrypted: true and a key in the deploy region | ERROR | none |
-| `pf-efs-lifecycle-policy` | AWS::EFS::FileSystem | Each LifecyclePolicy object carries exactly one transition, transitions cannot repeat, Archive must be later than IA and needs elastic or provisioned throughput | ERROR | none |
+| `pf-efs-lifecycle-policy` | AWS::EFS::FileSystem | Each LifecyclePolicy object carries exactly one transition, transitions cannot repeat, Archive must be later than IA and needs elastic throughput | ERROR | none |
+| `pf-efs-mode-case` | AWS::EFS::FileSystem | PerformanceMode and ThroughputMode are case-sensitive (generalPurpose, maxIO, bursting, provisioned, elastic) | ERROR | none |
 | `pf-efs-mount-target-availability-zone` | AWS::EFS::MountTarget | A file system takes one mount target per Availability Zone, and a One Zone file system only in its own zone | ERROR | none |
-| `pf-efs-mount-target-ip-address` | AWS::EFS::MountTarget | IpAddress must fall inside the subnet CIDR and match IpAddressType, and IPv6 needs an IPv6 subnet | ERROR | none |
+| `pf-efs-mount-target-ip-address` | AWS::EFS::MountTarget | IpAddress must fall inside the subnet CIDR, avoid its five reserved addresses and match IpAddressType, and IPv6 or dual stack needs an IPv6 subnet | ERROR | none |
 | `pf-efs-mount-target-network` | AWS::EFS::MountTarget | A mount target takes at most five security groups, all in the subnet VPC, and every mount target of a file system shares one VPC | ERROR | none |
 | `pf-efs-performance-mode` | AWS::EFS::FileSystem | PerformanceMode maxIO works with neither One Zone storage nor elastic throughput | ERROR | none |
 | `pf-efs-replication-destination` | AWS::EFS::FileSystem | A replication destination pairs Region with an Availability Zone and a KMS key of that same region | ERROR | none |
@@ -1798,6 +1799,7 @@
 | `pf-elasticache-identifier` | AWS::ElastiCache::ReplicationGroup<br>AWS::ElastiCache::CacheCluster | A replication group or cluster name starts with a letter and holds no consecutive or trailing hyphens | ERROR | none |
 | `pf-elasticache-kms-key` | AWS::ElastiCache::ReplicationGroup | KmsKeyId needs AtRestEncryptionEnabled and a key in the deploy region | ERROR | none |
 | `pf-elasticache-maintenance-window` | AWS::ElastiCache::ReplicationGroup<br>AWS::ElastiCache::CacheCluster | PreferredMaintenanceWindow must be ddd:hh24:mi-ddd:hh24:mi and span at least 60 minutes | ERROR | none |
+| `pf-elasticache-num-cache-nodes-min` | AWS::ElastiCache::CacheCluster | A cache cluster needs at least one node | ERROR | none |
 | `pf-elasticache-port` | AWS::ElastiCache::ReplicationGroup<br>AWS::ElastiCache::CacheCluster | Port must be in 1150-8004 or 8006-65535 | ERROR | none |
 | `pf-elasticache-preferred-availability-zones` | AWS::ElastiCache::ReplicationGroup<br>AWS::ElastiCache::CacheCluster | The preferred Availability Zone list must have exactly one entry per node | ERROR | none |
 | `pf-elasticache-replication-group-clusters` | AWS::ElastiCache::ReplicationGroup | Automatic failover needs at least two cache clusters (CloudFormation turns it on by default), and NumCacheClusters cannot be combined with NumNodeGroups | ERROR | none |
@@ -1808,9 +1810,13 @@
 | `pf-elasticache-snapshot-window` | AWS::ElastiCache::ReplicationGroup<br>AWS::ElastiCache::CacheCluster | SnapshotWindow must be hh24:mi-hh24:mi and must not overlap the maintenance window | ERROR | none |
 | `pf-elasticache-snapshotting-cluster` | AWS::ElastiCache::ReplicationGroup | SnapshottingClusterId cannot be set on a cluster mode enabled replication group | ERROR | none |
 | `pf-elasticache-user-access-string` | AWS::ElastiCache::User | The access string uses Redis ACL rules; password rules and reset are rejected and categories must exist | ERROR | none |
+| `pf-elasticache-user-access-string-required` | AWS::ElastiCache::User | A user needs an AccessString | ERROR | none |
 | `pf-elasticache-user-authentication` | AWS::ElastiCache::User | A user needs exactly one authentication mode, and passwords are 16-128 characters with at most two per user | ERROR | none |
 | `pf-elasticache-user-group-default-user` | AWS::ElastiCache::UserGroup | A Redis user group must contain a user named default, and a Valkey group rejects password-less users | ERROR | none |
 | `pf-elasticache-user-group-transit-encryption` | AWS::ElastiCache::ReplicationGroup | UserGroupIds requires in-transit encryption | ERROR | none |
+| `pf-elasticache-user-iam-auth` | AWS::ElastiCache::User | An IAM-authenticated user takes neither NoPasswordRequired nor Passwords | ERROR | none |
+| `pf-elasticache-user-id` | AWS::ElastiCache::User<br>AWS::ElastiCache::UserGroup | A user or user group id starts with a letter, holds no underscores or consecutive hyphens, and is at most 40 characters | ERROR | none |
+| `pf-elasticache-valkey-user-password` | AWS::ElastiCache::User | A Valkey user cannot be password-less | ERROR | none |
 | `pf-elasticbeanstalk-lifecycle-rule-fields` | AWS::ElasticBeanstalk::Application | Version lifecycle rules: enabled needs a value of at least 1, only one may be enabled | ERROR | none |
 | `pf-elasticbeanstalk-lifecycle-service-role-required` | AWS::ElasticBeanstalk::Application | A version lifecycle configuration needs a ServiceRole | ERROR | none |
 | `pf-elasticbeanstalk-opt-ad-directory-id-format` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Active Directory DirectoryId is d- plus 10 hex characters | ERROR | none |
@@ -2167,6 +2173,8 @@
 | `pf-glue-custom-entity-type-regex-string-required` | AWS::Glue::CustomEntityType | A custom entity type needs a RegexString | ERROR | pending-engine |
 | `pf-glue-data-quality-ruleset-rules` | AWS::Glue::DataQualityRuleset | A DQDL ruleset needs a non-empty Rules list | ERROR | none |
 | `pf-glue-database-resource-link-exclusive` | AWS::Glue::Database | A database resource link cannot also carry a LocationUri | ERROR | none |
+| `pf-glue-job-command-name-required` | AWS::Glue::Job | A job Command needs a Name | ERROR | none |
+| `pf-glue-job-execution-class-enum` | AWS::Glue::Job | ExecutionClass must be STANDARD or FLEX | ERROR | none |
 | `pf-glue-job-flex-command-name` | AWS::Glue::Job | ExecutionClass FLEX is only available for Spark ETL jobs | ERROR | none |
 | `pf-glue-job-flex-worker-type` | AWS::Glue::Job | A FLEX job runs only on G.1X or G.2X workers | ERROR | none |
 | `pf-glue-job-g025x-streaming-only` | AWS::Glue::Job | The G.025X worker type is only available for streaming jobs | ERROR | none |
@@ -2179,6 +2187,7 @@
 | `pf-glue-job-pythonshell-max-capacity-values` | AWS::Glue::Job | A Python shell job can only allocate 0.0625 or 1 DPU | ERROR | none |
 | `pf-glue-job-pythonshell-worker-type` | AWS::Glue::Job | A Python shell job cannot be sized with WorkerType | ERROR | none |
 | `pf-glue-job-runtime-ray-only` | AWS::Glue::Job | Command.Runtime is only accepted on Ray jobs | ERROR | none |
+| `pf-glue-job-script-location-required` | AWS::Glue::Job | A job Command needs a ScriptLocation | ERROR | none |
 | `pf-glue-job-timeout-max` | AWS::Glue::Job | A job timeout cannot exceed 10080 minutes (7 days) | ERROR | pending-engine |
 | `pf-glue-job-worker-type-and-number-of-workers` | AWS::Glue::Job | WorkerType and NumberOfWorkers must be set together | ERROR | none |
 | `pf-glue-job-worker-type-requires-glue-4` | AWS::Glue::Job | The large and memory-optimised worker types require Glue 4.0 or later | ERROR | none |
@@ -2193,17 +2202,24 @@
 | `pf-glue-schema-name-charset` | AWS::Glue::Schema | A schema name is limited to letters, digits and - _ $ | ERROR | pending-engine |
 | `pf-glue-security-configuration-kms-key` | AWS::Glue::SecurityConfiguration | KMS encryption modes need a KmsKeyArn | ERROR | none |
 | `pf-glue-session-version` | AWS::Glue::Session | A Glue interactive session needs GlueVersion above 2.0 | ERROR | none |
+| `pf-glue-table-iceberg-location-required` | AWS::Glue::Table | An Iceberg table needs a location | ERROR | none |
 | `pf-glue-table-iceberg-metadata-operation` | AWS::Glue::Table | An Iceberg table needs MetadataOperation in IcebergInput | ERROR | pending-engine |
+| `pf-glue-table-iceberg-metadata-operation-enum` | AWS::Glue::Table | IcebergInput MetadataOperation must be CREATE | ERROR | none |
 | `pf-glue-trigger-action-job-or-crawler` | AWS::Glue::Trigger | A trigger action names either a job or a crawler, not both | ERROR | none |
+| `pf-glue-trigger-actions-required` | AWS::Glue::Trigger | A trigger needs at least one action | ERROR | none |
 | `pf-glue-trigger-condition-crawl-state` | AWS::Glue::Trigger | A crawler condition can only watch SUCCEEDED, FAILED or CANCELLED | ERROR | pending-engine |
 | `pf-glue-trigger-condition-job-state` | AWS::Glue::Trigger | A job condition can only watch SUCCEEDED, STOPPED, FAILED or TIMEOUT | ERROR | pending-engine |
+| `pf-glue-trigger-condition-logical-operator-enum` | AWS::Glue::Trigger | A condition LogicalOperator must be EQUALS | ERROR | none |
 | `pf-glue-trigger-conditional-requires-predicate` | AWS::Glue::Trigger | A CONDITIONAL trigger must carry a Predicate | ERROR | none |
 | `pf-glue-trigger-event-requires-workflow` | AWS::Glue::Trigger | An EVENT trigger must belong to a workflow | ERROR | none |
 | `pf-glue-trigger-ondemand-start-on-creation` | AWS::Glue::Trigger | An ON_DEMAND trigger cannot be started on creation | ERROR | none |
+| `pf-glue-trigger-predicate-conditions-required` | AWS::Glue::Trigger | A CONDITIONAL trigger predicate needs at least one condition | ERROR | none |
 | `pf-glue-trigger-predicate-job-not-action-job` | AWS::Glue::Trigger | A conditional trigger cannot watch and start the same job | ERROR | none |
+| `pf-glue-trigger-predicate-logical-enum` | AWS::Glue::Trigger | Predicate Logical must be AND or ANY | ERROR | none |
 | `pf-glue-trigger-predicate-logical-required` | AWS::Glue::Trigger | A predicate with more than one condition needs Logical | ERROR | none |
 | `pf-glue-trigger-schedule-day-of-month-or-week` | AWS::Glue::Trigger | A Glue cron expression must put ? in exactly one of day-of-month and day-of-week | ERROR | none |
 | `pf-glue-trigger-scheduled-requires-schedule` | AWS::Glue::Trigger | A SCHEDULED trigger must carry a Schedule | ERROR | none |
+| `pf-glue-trigger-type-enum` | AWS::Glue::Trigger | Trigger Type must be SCHEDULED, CONDITIONAL, ON_DEMAND or EVENT | ERROR | none |
 | `pf-glue-user-defined-function-owner-type` | AWS::Glue::UserDefinedFunction | A user-defined function needs an OwnerType of USER, ROLE or GROUP | ERROR | pending-engine |
 | `pf-glue-user-defined-function-resource-uri-type` | AWS::Glue::UserDefinedFunction | A function ResourceUri needs a ResourceType of JAR, FILE or ARCHIVE | ERROR | cfn-schema |
 | `pf-glue-workflow-max-concurrent-runs-min` | AWS::Glue::Workflow | A workflow needs at least one concurrent run | ERROR | pending-engine |
@@ -3503,6 +3519,7 @@
 | `pf-vpclattice-authpolicy-arn-region` | AWS::VpcLattice::AuthPolicy | An auth policy must target a service or service network in the deploy region | ERROR | none |
 | `pf-vpclattice-authpolicy-size` | AWS::VpcLattice::AuthPolicy | An auth policy must not exceed 10240 bytes | ERROR | none |
 | `pf-vpclattice-domainverification-domain-format` | AWS::VpcLattice::DomainVerification | A domain verification DomainName must be plain ASCII without spaces | ERROR | none |
+| `pf-vpclattice-fixed-response-status-code` | AWS::VpcLattice::Listener<br>AWS::VpcLattice::Rule | A listener or rule FixedResponse StatusCode must be 404 or 500 | ERROR | none |
 | `pf-vpclattice-listener-default-action-empty` | AWS::VpcLattice::Listener | A listener DefaultAction must not be an empty object | ERROR | none |
 | `pf-vpclattice-listener-forward-weight-required` | AWS::VpcLattice::Listener | A listener forward action with more than one target group needs a Weight on each | ERROR | none |
 | `pf-vpclattice-listener-grpc-requires-https` | AWS::VpcLattice::Listener | A GRPC target group can be used only behind an HTTPS listener | ERROR | none |
@@ -3578,6 +3595,7 @@
 | `pf-vpclattice-snva-vpc-duplicate` | AWS::VpcLattice::ServiceNetworkVpcAssociation | A VPC can be associated with only one service network | ERROR | none |
 | `pf-vpclattice-targetgroup-name-duplicate` | AWS::VpcLattice::TargetGroup | Target group names must be unique within the account and region | ERROR | none |
 | `pf-vpclattice-tg-alb-health-check` | AWS::VpcLattice::TargetGroup | An ALB target group cannot carry a health check config | ERROR | none |
+| `pf-vpclattice-tg-alb-ip-address-type` | AWS::VpcLattice::TargetGroup | An ALB target group cannot set Config.IpAddressType | ERROR | none |
 | `pf-vpclattice-tg-alb-single-target` | AWS::VpcLattice::TargetGroup | An ALB target group takes a single target | ERROR | none |
 | `pf-vpclattice-tg-alb-target-account-region` | AWS::VpcLattice::TargetGroup | An ALB target group target must be a load balancer of the deploy account and region | ERROR | none |
 | `pf-vpclattice-tg-health-check-timeout-interval` | AWS::VpcLattice::TargetGroup | A target group health check timeout must not exceed its interval | ERROR | none |
@@ -3585,6 +3603,7 @@
 | `pf-vpclattice-tg-lambda-event-version-non-lambda` | AWS::VpcLattice::TargetGroup | LambdaEventStructureVersion applies only to a LAMBDA target group | ERROR | none |
 | `pf-vpclattice-tg-lambda-single-target` | AWS::VpcLattice::TargetGroup | A LAMBDA target group takes a single target | ERROR | none |
 | `pf-vpclattice-tg-lambda-target-region` | AWS::VpcLattice::TargetGroup | A LAMBDA target group target must be a function in the deploy region | ERROR | none |
+| `pf-vpclattice-tg-port-protocol-required` | AWS::VpcLattice::TargetGroup | An INSTANCE, IP or ALB target group needs Config.Port and Config.Protocol | ERROR | none |
 | `pf-vpclattice-tg-target-id-type` | AWS::VpcLattice::TargetGroup | An INSTANCE target group target Id must be an EC2 instance ID | ERROR | none |
 | `pf-vpclattice-tg-target-ip-family` | AWS::VpcLattice::TargetGroup | An IP target group target must match the group IpAddressType | ERROR | none |
 | `pf-vpclattice-tg-target-ip-outside-vpc` | AWS::VpcLattice::TargetGroup | An IP target group target must lie in the VPC CIDR | ERROR | none |
