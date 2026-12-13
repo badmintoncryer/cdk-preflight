@@ -1490,8 +1490,10 @@
 | `pf-ec2-client-vpn-session-timeout` | AWS::EC2::ClientVpnEndpoint | Client VPN SessionTimeoutHours must be 8, 10, 12 or 24 | ERROR | none |
 | `pf-ec2-cpu-options-combination` | AWS::EC2::Instance | CpuOptions ThreadsPerCore and CoreCount must be in range | ERROR | none |
 | `pf-ec2-credit-specification-burstable` | AWS::EC2::Instance | CreditSpecification applies only to burstable instance types | ERROR | none |
+| `pf-ec2-customer-gateway-bgp-asn-range` | AWS::EC2::CustomerGateway | A customer gateway's BgpAsn must be at least 1 | ERROR | none |
 | `pf-ec2-dhcp-ntp-servers-count` | AWS::EC2::DHCPOptions | DHCP server lists take at most four addresses | ERROR | none |
 | `pf-ec2-dhcp-options-empty` | AWS::EC2::DHCPOptions | A DHCP options set must configure at least one option | ERROR | none |
+| `pf-ec2-dhcp-server-address` | AWS::EC2::DHCPOptions | DHCP option server entries must be IP addresses | ERROR | none |
 | `pf-ec2-eip-association-exclusive` | AWS::EC2::EIPAssociation | An EIP association cannot set both AllocationId and EIP | ERROR | none |
 | `pf-ec2-enclave-hibernation-exclusive` | AWS::EC2::Instance | Nitro Enclaves and hibernation cannot both be enabled | ERROR | none |
 | `pf-ec2-eni-primary-single` | AWS::EC2::NetworkInterface | A network interface takes exactly one primary private IP | ERROR | none |
@@ -1510,13 +1512,16 @@
 | `pf-ec2-instance-requirements-exclusive` | AWS::EC2::LaunchTemplate | A launch template takes either InstanceType or InstanceRequirements | ERROR | none |
 | `pf-ec2-key-pair-name-whitespace` | AWS::EC2::KeyPair | A key pair name cannot have leading or trailing whitespace | ERROR | none |
 | `pf-ec2-launch-template-name` | AWS::EC2::LaunchTemplate | Launch template names are 3-128 chars of letters, numbers and -()./_ | ERROR | none |
+| `pf-ec2-nacl-rule-number-range` | AWS::EC2::NetworkAclEntry | A network ACL entry's RuleNumber must be from 1 to 32766 | ERROR | none |
 | `pf-ec2-nacl-rule-number-unique` | AWS::EC2::NetworkAclEntry | Network ACL rule numbers must be unique per direction | ERROR | none |
 | `pf-ec2-natgw-allocation` | AWS::EC2::NatGateway | NAT gateway AllocationId is required for public connectivity and forbidden for private | ERROR | none |
 | `pf-ec2-natgw-secondary-ip-exclusive` | AWS::EC2::NatGateway | NAT gateway secondary IP count and list are mutually exclusive | ERROR | none |
 | `pf-ec2-pg-cluster-burstable` | AWS::EC2::Instance<br>AWS::EC2::PlacementGroup | Burstable instance types are not supported in cluster placement groups | ERROR | none |
 | `pf-ec2-placement-group-partition-count` | AWS::EC2::PlacementGroup | PartitionCount is only valid with the partition strategy | ERROR | none |
+| `pf-ec2-placement-group-partition-count-range` | AWS::EC2::PlacementGroup | A partition placement group has 1 to 7 partitions | ERROR | none |
 | `pf-ec2-placement-group-spread-level` | AWS::EC2::PlacementGroup | SpreadLevel is only valid with the spread or partition strategy | ERROR | none |
 | `pf-ec2-prefix-list-address-family` | AWS::EC2::PrefixList | Prefix list entries must match the declared address family | ERROR | none |
+| `pf-ec2-prefix-list-entry-unique` | AWS::EC2::PrefixList | A managed prefix list cannot list the same CIDR twice | ERROR | none |
 | `pf-ec2-prefix-list-max-entries` | AWS::EC2::PrefixList | A managed prefix list cannot hold more entries than MaxEntries | ERROR | none |
 | `pf-ec2-prefix-list-name-reserved` | AWS::EC2::PrefixList | A managed prefix list name cannot use an AWS-reserved prefix | ERROR | none |
 | `pf-ec2-route-target-exactly-one` | AWS::EC2::Route | A route must name exactly one target | ERROR | none |
@@ -2656,10 +2661,10 @@
 | `pf-msk-replicator-enhanced-sync-requires-identical` | AWS::MSK::Replicator | ENHANCED consumer-group offset sync needs IDENTICAL topic names | ERROR | none |
 | `pf-msk-replicator-kafka-cluster-exactly-one-kind` | AWS::MSK::Replicator | A KafkaClusters entry names either an MSK cluster or an Apache Kafka cluster | ERROR | none |
 | `pf-msk-replicator-service-role-account` | AWS::MSK::Replicator | The service execution role must live in the clusters' account | ERROR | none |
-| `pf-msk-replicator-source-arn-xor-id` | AWS::MSK::Replicator | A ReplicationInfo names the source cluster by ARN or by id, never both | ERROR | none |
+| `pf-msk-replicator-source-arn-xor-id` | AWS::MSK::Replicator | A ReplicationInfo names the source cluster by exactly one of ARN or id | ERROR | none |
 | `pf-msk-replicator-source-target-differ` | AWS::MSK::Replicator | A replicator's two KafkaClusters entries must be different clusters | ERROR | none |
 | `pf-msk-replicator-target-cluster-region` | AWS::MSK::Replicator | A replicator must be created in its target cluster's region | ERROR | none |
-| `pf-msk-replicator-vpc-config-only-for-msk-cluster` | AWS::MSK::Replicator | VpcConfig belongs to an MSK cluster entry, not an Apache Kafka one | ERROR | none |
+| `pf-msk-replicator-vpc-config-only-for-msk-cluster` | AWS::MSK::Replicator | An MSK cluster entry needs a VpcConfig and an Apache Kafka one must not carry one | ERROR | none |
 | `pf-msk-sasl-requires-in-cluster-encryption` | AWS::MSK::Cluster | Client authentication needs in-cluster encryption | ERROR | none |
 | `pf-msk-sasl-requires-tls-client-broker` | AWS::MSK::Cluster | Client authentication needs client-broker encryption | ERROR | none |
 | `pf-msk-scram-secret-account` | AWS::MSK::BatchScramSecret | SCRAM secrets must live in the same account as the MSK cluster | ERROR | none |
@@ -2667,7 +2672,7 @@
 | `pf-msk-serverless-name-pattern` | AWS::MSK::ServerlessCluster | A serverless MSK cluster name must be alphanumeric and may only contain hyphens after the first character | ERROR | none |
 | `pf-msk-serverless-sasl-iam-enabled` | AWS::MSK::ServerlessCluster | A serverless MSK cluster must keep SASL/IAM authentication enabled | ERROR | none |
 | `pf-msk-serverless-subnets-count` | AWS::MSK::ServerlessCluster | Each serverless MSK VPC configuration needs between 2 and 6 subnets | ERROR | none |
-| `pf-msk-serverless-vpc-configs-max` | AWS::MSK::ServerlessCluster | A serverless MSK cluster can span at most 5 VPCs | ERROR | none |
+| `pf-msk-serverless-vpc-configs-max` | AWS::MSK::ServerlessCluster | An MSK Serverless cluster attaches to 1 to 5 VPCs | ERROR | none |
 | `pf-msk-t3-small-not-kraft` | AWS::MSK::Cluster | kafka.t3.small does not run KRaft metadata mode | ERROR | none |
 | `pf-msk-tiered-storage-instance-type` | AWS::MSK::Cluster | Tiered storage is not available on kafka.t3.small brokers | ERROR | none |
 | `pf-msk-tls-cert-authority-arn-format` | AWS::MSK::Cluster | CertificateAuthorityArnList holds AWS Private CA ARNs | ERROR | none |
@@ -2701,12 +2706,14 @@
 | `pf-networkfirewall-policy-rule-order-match` | AWS::NetworkFirewall::FirewallPolicy<br>AWS::NetworkFirewall::RuleGroup | A policy and the stateful rule groups it references must agree on the rule order | ERROR | none |
 | `pf-networkfirewall-policy-rulegroup-arn-region` | AWS::NetworkFirewall::FirewallPolicy | A firewall policy can only reference rule groups in its own region | ERROR | none |
 | `pf-networkfirewall-policy-session-holding-requires-tls` | AWS::NetworkFirewall::FirewallPolicy | TLS session holding needs a TLS inspection configuration | ERROR | none |
+| `pf-networkfirewall-policy-stateful-default-action-valid` | AWS::NetworkFirewall::FirewallPolicy | StatefulDefaultActions takes only the six aws:drop_* / aws:alert_* actions | ERROR | none |
 | `pf-networkfirewall-policy-stateful-default-compatible` | AWS::NetworkFirewall::FirewallPolicy | Established and application-layer stateful default actions are mutually exclusive | ERROR | none |
 | `pf-networkfirewall-policy-stateful-default-one-drop` | AWS::NetworkFirewall::FirewallPolicy | A firewall policy takes at most one stateful default drop action | ERROR | none |
 | `pf-networkfirewall-policy-stateful-default-strict-order` | AWS::NetworkFirewall::FirewallPolicy | StatefulDefaultActions needs the strict rule order | ERROR | none |
 | `pf-networkfirewall-policy-stateful-priority-strict-order` | AWS::NetworkFirewall::FirewallPolicy | A stateful rule group reference needs a Priority exactly under the strict rule order | ERROR | none |
 | `pf-networkfirewall-policy-stateful-priority-unique` | AWS::NetworkFirewall::FirewallPolicy | Stateful rule group reference priorities must be unique inside a policy | ERROR | none |
 | `pf-networkfirewall-policy-stateful-refs-max` | AWS::NetworkFirewall::FirewallPolicy | A firewall policy references at most 20 stateful rule groups | ERROR | none |
+| `pf-networkfirewall-policy-stateless-action-valid` | AWS::NetworkFirewall::FirewallPolicy | Stateless default actions starting with aws: must be aws:pass, aws:drop or aws:forward_to_sfe | ERROR | none |
 | `pf-networkfirewall-policy-stateless-capacity-sum` | AWS::NetworkFirewall::FirewallPolicy<br>AWS::NetworkFirewall::RuleGroup | The stateless rule groups a policy references may total 30,000 capacity | ERROR | none |
 | `pf-networkfirewall-policy-stateless-default-action-standard` | AWS::NetworkFirewall::FirewallPolicy | A firewall policy needs exactly one standard StatelessDefaultActions entry | ERROR | none |
 | `pf-networkfirewall-policy-stateless-priority-unique` | AWS::NetworkFirewall::FirewallPolicy | Stateless rule group reference priorities must be unique inside a policy | ERROR | none |
@@ -2721,8 +2728,10 @@
 | `pf-networkfirewall-rulegroup-ipset-reference-arn-unique` | AWS::NetworkFirewall::RuleGroup | Two IP set references cannot point at the same prefix list | ERROR | none |
 | `pf-networkfirewall-rulegroup-ipset-references-max` | AWS::NetworkFirewall::RuleGroup | A rule group takes at most 5 IP set references | ERROR | none |
 | `pf-networkfirewall-rulegroup-port-range-order` | AWS::NetworkFirewall::RuleGroup | A stateless port range needs FromPort <= ToPort | ERROR | none |
+| `pf-networkfirewall-rulegroup-rulegroup-required` | AWS::NetworkFirewall::RuleGroup | A Network Firewall rule group needs RuleGroup | ERROR | none |
 | `pf-networkfirewall-rulegroup-rulessource-exactly-one` | AWS::NetworkFirewall::RuleGroup | A rule group needs exactly one kind of RulesSource | ERROR | none |
 | `pf-networkfirewall-rulegroup-stateless-action-standard` | AWS::NetworkFirewall::RuleGroup | A stateless rule needs exactly one standard action | ERROR | none |
+| `pf-networkfirewall-rulegroup-stateless-action-valid` | AWS::NetworkFirewall::RuleGroup | Stateless rule actions starting with aws: must be aws:pass, aws:drop or aws:forward_to_sfe | ERROR | none |
 | `pf-networkfirewall-rulegroup-stateless-custom-action-defined` | AWS::NetworkFirewall::RuleGroup | A custom action named by a stateless rule must be defined in the same rules source | ERROR | none |
 | `pf-networkfirewall-rulegroup-stateless-match-src-or-dst` | AWS::NetworkFirewall::RuleGroup | A stateless rule must match on a source or a destination address | ERROR | none |
 | `pf-networkfirewall-rulegroup-stateless-no-stateful-options` | AWS::NetworkFirewall::RuleGroup | A STATELESS rule group takes neither RuleVariables nor StatefulRuleOptions | ERROR | none |
@@ -2731,6 +2740,7 @@
 | `pf-networkfirewall-rulegroup-stateless-tcpflags-protocol` | AWS::NetworkFirewall::RuleGroup | Stateless TCP flag matching needs TCP among the protocols | ERROR | none |
 | `pf-networkfirewall-rulegroup-tcpflags-subset-of-masks` | AWS::NetworkFirewall::RuleGroup | TCP Flags must be a subset of the Masks they are inspected under | ERROR | none |
 | `pf-networkfirewall-rulegroup-type-source-match` | AWS::NetworkFirewall::RuleGroup | A rule group's Type must match the kind of RulesSource it carries | ERROR | none |
+| `pf-networkfirewall-rulegroup-type-valid` | AWS::NetworkFirewall::RuleGroup | A Network Firewall rule group Type is STATELESS or STATEFUL in upper case | ERROR | cfn-schema |
 | `pf-networkfirewall-suricata-action-supported` | AWS::NetworkFirewall::RuleGroup | A Suricata rule action must be pass, drop, reject or alert | ERROR | none |
 | `pf-networkfirewall-suricata-geoip-country-code` | AWS::NetworkFirewall::RuleGroup | A geoip keyword takes ISO 3166-1 alpha-2 country codes | ERROR | none |
 | `pf-networkfirewall-suricata-gid-not-allowed` | AWS::NetworkFirewall::RuleGroup | A Suricata rule cannot set its own gid | ERROR | none |
@@ -3298,6 +3308,7 @@
 | `pf-servicediscovery-instance-attribute-key-length` | AWS::ServiceDiscovery::Instance | An instance attribute key is at most 255 characters | ERROR | none |
 | `pf-servicediscovery-instance-attribute-key-pattern` | AWS::ServiceDiscovery::Instance | An instance attribute key is printable ASCII with no spaces | ERROR | none |
 | `pf-servicediscovery-instance-attribute-value-length` | AWS::ServiceDiscovery::Instance | An instance attribute value is at most 1024 characters | ERROR | none |
+| `pf-servicediscovery-instance-attributes-not-empty` | AWS::ServiceDiscovery::Instance | An instance's InstanceAttributes cannot be empty | ERROR | none |
 | `pf-servicediscovery-instance-attributes-total-size` | AWS::ServiceDiscovery::Instance | All instance attributes together are at most 5000 characters | ERROR | none |
 | `pf-servicediscovery-instance-cname-requires-cname-attr` | AWS::ServiceDiscovery::Instance | A CNAME record service needs AWS_INSTANCE_CNAME on every instance | ERROR | none |
 | `pf-servicediscovery-instance-custom-attributes-max` | AWS::ServiceDiscovery::Instance | An instance carries at most 30 custom attributes | ERROR | none |
@@ -3312,9 +3323,12 @@
 | `pf-servicediscovery-instance-srv-requires-port` | AWS::ServiceDiscovery::Instance | An SRV record service needs AWS_INSTANCE_PORT on every instance | ERROR | none |
 | `pf-servicediscovery-instance-unknown-aws-attribute` | AWS::ServiceDiscovery::Instance | The AWS_ attribute prefix is reserved | ERROR | none |
 | `pf-servicediscovery-namespace-description-length` | AWS::ServiceDiscovery::HttpNamespace<br>AWS::ServiceDiscovery::PublicDnsNamespace<br>AWS::ServiceDiscovery::PrivateDnsNamespace | A namespace description is limited to 1024 characters | ERROR | retired: engine F3033 covers it from aws-cdk-lib 2.269.0 |
+| `pf-servicediscovery-namespace-dns-properties-incomplete` | AWS::ServiceDiscovery::PrivateDnsNamespace<br>AWS::ServiceDiscovery::PublicDnsNamespace | A DNS namespace's Properties must reach DnsProperties.SOA.TTL | ERROR | none |
 | `pf-servicediscovery-namespace-soa-ttl-range` | AWS::ServiceDiscovery::PublicDnsNamespace<br>AWS::ServiceDiscovery::PrivateDnsNamespace | The SOA record TTL of a DNS namespace may not exceed 2147483647 | ERROR | retired: engine F3034 covers it from aws-cdk-lib 2.268.0 |
 | `pf-servicediscovery-private-namespace-name-charset` | AWS::ServiceDiscovery::PrivateDnsNamespace | A private DNS namespace name must be printable ASCII | ERROR | retired: engine F3031 covers it from aws-cdk-lib 2.268.0 |
+| `pf-servicediscovery-private-namespace-name-label` | AWS::ServiceDiscovery::PrivateDnsNamespace | Each label of a private DNS namespace name is 1 to 63 characters | ERROR | none |
 | `pf-servicediscovery-private-namespace-name-length` | AWS::ServiceDiscovery::PrivateDnsNamespace | A private DNS namespace name is limited to 253 characters | ERROR | retired: engine F3031 covers it from aws-cdk-lib 2.268.0 |
+| `pf-servicediscovery-private-namespace-vpc-required` | AWS::ServiceDiscovery::PrivateDnsNamespace | A private DNS namespace needs a non-empty Vpc | ERROR | none |
 | `pf-servicediscovery-public-namespace-name-length` | AWS::ServiceDiscovery::PublicDnsNamespace | A public DNS namespace name is limited to 253 characters | ERROR | none |
 | `pf-servicediscovery-public-namespace-name-pattern` | AWS::ServiceDiscovery::PublicDnsNamespace | A public DNS namespace name must be a multi-label DNS domain | ERROR | retired: engine F3031 covers it from aws-cdk-lib 2.268.0 |
 | `pf-servicediscovery-service-attributes-max-entries` | AWS::ServiceDiscovery::Service | A service may carry at most 30 service attributes | ERROR | cfn-schema |
