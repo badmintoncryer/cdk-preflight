@@ -1,0 +1,17 @@
+id: pf-networkfirewall-rulegroup-rulegroup-required
+service: networkfirewall
+benchRegion: us-east-1
+resourceTypes: [AWS::NetworkFirewall::RuleGroup]
+severity: ERROR
+title: "A Network Firewall rule group needs RuleGroup"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-networkfirewall-rulegroup.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-13 us-east-1 (CreateRuleGroup DryRun, no RuleGroup and no Rules): Type STATEFUL -> \"STATEFUL type rule groups require the RuleGroup or Rules field.\"; Type STATELESS -> \"STATELESS type rule groups require the RuleGroup or Rules field.\". Found by the emulator sweep (#503); the emulator rejects it with a different text (\"You must provide either the RuleGroup or the Rules setting.\"). bench 2026-12-13 us-east-1: fail -> Resource handler returned message: \"STATEFUL type rule groups require the RuleGroup or Rules field. (Service: NetworkFirewall, Status Code: 400, Request ID: c93bbe70-2788-415a-8d50-5a49781ddc5e) (SDK Attempt Count: 1)\" (RequestToken: ec95204c-8d48-93dd-7f15-8de9e1e3581c, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE; omission: the fail template is the pass template without RuleGroup and is rejected with that message"
+  expect: "STATEFUL type rule groups require the RuleGroup or Rules field."
+addedOn: 2026-12-13
+variants:
+  - { path: "Type", to: "STATELESS", why: "api-probe 2026-12-13 us-east-1 (CreateRuleGroup DryRun, no RuleGroup and no Rules, Type STATELESS): \"STATELESS type rule groups require the RuleGroup or Rules field.\"" }
+omissionFails:
+  - "AWS::NetworkFirewall::RuleGroup.RuleGroup"

@@ -111,12 +111,22 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-kafka",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-kinesis",
       "version": "^3",
       "type": "build"
     },
     {
       "name": "@aws-sdk/client-kms",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-network-firewall",
       "version": "^3",
       "type": "build"
     },
@@ -142,6 +152,11 @@
     },
     {
       "name": "@aws-sdk/client-secrets-manager",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-servicediscovery",
       "version": "^3",
       "type": "build"
     },

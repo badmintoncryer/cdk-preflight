@@ -7,8 +7,9 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "api 2026-09-08 ap-northeast-1: CreatePlacementGroup --strategy cluster --spread-level host -> \"spread-level is only available with the 'spread' or 'partition' strategy.\"; the spread strategy created cleanly. The survey listed this as spread-only; the measured message allows partition too. bench 2026-09-08 ap-northeast-1: cluster + SpreadLevel -> ROLLBACK_COMPLETE; spread + SpreadLevel -> CREATE_COMPLETE."
+  evidence: "api 2026-09-08 ap-northeast-1: CreatePlacementGroup --strategy cluster --spread-level host -> \"spread-level is only available with the 'spread' or 'partition' strategy.\"; the spread strategy created cleanly. The survey listed this as spread-only; the measured message allows partition too. bench 2026-09-08 ap-northeast-1: cluster + SpreadLevel -> ROLLBACK_COMPLETE; spread + SpreadLevel -> CREATE_COMPLETE.; api 2026-12-13 us-east-1 (found by the emulator sweep): CreatePlacementGroup --strategy partition --spread-level host -> \"InvalidParameterValue: The placement strategy is invalid.\", --strategy partition --spread-level rack created cleanly; branch fail templates 2026-12-13 us-east-1 (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE: partition-host (partition + SpreadLevel host) -> The placement strategy is invalid."
   expect: "spread-level is only available with the 'spread' or 'partition' strategy"
+  expect-partition-host: "The placement strategy is invalid."
 addedOn: 2026-09-08
 variants:
   - { path: "Strategy", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-placementgroup.html: PfOtherValue is not a value Strategy accepts, so the deploy is rejected as it is for the measured 'cluster'" }

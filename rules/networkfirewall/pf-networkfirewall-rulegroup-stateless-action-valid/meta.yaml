@@ -1,0 +1,13 @@
+id: pf-networkfirewall-rulegroup-stateless-action-valid
+service: networkfirewall
+benchRegion: us-east-1
+resourceTypes: [AWS::NetworkFirewall::RuleGroup]
+severity: ERROR
+title: "Stateless rule actions starting with aws: must be aws:pass, aws:drop or aws:forward_to_sfe"
+constraintSource: https://docs.aws.amazon.com/network-firewall/latest/developerguide/rule-action.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-13 us-east-1 (CreateRuleGroup DryRun): stateless rule Actions [aws:alert_strict] and [aws:pass, aws:alert] -> \"Actions is invalid, parameter: [<value>], context: StatelessRulesAndCustomActions.StatelessRules[Priority=1].RuleDefinition.Actions\". Found by the emulator sweep (#503), which rejects the same values. bench 2026-12-13 us-east-1: fail -> Resource handler returned message: \"Actions is invalid, parameter: [aws:alert], context: StatelessRulesAndCustomActions.StatelessRules[Priority=1].RuleDefinition.Actions (Service: NetworkFirewall, Status Code: 400, Request ID: 929767b0-6a87-438c-809e-aa6c8a84ecb7) (SDK Attempt Count: 1)\" (RequestToken: d60fe62d-7037-6f42-6ceb-9cba28aa3f78, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. Scoped to Type STATELESS: api-probe 2026-12-13 us-east-1 (CreateRuleGroup DryRun, Type STATEFUL with StatelessRulesAndCustomActions) Actions [aws:pass] and [aws:pass, aws:alert] both -> \"StatelessRulesAndCustomActions is invalid, context: RulesSource.StatelessRulesAndCustomActions\"."
+  expect: "Actions is invalid, parameter: [aws:alert], context: StatelessRulesAndCustomActions.StatelessRules[Priority=1].RuleDefinition.Actions"
+addedOn: 2026-12-13

@@ -1,0 +1,14 @@
+id: pf-networkfirewall-policy-stateless-action-valid
+service: networkfirewall
+benchRegion: us-east-1
+resourceTypes: [AWS::NetworkFirewall::FirewallPolicy]
+severity: ERROR
+title: "Stateless default actions starting with aws: must be aws:pass, aws:drop or aws:forward_to_sfe"
+constraintSource: https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_FirewallPolicy.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-13 us-east-1 (CreateFirewallPolicy DryRun): StatelessDefaultActions [aws:alert] / [aws:reject] / [aws:custom] / [aws:alert_strict] / [aws:forward_to_sfe, aws:alert_strict] -> \"StatelessDefaultActions is invalid, parameter: [<value>], context: StatelessDefaultActions\"; StatelessFragmentDefaultActions [aws:drop_strict] / [aws:forward_to_sfe, aws:alert_strict] -> \"StatelessFragmentDefaultActions is invalid, parameter: [<value>], context: StatelessFragmentDefaultActions\"; [aws:pass], [aws:drop], [aws:forward_to_sfe] and [AWS:PASS] accepted (so only the lower-case aws: prefix is judged). Found by the emulator sweep (#503), which rejects the same values. bench 2026-12-13 us-east-1: fail -> Resource handler returned message: \"StatelessDefaultActions is invalid, parameter: [aws:alert_strict], context: StatelessDefaultActions (Service: NetworkFirewall, Status Code: 400, Request ID: bd661208-04f7-4778-a44e-dd0344171304) (SDK Attempt Count: 1)\" (RequestToken: ad71f3a6-1b93-5251-8ce7-66d88e395fb9, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); fail.fragment -> Resource handler returned message: \"StatelessFragmentDefaultActions is invalid, parameter: [aws:alert_strict], context: StatelessFragmentDefaultActions (Service: NetworkFirewall, Status Code: 400, Request ID: 6d3aca39-0e6e-49be-b72d-18a780feda8a) (SDK Attempt Count: 1)\" (RequestToken: aed97058-fe2c-77f4-6104-c7626ffde33c, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "StatelessDefaultActions is invalid, parameter: [aws:alert_strict], context: StatelessDefaultActions"
+  expect-fragment: "StatelessFragmentDefaultActions is invalid, parameter: [aws:alert_strict], context: StatelessFragmentDefaultActions"
+addedOn: 2026-12-13

@@ -3,14 +3,17 @@ service: msk
 benchRegion: us-east-1
 resourceTypes: [AWS::MSK::Replicator]
 severity: ERROR
-title: "A ReplicationInfo names the source cluster by ARN or by id, never both"
+title: "A ReplicationInfo names the source cluster by exactly one of ARN or id"
 constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-replicator-replicationinfo.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "api 2026-09-13 us-east-1: create-replicator with SourceKafkaClusterArn and SourceKafkaClusterId together -> \"Cannot specify both sourceKafkaClusterArn and sourceKafkaClusterId. Use either sourceKafkaClusterArn if replicating from MSK clusters or sourceKafkaClusterId if replicating from Apache Kafka clusters. Additional error details: InvalidParameter: sourceKafkaClusterArn\"; bench 2026-09-13 us-east-1: fail template -> \"Cannot specify both sourceKafkaClusterArn and sourceKafkaClusterId. Use either sourceKafkaClusterArn if replicating from MSK clusters or sourceKafkaClusterId if replicating from Apache Kafka clusters. 'sourceKafkaClusterArn'\" (ROLLBACK_COMPLETE); pass not deployed (--fail-only: a pass template needs two ACTIVE MSK clusters, ~31 min each, which one stack cannot stand up)"
+  evidence: "api 2026-09-13 us-east-1: create-replicator with SourceKafkaClusterArn and SourceKafkaClusterId together -> \"Cannot specify both sourceKafkaClusterArn and sourceKafkaClusterId. Use either sourceKafkaClusterArn if replicating from MSK clusters or sourceKafkaClusterId if replicating from Apache Kafka clusters. Additional error details: InvalidParameter: sourceKafkaClusterArn\"; bench 2026-09-13 us-east-1: fail template -> \"Cannot specify both sourceKafkaClusterArn and sourceKafkaClusterId. Use either sourceKafkaClusterArn if replicating from MSK clusters or sourceKafkaClusterId if replicating from Apache Kafka clusters. 'sourceKafkaClusterArn'\" (ROLLBACK_COMPLETE); pass not deployed (--fail-only: a pass template needs two ACTIVE MSK clusters, ~31 min each, which one stack cannot stand up); api 2026-12-13 us-east-1: create-replicator with neither SourceKafkaClusterArn nor SourceKafkaClusterId -> \"Must specify either sourceKafkaClusterArn or sourceKafkaClusterId for the source cluster. Additional error details: InvalidParameter: sourceKafkaClusterArn\"; bench 2026-12-13 us-east-1: fail.no-source (the pass template without ReplicationInfoList[0].SourceKafkaClusterArn) -> \"Must specify either sourceKafkaClusterArn or sourceKafkaClusterId for the source cluster. (Service: Kafka, Status Code: 400, ...) 'sourceKafkaClusterArn'\" (ROLLBACK_COMPLETE, HandlerErrorCode InvalidRequest); this is also the omission measurement of AWS::MSK::Replicator.ReplicationInfoList.*.SourceKafkaClusterArn"
   expect: "Cannot specify both sourceKafkaClusterArn and sourceKafkaClusterId. Use either sourceKafkaClusterArn if replicating from MSK clusters or sourceKafkaClusterId if replicating from Apache Kafka clusters"
+  expect-no-source: "Must specify either sourceKafkaClusterArn or sourceKafkaClusterId for the source cluster"
 addedOn: 2026-09-13
+omissionFails:
+  - "AWS::MSK::Replicator.ReplicationInfoList.*.SourceKafkaClusterArn"
 variants:
   - { path: "ReplicationInfoList.0.TargetCompressionType", to: "GZIP", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-replicator-replicationinfo.html: the rule never reads TargetCompressionType and the constraint it measured does not depend on it; with 'GZIP' the same template is still rejected" }
   - { path: "ReplicationInfoList.0.TargetCompressionType", to: "LZ4", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-replicator-replicationinfo.html: the rule never reads TargetCompressionType and the constraint it measured does not depend on it; with 'LZ4' the same template is still rejected" }

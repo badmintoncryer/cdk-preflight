@@ -1,0 +1,14 @@
+id: pf-servicediscovery-private-namespace-name-label
+service: servicediscovery
+benchRegion: us-east-1
+resourceTypes: [AWS::ServiceDiscovery::PrivateDnsNamespace]
+severity: ERROR
+title: "Each label of a private DNS namespace name is 1 to 63 characters"
+constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DomainNameFormat.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-13 us-east-1 (502761806921): fail template (a 64-character first label) -> \"Resource handler returned message: \\\"FATAL problem: DomainLabelTooLong (Domain label is too long) encountered with 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' (Service: AmazonRoute53; Status Code: 400; Error Code: InvalidDomainName; Request ID: fe8a23c2-6bd1-4058-a284-12a1da8cbe1a; Proxy: null)\\\" (RequestToken: 5fbb4468-1601-7e3f-88ee-ef59c0e20d3b, HandlerErrorCode: NotStabilized)\" (ROLLBACK_COMPLETE); pass with a 63-character label -> CREATE_COMPLETE; fail.empty-label ('pnnl..cdkpf67.local') -> \"FATAL problem: DomainLabelEmpty (Domain label is empty) encountered with 'pnnl..cdkpf67.local' (Service: AmazonRoute53; Status Code: 400; Error Code: InvalidDomainName)\" (ROLLBACK_COMPLETE). Emulator sweep lead 2026-12-13 (AWS Emulator 1.0.1111, servicediscovery family): the emulator fails the operation with the same two Route 53 messages."
+  expect: "DomainLabelTooLong (Domain label is too long)"
+  expect-empty-label: "DomainLabelEmpty (Domain label is empty)"
+addedOn: 2026-12-13
