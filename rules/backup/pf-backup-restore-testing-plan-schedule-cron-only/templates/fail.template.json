@@ -1,0 +1,23 @@
+{
+  "Resources": {
+    "Rtp": {
+      "Type": "AWS::Backup::RestoreTestingPlan",
+      "Properties": {
+        "RestoreTestingPlanName": "cdkpf_rtpcron_69",
+        "ScheduleExpression": "rate(1 day)",
+        "RecoveryPointSelection": {
+          "Algorithm": "LATEST_WITHIN_WINDOW",
+          "IncludeVaults": [
+            {
+              "Fn::Sub": "arn:${AWS::Partition}:backup:${AWS::Region}:${AWS::AccountId}:backup-vault:cdkpf-no-such-vault-69"
+            }
+          ],
+          "RecoveryPointTypes": [
+            "SNAPSHOT"
+          ],
+          "SelectionWindowDays": 30
+        }
+      }
+    }
+  }
+}

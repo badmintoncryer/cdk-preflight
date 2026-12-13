@@ -1,0 +1,13 @@
+id: pf-backup-restore-testing-plan-algorithm
+service: backup
+benchRegion: us-east-1
+resourceTypes: [AWS::Backup::RestoreTestingPlan]
+severity: ERROR
+title: "A restore testing plan Algorithm must be LATEST_WITHIN_WINDOW or RANDOM_WITHIN_WINDOW"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-backup-restoretestingplan-restoretestingrecoverypointselection.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "PENDING"
+addedOn: 2026-12-13

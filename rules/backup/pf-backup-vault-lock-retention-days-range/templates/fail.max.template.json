@@ -1,0 +1,14 @@
+{
+  "Resources": {
+    "Vault": {
+      "Type": "AWS::Backup::BackupVault",
+      "Properties": {
+        "BackupVaultName": "cdkpf-vault-lock-retention-range",
+        "LockConfiguration": {
+          "MinRetentionDays": 1,
+          "MaxRetentionDays": 36501
+        }
+      }
+    }
+  }
+}

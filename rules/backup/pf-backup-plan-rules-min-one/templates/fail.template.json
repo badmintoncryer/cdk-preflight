@@ -1,0 +1,19 @@
+{
+  "Resources": {
+    "Vault": {
+      "Type": "AWS::Backup::BackupVault",
+      "Properties": {
+        "BackupVaultName": "cdkpf-plan-rules-min-one"
+      }
+    },
+    "Plan": {
+      "Type": "AWS::Backup::BackupPlan",
+      "Properties": {
+        "BackupPlan": {
+          "BackupPlanName": "cdkpf-plan-rmo-69",
+          "BackupPlanRule": []
+        }
+      }
+    }
+  }
+}

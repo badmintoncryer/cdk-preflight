@@ -1,0 +1,13 @@
+id: pf-backup-restore-testing-plan-schedule-cron-only
+service: backup
+benchRegion: us-east-1
+resourceTypes: [AWS::Backup::RestoreTestingPlan]
+severity: ERROR
+title: "A restore testing plan schedule must be a cron() expression"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-backup-restoretestingplan.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "Schedule expression is not valid"
+addedOn: 2026-12-13

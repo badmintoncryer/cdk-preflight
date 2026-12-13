@@ -1,0 +1,13 @@
+id: pf-backup-report-plan-delivery-formats
+service: backup
+benchRegion: us-east-1
+resourceTypes: [AWS::Backup::ReportPlan]
+severity: ERROR
+title: "A report plan delivers only CSV or JSON"
+constraintSource: https://docs.aws.amazon.com/aws-backup/latest/devguide/API_ReportDeliveryChannel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "Invalid delivery format XML"
+addedOn: 2026-12-13

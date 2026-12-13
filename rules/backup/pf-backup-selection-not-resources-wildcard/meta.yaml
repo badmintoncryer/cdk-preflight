@@ -1,0 +1,13 @@
+id: pf-backup-selection-not-resources-wildcard
+service: backup
+benchRegion: us-east-1
+resourceTypes: [AWS::Backup::BackupSelection]
+severity: ERROR
+title: "A backup selection cannot exclude the bare * wildcard"
+constraintSource: https://docs.aws.amazon.com/aws-backup/latest/devguide/API_BackupSelection.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "cannot be used for resource exclusion"
+addedOn: 2026-12-13

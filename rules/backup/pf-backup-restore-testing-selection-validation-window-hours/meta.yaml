@@ -1,0 +1,13 @@
+id: pf-backup-restore-testing-selection-validation-window-hours
+service: backup
+benchRegion: us-east-1
+resourceTypes: [AWS::Backup::RestoreTestingSelection]
+severity: ERROR
+title: "A restore testing selection validation window may not exceed 168 hours"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-backup-restoretestingselection.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "Validation window hours must be between [0] and [168]"
+addedOn: 2026-12-13
