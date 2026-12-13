@@ -359,7 +359,7 @@ const memberSchema = (request: string, member: string): any => {
 };
 
 /** CloudFormation の値を SDK スキーマの型に写す。知らない項目は MapperError。 */
-export function toShape(v: unknown, schema: any, where: string): unknown {
+export function toShape(v: unknown, schema: any, where: string, allowTagSpecifications = false): unknown {
   const s = deref(schema);
   if (typeof s === 'number') {
     if (s & 64) {
@@ -392,7 +392,10 @@ export function toShape(v: unknown, schema: any, where: string): unknown {
     for (const [k, x] of Object.entries(v)) {
       const api = renames[k] ?? k;
       const i = names.indexOf(api);
-      if (i < 0 || api === 'DryRun' || api === 'ClientToken') throw new MapperError(`unhandled fields in ${where}: ${k}`);
+      // TagSpecifications は CloudFormation では Tags（ClientVpnEndpoint と LaunchTemplate だけは同じ名前で書く）
+      if (i < 0 || api === 'DryRun' || api === 'ClientToken' || (api === 'TagSpecifications' && !allowTagSpecifications && k === 'TagSpecifications' && /Request$/.test(s[2]) && /^(Create|Run|Allocate|Associate|Authorize)/.test(s[2]))) {
+        throw new MapperError(`unhandled fields in ${where}: ${k}`);
+      }
       if (api in out) throw new MapperError(`${where}: ${k} given twice`);
       out[api] = toShape(x, types[i], `${where}.${k}`);
     }
@@ -755,9 +758,15 @@ export function mapResource(type: string, id: string, p: P): Call {
     case SG: return mapSecurityGroup(id, p);
     case CVPN: {
       // TagSpecifications は CloudFormation でも API と同じ形（ResourceType + Tags）
-      return { create: toShape(p, schemaOf('CreateClientVpnEndpointRequest'), `${id}.Properties`) as P, after: {} };
+      return { create: toShape(p, schemaOf('CreateClientVpnEndpointRequest'), `${id}.Properties`, true) as P, after: {} };
     }
     case BUCKET: case LOG_GROUP: return mapStandIn(type, id, p);
+    case NACL_ENTRY: {
+      // CloudFormation の Egress の既定は false（API では必須。Egress を書かない入口の規則はデプロイできる、pf-ec2-nacl-rule-number-unique の実測）
+      const c = bySpec(type, id, p);
+      if (c.create.Egress === undefined) c.create.Egress = false;
+      return c;
+    }
     default:
       if (SPECS[type]) return bySpec(type, id, p);
       throw new MapperError(`${id}: resource type ${type} is not mapped`);
