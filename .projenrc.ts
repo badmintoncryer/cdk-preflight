@@ -122,6 +122,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-servicediscovery@^3',
     // emulator-sweep の Route 53 Resolver ファミリー（CreateResolverEndpoint / CreateResolverRule / CreateFirewallRuleGroup ほかと読み戻し）。
     '@aws-sdk/client-route53resolver@^3',
+    // emulator-sweep の Verified Permissions ファミリー（CreatePolicyStore / PutSchema / CreatePolicy / CreatePolicyTemplate / CreateIdentitySource ほかと読み戻し）。
+    '@aws-sdk/client-verifiedpermissions@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

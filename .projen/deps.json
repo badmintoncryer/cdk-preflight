@@ -191,6 +191,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-verifiedpermissions",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-vpc-lattice",
       "version": "^3",
       "type": "build"
