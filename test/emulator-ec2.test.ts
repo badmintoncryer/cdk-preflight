@@ -25,17 +25,31 @@ describe('emulator-sweep EC2 mapper', () => {
 
   test('instance: placement fields move into Placement, Monitoring and the profile become objects, CPUCredits and GroupSet are renamed', () => {
     const c = mapInstance('I', {
-      ImageId: 'ami-1', InstanceType: 't3.micro', Tenancy: 'dedicated', PlacementGroupName: 'pg', AvailabilityZone: 'us-east-1a', Monitoring: true,
-      IamInstanceProfile: 'prof', CreditSpecification: { CPUCredits: 'unlimited' }, SourceDestCheck: false,
+      ImageId: 'ami-1',
+      InstanceType: 't3.micro',
+      Tenancy: 'dedicated',
+      PlacementGroupName: 'pg',
+      AvailabilityZone: 'us-east-1a',
+      Monitoring: true,
+      IamInstanceProfile: 'prof',
+      CreditSpecification: { CPUCredits: 'unlimited' },
+      SourceDestCheck: false,
       NetworkInterfaces: [{ DeviceIndex: '0', SubnetId: 's', GroupSet: ['sg-1'], AssociatePublicIpAddress: true }],
-      BlockDeviceMappings: [{ DeviceName: '/dev/sdb', NoDevice: {} }], Tags: [{ Key: 'k', Value: 'v' }],
+      BlockDeviceMappings: [{ DeviceName: '/dev/sdb', NoDevice: {} }],
+      Tags: [{ Key: 'k', Value: 'v' }],
     });
     expect(c.create).toEqual({
-      MinCount: 1, MaxCount: 1, ImageId: 'ami-1', InstanceType: 't3.micro',
-      Placement: { Tenancy: 'dedicated', GroupName: 'pg', AvailabilityZone: 'us-east-1a' }, Monitoring: { Enabled: true },
-      IamInstanceProfile: { Name: 'prof' }, CreditSpecification: { CpuCredits: 'unlimited' },
+      MinCount: 1,
+      MaxCount: 1,
+      ImageId: 'ami-1',
+      InstanceType: 't3.micro',
+      Placement: { Tenancy: 'dedicated', GroupName: 'pg', AvailabilityZone: 'us-east-1a' },
+      Monitoring: { Enabled: true },
+      IamInstanceProfile: { Name: 'prof' },
+      CreditSpecification: { CpuCredits: 'unlimited' },
       NetworkInterfaces: [{ DeviceIndex: 0, SubnetId: 's', Groups: ['sg-1'], AssociatePublicIpAddress: true }],
-      BlockDeviceMappings: [{ DeviceName: '/dev/sdb', NoDevice: '' }], TagSpecifications: [{ ResourceType: 'instance', Tags: [{ Key: 'k', Value: 'v' }] }],
+      BlockDeviceMappings: [{ DeviceName: '/dev/sdb', NoDevice: '' }],
+      TagSpecifications: [{ ResourceType: 'instance', Tags: [{ Key: 'k', Value: 'v' }] }],
     });
     expect(c.after).toEqual({ SourceDestCheck: false });
   });
@@ -78,7 +92,8 @@ describe('emulator-sweep EC2 mapper', () => {
         Cvpn: {
           Type: 'AWS::EC2::ClientVpnEndpoint',
           Properties: {
-            ClientCidrBlock: '10.100.0.0/22', ConnectionLogOptions: { Enabled: false },
+            ClientCidrBlock: '10.100.0.0/22',
+            ConnectionLogOptions: { Enabled: false },
             ServerCertificateArn: { 'Fn::Sub': 'arn:${AWS::Partition}:acm:${AWS::Region}:${AWS::AccountId}:certificate/00000000-0000-0000-0000-000000000000' },
             AuthenticationOptions: [{ Type: 'certificate-authentication', MutualAuthentication: { ClientRootCertificateChainArn: '{{resolve:ssm:/cdkpf/fixtures/acm/x}}' } }],
           },
