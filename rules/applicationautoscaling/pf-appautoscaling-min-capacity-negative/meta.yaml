@@ -1,0 +1,14 @@
+id: pf-appautoscaling-min-capacity-negative
+service: applicationautoscaling
+benchRegion: us-east-1
+resourceTypes: [AWS::ApplicationAutoScaling::ScalableTarget]
+severity: ERROR
+title: "MinCapacity of a scalable target or scheduled action cannot be negative"
+constraintSource: https://docs.aws.amazon.com/autoscaling/application/APIReference/API_RegisterScalableTarget.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-13 us-east-1: ECS scalable target with MinCapacity -1 -> \"Resource handler returned message: \"Minimum capacity cannot be less than 0 (Service: ApplicationAutoScaling, Status Code: 400, ...)\" (HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass MinCapacity 0 with a scheduled action at MinCapacity 0 -> CREATE_COMPLETE; branch fail template 2026-12-13 us-east-1 (CDKPF_FAIL_VARIANT): scheduled (ScheduledActions[0].ScalableTargetAction.MinCapacity -1 on the same ECS target) -> \"Minimum capacity cannot be less than 0\" (ROLLBACK_COMPLETE). api 2026-12-13 us-east-1 (emulator-sweep #503 triage): RegisterScalableTarget ecs MinCapacity -1 -> Minimum capacity cannot be less than 0 (checked before the service lookup), dynamodb MinCapacity -1 and PutScheduledAction MinCapacity -1 on a DynamoDB target -> Minimum capacity cannot be less than 1. The bundled engine passes -1 clean"
+  expect: "Minimum capacity cannot be less than 0"
+  expect-scheduled: "Minimum capacity cannot be less than 0"
+addedOn: 2026-12-13
