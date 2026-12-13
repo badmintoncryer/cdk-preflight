@@ -1,0 +1,13 @@
+id: pf-route53resolver-endpoint-securitygroups-not-empty
+service: route53resolver
+benchRegion: us-east-1
+resourceTypes: [AWS::Route53Resolver::ResolverEndpoint]
+severity: ERROR
+title: "A Resolver endpoint needs at least one security group"
+constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_route53resolver_CreateResolverEndpoint.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "RSLVR-00410] Security Group ID is required"
+addedOn: 2026-12-13
