@@ -1,0 +1,12 @@
+{
+  "Resources": {
+    "R": {
+      "Type": "AWS::NetworkFirewall::RuleGroup",
+      "Properties": {
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf503-rgreq-f", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
+        "Type": "STATEFUL",
+        "Capacity": 10
+      }
+    }
+  }
+}

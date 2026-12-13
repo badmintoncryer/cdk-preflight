@@ -126,6 +126,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-network-firewall",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-opensearch",
       "version": "^3",
       "type": "build"
