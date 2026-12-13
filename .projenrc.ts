@@ -118,6 +118,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-kafka@^3',
     // emulator-sweep の Network Firewall ファミリー（CreateRuleGroup / CreateFirewallPolicy / CreateTLSInspectionConfiguration と読み戻し）。
     '@aws-sdk/client-network-firewall@^3',
+    // emulator-sweep の Cloud Map ファミリー（CreateHttpNamespace / CreatePrivateDnsNamespace / CreateService / RegisterInstance と読み戻し）。
+    '@aws-sdk/client-servicediscovery@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

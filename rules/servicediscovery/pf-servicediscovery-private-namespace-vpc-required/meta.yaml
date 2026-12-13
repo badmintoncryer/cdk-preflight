@@ -1,0 +1,16 @@
+id: pf-servicediscovery-private-namespace-vpc-required
+service: servicediscovery
+benchRegion: us-east-1
+resourceTypes: [AWS::ServiceDiscovery::PrivateDnsNamespace]
+severity: ERROR
+title: "A private DNS namespace needs a non-empty Vpc"
+constraintSource: https://docs.aws.amazon.com/cloud-map/latest/api/API_CreatePrivateDnsNamespace.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-13 us-east-1 (502761806921): fail template (PrivateDnsNamespace without Vpc) -> \"Resource handler returned message: \\\"Vpc is required for creating a PrivateDnsNamespace\\\" (RequestToken: 6c3335fe-2f64-dc09-0bff-db424e7f91b1, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass with Vpc -> CREATE_COMPLETE; fail.blank (Vpc \"\") -> \"Resource handler returned message: \\\"VPC cannot be blank (Service: ServiceDiscovery, Status Code: 400, Request ID: 38f61585-ef4e-4a9d-834d-6baf419b5977) (SDK Attempt Count: 1)\\\" (RequestToken: 20a083a6-9e4f-1ae4-20fc-22f5b8ba9264, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE). The fail template is the pass template minus Vpc, hence omissionFails. Emulator sweep lead 2026-12-13 (AWS Emulator 1.0.1111, servicediscovery family): the emulator fails the operation with The VPC:  not found in region us-east-1."
+  expect: "Vpc is required for creating a PrivateDnsNamespace"
+  expect-blank: "VPC cannot be blank"
+addedOn: 2026-12-13
+omissionFails:
+  - "AWS::ServiceDiscovery::PrivateDnsNamespace.Vpc"
