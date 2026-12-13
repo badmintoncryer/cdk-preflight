@@ -114,7 +114,8 @@ import { efs } from './emulator/efs';
 import { msk } from './emulator/msk';
 import { networkfirewall } from './emulator/networkfirewall';
 import { servicediscovery } from './emulator/servicediscovery';
-const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction, ec2SecurityGroup, firehoseDeliveryStream, apigatewayv2Api, iamRole, ecsTaskDefinition, elbv2, apigatewayRestApi, appsync, batch, autoscaling, cloudfront, rds, codebuild, eks, opensearchDomain, vpclattice, glue, elasticache, efs, ec2Family, msk, networkfirewall, servicediscovery];
+import { verifiedpermissions } from './emulator/verifiedpermissions';
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction, ec2SecurityGroup, firehoseDeliveryStream, apigatewayv2Api, iamRole, ecsTaskDefinition, elbv2, apigatewayRestApi, appsync, batch, autoscaling, cloudfront, rds, codebuild, eks, opensearchDomain, vpclattice, glue, elasticache, efs, ec2Family, msk, networkfirewall, servicediscovery, verifiedpermissions];
 /** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
 let ACTIVE: ApiFamily[] = FAMILIES;
 
