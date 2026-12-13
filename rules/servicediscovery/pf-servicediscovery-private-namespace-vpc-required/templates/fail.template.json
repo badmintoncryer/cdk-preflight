@@ -1,0 +1,10 @@
+{
+  "Resources": {
+    "Ns": {
+      "Type": "AWS::ServiceDiscovery::PrivateDnsNamespace",
+      "Properties": {
+        "Name": "pnvr.cdkpf67.local"
+      }
+    }
+  }
+}

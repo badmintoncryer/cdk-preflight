@@ -1,0 +1,19 @@
+id: pf-servicediscovery-namespace-dns-properties-incomplete
+service: servicediscovery
+benchRegion: us-east-1
+resourceTypes: [AWS::ServiceDiscovery::PrivateDnsNamespace, AWS::ServiceDiscovery::PublicDnsNamespace]
+severity: ERROR
+title: "A DNS namespace's Properties must reach DnsProperties.SOA.TTL"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-servicediscovery-privatednsnamespace.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-13 us-east-1 (502761806921), PrivateDnsNamespace: fail template (Properties {}) -> \"Resource handler returned message: \\\"1 validation error detected: Value null at 'properties.dnsProperties' failed to satisfy constraint: Member must not be null (Service: ServiceDiscovery, Status Code: 400, Request ID: 5dbbc27c-4fa4-4d8c-9625-71cc205ecb4a) (SDK Attempt Count: 1)\\\" (RequestToken: 47f787a3-f617-7a4d-9313-0fb922a03b1c, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); fail.no-soa (DnsProperties {}) -> \"1 validation error detected: Value null at 'properties.dnsProperties.sOA' failed to satisfy constraint: Member must not be null\" (ROLLBACK_COMPLETE); fail.no-ttl (SOA {}) -> \"Cannot invoke \\\"java.lang.Double.longValue()\\\" because the return value of \\\"software.amazon.servicediscovery.privatednsnamespace.SOA.getTTL()\\\" is null\" (HandlerErrorCode: InternalFailure, ROLLBACK_COMPLETE); pass with SOA.TTL 60 -> CREATE_COMPLETE. PublicDnsNamespace measured by hand the same day with the same three shapes: the same two validation errors and \"...publicdnsnamespace.SOA.getTTL()\\\" is null\" (all CREATE_FAILED). Each fail template is the pass template minus one level, hence omissionFails. Emulator sweep lead 2026-12-13 (AWS Emulator 1.0.1111, servicediscovery family): the emulator rejects the first two with the same null-constraint messages."
+  expect: "Value null at 'properties.dnsProperties' failed to satisfy constraint: Member must not be null"
+  expect-no-soa: "Value null at 'properties.dnsProperties.sOA' failed to satisfy constraint: Member must not be null"
+  expect-no-ttl: "software.amazon.servicediscovery.privatednsnamespace.SOA.getTTL()"
+addedOn: 2026-12-13
+omissionFails:
+  - "AWS::ServiceDiscovery::PrivateDnsNamespace.Properties.DnsProperties"
+  - "AWS::ServiceDiscovery::PrivateDnsNamespace.Properties.DnsProperties.SOA"
+  - "AWS::ServiceDiscovery::PrivateDnsNamespace.Properties.DnsProperties.SOA.TTL"
