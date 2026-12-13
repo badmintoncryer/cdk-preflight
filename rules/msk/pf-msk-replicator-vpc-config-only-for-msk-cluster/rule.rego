@@ -18,3 +18,19 @@ violation contains make_diag_full("pf-msk-replicator-vpc-config-only-for-msk-clu
 	object.get(it.value, "AmazonMskCluster", null) == null
 	object.get(it.value, "VpcConfig", null) != null
 }
+
+# The other half: an AmazonMskCluster entry without VpcConfig is refused with "This required
+# parameter is missing. ... InvalidParameter: vpcConfig" (api and bench 2026-12-13); the
+# CloudFormation schema leaves VpcConfig optional because Apache Kafka entries must not carry it.
+violation contains make_diag_full("pf-msk-replicator-vpc-config-only-for-msk-cluster", "ERROR", name,
+	sprintf("Properties.KafkaClusters[%d]", [it.index]),
+	"an AmazonMskCluster entry has no VpcConfig; the replicator create fails with \"This required parameter is missing\" (vpcConfig)",
+	"Give the MSK cluster entry a VpcConfig with the subnets (and security groups) the replicator uses to reach it",
+	"https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-msk-replicator-kafkacluster.html") if {
+	some name in resources_of_type("AWS::MSK::Replicator")
+	some it in flatten_list(name, "Properties.KafkaClusters")
+	is_object(it.value)
+	object.get(it.value, "AmazonMskCluster", null) != null
+	object.get(it.value, "ApacheKafkaCluster", null) == null
+	not "VpcConfig" in object.keys(it.value)
+}
