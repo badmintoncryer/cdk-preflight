@@ -92,6 +92,7 @@ import { secretsmanagerSecret } from './emulator/secretsmanager-secret';
 import { ssmParameter } from './emulator/ssm-parameter';
 import { sfnStateMachine } from './emulator/sfn-statemachine';
 import { ec2SecurityGroup } from './emulator/ec2-securitygroup';
+import { ec2Family } from './emulator/ec2';
 import { firehoseDeliveryStream } from './emulator/firehose-deliverystream';
 import { apigatewayRestApi } from './emulator/apigateway-restapi';
 import { apigatewayv2Api } from './emulator/apigatewayv2-api';
@@ -110,7 +111,7 @@ import { vpclattice } from './emulator/vpclattice';
 import { glue } from './emulator/glue';
 import { elasticache } from './emulator/elasticache';
 import { efs } from './emulator/efs';
-const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction, ec2SecurityGroup, firehoseDeliveryStream, apigatewayv2Api, iamRole, ecsTaskDefinition, elbv2, apigatewayRestApi, appsync, batch, autoscaling, cloudfront, rds, codebuild, eks, opensearchDomain, vpclattice, glue, elasticache, efs];
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction, ec2SecurityGroup, firehoseDeliveryStream, apigatewayv2Api, iamRole, ecsTaskDefinition, elbv2, apigatewayRestApi, appsync, batch, autoscaling, cloudfront, rds, codebuild, eks, opensearchDomain, vpclattice, glue, elasticache, efs, ec2Family];
 /** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
 let ACTIVE: ApiFamily[] = FAMILIES;
 
