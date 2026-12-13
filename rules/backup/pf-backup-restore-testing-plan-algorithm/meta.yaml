@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
-  expect: "PENDING"
+  evidence: "bench 2026-12-13 us-east-1 (found by emulator-sweep): fail (Algorithm latest_within_window) -> 'PROPERTY_VALIDATION Rtp /Resources/Rtp/Properties/RecoveryPointSelection/Algorithm: latest_within_window is not a valid enum value. Supported values: [LATEST_WITHIN_WINDOW, RANDOM_WITHIN_WINDOW]' (ROLLBACK_COMPLETE); pass (LATEST_WITHIN_WINDOW) -> CREATE_COMPLETE"
+  expect: "is not a valid enum value. Supported values: [LATEST_WITHIN_WINDOW, RANDOM_WITHIN_WINDOW]"
 addedOn: 2026-12-13

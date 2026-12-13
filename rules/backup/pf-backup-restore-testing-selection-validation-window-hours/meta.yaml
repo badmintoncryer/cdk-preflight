@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-13 us-east-1 (found by emulator-sweep): fail (ValidationWindowHours 169) -> 'Validation window hours must be between [0] and [168]. (Service: Backup, Status Code: 400)' (ROLLBACK_COMPLETE); pass (168) -> CREATE_COMPLETE. The rule only checks the 168 upper bound"
   expect: "Validation window hours must be between [0] and [168]"
 addedOn: 2026-12-13

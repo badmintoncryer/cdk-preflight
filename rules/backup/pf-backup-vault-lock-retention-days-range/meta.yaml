@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/aws-backup/latest/devguide/API_Put
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-13 us-east-1 (found by emulator-sweep): fail (LockConfiguration.MinRetentionDays 0) -> 'Backup vault Lock configuration retention days must be between 1 and 36,500, and minimum must be less than or equal to maximum. (Service: Backup, Status Code: 400)' (ROLLBACK_COMPLETE); fail.max (MinRetentionDays 1, MaxRetentionDays 36501) -> the same message (ROLLBACK_COMPLETE); pass (1 and 36500) -> CREATE_COMPLETE"
   expect: "retention days must be between 1 and 36,500"
   expect-max: "retention days must be between 1 and 36,500"
 addedOn: 2026-12-13

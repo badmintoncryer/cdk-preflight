@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/aws-backup/latest/devguide/API_Bac
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-13 us-east-1 (found by emulator-sweep): fail (NotResources [*]) -> 'Invalid backup selection. '*' cannot be used for resource exclusion. (Service: Backup, Status Code: 400)' (ROLLBACK_COMPLETE); pass (NotResources [an EBS volume ARN pattern]) -> CREATE_COMPLETE"
   expect: "cannot be used for resource exclusion"
 addedOn: 2026-12-13
