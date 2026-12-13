@@ -491,6 +491,34 @@ function clients(conn: EmulatorConnection): Clients {
 }
 
 const ignore = () => undefined;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * 論理エアギャップボールトが CREATING を抜けるまで待つ。CREATING のうちに消すと DeleteBackupVault は成功を返すのに、
+ * 少しあとで AVAILABLE になって戻ってくることがある（次の変異体が `Backup vault with the same name already exists`、
+ * 2026-12-13 に 1.0.1111 で実測）。
+ */
+async function settleVault(c: BackupClient, name: string): Promise<void> {
+  for (let i = 0; i < 100; i++) {
+    const st = (await c.send(new DescribeBackupVaultCommand({ BackupVaultName: name })).catch(ignore))?.VaultState;
+    if (st !== 'CREATING') return;
+    await sleep(200);
+  }
+}
+
+/**
+ * フレームワークを消して、一覧から消えるまで待つ。CREATE_IN_PROGRESS のうちは DeleteFramework が ConflictException、
+ * 消えきる前は同じコントロールのフレームワークが `A framework with these controls and configurations already exists`
+ * で拒否される（同日実測）。
+ */
+async function deleteFramework(c: BackupClient, name: string): Promise<void> {
+  for (let i = 0; i < 100; i++) {
+    const st = (await c.send(new DescribeFrameworkCommand({ FrameworkName: name })).catch(ignore))?.DeploymentStatus;
+    if (st === undefined) return;
+    if (!/IN_PROGRESS/.test(st)) await c.send(new DeleteFrameworkCommand({ FrameworkName: name })).catch(ignore);
+    await sleep(200);
+  }
+}
 
 /** 取りこぼしを全部消す（選択 -> プラン -> 復元テスト -> フレームワーク / レポートプラン -> ボールト）。 */
 async function wipe(c: BackupClient): Promise<void> {
@@ -506,7 +534,7 @@ async function wipe(c: BackupClient): Promise<void> {
     for (const s of sels) await c.send(new DeleteBackupSelectionCommand({ BackupPlanId: p.BackupPlanId!, SelectionId: s.SelectionId! })).catch(ignore);
     await c.send(new DeleteBackupPlanCommand({ BackupPlanId: p.BackupPlanId! })).catch(ignore);
   }
-  for (const f of (await c.send(new ListFrameworksCommand({}))).Frameworks ?? []) await c.send(new DeleteFrameworkCommand({ FrameworkName: f.FrameworkName! })).catch(ignore);
+  for (const f of (await c.send(new ListFrameworksCommand({}))).Frameworks ?? []) await deleteFramework(c, f.FrameworkName!);
   for (const r of (await c.send(new ListReportPlansCommand({}))).ReportPlans ?? []) await c.send(new DeleteReportPlanCommand({ ReportPlanName: r.ReportPlanName! })).catch(ignore);
   const vaults = [
     ...(await c.send(new ListBackupVaultsCommand({}))).BackupVaultList ?? [],
@@ -514,6 +542,7 @@ async function wipe(c: BackupClient): Promise<void> {
   ];
   for (const v of vaults) {
     if (v.BackupVaultName === 'Default' || v.BackupVaultName === 'aws/efs/automatic-backup-vault') continue;
+    await settleVault(c, v.BackupVaultName!);
     await c.send(new DeleteBackupVaultLockConfigurationCommand({ BackupVaultName: v.BackupVaultName! })).catch(ignore);
     await c.send(new DeleteBackupVaultCommand({ BackupVaultName: v.BackupVaultName! })).catch(ignore);
   }
@@ -567,12 +596,13 @@ async function removeOf(c: BackupClient, x: Created): Promise<void> {
   switch (x.kind) {
     case 'vault':
     case 'lag':
+      await settleVault(c, x.id);
       await c.send(new DeleteBackupVaultLockConfigurationCommand({ BackupVaultName: x.id })).catch(ignore);
       await c.send(new DeleteBackupVaultCommand({ BackupVaultName: x.id }));
       return;
     case 'plan': await c.send(new DeleteBackupPlanCommand({ BackupPlanId: x.id })); return;
     case 'selection': await c.send(new DeleteBackupSelectionCommand({ BackupPlanId: String(x.input.BackupPlanId), SelectionId: x.id })); return;
-    case 'framework': await c.send(new DeleteFrameworkCommand({ FrameworkName: x.id })); return;
+    case 'framework': await deleteFramework(c, x.id); return;
     case 'report': await c.send(new DeleteReportPlanCommand({ ReportPlanName: x.id })); return;
     case 'rtplan': await c.send(new DeleteRestoreTestingPlanCommand({ RestoreTestingPlanName: x.id })); return;
     default:
@@ -637,7 +667,7 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
     const se = serviceError(e);
     if (!se) return fail(stage, e);
     if (se.status === 501 || se.code === 'NotImplemented') return { outcome: 'inconclusive', stage: 'emulator-501', errorCode: se.code, errorMessage: se.message };
-    if (/this emulator holds at most/.test(se.message)) return { outcome: 'inconclusive', stage: 'emulator-cap', errorCode: se.code, errorMessage: se.message };
+    if (/this emulator (holds|keeps) at most/.test(se.message)) return { outcome: 'inconclusive', stage: 'emulator-cap', errorCode: se.code, errorMessage: se.message };
     return { outcome: 'rejected', errorCode: se.code, errorMessage: se.message };
   };
   const values = { id: {} as Record<string, string>, arn: {} as Record<string, string>, ver: {} as Record<string, string> };
