@@ -30,6 +30,10 @@ import { createHash, randomBytes } from 'crypto';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { CreateVpcCommand, EC2Client } from '@aws-sdk/client-ec2';
 // eslint-disable-next-line import/no-extraneous-dependencies
+import {
+  ChangeResourceRecordSetsCommand, DeleteHostedZoneCommand, ListHostedZonesCommand, ListResourceRecordSetsCommand, Route53Client,
+} from '@aws-sdk/client-route-53';
+// eslint-disable-next-line import/no-extraneous-dependencies
 import * as sdSdk from '@aws-sdk/client-servicediscovery';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import {
@@ -325,7 +329,7 @@ export function replaceTokens<T>(v: T, values: { id: Record<string, string>; arn
 
 // ---------------------------------------------------------------- emulator call
 
-interface Clients { readonly sd: ServiceDiscoveryClient; readonly ec2: EC2Client; vpc?: Promise<string> }
+interface Clients { readonly sd: ServiceDiscoveryClient; readonly ec2: EC2Client; readonly r53: Route53Client; vpc?: Promise<string> }
 const clientCache = new WeakMap<EmulatorConnection, Clients>();
 function clients(conn: EmulatorConnection): Clients {
   let c = clientCache.get(conn);
@@ -335,7 +339,9 @@ function clients(conn: EmulatorConnection): Clients {
     localOnly(sd, host);
     const ec2 = new EC2Client(clientConfig(conn));
     localOnly(ec2, host);
-    c = { sd, ec2 };
+    const r53 = new Route53Client(clientConfig(conn));
+    localOnly(r53, host);
+    c = { sd, ec2, r53 };
     clientCache.set(conn, c);
   }
   return c;
@@ -363,8 +369,13 @@ async function waitOperation(c: ServiceDiscoveryClient, operationId: string): Pr
   return { status: String(op.Status ?? ''), code: String(op.ErrorCode ?? ''), message: String(op.ErrorMessage ?? ''), target: targets.NAMESPACE ?? targets.INSTANCE ?? targets.SERVICE };
 }
 
-/** 取りこぼしを全部消す（インスタンス -> サービス -> 名前空間）。このファミリーはエミュレータを専有する前提。 */
-async function wipe(c: ServiceDiscoveryClient): Promise<void> {
+/**
+ * 取りこぼしを全部消す（インスタンス -> サービス -> 名前空間 -> 名前空間の無いホストゾーン）。このファミリーはエミュレータを
+ * 専有する前提。最初の sweep で、名前空間が消えたのにプライベートホストゾーンだけ残り、同じ名前の名前空間が
+ * `The VPC ... has already been associated with the hosted zone` で FAIL し続けた（2026-12-13、原因は特定できず）ので、
+ * ホストゾーンも消す。
+ */
+async function wipe(c: ServiceDiscoveryClient, r53: Route53Client): Promise<void> {
   const services = (await c.send(new ListServicesCommand({ MaxResults: 100 }))).Services ?? [];
   for (const s of services) {
     const insts = (await c.send(new ListInstancesCommand({ ServiceId: s.Id!, MaxResults: 100 })).catch(() => ({ Instances: [] as any[] }))).Instances ?? [];
@@ -379,15 +390,27 @@ async function wipe(c: ServiceDiscoveryClient): Promise<void> {
     const r = await c.send(new DeleteNamespaceCommand({ Id: n.Id! })).catch(() => undefined);
     if (r?.OperationId) await waitOperation(c, r.OperationId).catch(() => undefined);
   }
+  const zones = (await r53.send(new ListHostedZonesCommand({}))).HostedZones ?? [];
+  for (const z of zones) {
+    const rrs = (await r53.send(new ListResourceRecordSetsCommand({ HostedZoneId: z.Id! })).catch(() => ({ ResourceRecordSets: [] as any[] }))).ResourceRecordSets ?? [];
+    const changes = rrs.filter((x: any) => x.Type !== 'NS' && x.Type !== 'SOA').map((x: any) => ({ Action: 'DELETE' as const, ResourceRecordSet: x }));
+    if (changes.length) await r53.send(new ChangeResourceRecordSetsCommand({ HostedZoneId: z.Id!, ChangeBatch: { Changes: changes } })).catch(() => undefined);
+    await r53.send(new DeleteHostedZoneCommand({ Id: z.Id! })).catch(() => undefined);
+  }
 }
 
-/** 往復比較用: 送ったが Get に出ない項目（Vpc、Tags、CreatorRequestId、ServiceId）を外す。 */
+/**
+ * 往復比較用: 送ったが Get に出ない項目（Vpc、Tags、CreatorRequestId、ServiceId、空の Description、登録時だけの
+ * AWS_INIT_HEALTH_STATUS）を外す（エミュレータで実測、2026-12-13）。
+ */
 export function roundTripView(kind: Kind, input: Record<string, unknown>): Record<string, unknown> {
   const v = clone(input);
   delete v.Tags;
   delete v.CreatorRequestId;
   delete v.Vpc;
+  if (v.Description === '') delete v.Description;
   if (kind === 'instance') {
+    if (isObj(v.Attributes)) delete v.Attributes.AWS_INIT_HEALTH_STATUS;
     delete v.ServiceId;
     v.Id = v.InstanceId;
     delete v.InstanceId;
@@ -440,7 +463,7 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
   const values = { id: {} as Record<string, string>, arn: {} as Record<string, string>, zone: {} as Record<string, string>, gen: {} as Record<string, string>, vpc: '' };
   for (const r of input.calls) values.gen[r.logicalId] = r.kind === 'instance' ? `cdkpf-${lc(r.logicalId).slice(0, 20)}-${hex}` : `cdkpf${lc(r.logicalId).slice(0, 20)}${hex}`;
   try {
-    await wipe(c);
+    await wipe(c, cs.r53);
   } catch (e) {
     return fail('wipe', e);
   }
