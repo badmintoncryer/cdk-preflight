@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-  arnToken, backup, idToken, mapResource, mapRole, replaceTokens, roundTripView, standIn, toApiInput, verToken,
+  arnToken, backup, genToken, idToken, mapResource, mapRole, replaceTokens, roundTripView, standIn, toApiInput, verToken,
 } from '../scripts/emulator/backup';
 import { MapperError } from '../scripts/emulator/family';
 
@@ -132,6 +132,12 @@ describe('emulator-sweep AWS Backup mapper', () => {
       },
     });
     expect(calls.map((c) => c.logicalId)).toEqual(['Plan', 'Sel']);
+  });
+
+  test('omitted framework and report plan names are generated, as CloudFormation does', () => {
+    expect(mapResource(`${NS}Framework`, { FrameworkControls: [{ ControlName: 'C' }] }, 'Fw').input.FrameworkName).toBe(genToken('Fw'));
+    expect(mapResource(`${NS}ReportPlan`, { ReportDeliveryChannel: { S3BucketName: 'b' }, ReportSetting: { ReportTemplate: 'T' } }, 'Rp').input.ReportPlanName).toBe(genToken('Rp'));
+    expect(replaceTokens({ a: genToken('Fw') }, { id: {}, arn: {}, ver: {}, gen: { Fw: 'g' } })).toEqual({ a: 'g' });
   });
 
   test('tokens are replaced with what the call created', () => {

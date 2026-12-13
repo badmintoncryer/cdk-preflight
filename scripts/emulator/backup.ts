@@ -83,7 +83,9 @@ const STAND_IN_TYPES = new Set([BUCKET, TOPIC, KEY]);
 export const idToken = (id: string) => `\${cdkpf:id:${id}}`;
 export const arnToken = (id: string) => `\${cdkpf:arn:${id}}`;
 export const verToken = (id: string) => `\${cdkpf:ver:${id}}`;
-const TOKEN_RE = /\$\{cdkpf:(id|arn|ver):([^}]+)\}/g;
+/** CloudFormation が生成する名前の代わり（API 入力は決定的に、call で乱数に替える）。 */
+export const genToken = (id: string) => `\${cdkpf:gen:${id}}`;
+const TOKEN_RE = /\$\{cdkpf:(id|arn|ver|gen):([^}]+)\}/g;
 
 const isObj = (v: unknown): v is Record<string, any> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const hexOf = (id: string, n: number) => createHash('sha1').update(id).digest('hex').slice(0, n);
@@ -359,7 +361,7 @@ export function mapRole(props: unknown, logicalId: string, resources: Record<str
 
 function tokenRefs(v: unknown): string[] {
   const out = new Set<string>();
-  for (const m of JSON.stringify(v).matchAll(TOKEN_RE)) out.add(m[2]);
+  for (const m of JSON.stringify(v).matchAll(TOKEN_RE)) if (m[1] !== 'gen') out.add(m[2]);
   return [...out];
 }
 
@@ -407,6 +409,9 @@ export function mapResource(type: string, props: unknown, logicalId: string, res
     input = { RestoreTestingPlanName: plan, RestoreTestingSelection: toShape(p, S.rtselection, where) };
   } else {
     input = toShape(p, S[kind], where) as Record<string, unknown>;
+    // API では必須、CloudFormation では省略できる（書かれていなければ生成する）
+    if (kind === 'framework' && input.FrameworkName === undefined) input.FrameworkName = genToken(logicalId);
+    if (kind === 'report' && input.ReportPlanName === undefined) input.ReportPlanName = genToken(logicalId);
   }
   return { logicalId, kind, input, ...(extras ? { extras } : {}), deps: tokenRefs([input, extras ?? {}]) };
 }
@@ -460,12 +465,14 @@ function topoSort(calls: ResourceCall[]): ResourceCall[] {
   return out;
 }
 
-export interface TokenValues { readonly id: Record<string, string>; readonly arn: Record<string, string>; readonly ver: Record<string, string> }
+export interface TokenValues {
+  readonly id: Record<string, string>; readonly arn: Record<string, string>; readonly ver: Record<string, string>; readonly gen?: Record<string, string>;
+}
 
 /** トークンを実際の値に置き換える。 */
 export function replaceTokens<T>(v: T, values: TokenValues): T {
-  const s = JSON.stringify(v).replace(TOKEN_RE, (m, k: 'id' | 'arn' | 'ver', id: string) => {
-    const x = values[k][id];
+  const s = JSON.stringify(v).replace(TOKEN_RE, (m, k: 'id' | 'arn' | 'ver' | 'gen', id: string) => {
+    const x = values[k]?.[id];
     if (x === undefined) throw new MapperError(`unresolved ${m}`);
     return x;
   });
@@ -670,7 +677,9 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
     if (/this emulator (holds|keeps) at most/.test(se.message)) return { outcome: 'inconclusive', stage: 'emulator-cap', errorCode: se.code, errorMessage: se.message };
     return { outcome: 'rejected', errorCode: se.code, errorMessage: se.message };
   };
-  const values = { id: {} as Record<string, string>, arn: {} as Record<string, string>, ver: {} as Record<string, string> };
+  const gen: Record<string, string> = {};
+  for (const r of input.calls) gen[r.logicalId] = `cdkpf_${lc(r.logicalId).slice(0, 30)}_${randomBytes(4).toString('hex')}`;
+  const values = { id: {} as Record<string, string>, arn: {} as Record<string, string>, ver: {} as Record<string, string>, gen };
   try {
     await wipe(c);
   } catch (e) {
