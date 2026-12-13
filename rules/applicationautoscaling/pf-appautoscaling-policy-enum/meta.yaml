@@ -1,0 +1,17 @@
+id: pf-appautoscaling-policy-enum
+service: applicationautoscaling
+benchRegion: us-east-1
+resourceTypes: [AWS::ApplicationAutoScaling::ScalingPolicy]
+severity: ERROR
+title: "PolicyType, AdjustmentType, MetricAggregationType, PredefinedMetricType and Statistic are case-sensitive API enums"
+constraintSource: https://docs.aws.amazon.com/autoscaling/application/APIReference/API_PutScalingPolicy.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-13 us-east-1: PolicyType TargetTracking on a DynamoDB target -> \"Resource handler returned message: \"1 validation error detected: Value 'TargetTracking' at 'policyType' failed to satisfy constraint: Member must satisfy enum value set: [PredictiveScaling, RightSizing, StepScaling, TargetTrackingScaling] (Service: ApplicationAutoScaling, Status Code: 400, ...)\" (HandlerErrorCode: GeneralServiceException)\" (ROLLBACK_COMPLETE); pass TargetTrackingScaling with DynamoDBReadCapacityUtilization -> CREATE_COMPLETE; branch fail templates 2026-12-13 us-east-1 (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE: adjustment-type (AdjustmentType ChangeCapacity) -> \"Value 'ChangeCapacity' at 'stepScalingPolicyConfiguration.adjustmentType' failed to satisfy constraint: Member must satisfy enum value set: [ChangeInCapacity, PercentChangeInCapacity, ExactCapacity]\"; aggregation-type (MetricAggregationType Avg) -> \"Value 'Avg' at 'stepScalingPolicyConfiguration.metricAggregationType' failed to satisfy constraint: Member must satisfy enum value set: [Maximum, Minimum, Average]\"; metric-type (PredefinedMetricType DynamoDBReadCapacityUtilisation) -> \"Value 'DynamoDBReadCapacityUtilisation' at 'targetTrackingScalingPolicyConfiguration.predefinedMetricSpecification.predefinedMetricType' failed to satisfy constraint: Member must satisfy enum value set: [...31 types, the same as the SDK model...]\"; statistic (CustomizedMetricSpecification Statistic p99) -> \"Value 'p99' at 'targetTrackingScalingPolicyConfiguration.customizedMetricSpecification.statistic' failed to satisfy constraint: Member must satisfy enum value set: [Maximum, SampleCount, Sum, Minimum, Average]\". The step scaling and customized-metric branches use a DynamoDB target, which takes neither: the enum check runs first, so the rejection names the enum (api 2026-12-13 us-east-1, emulator-sweep #503 triage: the same order on PutScalingPolicy for stepscaling, changeincapacity, ECSServiceCPUUtilization in a target tracking policy and p99). RightSizing is in the service's PolicyType enum but not in the SDK model, so the rule allows it. The bundled engine passes all five clean"
+  expect: "at 'policyType' failed to satisfy constraint: Member must satisfy enum value set"
+  expect-adjustment-type: "at 'stepScalingPolicyConfiguration.adjustmentType' failed to satisfy constraint: Member must satisfy enum value set"
+  expect-aggregation-type: "at 'stepScalingPolicyConfiguration.metricAggregationType' failed to satisfy constraint: Member must satisfy enum value set"
+  expect-metric-type: "at 'targetTrackingScalingPolicyConfiguration.predefinedMetricSpecification.predefinedMetricType' failed to satisfy constraint: Member must satisfy enum value set"
+  expect-statistic: "at 'targetTrackingScalingPolicyConfiguration.customizedMetricSpecification.statistic' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-13
