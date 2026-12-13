@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-13 us-east-1: fail (appliesTo of action view carries bogusKey) -> ROLLBACK_COMPLETE, \"Invalid input (Service: VerifiedPermissions, Status Code: 400) (SDK Attempt Count: 1). At /schema: unknown field `bogusKey`, expected one of `resourceTypes`, `principalTypes`, `context`.\"; pass (the same schema without it) -> CREATE_COMPLETE. The store is Mode=OFF, so the Cedar schema parser rejects it. API 2026-12-13 us-east-1: appliesTo with principalTypes, resourceTypes and context is accepted, and so is appliesTo with only one of the two type lists or none (the rule does not judge missing keys). Found by the emulator-sweep of 2026-12-13."
   expect: "At /schema: unknown field `bogusKey`, expected one of `resourceTypes`, `principalTypes`, `context"
 addedOn: 2026-12-13
+variants:
+  - { path: "ValidationSettings.Mode", to: "STRICT", why: "api 2026-12-13 us-east-1: PutSchema on a Mode=STRICT store rejects the fail template's schema with the same unknown-field message, and accepts the pass template's schema" }

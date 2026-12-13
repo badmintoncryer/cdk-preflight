@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-13 us-east-1: fail (entity type User carries bogusKey) -> ROLLBACK_COMPLETE, \"Invalid input (Service: VerifiedPermissions, Status Code: 400) (SDK Attempt Count: 1). At /schema: unknown field `bogusKey`, expected one of `memberOfTypes`, `shape`, `tags`, `enum`, `external`, `annotations`.\"; pass (the same schema without it) -> CREATE_COMPLETE. The store is Mode=OFF, so the Cedar schema parser rejects it. API 2026-12-13 us-east-1: an entity type with annotations, memberOfTypes, shape and tags is accepted. Found by the emulator-sweep of 2026-12-13."
   expect: "At /schema: unknown field `bogusKey`, expected one of `memberOfTypes`, `shape`, `tags`, `enum`, `external`, `annotations"
 addedOn: 2026-12-13
+variants:
+  - { path: "ValidationSettings.Mode", to: "STRICT", why: "api 2026-12-13 us-east-1: PutSchema on a Mode=STRICT store rejects the fail template's schema with the same unknown-field message, and accepts the pass template's schema" }
