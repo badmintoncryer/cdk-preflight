@@ -8,6 +8,6 @@ constraintSource: https://docs.cedarpolicy.com/policies/syntax-grammar.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-13 us-east-1: fail (@id(\"a\") @id(\"b\") on both resources) -> ROLLBACK_COMPLETE, \"Invalid input (Service: VerifiedPermissions, Status Code: 400) (SDK Attempt Count: 1). At /definition/static/statement: duplicate annotation: @id.\"; pass (@id(\"a\") @doc(\"b\")) -> CREATE_COMPLETE. API 2026-12-13 us-east-1 (Mode=OFF store): @id + @doc and @id + @ID are accepted, @id + @id is rejected with \"At /definition/static/statement: duplicate annotation: @id\", and CreatePolicyTemplate rejects it the same way. Found by the emulator-sweep of 2026-12-13."
   expect: "duplicate annotation: @id"
 addedOn: 2026-12-13

@@ -8,6 +8,6 @@ constraintSource: https://docs.cedarpolicy.com/policies/syntax-grammar.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-13 us-east-1: fail (a static policy of one space and a template that is only a // comment) -> ROLLBACK_COMPLETE, \"Invalid input (Service: VerifiedPermissions, Status Code: 400) (SDK Attempt Count: 1). At /template/statement: Failed to validate policy body.\"; pass (one complete policy on each) -> CREATE_COMPLETE. The template was the resource reported; API 2026-12-13 us-east-1 (Mode=OFF store): CreatePolicy with \" \" and with \"// only a comment\" both answer \"Failed to validate policy body\". Found by the emulator-sweep of 2026-12-13."
   expect: "Failed to validate policy body"
 addedOn: 2026-12-13

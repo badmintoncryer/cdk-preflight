@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/verifiedpermissions/latest/apirefe
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TBD"
-  expect: "is not a valid Cedar entity type"
+  evidence: "bench 2026-12-13 us-east-1: fail (Principal.EntityType My-App::User) -> ROLLBACK_COMPLETE, \"Invalid input (Service: VerifiedPermissions, Status Code: 400) (SDK Attempt Count: 1). At /definition/templateLinked/principal/EntityType: Invalid pattern: unexpected token `-`.\"; pass (MyApp::User) -> CREATE_COMPLETE. The registry schema allows ^.*$ for EntityType, so the value reaches CreatePolicy. API 2026-12-13 us-east-1: My-App::User and ::User are both rejected; only the Principal case was deployed, the rule reads Resource the same way. Found by the emulator-sweep of 2026-12-13."
+  expect: "At /definition/templateLinked/principal/EntityType: Invalid pattern: unexpected token `-`"
 addedOn: 2026-12-13
