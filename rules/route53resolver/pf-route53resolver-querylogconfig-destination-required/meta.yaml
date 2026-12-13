@@ -8,6 +8,8 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_ro
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TBD"
-  expect: "TBD"
+  evidence: "bench 2026-12-13 us-east-1: fail template -> Resource handler returned message: \"1 validation error detected: Value null at 'destinationArn' failed to satisfy constraint: Member must not be null (Service: AmazonRoute53Resolver; Status Code: 400; Error Code: ValidationException ...)\" (ROLLBACK_COMPLETE). Found by the emulator sweep (pf-route53resolver-querylogconfig-destination-arn-service#4 omission, the emulator rejects the same way); the registry schema does not require DestinationArn, so the engine is silent."
+  expect: "Value null at 'destinationArn' failed to satisfy constraint: Member must not be null"
 addedOn: 2026-12-13
+omissionFails:
+  - "AWS::Route53Resolver::ResolverQueryLoggingConfig.DestinationArn"

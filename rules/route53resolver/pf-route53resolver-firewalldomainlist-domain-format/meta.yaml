@@ -8,6 +8,7 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/reso
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> Invalid request provided: UpdateFirewallDomainsRequest(FirewallDomainListId=rslvr-fdl-a86297c7aa2418d, Operation=ADD, Domains=[ex*ample.com, has space.com, .example.com]) (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> Invalid request provided: UpdateFirewallDomainsRequest(FirewallDomainListId=rslvr-fdl-a86297c7aa2418d, Operation=ADD, Domains=[ex*ample.com, has space.com, .example.com]) (ROLLBACK_COMPLETE); fail.label-length (one domain whose first label has 64 characters) 2026-12-13 us-east-1 -> Resource handler returned message: \"[RSLVR-02020] The request contains domains that aren't valid. Example: \"aaaa...aaaa.cdkpf-example.com.\". Correct the domains and try again.\" (ROLLBACK_COMPLETE), found by the emulator sweep (pf-route53resolver-firewalldomainlist-domain-format#18); the API answers the same RSLVR-02020 to UpdateFirewallDomains (2026-12-13)"
+  expect-label-length: "RSLVR-02020] The request contains domains that"
   expect: "Operation=ADD, Domains=[ex*ample.com, has space.com, .example.com"
 addedOn: 2026-09-10

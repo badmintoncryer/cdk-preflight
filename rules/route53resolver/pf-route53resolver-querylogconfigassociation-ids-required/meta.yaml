@@ -8,6 +8,10 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_ro
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TBD"
-  expect: "TBD"
+  evidence: "bench 2026-12-13 us-east-1: fail template (no ResourceId) -> Resource handler returned message: \"1 validation error detected: Value null at 'resourceId' failed to satisfy constraint: Member must not be null (Service: AmazonRoute53Resolver; Status Code: 400; Error Code: ValidationException ...)\" (ROLLBACK_COMPLETE); fail.no-config (no ResolverQueryLogConfigId) 2026-12-13 us-east-1 -> \"1 validation error detected: Value null at 'resolverQueryLogConfigId' failed to satisfy constraint: Member must not be null\" (ROLLBACK_COMPLETE). Found by the emulator sweep (pf-route53resolver-querylogconfigassociation-one-per-destination-type#4/#5 omissions); the registry schema requires neither, so the engine is silent. Both fail templates are the pass template minus one property, declared in omissionFails."
+  expect-no-config: "Value null at 'resolverQueryLogConfigId' failed to satisfy constraint: Member must not be null"
+  expect: "Value null at 'resourceId' failed to satisfy constraint: Member must not be null"
 addedOn: 2026-12-13
+omissionFails:
+  - "AWS::Route53Resolver::ResolverQueryLoggingConfigAssociation.ResourceId"
+  - "AWS::Route53Resolver::ResolverQueryLoggingConfigAssociation.ResolverQueryLogConfigId"
