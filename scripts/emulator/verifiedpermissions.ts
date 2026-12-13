@@ -16,7 +16,7 @@
  *
  * プロパティは SDK のモデル（@aws-sdk/client-verifiedpermissions の Create*Input$）をたどって写す。CloudFormation の名前の
  * 先頭を小文字にしたものが API の名前で、違うのは PolicyStore の Schema（CreatePolicyStore に無く PutSchema の
- * definition で別に送る）と Tags（Key/Value のリストが API ではマップ）だけ。それ以外の知らない項目は MapperError。
+ * definition で別に送る）、Tags（Key/Value のリストが API ではマップ）、DeletionProtection（{ Mode } が API では文字列）だけ。それ以外の知らない項目は MapperError。
  *
  * エミュレータの ValidationException は message が "Invalid input" だけで、中身は fieldList（path と message）にある。
  * CloudFormation のイベントは `Invalid input (...). At <path>: <message>` と出すので、同じ形に組み立てて errorMessage にする。
@@ -222,6 +222,11 @@ export function toShape(v: unknown, schema: any, where: string): unknown {
     return v.map((x, i) => toShape(x, s[4], `${where}[${i}]`));
   }
   if (Array.isArray(s) && s[0] === 2) return stringMap(v, where);
+  // Smithy の Unit（EncryptionSettings の default）。中身の無いオブジェクトだけ
+  if (s === 'unit') {
+    if (!isObj(v) || Object.keys(v).length) throw new MapperError(`${where}: must be an empty object`);
+    return {};
+  }
   throw new MapperError(`${where}: unsupported schema ${JSON.stringify(s)?.slice(0, 60)}`);
 }
 
@@ -265,6 +270,7 @@ export function mapResource(type: string, props: unknown, logicalId: string, res
   const p = resolveValue(p0, resources, where) as Record<string, any>;
   let schema: string | undefined;
   let tags: Record<string, string> | undefined;
+  let deletionProtection: string | undefined;
   if (kind === 'store') {
     if ('Schema' in p) {
       const sd = p.Schema;
@@ -279,9 +285,19 @@ export function mapResource(type: string, props: unknown, logicalId: string, res
       tags = tagMap(p.Tags, `${where}.Tags`);
       delete p.Tags;
     }
+    if ('DeletionProtection' in p) {
+      const dp = p.DeletionProtection;
+      if (!isObj(dp) || Object.keys(dp).some((k) => k !== 'Mode') || typeof dp.Mode !== 'string') {
+        throw new MapperError(`${where}.DeletionProtection: only { Mode: <string> } is mapped`);
+      }
+      deletionProtection = dp.Mode;
+      delete p.DeletionProtection;
+    }
   }
   const input = toShape(p, SCHEMA[kind], where) as Record<string, unknown>;
   if (tags) input.tags = tags;
+  // CloudFormation の DeletionProtection { Mode } は API では文字列そのもの
+  if (deletionProtection !== undefined) input.deletionProtection = deletionProtection;
   return { logicalId, kind, input, ...(schema !== undefined ? { schema } : {}), deps: tokenRefs(input) };
 }
 
