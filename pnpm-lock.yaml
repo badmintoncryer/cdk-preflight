@@ -111,6 +111,9 @@ importers:
       '@aws-sdk/client-route-53':
         specifier: ^3
         version: 3.1187.0
+      '@aws-sdk/client-route53resolver':
+        specifier: ^3
+        version: 3.1189.0
       '@aws-sdk/client-s3':
         specifier: ^3
         version: 3.1187.0
@@ -356,6 +359,10 @@ packages:
 
   '@aws-sdk/client-route-53@3.1187.0':
     resolution: {integrity: sha512-aawBr/jGglJyWi8O1mN64GroONvFkjQaV2I3TI8F3W6dpsX2NNVVIzxm+zwgvqb9lHACdPgDbpFDiMGKikDm0g==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-route53resolver@3.1189.0':
+    resolution: {integrity: sha512-u5EP7TWTsXyqU3pWWXEHDwez0cXATipdWlAzJ89+TGy40nZVxs0NRha7PVZKcY1+i5iL2nzbnMXx6ubVg/Xr/w==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-s3@3.1187.0':
@@ -3746,6 +3753,17 @@ snapshots:
       '@aws-sdk/core': 3.981.3
       '@aws-sdk/credential-provider-node': 3.972.101
       '@aws-sdk/middleware-sdk-route53': 3.972.30
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-route53resolver@3.1189.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.4
+      '@aws-sdk/credential-provider-node': 3.972.102
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.42.0
       '@smithy/fetch-http-handler': 5.8.1
