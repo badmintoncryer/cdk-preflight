@@ -146,6 +146,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-servicediscovery",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-sesv2",
       "version": "^3",
       "type": "build"
