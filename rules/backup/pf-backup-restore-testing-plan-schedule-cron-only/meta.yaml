@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-13 us-east-1 (found by emulator-sweep): fail (ScheduleExpression rate(1 day)) -> 'Schedule expression is not valid. (Service: Backup, Status Code: 400)' (ROLLBACK_COMPLETE); pass (cron(0 0 1 1 ? 2035)) -> CREATE_COMPLETE. The API rejected at(2035-01-01T00:00:00) with the same message the same day"
   expect: "Schedule expression is not valid"
 addedOn: 2026-12-13
+variants:
+  - { path: "RecoveryPointSelection.Algorithm", to: "RANDOM_WITHIN_WINDOW", why: "reviewed 2026-12-13 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-backup-restoretestingplan.html: the rule never reads Algorithm and the schedule check does not depend on it; the API rejected rate(1 day) the same way on plans with either algorithm" }
