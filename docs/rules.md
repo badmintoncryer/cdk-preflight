@@ -162,9 +162,11 @@
 | `pf-appautoscaling-elasticache-replicas-max-capacity-5` | AWS::ApplicationAutoScaling::ScalableTarget | An ElastiCache replication-group:Replicas target caps MaxCapacity at 5 | ERROR | none |
 | `pf-appautoscaling-lambda-resource-id-qualifier` | AWS::ApplicationAutoScaling::ScalableTarget | Lambda provisioned concurrency cannot be scaled on $LATEST | ERROR | none |
 | `pf-appautoscaling-min-adjustment-magnitude-percent-only` | AWS::ApplicationAutoScaling::ScalingPolicy | MinAdjustmentMagnitude only goes with PercentChangeInCapacity | ERROR | none |
+| `pf-appautoscaling-min-capacity-negative` | AWS::ApplicationAutoScaling::ScalableTarget | MinCapacity of a scalable target or scheduled action cannot be negative | ERROR | none |
 | `pf-appautoscaling-min-capacity-zero-namespace` | AWS::ApplicationAutoScaling::ScalableTarget | MinCapacity 0 is rejected for DynamoDB, Keyspaces, MSK, ElastiCache, Neptune and Comprehend | ERROR | none |
 | `pf-appautoscaling-min-max-capacity` | AWS::ApplicationAutoScaling::ScalableTarget | ScalableTarget MinCapacity must not exceed MaxCapacity | ERROR | none |
 | `pf-appautoscaling-namespace-dimension-match` | AWS::ApplicationAutoScaling::ScalableTarget | ScalableDimension's first segment must be the ServiceNamespace | ERROR | none |
+| `pf-appautoscaling-policy-enum` | AWS::ApplicationAutoScaling::ScalingPolicy | PolicyType, AdjustmentType, MetricAggregationType, PredefinedMetricType and Statistic are case-sensitive API enums | ERROR | none |
 | `pf-appautoscaling-policy-type-config-mismatch` | AWS::ApplicationAutoScaling::ScalingPolicy | A scaling policy may carry only the configuration block its PolicyType names | ERROR | none |
 | `pf-appautoscaling-policy-type-config-required` | AWS::ApplicationAutoScaling::ScalingPolicy | A scaling policy must carry the configuration block its PolicyType names | ERROR | none |
 | `pf-appautoscaling-predefined-metric-dimension` | AWS::ApplicationAutoScaling::ScalingPolicy | PredefinedMetricType must be one the ScalableDimension supports | ERROR | none |
@@ -174,6 +176,7 @@
 | `pf-appautoscaling-predictive-metric-pair-type-dimension` | AWS::ApplicationAutoScaling::ScalingPolicy | An ECS predictive metric pair takes CPU, memory or ALB request count | ERROR | none |
 | `pf-appautoscaling-predictive-metric-spec-single` | AWS::ApplicationAutoScaling::ScalingPolicy | A predictive scaling policy takes exactly one metric specification | ERROR | none |
 | `pf-appautoscaling-predictive-scaling-ecs-only` | AWS::ApplicationAutoScaling::ScalingPolicy<br>AWS::ApplicationAutoScaling::ScalableTarget | PredictiveScaling is only available for Amazon ECS | ERROR | none |
+| `pf-appautoscaling-resource-id-segments` | AWS::ApplicationAutoScaling::ScalableTarget | ResourceId has the segment count its ScalableDimension needs | ERROR | none |
 | `pf-appautoscaling-resource-id-shape` | AWS::ApplicationAutoScaling::ScalableTarget | ResourceId must carry the resource type its ScalableDimension names | ERROR | none |
 | `pf-appautoscaling-resource-label-format` | AWS::ApplicationAutoScaling::ScalingPolicy | ResourceLabel must be app/<lb>/<lb-id>/targetgroup/<tg>/<tg-id> | ERROR | none |
 | `pf-appautoscaling-resource-label-requires-alb-metric` | AWS::ApplicationAutoScaling::ScalingPolicy | ResourceLabel is only accepted with ALBRequestCountPerTarget | ERROR | none |
@@ -186,6 +189,7 @@
 | `pf-appautoscaling-schedule-expression-form` | AWS::ApplicationAutoScaling::ScalableTarget | ScheduledAction Schedule must be at(), rate() or cron() | ERROR | none |
 | `pf-appautoscaling-schedule-rate-unit` | AWS::ApplicationAutoScaling::ScalableTarget | rate() takes a positive integer and minute(s), hour(s) or day(s) | ERROR | none |
 | `pf-appautoscaling-scheduled-action-name-chars` | AWS::ApplicationAutoScaling::ScalableTarget | ScheduledActionName may not contain ':', '/', '\|', control characters or edge spaces | ERROR | none |
+| `pf-appautoscaling-scheduled-action-name-length` | AWS::ApplicationAutoScaling::ScalableTarget | ScheduledActionName may be at most 213 characters, not the documented 256 | ERROR | none |
 | `pf-appautoscaling-scheduled-action-start-end-order` | AWS::ApplicationAutoScaling::ScalableTarget | ScheduledAction StartTime must be before EndTime | ERROR | none |
 | `pf-appautoscaling-scheduled-action-timezone-iana` | AWS::ApplicationAutoScaling::ScalableTarget | ScheduledAction Timezone must be an IANA time zone name | ERROR | none |
 | `pf-appautoscaling-step-adjustment-both-null` | AWS::ApplicationAutoScaling::ScalingPolicy | A step adjustment must carry at least one bound | ERROR | none |
@@ -200,6 +204,7 @@
 | `pf-appautoscaling-step-adjustment-type-required` | AWS::ApplicationAutoScaling::ScalingPolicy | A step scaling policy needs an AdjustmentType | ERROR | none |
 | `pf-appautoscaling-step-adjustments-required` | AWS::ApplicationAutoScaling::ScalingPolicy | A step scaling policy needs at least one step adjustment | ERROR | none |
 | `pf-appautoscaling-step-scaling-unsupported-namespace` | AWS::ApplicationAutoScaling::ScalingPolicy<br>AWS::ApplicationAutoScaling::ScalableTarget | StepScaling is not available for DynamoDB, Comprehend, Lambda, Keyspaces, MSK, ElastiCache or Neptune | ERROR | none |
+| `pf-appautoscaling-target-enum` | AWS::ApplicationAutoScaling::ScalableTarget | ServiceNamespace and ScalableDimension are case-sensitive API enums | ERROR | none |
 | `pf-appautoscaling-tt-metric-spec-exclusive` | AWS::ApplicationAutoScaling::ScalingPolicy | A target tracking policy takes one metric specification, not both | ERROR | none |
 | `pf-appautoscaling-tt-metric-spec-missing` | AWS::ApplicationAutoScaling::ScalingPolicy | A target tracking policy needs a metric specification | ERROR | none |
 | `pf-appsync-api-additional-auth-duplicate-primary` | AWS::AppSync::GraphQLApi | An additional authentication provider may not repeat another mode | ERROR | none |
@@ -490,27 +495,34 @@
 | `pf-backup-lag-vault-min-retention-days` | AWS::Backup::LogicallyAirGappedBackupVault | A logically air-gapped vault must retain recovery points for at least 7 days | ERROR | none |
 | `pf-backup-lifecycle-cold-to-delete-gap` | AWS::Backup::BackupPlan | A backup rule lifecycle must keep DeleteAfterDays at least 90 days after MoveToColdStorageAfterDays | ERROR | none |
 | `pf-backup-plan-name-charset` | AWS::Backup::BackupPlan | A backup plan name may only contain alphanumerics, hyphens, underscores and periods | ERROR | none |
+| `pf-backup-plan-rules-min-one` | AWS::Backup::BackupPlan | A backup plan must define at least one rule | ERROR | none |
+| `pf-backup-report-plan-delivery-formats` | AWS::Backup::ReportPlan | A report plan delivers only CSV or JSON | ERROR | none |
 | `pf-backup-report-plan-name-charset` | AWS::Backup::ReportPlan | A report plan name must start with a letter and use only letters, digits and underscores | ERROR | none |
 | `pf-backup-report-setting-framework-arns-required` | AWS::Backup::ReportPlan | A compliance report plan must list the framework ARNs it reports on | ERROR | none |
+| `pf-backup-restore-testing-plan-algorithm` | AWS::Backup::RestoreTestingPlan | A restore testing plan Algorithm must be LATEST_WITHIN_WINDOW or RANDOM_WITHIN_WINDOW | ERROR | none |
 | `pf-backup-restore-testing-plan-include-vaults-required` | AWS::Backup::RestoreTestingPlan | A restore testing plan must include at least one backup vault | ERROR | none |
 | `pf-backup-restore-testing-plan-name-charset` | AWS::Backup::RestoreTestingPlan | A restore testing plan name may only contain letters, digits and underscores | ERROR | none |
 | `pf-backup-restore-testing-plan-recovery-point-types` | AWS::Backup::RestoreTestingPlan | RecoveryPointTypes accepts only SNAPSHOT and CONTINUOUS | ERROR | cfn-schema |
+| `pf-backup-restore-testing-plan-schedule-cron-only` | AWS::Backup::RestoreTestingPlan | A restore testing plan schedule must be a cron() expression | ERROR | none |
 | `pf-backup-restore-testing-plan-selection-window-days` | AWS::Backup::RestoreTestingPlan | A restore testing plan may look back at most 365 days for recovery points | ERROR | none |
 | `pf-backup-restore-testing-plan-start-window-hours` | AWS::Backup::RestoreTestingPlan | A restore testing plan start window may not exceed 168 hours | ERROR | none |
 | `pf-backup-restore-testing-selection-arns-xor-conditions` | AWS::Backup::RestoreTestingSelection | A restore testing selection uses either protected resource ARNs or conditions, not both | ERROR | none |
 | `pf-backup-restore-testing-selection-name-charset` | AWS::Backup::RestoreTestingSelection | A restore testing selection name may only contain letters, digits and underscores | ERROR | none |
 | `pf-backup-restore-testing-selection-protected-resource-type` | AWS::Backup::RestoreTestingSelection | A restore testing selection resource type must be one of the types AWS Backup can restore-test | WARN | none |
+| `pf-backup-restore-testing-selection-validation-window-hours` | AWS::Backup::RestoreTestingSelection | A restore testing selection validation window may not exceed 168 hours | ERROR | none |
 | `pf-backup-rule-name-charset` | AWS::Backup::BackupPlan | A backup rule name may only contain alphanumerics, hyphens, underscores and periods | ERROR | none |
 | `pf-backup-schedule-expression-cron-only` | AWS::Backup::BackupPlan | A backup rule schedule must be a cron() expression | ERROR | none |
 | `pf-backup-selection-conditions-key-prefix` | AWS::Backup::BackupSelection | A selection condition key must be prefixed with aws:ResourceTag/ | ERROR | none |
 | `pf-backup-selection-list-of-tags-string-equals-only` | AWS::Backup::BackupSelection | ListOfTags only accepts the STRINGEQUALS condition type | ERROR | none |
 | `pf-backup-selection-not-resources-max` | AWS::Backup::BackupSelection | NotResources accepts at most 30 wildcard selectors | ERROR | none |
+| `pf-backup-selection-not-resources-wildcard` | AWS::Backup::BackupSelection | A backup selection cannot exclude the bare * wildcard | ERROR | none |
 | `pf-backup-selection-requires-resources-or-tags` | AWS::Backup::BackupSelection | A backup selection must list resources or tags | ERROR | none |
 | `pf-backup-selection-role-trust` | AWS::Backup::BackupSelection<br>AWS::IAM::Role | A backup selection's IamRoleArn must be a role that trusts backup.amazonaws.com | ERROR | none |
 | `pf-backup-start-window-minutes-min` | AWS::Backup::BackupPlan | StartWindowMinutes must be at least 60 minutes | ERROR | none |
 | `pf-backup-vault-encryption-key-region` | AWS::Backup::BackupVault | A backup vault encryption key must live in the deploy region | ERROR | none |
 | `pf-backup-vault-lock-changeable-for-days-min` | AWS::Backup::BackupVault | A compliance-mode vault lock needs a cooling-off period of at least 3 days | ERROR | none |
 | `pf-backup-vault-lock-min-le-max-retention` | AWS::Backup::BackupVault | A vault lock MinRetentionDays may not exceed MaxRetentionDays | ERROR | none |
+| `pf-backup-vault-lock-retention-days-range` | AWS::Backup::BackupVault | A vault lock retention must be between 1 and 36500 days | ERROR | none |
 | `pf-backup-vault-notification-aws-managed-key` | AWS::Backup::BackupVault<br>AWS::SNS::Topic | AWS Backup cannot publish vault events to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
 | `pf-batch-ce-allocation-strategy-compute-type` | AWS::Batch::ComputeEnvironment | The allocation strategy must match the compute resource type | ERROR | none |
 | `pf-batch-ce-bid-percentage-range` | AWS::Batch::ComputeEnvironment | BidPercentage must be between 0 and 100 | ERROR | none |
@@ -3127,6 +3139,7 @@
 | `pf-route53resolver-endpoint-ipv6-internet-access-outbound-only` | AWS::Route53Resolver::ResolverEndpoint | Ipv6InternetAccessEnabled is only supported on outbound Resolver endpoints | ERROR | none |
 | `pf-route53resolver-endpoint-outpostarn-requires-instance-type` | AWS::Route53Resolver::ResolverEndpoint | An Outpost-local Resolver endpoint must also set PreferredInstanceType | ERROR | none |
 | `pf-route53resolver-endpoint-protocols-enum` | AWS::Route53Resolver::ResolverEndpoint | A Resolver endpoint protocol must be Do53, DoH or DoH-FIPS | ERROR | pending-engine |
+| `pf-route53resolver-endpoint-securitygroups-not-empty` | AWS::Route53Resolver::ResolverEndpoint | A Resolver endpoint needs at least one security group | ERROR | none |
 | `pf-route53resolver-endpoint-subnet-address-family` | AWS::Route53Resolver::ResolverEndpoint<br>AWS::EC2::Subnet | An IPv6 Resolver endpoint needs subnets that have an IPv6 CIDR | ERROR | none |
 | `pf-route53resolver-endpoint-subnets-same-vpc` | AWS::Route53Resolver::ResolverEndpoint<br>AWS::EC2::Subnet | All subnets of a Resolver endpoint must belong to the same VPC | ERROR | none |
 | `pf-route53resolver-endpoint-targetnameserver-metrics-outbound-only` | AWS::Route53Resolver::ResolverEndpoint | TargetNameServerMetricsEnabled is only supported on outbound Resolver endpoints | ERROR | none |
@@ -3159,15 +3172,19 @@
 | `pf-route53resolver-firewallrulegroupassociation-priority-range` | AWS::Route53Resolver::FirewallRuleGroupAssociation | A DNS Firewall rule group association Priority must be between 101 and 9899 | ERROR | none |
 | `pf-route53resolver-firewallrulegroupassociation-priority-unique` | AWS::Route53Resolver::FirewallRuleGroupAssociation | Two DNS Firewall rule groups on the same VPC cannot share a priority | ERROR | none |
 | `pf-route53resolver-querylogconfig-destination-arn-service` | AWS::Route53Resolver::ResolverQueryLoggingConfig | A Resolver query logging destination must be S3, CloudWatch Logs or Firehose | ERROR | none |
+| `pf-route53resolver-querylogconfig-destination-required` | AWS::Route53Resolver::ResolverQueryLoggingConfig | A Resolver query logging configuration must set DestinationArn | ERROR | none |
+| `pf-route53resolver-querylogconfigassociation-ids-required` | AWS::Route53Resolver::ResolverQueryLoggingConfigAssociation | A Resolver query logging association must set ResolverQueryLogConfigId and ResourceId | ERROR | none |
 | `pf-route53resolver-querylogconfigassociation-one-per-destination-type` | AWS::Route53Resolver::ResolverQueryLoggingConfigAssociation | A VPC can only have one Resolver query log association per destination type | ERROR | none |
 | `pf-route53resolver-rule-delegate-forbids-targetips-and-domainname` | AWS::Route53Resolver::ResolverRule | A DELEGATE Resolver rule cannot set TargetIps or DomainName | ERROR | none |
 | `pf-route53resolver-rule-delegate-requires-endpoint-and-record` | AWS::Route53Resolver::ResolverRule | A DELEGATE Resolver rule needs both ResolverEndpointId and DelegationRecord | ERROR | none |
 | `pf-route53resolver-rule-endpointid-must-be-outbound` | AWS::Route53Resolver::ResolverRule<br>AWS::Route53Resolver::ResolverEndpoint | A Resolver rule must point at an outbound Resolver endpoint | ERROR | none |
+| `pf-route53resolver-rule-forward-requires-domainname` | AWS::Route53Resolver::ResolverRule | A FORWARD Resolver rule must set DomainName | ERROR | none |
 | `pf-route53resolver-rule-forward-requires-endpoint-and-targetips` | AWS::Route53Resolver::ResolverRule | A FORWARD Resolver rule needs both ResolverEndpointId and TargetIps | ERROR | none |
 | `pf-route53resolver-rule-recursive-not-creatable` | AWS::Route53Resolver::ResolverRule | A RECURSIVE Resolver rule cannot be created by a customer | ERROR | none |
 | `pf-route53resolver-rule-ruletype-enum` | AWS::Route53Resolver::ResolverRule | A Resolver rule RuleType must be FORWARD, SYSTEM, RECURSIVE or DELEGATE | ERROR | pending-engine |
 | `pf-route53resolver-rule-system-forbids-endpoint-and-targetips` | AWS::Route53Resolver::ResolverRule | A SYSTEM Resolver rule cannot set ResolverEndpointId or TargetIps | ERROR | none |
 | `pf-route53resolver-rule-system-requires-domainname` | AWS::Route53Resolver::ResolverRule | A SYSTEM Resolver rule must set DomainName | ERROR | none |
+| `pf-route53resolver-rule-targetip-address-required` | AWS::Route53Resolver::ResolverRule | Every Resolver rule target must set Ip or Ipv6 | ERROR | none |
 | `pf-route53resolver-rule-targetip-ip-format` | AWS::Route53Resolver::ResolverRule | A Resolver rule TargetIps[].Ip must be a valid IPv4 address | ERROR | none |
 | `pf-route53resolver-rule-targetip-ipv6-format` | AWS::Route53Resolver::ResolverRule | A Resolver rule TargetIps[].Ipv6 must be a valid IPv6 address | ERROR | none |
 | `pf-route53resolver-rule-targetip-protocol-enum` | AWS::Route53Resolver::ResolverRule | A Resolver rule target protocol must be Do53, DoH or DoH-FIPS | ERROR | pending-engine |
@@ -3480,9 +3497,12 @@
 | `pf-avp-policy-action-in-schema` | AWS::VerifiedPermissions::PolicyStore<br>AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A policy scope names an action the STRICT store's schema declares | ERROR | none |
 | `pf-avp-policy-action-no-is-operator` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | The action element has no is operator | ERROR | none |
 | `pf-avp-policy-balanced-braces` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | Braces and parentheses in a statement are balanced | ERROR | none |
+| `pf-avp-policy-block-comment` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A Cedar statement has no /* */ block comments | ERROR | none |
 | `pf-avp-policy-comment-syntax` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | Cedar comments start with // , never with # | ERROR | none |
+| `pf-avp-policy-condition-equality-operator` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A Cedar condition compares with ==, not = | ERROR | none |
 | `pf-avp-policy-condition-keyword` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A condition clause starts with when or unless | ERROR | none |
 | `pf-avp-policy-condition-not-empty` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A when or unless clause is not empty | ERROR | none |
+| `pf-avp-policy-duplicate-annotation` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A Cedar policy names each annotation once | ERROR | none |
 | `pf-avp-policy-effect-keyword` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A Cedar statement starts with permit or forbid | ERROR | none |
 | `pf-avp-policy-entity-id-quoted` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | An entity UID quotes its identifier | ERROR | none |
 | `pf-avp-policy-entity-type-in-schema` | AWS::VerifiedPermissions::PolicyStore<br>AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A policy scope names an entity type the STRICT store's schema declares | ERROR | none |
@@ -3494,10 +3514,14 @@
 | `pf-avp-policy-scope-order` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A policy scope is ordered principal, action, resource | ERROR | none |
 | `pf-avp-policy-scope-three-elements` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A policy scope holds exactly three elements | ERROR | none |
 | `pf-avp-policy-single-statement` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | One Cedar policy per Statement property | ERROR | none |
+| `pf-avp-policy-statement-blank` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A Cedar statement is more than whitespace and comments | ERROR | none |
 | `pf-avp-policy-store-strict-requires-schema` | AWS::VerifiedPermissions::PolicyStore<br>AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A STRICT policy store with policies in the same stack declares at least one action | ERROR | none |
+| `pf-avp-policy-store-validation-mode` | AWS::VerifiedPermissions::PolicyStore | ValidationSettings.Mode is OFF or STRICT | ERROR | none |
 | `pf-avp-policy-trailing-semicolon` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A Cedar statement ends with a semicolon | ERROR | none |
 | `pf-avp-policy-unary-operator-depth` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | At most four unary operators in a row | ERROR | none |
 | `pf-avp-schema-action-memberof-declared` | AWS::VerifiedPermissions::PolicyStore | An action's memberOf names an action group the namespace declares | ERROR | none |
+| `pf-avp-schema-action-unknown-key` | AWS::VerifiedPermissions::PolicyStore | An action declares only attributes, appliesTo, memberOf, external and annotations | ERROR | none |
+| `pf-avp-schema-applies-to-unknown-key` | AWS::VerifiedPermissions::PolicyStore | appliesTo declares only principalTypes, resourceTypes and context | ERROR | none |
 | `pf-avp-schema-appliesto-principaltypes-declared` | AWS::VerifiedPermissions::PolicyStore | appliesTo.principalTypes names entity types the schema declares | ERROR | none |
 | `pf-avp-schema-appliesto-resourcetypes-declared` | AWS::VerifiedPermissions::PolicyStore | appliesTo.resourceTypes names entity types the schema declares | ERROR | none |
 | `pf-avp-schema-attribute-entity-name-declared` | AWS::VerifiedPermissions::PolicyStore | An Entity attribute names an entity type the schema declares | ERROR | none |
@@ -3505,6 +3529,7 @@
 | `pf-avp-schema-entity-type-identifier` | AWS::VerifiedPermissions::PolicyStore | An entity type name is a Cedar identifier | ERROR | none |
 | `pf-avp-schema-entity-type-not-action` | AWS::VerifiedPermissions::PolicyStore | Action is not declared in entityTypes | ERROR | none |
 | `pf-avp-schema-entity-type-reserved-word` | AWS::VerifiedPermissions::PolicyStore | An entity type name is not a Cedar reserved word | ERROR | none |
+| `pf-avp-schema-entity-type-unknown-key` | AWS::VerifiedPermissions::PolicyStore | An entity type declares only memberOfTypes, shape, tags, enum, external and annotations | ERROR | none |
 | `pf-avp-schema-extension-name-known` | AWS::VerifiedPermissions::PolicyStore | An Extension type names an extension Cedar has | ERROR | none |
 | `pf-avp-schema-memberoftypes-declared` | AWS::VerifiedPermissions::PolicyStore | memberOfTypes names an entity type the schema declares | ERROR | none |
 | `pf-avp-schema-namespace-identifier` | AWS::VerifiedPermissions::PolicyStore | A namespace name is a Cedar path | ERROR | none |
@@ -3517,6 +3542,7 @@
 | `pf-avp-schema-shape-must-be-record` | AWS::VerifiedPermissions::PolicyStore | An entity type's shape is a Record | ERROR | none |
 | `pf-avp-schema-valid-json-object` | AWS::VerifiedPermissions::PolicyStore | Schema.CedarJson parses as a JSON object | ERROR | none |
 | `pf-avp-static-policy-no-placeholder` | AWS::VerifiedPermissions::Policy | A static policy carries no ?principal or ?resource | ERROR | none |
+| `pf-avp-template-linked-entity-type-format` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A template-linked entity type is a Cedar type name | ERROR | none |
 | `pf-avp-template-linked-id-not-ref` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A template-linked policy names its policy template with Fn::GetAtt PolicyTemplateId, not Ref | ERROR | none |
 | `pf-avp-template-linked-principal-required` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A template-linked policy supplies Principal when the template uses ?principal | ERROR | none |
 | `pf-avp-template-linked-principal-unexpected` | AWS::VerifiedPermissions::Policy<br>AWS::VerifiedPermissions::PolicyTemplate | A template-linked policy supplies Principal only when the template uses ?principal | ERROR | none |

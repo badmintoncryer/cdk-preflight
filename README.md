@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3658-blue" alt="3658 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3684-blue" alt="3684 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -267,12 +267,12 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **(any resource type)** | `*` (14) |
 | **ApiGateway** | `ApiKey` (1), `Authorizer` (5), `Deployment` (3), `DocumentationPart` (1), `DomainName` (4), `GatewayResponse` (1), `Method` (16), `Model` (3), `Resource` (2), `RestApi` (6), `Stage` (9), `UsagePlan` (5), `VpcLink` (1) |
 | **ApiGatewayV2** | `Api` (10), `Authorizer` (11), `DomainName` (3), `Integration` (19), `IntegrationResponse` (1), `Model` (2), `Route` (7), `RouteResponse` (2), `Stage` (9), `VpcLink` (1) |
-| **ApplicationAutoScaling** | `ScalableTarget` (19), `ScalingPolicy` (30) |
+| **ApplicationAutoScaling** | `ScalableTarget` (23), `ScalingPolicy` (31) |
 | **AppSync** | `Api` (8), `ApiCache` (4), `ApiKey` (2), `ChannelNamespace` (5), `DataSource` (17), `DomainName` (1), `FunctionConfiguration` (25), `GraphQLApi` (19), `GraphQLSchema` (12), `Resolver` (34), `SourceApiAssociation` (3) |
 | **APS** | `AnomalyDetector` (9), `ResourcePolicy` (5), `RuleGroupsNamespace` (10), `Workspace` (12) |
 | **Athena** | `DataCatalog` (6), `WorkGroup` (8) |
 | **AutoScaling** | `AutoScalingGroup` (46), `LifecycleHook` (8), `ScalingPolicy` (42), `ScheduledAction` (13), `WarmPool` (4) |
-| **Backup** | `BackupPlan` (12), `BackupSelection` (5), `BackupVault` (4), `Framework` (3), `LogicallyAirGappedBackupVault` (2), `ReportPlan` (2), `RestoreTestingPlan` (5), `RestoreTestingSelection` (3) |
+| **Backup** | `BackupPlan` (13), `BackupSelection` (6), `BackupVault` (5), `Framework` (3), `LogicallyAirGappedBackupVault` (2), `ReportPlan` (3), `RestoreTestingPlan` (7), `RestoreTestingSelection` (4) |
 | **Batch** | `ComputeEnvironment` (41), `ConsumableResource` (3), `JobDefinition` (113), `JobQueue` (18), `SchedulingPolicy` (10), `ServiceEnvironment` (7) |
 | **BCM** | `ScheduledReport` (1) |
 | **Bedrock** | `ApplicationInferenceProfile` (2), `AutomatedReasoningPolicy` (3), `Blueprint` (3), `DataAutomationProject` (8), `DataSource` (12), `Flow` (14), `Guardrail` (19), `IntelligentPromptRouter` (5), `KnowledgeBase` (18), `Prompt` (4) |
@@ -334,7 +334,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **RedshiftServerless** | `Namespace` (5), `Workgroup` (6) |
 | **Route53** | `CidrCollection` (11), `DNSSEC` (3), `HealthCheck` (32), `HostedZone` (15), `KeySigningKey` (9), `QueryLoggingConfig` (3), `RecordSet` (77), `RecordSetGroup` (80) |
 | **Route53Profiles** | `ProfileAssociation` (1), `ProfileResourceAssociation` (6) |
-| **Route53Resolver** | `FirewallDomainList` (3), `FirewallRuleGroup` (18), `FirewallRuleGroupAssociation` (4), `ResolverDNSSECConfig` (1), `ResolverEndpoint` (18), `ResolverQueryLoggingConfig` (1), `ResolverQueryLoggingConfigAssociation` (1), `ResolverRule` (15), `ResolverRuleAssociation` (1) |
+| **Route53Resolver** | `FirewallDomainList` (3), `FirewallRuleGroup` (18), `FirewallRuleGroupAssociation` (4), `ResolverDNSSECConfig` (1), `ResolverEndpoint` (19), `ResolverQueryLoggingConfig` (2), `ResolverQueryLoggingConfigAssociation` (2), `ResolverRule` (17), `ResolverRuleAssociation` (1) |
 | **S3** | `AccessPoint` (1), `Bucket` (71), `BucketPolicy` (4), `StorageLens` (5), `StorageLensGroup` (3) |
 | **S3Express** | `AccessPoint` (3), `DirectoryBucket` (12) |
 | **Scheduler** | `Schedule` (12), `ScheduleGroup` (1) |
@@ -348,7 +348,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **Synthetics** | `Canary` (16) |
 | **Transcribe** | `Vocabulary` (2) |
 | **Transfer** | `Server` (2) |
-| **VerifiedPermissions** | `IdentitySource` (3), `Policy` (26), `PolicyStore` (23), `PolicyStoreAlias` (1), `PolicyTemplate` (29) |
+| **VerifiedPermissions** | `IdentitySource` (3), `Policy` (31), `PolicyStore` (27), `PolicyStoreAlias` (1), `PolicyTemplate` (34) |
 | **VpcLattice** | `AccessLogSubscription` (3), `AuthPolicy` (3), `DomainVerification` (1), `Listener` (13), `ResourceConfiguration` (30), `ResourceGateway` (6), `ResourcePolicy` (1), `Rule` (8), `Service` (2), `ServiceNetwork` (1), `ServiceNetworkResourceAssociation` (3), `ServiceNetworkServiceAssociation` (3), `ServiceNetworkVpcAssociation` (8), `TargetGroup` (16) |
 | **WAFv2** | `IPSet` (3), `LoggingConfiguration` (3), `RegexPatternSet` (3), `RuleGroup` (18), `WebACL` (23), `WebACLAssociation` (2) |
 | **XRay** | `Group` (1), `ResourcePolicy` (3), `SamplingRule` (6) |
