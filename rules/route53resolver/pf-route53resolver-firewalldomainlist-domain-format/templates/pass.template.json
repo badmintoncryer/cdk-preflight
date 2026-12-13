@@ -28,7 +28,8 @@
           "*.cdkpf-example.com",
           "cdkpf-example.com.",
           "single",
-          "under_score.com"
+          "under_score.com",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.cdkpf-example.com"
         ]
       }
     }

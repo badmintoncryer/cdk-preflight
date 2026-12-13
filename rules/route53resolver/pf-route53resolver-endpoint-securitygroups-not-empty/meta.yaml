@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_ro
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-13 us-east-1: fail template (the pass template with SecurityGroupIds []) -> Resource handler returned message: \"[RSLVR-00410] Security Group ID is required. (Service: Route53Resolver, Status Code: 400 ...)\" (ROLLBACK_COMPLETE); the API answers the same InvalidParameterException to CreateResolverEndpoint (2026-12-13). Found by the emulator sweep: the minimizer kept removing Endpoint.SecurityGroupIds.0 because emulator 1.0.1111 accepts an empty list; the registry schema sets no minItems, so the engine is silent."
   expect: "RSLVR-00410] Security Group ID is required"
 addedOn: 2026-12-13
