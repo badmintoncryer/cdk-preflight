@@ -3,7 +3,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { MapperError } from '../scripts/emulator/family';
 import {
-  arnToken, errorText, idToken, mapResource, replaceTokens, roundTripView, schemaVariants, statementVariants, storeOfToken, toApiInput, verifiedpermissions,
+  arnToken, errorText, idToken, mapResource, replaceTokens, roundTripView, schemaVariants, statementVariants, storeOfToken, toApiInput,
+  verifiedpermissions,
 } from '../scripts/emulator/verifiedpermissions';
 
 const NS = 'AWS::VerifiedPermissions::';
@@ -27,7 +28,8 @@ describe('emulator-sweep Verified Permissions mapper', () => {
     });
     expect(s.schema).toBe('{"A":{"entityTypes":{},"actions":{}}}');
     expect(mapResource(`${NS}Policy`, {
-      PolicyStoreId: 'ps', Name: 'n',
+      PolicyStoreId: 'ps',
+      Name: 'n',
       Definition: { TemplateLinked: { PolicyTemplateId: 't', Principal: { EntityType: 'A::U', EntityId: 'u' } } },
     }, 'Pol').input).toEqual({ policyStoreId: 'ps', name: 'n', definition: { templateLinked: { policyTemplateId: 't', principal: { entityType: 'A::U', entityId: 'u' } } } });
     expect(mapResource(`${NS}IdentitySource`, {
