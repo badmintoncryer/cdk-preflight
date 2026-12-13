@@ -111,6 +111,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-kafka",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-kinesis",
       "version": "^3",
       "type": "build"
