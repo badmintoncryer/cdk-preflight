@@ -1,0 +1,25 @@
+{
+  "Resources": {
+    "Bucket": {
+      "Type": "AWS::S3::Bucket"
+    },
+    "Rp": {
+      "Type": "AWS::Backup::ReportPlan",
+      "Properties": {
+        "ReportPlanName": "cdkpf_rpfmt_69",
+        "ReportDeliveryChannel": {
+          "S3BucketName": {
+            "Ref": "Bucket"
+          },
+          "Formats": [
+            "CSV",
+            "JSON"
+          ]
+        },
+        "ReportSetting": {
+          "ReportTemplate": "BACKUP_JOB_REPORT"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "Resources": {
+    "Vault": {
+      "Type": "AWS::Backup::BackupVault",
+      "Properties": {
+        "BackupVaultName": "cdkpf-plan-rules-min-one"
+      }
+    },
+    "Plan": {
+      "Type": "AWS::Backup::BackupPlan",
+      "Properties": {
+        "BackupPlan": {
+          "BackupPlanName": "cdkpf-plan-rmo-69",
+          "BackupPlanRule": [
+            {
+              "RuleName": "cdkpf-rule-rmo-69",
+              "TargetBackupVault": {
+                "Ref": "Vault"
+              },
+              "ScheduleExpression": "cron(0 0 1 1 ? 2035)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
