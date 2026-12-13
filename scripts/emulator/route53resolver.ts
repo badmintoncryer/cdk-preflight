@@ -761,6 +761,8 @@ export function roundTripView(kind: Kind, input: Record<string, any>): Record<st
     delete v.Protocols;
   }
   if (kind === 'qlca' || kind === 'dnssec') delete v.Validation;
+  // ロググループの ARN（GetAtt Arn は末尾に :* が付く）を Get は :* なしで返す（エミュレータで実測、2026-12-13）
+  if (kind === 'qlc' && typeof v.DestinationArn === 'string') v.DestinationArn = v.DestinationArn.replace(/^(arn:[^:]+:logs:.*):\*$/, '$1');
   return v;
 }
 
