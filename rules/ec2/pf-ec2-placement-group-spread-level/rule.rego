@@ -18,3 +18,16 @@ violation contains make_diag_full("pf-ec2-placement-group-spread-level", "ERROR"
 	not input.resources[s]
 	not s in {"spread", "partition"}
 }
+
+# A partition group takes only the rack level: partition + host is refused with
+# "The placement strategy is invalid." while partition + rack is created (api and
+# bench 2026-12-13 us-east-1, found by the emulator sweep).
+violation contains make_diag_full("pf-ec2-placement-group-spread-level", "ERROR", name,
+	"Properties.SpreadLevel",
+	"SpreadLevel host is set with the 'partition' strategy (\"The placement strategy is invalid.\"); a partition group accepts only rack",
+	"Use SpreadLevel rack with a partition group, or the spread strategy for host-level spreading",
+	_pf_ec2pgs_url) if {
+	some name in resources_of_type("AWS::EC2::PlacementGroup")
+	_pf_lit(name, "Properties.Strategy") == "partition"
+	_pf_lit(name, "Properties.SpreadLevel") == "host"
+}

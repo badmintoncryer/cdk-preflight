@@ -1,0 +1,12 @@
+id: pf-ec2-placement-group-partition-count-range
+service: ec2
+resourceTypes: [AWS::EC2::PlacementGroup]
+severity: ERROR
+title: A partition placement group has 1 to 7 partitions
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-placementgroup.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api 2026-12-13 us-east-1: CreatePlacementGroup --strategy partition with --partition-count 0 and 8 -> \"InvalidParameterValue: Invalid value 'N' for partition-count, the value must be between 1 and 7.\". bench 2026-12-13 us-east-1: PartitionCount 8 -> ROLLBACK_COMPLETE \"Invalid value '8' for partition-count, the value must be between 1 and 7.\"; 7 -> CREATE_COMPLETE. Found by the emulator sweep."
+  expect: "the value must be between 1 and 7"
+addedOn: 2026-12-13

@@ -1,0 +1,12 @@
+id: pf-ec2-nacl-rule-number-range
+service: ec2
+resourceTypes: [AWS::EC2::NetworkAclEntry]
+severity: ERROR
+title: A network ACL entry's RuleNumber must be from 1 to 32766
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-networkaclentry.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api 2026-12-13 us-east-1: CreateNetworkAclEntry with RuleNumber 0, -1 and 32767 -> \"InvalidParameterValue: Value (N) for parameter ruleNumber is invalid. Rulenumber must be in range 1..32766\"; 32766 created cleanly. bench 2026-12-13 us-east-1: RuleNumber 32767 -> ROLLBACK_COMPLETE \"Value (32767) for parameter ruleNumber is invalid. Rulenumber must be in range 1..32766\"; 32766 -> CREATE_COMPLETE. Found by the emulator sweep (emulator 1.0.1111 rejects the same values with the same text)."
+  expect: "Rulenumber must be in range 1..32766"
+addedOn: 2026-12-13
