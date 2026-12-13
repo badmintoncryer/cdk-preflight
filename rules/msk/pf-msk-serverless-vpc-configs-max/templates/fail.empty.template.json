@@ -1,0 +1,18 @@
+{
+  "Resources": {
+    "Cluster": {
+      "Type": "AWS::MSK::ServerlessCluster",
+      "Properties": {
+        "ClusterName": "cdkpf-slsvpc-empty",
+        "ClientAuthentication": {
+          "Sasl": {
+            "Iam": {
+              "Enabled": true
+            }
+          }
+        },
+        "VpcConfigs": []
+      }
+    }
+  }
+}

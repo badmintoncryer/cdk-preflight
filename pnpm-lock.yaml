@@ -90,6 +90,9 @@ importers:
       '@aws-sdk/client-iam':
         specifier: ^3
         version: 3.1187.0
+      '@aws-sdk/client-kafka':
+        specifier: ^3
+        version: 3.1189.0
       '@aws-sdk/client-kinesis':
         specifier: ^3
         version: 3.1188.0
@@ -315,6 +318,10 @@ packages:
 
   '@aws-sdk/client-iam@3.1187.0':
     resolution: {integrity: sha512-sSc1+UJKVbSM4Kg63eLOgafujyDdBftpE59WYL+T8TzvjXztNlL2jRtB2j2GuQE3AEtPhQhJqkf1QwgYid7b4w==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-kafka@3.1189.0':
+    resolution: {integrity: sha512-az7QMCQMICxqcpvcpGgvA8mwylljBs4/4O0zq/ZXLy0OBKTZGt2Yuv3yt1HHgiibbFjLHY/BgGeXH0qgly3Iew==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-kinesis@3.1188.0':
@@ -3635,6 +3642,17 @@ snapshots:
     dependencies:
       '@aws-sdk/core': 3.981.3
       '@aws-sdk/credential-provider-node': 3.972.101
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-kafka@3.1189.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.4
+      '@aws-sdk/credential-provider-node': 3.972.102
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.42.0
       '@smithy/fetch-http-handler': 5.8.1
