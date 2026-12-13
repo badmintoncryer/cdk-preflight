@@ -26,6 +26,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-backup",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-batch",
       "version": "^3",
       "type": "build"

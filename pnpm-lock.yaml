@@ -39,6 +39,9 @@ importers:
       '@aws-sdk/client-auto-scaling':
         specifier: ^3
         version: 3.1188.0
+      '@aws-sdk/client-backup':
+        specifier: ^3
+        version: 3.1189.0
       '@aws-sdk/client-batch':
         specifier: ^3
         version: 3.1188.0
@@ -248,6 +251,10 @@ packages:
 
   '@aws-sdk/client-auto-scaling@3.1188.0':
     resolution: {integrity: sha512-mU5O74p71HZ/HIcXwLhh/WrYEForDjQA2ywx2dMtRMeRtAkJsjd3TECiNrX3OTyNacMHuOISmpGzkhKQTuOAQg==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-backup@3.1189.0':
+    resolution: {integrity: sha512-WqZ9cphsXcc2qXY2JQgWWtR1gAwM7nHgS4+5O3yZqFcc5Wt6InF1NwDnyt3RmOaFxaRpHg3GxvmHHDHOA1EWSQ==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-batch@3.1188.0':
@@ -3439,6 +3446,17 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/client-auto-scaling@3.1188.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.4
+      '@aws-sdk/credential-provider-node': 3.972.102
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-backup@3.1189.0':
     dependencies:
       '@aws-sdk/core': 3.981.4
       '@aws-sdk/credential-provider-node': 3.972.102
