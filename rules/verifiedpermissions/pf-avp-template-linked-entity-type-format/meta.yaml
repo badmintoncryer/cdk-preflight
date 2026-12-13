@@ -1,0 +1,13 @@
+id: pf-avp-template-linked-entity-type-format
+service: verifiedpermissions
+benchRegion: us-east-1
+resourceTypes: [AWS::VerifiedPermissions::Policy, AWS::VerifiedPermissions::PolicyTemplate]
+severity: ERROR
+title: "A template-linked entity type is a Cedar type name"
+constraintSource: https://docs.aws.amazon.com/verifiedpermissions/latest/apireference/API_EntityIdentifier.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "is not a valid Cedar entity type"
+addedOn: 2026-12-13

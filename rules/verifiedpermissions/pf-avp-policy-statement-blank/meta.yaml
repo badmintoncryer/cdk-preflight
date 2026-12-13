@@ -1,0 +1,13 @@
+id: pf-avp-policy-statement-blank
+service: verifiedpermissions
+benchRegion: us-east-1
+resourceTypes: [AWS::VerifiedPermissions::Policy, AWS::VerifiedPermissions::PolicyTemplate]
+severity: ERROR
+title: "A Cedar statement is more than whitespace and comments"
+constraintSource: https://docs.cedarpolicy.com/policies/syntax-grammar.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "Failed to validate policy body"
+addedOn: 2026-12-13

@@ -1,0 +1,13 @@
+id: pf-avp-policy-duplicate-annotation
+service: verifiedpermissions
+benchRegion: us-east-1
+resourceTypes: [AWS::VerifiedPermissions::Policy, AWS::VerifiedPermissions::PolicyTemplate]
+severity: ERROR
+title: "A Cedar policy names each annotation once"
+constraintSource: https://docs.cedarpolicy.com/policies/syntax-grammar.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "duplicate annotation: @id"
+addedOn: 2026-12-13

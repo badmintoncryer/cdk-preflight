@@ -1,0 +1,13 @@
+id: pf-avp-policy-store-validation-mode
+service: verifiedpermissions
+benchRegion: us-east-1
+resourceTypes: [AWS::VerifiedPermissions::PolicyStore]
+severity: ERROR
+title: "ValidationSettings.Mode is OFF or STRICT"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-verifiedpermissions-policystore-validationsettings.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "#/ValidationSettings/Mode: failed validation constraint for keyword [enum]"
+addedOn: 2026-12-13
