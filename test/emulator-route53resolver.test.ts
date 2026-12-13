@@ -75,6 +75,7 @@ describe('emulator-sweep Route 53 Resolver mapper', () => {
 
   test('round trip view drops what Get does not echo', () => {
     expect(roundTripView('endpoint', { Direction: 'INBOUND', IpAddresses: [], SecurityGroupIds: [], Protocols: [], Tags: [] })).toEqual({ Direction: 'INBOUND' });
+    expect(roundTripView('rule', { RuleType: 'FORWARD', DomainName: 'a.com', DelegationRecord: 'b.com.' })).toEqual({ RuleType: 'FORWARD', DomainName: 'a.com.', DelegationRecord: 'b.com.' });
     expect(roundTripView('qlc', { Name: 'n', DestinationArn: 'arn:aws:logs:us-east-1:1:log-group:/a:*' })).toEqual({ Name: 'n', DestinationArn: 'arn:aws:logs:us-east-1:1:log-group:/a' });
   });
 

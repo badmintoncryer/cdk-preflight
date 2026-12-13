@@ -761,6 +761,8 @@ export function roundTripView(kind: Kind, input: Record<string, any>): Record<st
     delete v.Protocols;
   }
   if (kind === 'qlca' || kind === 'dnssec') delete v.Validation;
+  // ドメイン名は末尾のドットを足して返る（エミュレータで実測、2026-12-13。AWS も cdkpf-example.com. の形で返す）
+  if (kind === 'rule') for (const k of ['DomainName', 'DelegationRecord']) if (typeof v[k] === 'string' && !v[k].endsWith('.')) v[k] = `${v[k]}.`;
   // ロググループの ARN（GetAtt Arn は末尾に :* が付く）を Get は :* なしで返す（エミュレータで実測、2026-12-13）
   if (kind === 'qlc' && typeof v.DestinationArn === 'string') v.DestinationArn = v.DestinationArn.replace(/^(arn:[^:]+:logs:.*):\*$/, '$1');
   return v;
@@ -790,7 +792,8 @@ async function roundTrip(c: r53r.Route53ResolverClient, x: Created): Promise<str
       if (got.length !== want.length) out.push(`${at}FirewallRules: ${want.length} submitted != ${got.length} returned`);
       for (const [i, r] of want.entries()) {
         const g = got.find((y) => y.Priority === r.Priority && y.Name === r.Name) ?? got.find((y) => y.Priority === r.Priority);
-        out.push(...subsetMismatches(canonicalJson(r), canonicalJson(g ?? {}), `${at}FirewallRules[${i}].`));
+        const want1 = typeof r.BlockOverrideDomain === 'string' && !r.BlockOverrideDomain.endsWith('.') ? { ...r, BlockOverrideDomain: `${r.BlockOverrideDomain}.` } : r;
+        out.push(...subsetMismatches(canonicalJson(want1), canonicalJson(g ?? {}), `${at}FirewallRules[${i}].`));
       }
       return out;
     }
