@@ -26,7 +26,13 @@
  * 読み戻しは主なタイプだけ Describe で（送った値のうち同じ名前で戻る項目を比べる）。後片付けは逆順（インスタンスは terminated、
  * NAT ゲートウェイは deleted まで待ってからサブネットと VPC）。
  */
+import { execFileSync } from 'child_process';
 import { randomBytes } from 'crypto';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { ACMClient, ImportCertificateCommand } from '@aws-sdk/client-acm';
 // scripts/ は開発時だけ走る（client-* は emulator-sweep 用の devDependency）
 // eslint-disable-next-line import/no-extraneous-dependencies
 import * as ec2 from '@aws-sdk/client-ec2';
@@ -79,6 +85,8 @@ export const VPN = T('VPNConnection');
 export const IEW = T('InstanceEventWindow');
 export const TMT = T('TrafficMirrorTarget');
 export const SECNET = T('SecondaryNetwork');
+export const CVPN = T('ClientVpnEndpoint');
+export const CVPN_AUTH = T('ClientVpnAuthorizationRule');
 export const BUCKET = 'AWS::S3::Bucket';
 export const LOG_GROUP = 'AWS::Logs::LogGroup';
 
@@ -86,6 +94,7 @@ export const LOG_GROUP = 'AWS::Logs::LogGroup';
 export const ORDER: readonly string[] = [
   VPC, VPC_CIDR, DHCP, PL, KEY, PG, IGW, VGW, CGW, TGW, SECNET, SUBNET, SG, GW_ATTACH, RTB, NACL, NACL_ENTRY, SCR, EIP, NATGW,
   ROUTE, VPCE, ENI, VOLUME, LT, INSTANCE, EIP_ASSOC, TGW_RTB, TGW_VPC_ATT, TGW_ATT, TGW_ROUTE, VPN, IEW, TMT, BUCKET, LOG_GROUP, FLOW,
+  CVPN, CVPN_AUTH,
 ];
 /** 作るのに失敗しても拒否とは言わない前提リソース（EC2 の外）。 */
 const STAND_INS: readonly string[] = [BUCKET, LOG_GROUP];
@@ -109,8 +118,17 @@ export const TOKEN = {
   ssm: (name: string) => `\${cdkpf:ssm:${name}}`,
   /** CloudFormation が生成する名前（呼び出しごとの乱数に替える）。 */
   name: (id: string) => `cdkpf-${id}-NAME`,
+  /** テンプレートにリテラルで書かれた VPC / サブネット / ルートテーブル / SG の Id（呼び出しごとに作る代役に替える）。 */
+  lit: (id: string) => `\${cdkpf:lit:${id}}`,
+  /** ACM 証明書の代役（自己署名を取り込む。エミュレータは証明書を引き、無ければ Certificate not found）。 */
+  cert: (key: string) => `\${cdkpf:cert:${key}}`,
 };
-const TOKEN_RE = /\$\{cdkpf:(ref|att|cidr6|ssm):([^}]+)\}/g;
+const TOKEN_RE = /\$\{cdkpf:(ref|att|cidr6|ssm|lit|cert):([^}]+)\}/g;
+/** bench の証明書（SSM のフィクスチャ）と、テンプレートが書くゼロの UUID の証明書 ARN（このアカウント・リージョン）。 */
+const CERT_FIXTURE = /^\{\{resolve:ssm:\/cdkpf\/fixtures\/acm\/[^}]+\}\}$/;
+const CERT_PLACEHOLDER = /^arn:aws:acm:us-east-1:000000000000:certificate\/00000000-0000-0000-0000-0000000000(\d\d)$/;
+/** 代役を作るリテラルの Id（bench のテンプレートの既定 VPC などの形。エミュレータは存在しない Id を断る）。 */
+export const LITERAL_ID_RE = /^(vpc|subnet|rtb|sg)-(?:[0-9a-f]{8}|[0-9a-f]{17})$/;
 
 /** Ref / GetAtt で返せる値（作った後に分かる値の名前）。Ref は ATTRS の先頭と同じ値とは限らないので別に持つ。 */
 export const ATTRS: Readonly<Record<string, readonly string[]>> = {
@@ -149,6 +167,8 @@ export const ATTRS: Readonly<Record<string, readonly string[]>> = {
   [IEW]: ['InstanceEventWindowId'],
   [TMT]: ['Id'],
   [SECNET]: ['SecondaryNetworkId', 'SecondaryNetworkArn'],
+  [CVPN]: [],
+  [CVPN_AUTH]: [],
   [BUCKET]: ['Arn', 'BucketName'],
   [LOG_GROUP]: ['Arn'],
 };
@@ -202,6 +222,9 @@ export function resolveValue(v: unknown, ctx: Ctx, where: string): unknown {
   if (typeof v === 'string') {
     const m = PUBLIC_SSM.exec(v);
     if (m) return TOKEN.ssm(m[1]);
+    if (CERT_FIXTURE.test(v)) return TOKEN.cert('fixture');
+    const cm = CERT_PLACEHOLDER.exec(v);
+    if (cm) return TOKEN.cert(cm[1]);
     if (v.includes('{{resolve:')) throw new MapperError(`${where}: dynamic reference ${v} is not mapped`);
     return v;
   }
@@ -459,6 +482,7 @@ const SPECS: Readonly<Record<string, Spec>> = {
   [IEW]: { request: 'CreateInstanceEventWindowRequest', tag: 'instance-event-window' },
   [TMT]: { request: 'CreateTrafficMirrorTargetRequest', tag: 'traffic-mirror-target' },
   [SECNET]: { request: 'CreateSecondaryNetworkRequest', tag: 'secondary-network' },
+  [CVPN_AUTH]: { request: 'AuthorizeClientVpnIngressRequest' },
 };
 
 /** 1 リソースの呼び出し: create（主の API 入力）と after（作成の後の呼び出しに使う項目、型は確かめ済み）。 */
@@ -575,6 +599,8 @@ export function mapVpcEndpoint(id: string, p0: P): Call {
     if (typeof v !== 'string' || !(v in map)) throw new MapperError(`${w}.DnsOptions.PrivateDnsOnlyForInboundResolverEndpoint: ${JSON.stringify(v)} is not mapped`);
     if (map[v] === undefined) delete p.DnsOptions.PrivateDnsOnlyForInboundResolverEndpoint; else p.DnsOptions.PrivateDnsOnlyForInboundResolverEndpoint = map[v];
   }
+  // CloudFormation の既定は false（API はインターフェイス エンドポイントで true が既定）。ハンドラーは false を送る
+  if (p.VpcEndpointType === 'Interface' && p.PrivateDnsEnabled === undefined) p.PrivateDnsEnabled = false;
   const [tagPart, rest] = split(p, ['Tags']);
   const create = toShape(rest, schemaOf('CreateVpcEndpointRequest'), w) as P;
   if (tagPart.Tags !== undefined) create.TagSpecifications = tagSpec(tagPart.Tags, 'vpc-endpoint', `${w}.Tags`);
@@ -727,6 +753,10 @@ export function mapResource(type: string, id: string, p: P): Call {
     case VPN: return mapVpnConnection(id, p);
     case GW_ATTACH: return mapGatewayAttachment(id, p);
     case SG: return mapSecurityGroup(id, p);
+    case CVPN: {
+      // TagSpecifications は CloudFormation でも API と同じ形（ResourceType + Tags）
+      return { create: toShape(p, schemaOf('CreateClientVpnEndpointRequest'), `${id}.Properties`) as P, after: {} };
+    }
     case BUCKET: case LOG_GROUP: return mapStandIn(type, id, p);
     default:
       if (SPECS[type]) return bySpec(type, id, p);
@@ -737,7 +767,23 @@ export function mapResource(type: string, id: string, p: P): Call {
 // ---------------------------------------------------------------- template -> plan
 
 export interface Step { readonly id: string; readonly type: string; readonly call: Call; readonly deps: string[] }
-export interface Ec2ApiInput { readonly steps: Step[] }
+export interface Ec2ApiInput {
+  readonly steps: Step[];
+  /** テンプレートにリテラルで書かれた VPC / サブネット / ルートテーブル / SG の Id（呼び出しの前に代役を作る）。 */
+  readonly literals: string[];
+}
+
+/** リテラルの Id をトークンに替える（Id の形の文字列だけ）。 */
+function literalTokens(v: unknown, found: Set<string>): unknown {
+  if (typeof v === 'string') {
+    if (!LITERAL_ID_RE.test(v)) return v;
+    found.add(v);
+    return TOKEN.lit(v);
+  }
+  if (Array.isArray(v)) return v.map((x) => literalTokens(x, found));
+  if (isObj(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, literalTokens(x, found)]));
+  return v;
+}
 
 const DEP_RE = /\$\{cdkpf:(?:ref|att|cidr6):([^.}]+)/g;
 
@@ -747,6 +793,7 @@ export function toApiInput(template: any): Ec2ApiInput {
   const res: Resources = template.Resources;
   const ctx: Ctx = { res, params: isObj(template.Parameters) ? template.Parameters : {} };
   const steps: Step[] = [];
+  const literals = new Set<string>();
   for (const id of Object.keys(res).sort()) {
     const r = res[id];
     if (!isObj(r)) throw new MapperError(`${id}: not an object`);
@@ -756,7 +803,7 @@ export function toApiInput(template: any): Ec2ApiInput {
     const raw = r.Properties === undefined ? {} : r.Properties;
     if (!isObj(raw)) throw new MapperError(`${id}.Properties: not an object`);
     const p = resolveValue(raw, ctx, `${id}.Properties`) as P;
-    const call = mapResource(type, id, p);
+    const call = literalTokens(mapResource(type, id, p), literals) as Call;
     const deps = new Set<string>();
     for (const m of JSON.stringify(call).matchAll(DEP_RE)) deps.add(m[1]);
     const dependsOn = r.DependsOn === undefined ? [] : Array.isArray(r.DependsOn) ? r.DependsOn : [r.DependsOn];
@@ -781,7 +828,7 @@ export function toApiInput(template: any): Ec2ApiInput {
     if (i < 0) throw new MapperError(`reference cycle among ${left.map((s) => s.id).join(', ')}`);
     done.push(left.splice(i, 1)[0]);
   }
-  return { steps: done };
+  return { steps: done, literals: [...literals].sort() };
 }
 
 /** トークンを実際の値に置き換える。 */
@@ -808,18 +855,49 @@ export function replaceTokens<T>(v: T, values: Record<string, string>, names: Re
 
 // ---------------------------------------------------------------- emulator call
 
-interface Clients { readonly ec2: ec2.EC2Client; readonly s3: S3Client; readonly logs: CloudWatchLogsClient; readonly ssm: SSMClient; readonly ssmCache: Map<string, string> }
+interface Clients {
+  readonly ec2: ec2.EC2Client; readonly s3: S3Client; readonly logs: CloudWatchLogsClient; readonly ssm: SSMClient; readonly acm: ACMClient;
+  readonly ssmCache: Map<string, string>; readonly certs: Map<string, Promise<string>>;
+}
 const clientCache = new WeakMap<EmulatorConnection, Clients>();
 function clients(conn: EmulatorConnection): Clients {
   let c = clientCache.get(conn);
   if (!c) {
     const cfg = clientConfig(conn);
     const host = new URL(conn.endpoint).hostname;
-    c = { ec2: new ec2.EC2Client(cfg), s3: new S3Client({ ...cfg, forcePathStyle: true }), logs: new CloudWatchLogsClient(cfg), ssm: new SSMClient(cfg), ssmCache: new Map() };
-    for (const x of [c.ec2, c.s3, c.logs, c.ssm]) localOnly(x as any, host);
+    c = {
+      ec2: new ec2.EC2Client(cfg), s3: new S3Client({ ...cfg, forcePathStyle: true }), logs: new CloudWatchLogsClient(cfg), ssm: new SSMClient(cfg),
+      acm: new ACMClient(cfg), ssmCache: new Map(), certs: new Map(),
+    };
+    for (const x of [c.ec2, c.s3, c.logs, c.ssm, c.acm]) localOnly(x as any, host);
     clientCache.set(conn, c);
   }
   return c;
+}
+
+/** 自己署名証明書（openssl で作る）。 */
+function selfSigned(): { cert: Buffer; key: Buffer } {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdkpf-ec2-cert-'));
+  try {
+    execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', path.join(dir, 'k.pem'), '-out', path.join(dir, 'c.pem'),
+      '-days', '30', '-subj', '/CN=cdkpf.example.com'], { stdio: 'ignore' });
+    return { cert: fs.readFileSync(path.join(dir, 'c.pem')), key: fs.readFileSync(path.join(dir, 'k.pem')) };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** 証明書の代役を接続ごと・キーごとに 1 度だけ取り込む。 */
+function certificate(c: Clients, key: string): Promise<string> {
+  let p = c.certs.get(key);
+  if (!p) {
+    p = (async () => {
+      const pem = selfSigned();
+      return (await c.acm.send(new ImportCertificateCommand({ Certificate: pem.cert, PrivateKey: pem.key }))).CertificateArn!;
+    })().catch((e) => { c.certs.delete(key); throw e; });
+    c.certs.set(key, p);
+  }
+  return p;
 }
 
 const notFound = (e: any) => /NotFound|does not exist|Malformed/i.test(String(serviceError(e)?.code ?? '') + ' ' + String(serviceError(e)?.message ?? ''));
@@ -1139,6 +1217,16 @@ async function create(c: Clients, s: Step, sent: Call, values: Record<string, st
       cleanup.push(() => e.send(new ec2.DeleteSecondaryNetworkCommand({ SecondaryNetworkId: n.SecondaryNetworkId })));
       return { ref: n.SecondaryNetworkId!, key: n.SecondaryNetworkId!, atts: { SecondaryNetworkId: n.SecondaryNetworkId, SecondaryNetworkArn: n.SecondaryNetworkArn } };
     }
+    case CVPN: {
+      const r = await e.send(new ec2.CreateClientVpnEndpointCommand(x));
+      cleanup.push(() => e.send(new ec2.DeleteClientVpnEndpointCommand({ ClientVpnEndpointId: r.ClientVpnEndpointId })));
+      return { ref: r.ClientVpnEndpointId!, key: r.ClientVpnEndpointId!, atts: {} };
+    }
+    case CVPN_AUTH: {
+      await e.send(new ec2.AuthorizeClientVpnIngressCommand(x));
+      cleanup.push(() => e.send(new ec2.RevokeClientVpnIngressCommand({ ClientVpnEndpointId: x.ClientVpnEndpointId, TargetNetworkCidr: x.TargetNetworkCidr, AccessGroupId: x.AccessGroupId, RevokeAllGroups: x.AuthorizeAllGroups })));
+      return { ref: `cdkpf-${s.id}`, key: '', atts: {} };
+    }
     case BUCKET: {
       await c.s3.send(new CreateBucketCommand({ Bucket: x.Bucket }));
       cleanup.push(() => c.s3.send(new DeleteBucketCommand({ Bucket: x.Bucket })));
@@ -1171,7 +1259,6 @@ export const ECHOED: Readonly<Record<string, readonly string[]>> = {
   [ENI]: ['SubnetId', 'Description', 'InterfaceType'],
   [VGW]: ['Type', 'AmazonSideAsn'],
   [IEW]: ['Name', 'CronExpression'],
-  [SECNET]: ['Ipv4CidrBlock', 'NetworkType'],
 };
 
 async function describe(e: ec2.EC2Client, type: string, key: string): Promise<any> {
@@ -1188,7 +1275,6 @@ async function describe(e: ec2.EC2Client, type: string, key: string): Promise<an
     case ENI: return (await e.send(new ec2.DescribeNetworkInterfacesCommand({ NetworkInterfaceIds: [key] }))).NetworkInterfaces?.[0];
     case VGW: return (await e.send(new ec2.DescribeVpnGatewaysCommand({ VpnGatewayIds: [key] }))).VpnGateways?.[0];
     case IEW: return (await e.send(new ec2.DescribeInstanceEventWindowsCommand({ InstanceEventWindowIds: [key] }))).InstanceEventWindows?.[0];
-    case SECNET: return (await e.send(new ec2.DescribeSecondaryNetworksCommand({ SecondaryNetworkIds: [key] }))).SecondaryNetworks?.[0];
     default: return undefined;
   }
 }
@@ -1216,6 +1302,11 @@ export function maskIds(message: string, values: Record<string, string>, names: 
   let m = message;
   const pairs: [string, string][] = [];
   for (const [k, v] of Object.entries(values)) {
+    const lit = /^\$\{cdkpf:lit:([^}]+)\}$/.exec(k);
+    if (lit) { pairs.push([v, lit[1]]); continue; }
+    if (k.startsWith('${cdkpf:cert:')) { pairs.push([v, '<certificate>']); continue; }
+    const tun = /^\$\{cdkpf:tunnel:([^}]+)\}$/.exec(k);
+    if (tun) { pairs.push([tun[1], v]); continue; }
     const r = /^\$\{cdkpf:(?:ref|att):([^}]+)\}$/.exec(k);
     if (r && v && v.length > 6 && /^(vpc|subnet|sg|igw|rtb|acl|vol|lt|i|eipalloc|nat|vpce|pl|dopt|key|eni|scr|fl|tgw|tgw-rtb|tgw-attach|cgw|vgw|vpn|iew|tmt|secnet|cdkpf)-/.test(v)) pairs.push([v, `<${r[1]}>`]);
   }
@@ -1223,6 +1314,55 @@ export function maskIds(message: string, values: Record<string, string>, names: 
   pairs.sort((a, b) => b[0].length - a[0].length);
   for (const [v, label] of pairs) m = m.split(v).join(label);
   return m;
+}
+
+/**
+ * リテラルの Id の代役: VPC を 1 つ（10.254.0.0/16）と、その中のサブネット（n 番目は 10.254.n.0/24、AZ は us-east-1 の n 番目）、
+ * ルートテーブル、セキュリティグループ。値は TOKEN.lit に入れ、エラー文ではリテラルに戻す。
+ */
+async function createLiterals(e: ec2.EC2Client, literals: readonly string[], values: Record<string, string>, cleanup: Cleanup[]): Promise<void> {
+  if (!literals.length) return;
+  const v = (await e.send(new ec2.CreateVpcCommand({ CidrBlock: '10.254.0.0/16' }))).Vpc!;
+  cleanup.push(() => e.send(new ec2.DeleteVpcCommand({ VpcId: v.VpcId })));
+  for (const l of literals.filter((x) => x.startsWith('vpc-'))) values[TOKEN.lit(l)] = v.VpcId!;
+  let n = 0;
+  for (const l of literals) {
+    if (l.startsWith('subnet-')) {
+      const sn = (await e.send(new ec2.CreateSubnetCommand({ VpcId: v.VpcId, CidrBlock: `10.254.${n}.0/24`, AvailabilityZone: AZS[n % AZS.length] }))).Subnet!;
+      n++;
+      cleanup.push(() => e.send(new ec2.DeleteSubnetCommand({ SubnetId: sn.SubnetId })));
+      values[TOKEN.lit(l)] = sn.SubnetId!;
+    } else if (l.startsWith('rtb-')) {
+      const t = (await e.send(new ec2.CreateRouteTableCommand({ VpcId: v.VpcId }))).RouteTable!;
+      cleanup.push(() => e.send(new ec2.DeleteRouteTableCommand({ RouteTableId: t.RouteTableId })));
+      values[TOKEN.lit(l)] = t.RouteTableId!;
+    } else if (l.startsWith('sg-')) {
+      const g = await e.send(new ec2.CreateSecurityGroupCommand({ VpcId: v.VpcId, GroupName: `cdkpf-${l}-${randomBytes(4).toString('hex')}`, Description: 'cdkpf stand-in' }));
+      cleanup.push(() => e.send(new ec2.DeleteSecurityGroupCommand({ GroupId: g.GroupId })));
+      values[TOKEN.lit(l)] = g.GroupId!;
+    }
+  }
+}
+
+let tunnelSeq = 0;
+/**
+ * エミュレータ 1.0.1111 はトンネル内側 CIDR をアカウント全体で、消した VPN 接続の分まで一意にさせる（AWS は同じ仮想プライベート
+ * ゲートウェイの中で一意）。同じ CIDR を書く変異体が続けて断られないよう、予約範囲の外の、揃った /30 だけ 3 番目のオクテットを
+ * 呼び出しごとに替える（169.254.10-160.x/30。サイズ、揃い、予約範囲の判定は変わらない）。
+ */
+export function rotateTunnelCidrs(sent: Call, values: Record<string, string>): Call {
+  const opts = (sent.create as any).Options;
+  if (!Array.isArray(opts?.TunnelOptions)) return sent;
+  const out = clone(sent);
+  for (const t of (out.create as any).Options.TunnelOptions) {
+    const m = typeof t?.TunnelInsideCidr === 'string' ? /^169\.254\.(\d+)\.(\d+)\/30$/.exec(t.TunnelInsideCidr) : null;
+    if (!m || Number(m[1]) < 10 || Number(m[1]) > 160 || Number(m[2]) % 4 !== 0) continue;
+    const seq = tunnelSeq++;
+    const rewritten = `169.254.${10 + (Math.floor(seq / 64) % 151)}.${(seq % 64) * 4}/30`;
+    values[`\${cdkpf:tunnel:${rewritten}}`] = t.TunnelInsideCidr;
+    t.TunnelInsideCidr = rewritten;
+  }
+  return out;
 }
 
 async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOutcome> {
@@ -1256,14 +1396,21 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
   };
   const created: { step: Step; sent: Call; key: string }[] = [];
   try {
+    try {
+      await createLiterals(c.ec2, api.literals, values, cleanup);
+    } catch (e) {
+      return fail('prerequisite literal ids', e);
+    }
     for (const s of api.steps) {
       let sent: Call;
       try {
+        for (const m of JSON.stringify(s.call).matchAll(/\$\{cdkpf:cert:([^}]+)\}/g)) values[m[0]] = await certificate(c, m[1]);
         for (const m of JSON.stringify(s.call).matchAll(/\$\{cdkpf:ssm:([^}]+)\}/g)) {
           if (!c.ssmCache.has(m[1])) c.ssmCache.set(m[1], (await c.ssm.send(new GetParameterCommand({ Name: m[1] }))).Parameter!.Value!);
           values[m[0]] = c.ssmCache.get(m[1])!;
         }
         sent = replaceTokens(s.call, values, names);
+        if (s.type === VPN) sent = rotateTunnelCidrs(sent, values);
       } catch (e) {
         return fail(`tokens ${s.id}`, e);
       }
@@ -1486,7 +1633,9 @@ export const ec2Family: ApiFamily = {
   resourceTypes: ORDER,
   selectRules: (ids) => ids.filter((id) => id.startsWith('pf-ec2-') && !id.startsWith('pf-ec2-sg-')).sort(),
   translationLoss: {},
-  notApplicable: {},
+  notApplicable: {
+    'pf-ec2-client-vpn-cert-region': 'the fail is a certificate ARN in a Region other than the stack\'s; the emulator call runs in us-east-1 with an imported stand-in certificate, so pass and fail send the same input',
+  },
   knownGaps: KNOWN_GAPS,
   toApiInput,
   canonical: canonicalJson,
