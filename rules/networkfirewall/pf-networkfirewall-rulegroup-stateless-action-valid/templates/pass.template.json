@@ -1,0 +1,29 @@
+{
+  "Resources": {
+    "R": {
+      "Type": "AWS::NetworkFirewall::RuleGroup",
+      "Properties": {
+        "RuleGroupName": {"Fn::Join": ["-", ["cdkpf503-slavalid-p", {"Fn::Select": [2, {"Fn::Split": ["/", {"Ref": "AWS::StackId"}]}]}]]},
+        "Type": "STATELESS",
+        "Capacity": 10,
+        "RuleGroup": {
+          "RulesSource": {
+            "StatelessRulesAndCustomActions": {
+              "StatelessRules": [
+                {
+                  "Priority": 1,
+                  "RuleDefinition": {
+                    "Actions": ["aws:drop"],
+                    "MatchAttributes": {
+                      "Sources": [{"AddressDefinition": "10.0.0.0/16"}]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

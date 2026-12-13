@@ -1,0 +1,13 @@
+id: pf-networkfirewall-rulegroup-type-valid
+service: networkfirewall
+benchRegion: us-east-1
+resourceTypes: [AWS::NetworkFirewall::RuleGroup]
+severity: ERROR
+title: "A Network Firewall rule group Type is STATELESS or STATEFUL in upper case"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-networkfirewall-rulegroup.html
+upstream: cfn-schema
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-13 us-east-1 (CreateRuleGroup DryRun): Type stateful -> \"The rule group type isn't valid. Enter a valid type, and try again.\"; bare engine 2026-12-13: clean on the fail template. Found by the emulator sweep (#503), which rejects it with the API text. bench 2026-12-13 us-east-1: fail -> Validation failed with 1 error(s). Call DescribeEvents to retrieve the full list of issues with resource and property details, resolve each error, then retry the operation. [DescribeEvents: PROPERTY_VALIDATION R /Resources/R/Properties/Type: stateful is not a valid enum value. Supported values: [STATELESS, STATEFUL]] (ROLLBACK_COMPLETE, CloudFormation raw-schema validation); pass -> CREATE_COMPLETE"
+  expect: "stateful is not a valid enum value. Supported values: [STATELESS, STATEFUL]"
+addedOn: 2026-12-13
