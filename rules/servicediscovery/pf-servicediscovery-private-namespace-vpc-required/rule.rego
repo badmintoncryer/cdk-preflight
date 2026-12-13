@@ -14,3 +14,13 @@ violation contains make_diag_full("pf-servicediscovery-private-namespace-vpc-req
 	is_object(props)
 	object.get(props, "Vpc", "__pf_absent") == "__pf_absent"
 }
+
+# 空文字の Vpc も拒否される（"VPC cannot be blank"、2026-12-13 実測）。
+violation contains make_diag_full("pf-servicediscovery-private-namespace-vpc-required", "ERROR", name,
+	"Properties.Vpc",
+	"A private DNS namespace's Vpc is an empty string: CloudFormation rejects it (VPC cannot be blank)",
+	"Set Vpc to the ID of the VPC the namespace's private hosted zone is associated with (in CDK, the vpc prop of servicediscovery.PrivateDnsNamespace); an empty string usually comes from an unset parameter or context value",
+	"https://docs.aws.amazon.com/cloud-map/latest/api/API_CreatePrivateDnsNamespace.html") if {
+	some name in resources_of_type("AWS::ServiceDiscovery::PrivateDnsNamespace")
+	_pf_sd_str(name, "Vpc") == ""
+}

@@ -263,6 +263,9 @@ export function mapResource(type: string, props: unknown, logicalId: string, res
   let attributes: Record<string, string> | undefined;
   if (kind === 'service' && 'ServiceAttributes' in p) {
     attributes = stringMap(p.ServiceAttributes, `${where}.ServiceAttributes`);
+    // 空の ServiceAttributes を CloudFormation は送らない（2026-12-13 us-east-1: ServiceAttributes {} の Service が
+    // CREATE_COMPLETE、API の UpdateServiceAttributes は {} を長さ 1 未満で拒否する）
+    if (Object.keys(attributes).length === 0) attributes = undefined;
     delete p.ServiceAttributes;
   }
   if (kind === 'instance') {

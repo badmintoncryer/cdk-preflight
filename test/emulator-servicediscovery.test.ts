@@ -36,6 +36,8 @@ describe('emulator-sweep Cloud Map mapper', () => {
     const s = mapResource(`${NS}Service`, { NamespaceId: 'ns-1', ServiceAttributes: { k: 'v' } }, 'Svc');
     expect(s.input).toEqual({ NamespaceId: 'ns-1', Name: genToken('Svc') });
     expect(s.attributes).toEqual({ k: 'v' });
+    // 空の ServiceAttributes は CloudFormation が送らない（実機で CREATE_COMPLETE）
+    expect(mapResource(`${NS}Service`, { NamespaceId: 'ns-1', ServiceAttributes: {} }, 'Svc').attributes).toBeUndefined();
   });
 
   test('unknown fields, API spellings and non-string attribute values are errors, never dropped', () => {
