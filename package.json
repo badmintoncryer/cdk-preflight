@@ -74,6 +74,7 @@
     "@aws-sdk/client-iam": "^3",
     "@aws-sdk/client-kinesis": "^3",
     "@aws-sdk/client-kms": "^3",
+    "@aws-sdk/client-network-firewall": "^3",
     "@aws-sdk/client-opensearch": "^3",
     "@aws-sdk/client-rds": "^3",
     "@aws-sdk/client-route-53": "^3",
