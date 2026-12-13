@@ -19,7 +19,7 @@ const project = new awscdk.AwsCdkConstructLibrary({
       // jsii の bundledDeps (@aws-sdk 群) は `pnpm pack` が isolated 配置では
       // 扱えない (ERR_PNPM_BUNDLED_DEPENDENCIES_WITHOUT_HOISTED) ため、
       // node_modules 配置だけ hoisted に倒す。依存の解決自体は lockfile で固定される。
-      nodeLinker: javascript.PnpmWorkspaceYamlSchemaNodeLinker.HOISTED,
+      nodeLinker: 'hoisted', // projen 0.105 で enum が消え any になった
     },
   },
   repositoryUrl: 'https://github.com/badmintoncryer/cdk-preflight.git',
@@ -128,7 +128,7 @@ const project = new awscdk.AwsCdkConstructLibrary({
   releaseToNpm: true,
   packageName: 'cdk-preflight',
   npmTrustedPublishing: true,
-  workflowNodeVersion: '24',
+  workflowNodeVersion: '26',
   publishToPypi: {
     distName: 'cdk-preflight',
     module: 'cdk_preflight',
@@ -138,6 +138,9 @@ const project = new awscdk.AwsCdkConstructLibrary({
   // projen 既定の feat/fix/chore に docs を加える
   githubOptions: {
     pullRequestLintOptions: {
+      // 2026-12-02 から公開リポジトリでは pull_request_target が既定でブロックされ、
+      // pull-request-lint が毎回 startup_failure になっていたので pull_request で動かす
+      trigger: github.PullRequestLintTrigger.PULL_REQUEST,
       semanticTitleOptions: {
         types: ['feat', 'fix', 'chore', 'docs'],
       },
@@ -237,7 +240,7 @@ project.buildWorkflow!.addPostBuildJob('package-smoke', {
     {
       name: 'Setup Node.js',
       uses: 'actions/setup-node@v7.0.0',
-      with: { 'node-version': '24' },
+      with: { 'node-version': '26' },
     },
     github.WorkflowSteps.checkout({
       with: {
@@ -305,7 +308,7 @@ const sweepJobSteps = (steps: github.workflows.Step[]): github.workflows.Step[] 
   {
     name: 'Setup Node.js',
     uses: 'actions/setup-node@v7.0.0',
-    with: { 'node-version': '24' },
+    with: { 'node-version': '26' },
   },
   // このジョブは projen 管理外のカスタムジョブなので、生成ジョブに自動で付く
   // Setup pnpm は付かない。install の前に自分で入れる (版は packageManager と揃える)。
@@ -626,7 +629,7 @@ monthlyVerify.addJob('report', {
     {
       name: 'Setup node',
       uses: 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020',
-      with: { 'node-version': '24' }, // workflowNodeVersion と揃える。20 のままだと node>=22 を要求する依存（stream-chain 4.x）で Install が落ちる
+      with: { 'node-version': '26' }, // workflowNodeVersion と揃える。20 のままだと node>=22 を要求する依存（stream-chain 4.x）で Install が落ちる
     },
     // monthly-verify も projen 管理外のカスタムワークフローなので Setup pnpm を自分で入れる。
     {
@@ -670,7 +673,7 @@ const crossruleSetupSteps: github.workflows.Step[] = [
   {
     name: 'Setup node',
     uses: 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020',
-    with: { 'node-version': '24' }, // workflowNodeVersion と揃える
+    with: { 'node-version': '26' }, // workflowNodeVersion と揃える
   },
   // このワークフローも projen 管理外のカスタムワークフローなので Setup pnpm を自分で入れる。
   {
