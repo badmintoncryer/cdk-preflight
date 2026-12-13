@@ -17,6 +17,12 @@ violation contains make_diag_full("pf-networkfirewall-rulegroup-stateless-action
 	"Use one of aws:pass, aws:drop or aws:forward_to_sfe (plus, optionally, the name of a CustomActions entry). Alerting and rejecting are stateful: write them as a stateful rule group (RulesString or StatefulRules) and forward the traffic there with aws:forward_to_sfe",
 	"https://docs.aws.amazon.com/network-firewall/latest/developerguide/rule-action.html") if {
 	some [name, i, r] in _pf_nfwlib_stateless_rules
+
+	# A STATEFUL group with stateless rules is refused for that first
+	# ("StatelessRulesAndCustomActions is invalid, context:
+	# RulesSource.StatelessRulesAndCustomActions", measured 2026-12-13 with
+	# [aws:pass] and [aws:pass, aws:alert] alike), so only STATELESS is judged.
+	_pf_lit(name, "Properties.Type") == "STATELESS"
 	acts := object.get(r, ["RuleDefinition", "Actions"], null)
 	is_array(acts)
 	bad := [a |

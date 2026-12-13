@@ -22,6 +22,13 @@ violation contains make_diag_full("pf-networkfirewall-policy-stateful-default-ac
 	some name in resources_of_type("AWS::NetworkFirewall::FirewallPolicy")
 	acts := object.get(_pf_nfwlib_fp(name), "StatefulDefaultActions", null)
 	is_array(acts)
+
+	# Under DEFAULT_ACTION_ORDER (also the default) any StatefulDefaultActions
+	# is refused for the rule order first ("StatefulDefaultActions has invalid
+	# rule order, parameter: [DEFAULT_ACTION_ORDER]", measured 2026-12-13 with
+	# aws:drop and aws:drop_strict alike): that is
+	# pf-networkfirewall-policy-stateful-default-strict-order.
+	_pf_nfwlib_policy_rule_order(name) == "STRICT_ORDER"
 	bad := [a |
 		some a in acts
 		_pf_is_lit(a)
