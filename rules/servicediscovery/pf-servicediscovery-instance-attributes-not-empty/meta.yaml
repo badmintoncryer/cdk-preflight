@@ -8,6 +8,8 @@ constraintSource: https://docs.aws.amazon.com/cloud-map/latest/api/API_RegisterI
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-13 us-east-1 (502761806921): fail template (InstanceAttributes {}) -> \"Resource handler returned message: \\\"RegisterInstanceRequest::Attributes cannot be empty (Service: ServiceDiscovery, Status Code: 400, Request ID: d6a25a4e-3800-4ab2-831f-8707cb01fa86) (SDK Attempt Count: 1)\\\" (RequestToken: 04cd7612-3447-c5a0-f05f-600700f134f9, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass with {stage: prod} -> CREATE_COMPLETE. Emulator sweep lead 2026-12-13 (AWS Emulator 1.0.1111, servicediscovery family): the emulator rejects the same call with Member must have length greater than or equal to 1."
+  evidence: "bench 2026-12-13 us-east-1 (502761806921): fail template (InstanceAttributes {}) -> \"Resource handler returned message: \\\"RegisterInstanceRequest::Attributes cannot be empty (Service: ServiceDiscovery, Status Code: 400, Request ID: d6a25a4e-3800-4ab2-831f-8707cb01fa86) (SDK Attempt Count: 1)\\\" (RequestToken: 04cd7612-3447-c5a0-f05f-600700f134f9, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass with {stage: prod} -> CREATE_COMPLETE. The fail template is the pass template minus its only attribute (stage), hence omissionFails. Emulator sweep lead 2026-12-13 (AWS Emulator 1.0.1111, servicediscovery family): the emulator rejects the same call with Member must have length greater than or equal to 1."
   expect: "RegisterInstanceRequest::Attributes cannot be empty"
 addedOn: 2026-12-13
+omissionFails:
+  - "AWS::ServiceDiscovery::Instance.InstanceAttributes.stage"
