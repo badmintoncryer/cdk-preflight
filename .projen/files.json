@@ -9,6 +9,7 @@
     ".github/workflows/monthly-verify.yml",
     ".github/workflows/pull-request-lint.yml",
     ".github/workflows/release.yml",
+    ".github/workflows/self-mutation.yml",
     ".gitignore",
     ".mergify.yml",
     ".projen/deps.json",
