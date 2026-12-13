@@ -1,0 +1,13 @@
+id: pf-appautoscaling-resource-id-segments
+service: applicationautoscaling
+benchRegion: us-east-1
+resourceTypes: [AWS::ApplicationAutoScaling::ScalableTarget]
+severity: ERROR
+title: "ResourceId has the segment count its ScalableDimension needs"
+constraintSource: https://docs.aws.amazon.com/autoscaling/application/APIReference/API_RegisterScalableTarget.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-13 us-east-1: dynamodb:index:ReadCapacityUnits with ResourceId table/cdkpf-aas-ris2-f (the bare table, no /index/<index>) -> \"Resource handler returned message: \"Unsupported service namespace, resource type or scalable dimension (Service: ApplicationAutoScaling, Status Code: 400, ...)\" (HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass table/cdkpf-aas-ris2-p/index/gsi on a table with that GSI -> CREATE_COMPLETE. api 2026-12-13 us-east-1 (emulator-sweep #503 triage, RegisterScalableTarget): the same error for table/<t>/ and table/<t>/index/gsi on dynamodb:table:ReadCapacityUnits, table/<t>/index/ and table/<t>/foo/gsi on dynamodb:index:ReadCapacityUnits, service/<x> on ecs:service:DesiredCount, function:<f> and function:<f>:live:x on lambda:function:ProvisionedConcurrency, replication-group/x/y on elasticache:replication-group:Replicas; table/<t>/index/<missing> instead answers DynamoDB index does not exist (shape accepted). The bundled engine passes all of them clean"
+  expect: "Unsupported service namespace, resource type or scalable dimension"
+addedOn: 2026-12-13

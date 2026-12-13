@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-24 us-east-1: fail (ProtectedResourceType \"CDKPFNOSUCH69\") -> \"Invalid resource type. Valid options: [NEPTUNE, S3, EBS, DYNAMODB, EC2, RDS, FSX, AURORA, DOCUMENTDB, EFS].\" (ROLLBACK_COMPLETE); pass (ProtectedResourceType \"EBS\") -> CREATE_COMPLETE. Severity is WARN because AWS keeps adding restore-testing resource types to that list"
+  evidence: "bench 2026-09-24 us-east-1: fail (ProtectedResourceType \"CDKPFNOSUCH69\") -> \"Invalid resource type. Valid options: [NEPTUNE, S3, EBS, DYNAMODB, EC2, RDS, FSX, AURORA, DOCUMENTDB, EFS].\" (ROLLBACK_COMPLETE); pass (ProtectedResourceType \"EBS\") -> CREATE_COMPLETE. Severity is WARN because AWS keeps adding restore-testing resource types to that list. API 2026-12-13 us-east-1 (emulator-sweep triage): CreateRestoreTestingSelection accepted ProtectedResourceType \"Aurora\", \"DynamoDB\" and \"ebs\" and rejected \"Timestream\" with \"Invalid resource type. Valid options: [NEPTUNE, REDSHIFT, FSX, EFS, EBS, EC2, RDS, DOCUMENTDB, DYNAMODB, S3, AURORA].\"; the comparison is case-insensitive since then"
   expect: "Invalid resource type. Valid options"
 addedOn: 2026-09-24
 variants:

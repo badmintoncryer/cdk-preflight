@@ -16,12 +16,22 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-application-auto-scaling",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-appsync",
       "version": "^3",
       "type": "build"
     },
     {
       "name": "@aws-sdk/client-auto-scaling",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-backup",
       "version": "^3",
       "type": "build"
     },
@@ -146,6 +156,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-route53resolver",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-s3",
       "version": "^3",
       "type": "build"
@@ -182,6 +197,11 @@
     },
     {
       "name": "@aws-sdk/client-ssm",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-verifiedpermissions",
       "version": "^3",
       "type": "build"
     },

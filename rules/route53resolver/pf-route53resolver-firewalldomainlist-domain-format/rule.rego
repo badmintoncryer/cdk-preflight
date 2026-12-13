@@ -35,3 +35,15 @@ violation contains make_diag_full("pf-route53resolver-firewalldomainlist-domain-
 	is_string(d)
 	startswith(d, ".")
 }
+
+violation contains make_diag_full("pf-route53resolver-firewalldomainlist-domain-format", "ERROR", name,
+	"Properties.Domains",
+	sprintf("domain '%s' has a label longer than 63 characters", [d]),
+	"Shorten every dot-separated label to 63 characters or fewer; a longer name is not a valid DNS name and no query can match it",
+	"https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-user-managed-domain-lists.html") if {
+	some name in resources_of_type("AWS::Route53Resolver::FirewallDomainList")
+	some d in _pf_r53r_arr(_pf_r53r_props(name), "Domains")
+	is_string(d)
+	some label in split(d, ".")
+	count(label) > 63
+}

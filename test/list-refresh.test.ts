@@ -10,6 +10,9 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import {
+  AdjustmentType, MetricAggregationType, MetricStatistic, MetricType, PolicyType, ScalableDimension, ServiceNamespace,
+} from '@aws-sdk/client-application-auto-scaling';
 import { ComparisonOperator, StandardUnit, Statistic } from '@aws-sdk/client-cloudwatch';
 import { EncryptionType, ImageTagMutability, ImageTagMutabilityExclusionFilterType } from '@aws-sdk/client-ecr';
 import { Compatibility } from '@aws-sdk/client-glue';
@@ -66,6 +69,13 @@ test.each([
   ['ecr/pf-ecr-repository-enum/rule.rego', '_pf_ecrenum_mutability', ImageTagMutability, []],
   ['ecr/pf-ecr-repository-enum/rule.rego', '_pf_ecrenum_encryption', EncryptionType, []],
   ['ecr/pf-ecr-repository-enum/rule.rego', '_pf_ecrenum_filter_type', ImageTagMutabilityExclusionFilterType, []],
+  ['applicationautoscaling/pf-appautoscaling-target-enum/rule.rego', '_pf_aasten_namespaces', ServiceNamespace, []],
+  ['applicationautoscaling/pf-appautoscaling-target-enum/rule.rego', '_pf_aasten_dimensions', ScalableDimension, []],
+  ['applicationautoscaling/pf-appautoscaling-policy-enum/rule.rego', '_pf_aaspen_policy_types', PolicyType, []],
+  ['applicationautoscaling/pf-appautoscaling-policy-enum/rule.rego', '_pf_aaspen_adjustment_types', AdjustmentType, []],
+  ['applicationautoscaling/pf-appautoscaling-policy-enum/rule.rego', '_pf_aaspen_aggregation_types', MetricAggregationType, []],
+  ['applicationautoscaling/pf-appautoscaling-policy-enum/rule.rego', '_pf_aaspen_statistics', MetricStatistic, []],
+  ['applicationautoscaling/pf-appautoscaling-policy-enum/rule.rego', '_pf_aaspen_metric_types', MetricType, []],
 ] as const)('%s %s carries every value of the service model', (file, name, model, retired) => {
   expect(missing(file, name, model as Record<string, string>, retired)).toEqual([]);
 });

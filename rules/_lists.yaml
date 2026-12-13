@@ -451,3 +451,18 @@ lists:
     name: _pf_ssmde_types
     kind: deny
     growth: grows
+  - file: applicationautoscaling/pf-appautoscaling-target-enum/rule.rego
+    name: _pf_aasten_namespaces
+    kind: allow
+    growth: grows
+    refresh: test/list-refresh.test.ts
+  - file: applicationautoscaling/pf-appautoscaling-target-enum/rule.rego
+    name: _pf_aasten_dimensions
+    kind: allow
+    growth: grows
+    refresh: test/list-refresh.test.ts
+  - file: applicationautoscaling/pf-appautoscaling-policy-enum/rule.rego
+    name: _pf_aaspen_metric_types
+    kind: allow
+    growth: grows
+    refresh: test/list-refresh.test.ts

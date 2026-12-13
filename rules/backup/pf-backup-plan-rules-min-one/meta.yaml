@@ -1,0 +1,13 @@
+id: pf-backup-plan-rules-min-one
+service: backup
+benchRegion: us-east-1
+resourceTypes: [AWS::Backup::BackupPlan]
+severity: ERROR
+title: "A backup plan must define at least one rule"
+constraintSource: https://docs.aws.amazon.com/aws-backup/latest/devguide/API_BackupPlanInput.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-13 us-east-1 (found by emulator-sweep): fail (BackupPlanRule []) -> 'No rules are set (Service: Backup, Status Code: 400)' (ROLLBACK_COMPLETE); pass (one rule) -> CREATE_COMPLETE"
+  expect: "No rules are set"
+addedOn: 2026-12-13

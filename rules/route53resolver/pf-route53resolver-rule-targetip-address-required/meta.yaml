@@ -1,0 +1,15 @@
+id: pf-route53resolver-rule-targetip-address-required
+service: route53resolver
+benchRegion: us-east-1
+resourceTypes: [AWS::Route53Resolver::ResolverRule]
+severity: ERROR
+title: "Every Resolver rule target must set Ip or Ipv6"
+constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_route53resolver_TargetAddress.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-13 us-east-1: fail template (the pass template with TargetIps [{Port: 53}], a real outbound endpoint and DomainName) -> Resource handler returned message: \"[RSLVR-00706] Resolver endpoint ID and target IP are required for FORWARD type resolver rule. (Service: Route53Resolver, Status Code: 400 ...)\" (ROLLBACK_COMPLETE); the only difference from the pass template is the missing Ip (plus Port 53, the default), so the pass template minus TargetIps.*.Ip is declared in omissionFails. Found by the emulator sweep (pf-route53resolver-rule-forward-requires-endpoint-and-targetips#3 fail-diff; the emulator says Each target address must specify Ip or Ipv6)."
+  expect: "RSLVR-00706] Resolver endpoint ID and target IP are required for FORWARD type resolver rule"
+addedOn: 2026-12-13
+omissionFails:
+  - "AWS::Route53Resolver::ResolverRule.TargetIps.*.Ip"

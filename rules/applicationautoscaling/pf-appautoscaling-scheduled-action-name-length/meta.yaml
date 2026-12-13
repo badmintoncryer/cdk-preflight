@@ -1,0 +1,13 @@
+id: pf-appautoscaling-scheduled-action-name-length
+service: applicationautoscaling
+benchRegion: us-east-1
+resourceTypes: [AWS::ApplicationAutoScaling::ScalableTarget]
+severity: ERROR
+title: "ScheduledActionName may be at most 213 characters, not the documented 256"
+constraintSource: https://docs.aws.amazon.com/autoscaling/application/APIReference/API_PutScheduledAction.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-13 us-east-1: a 214-character ScheduledActionName -> \"Resource handler returned message: \"1 validation error detected: Value '502761806921-284ed063-0ac4-4e16-b366-f2f8a2995f44-<the 214-character name>-5a08f87e-8b44-49c4-8485-8ec687fcc91a' at 'name' failed to satisfy constraint: Member must have length less than or equal to 300 (Service: ApplicationAutoScaling, Status Code: 400, ...)\" (HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass a 213-character name -> CREATE_COMPLETE. api 2026-12-13 us-east-1 (emulator-sweep #503 triage, PutScheduledAction on a registered DynamoDB target): names of 205-213 characters accepted, 214-219 and 220-250 rejected with the same 300-character error on the internal name <account>-<uuid>-<name>-<uuid> (12 + 1 + 36 + 1 + name + 1 + 36 = name + 87), 257 also rejected; PutScalingPolicy takes a 256-character PolicyName, so only scheduled actions carry the hidden frame. The bundled engine passes 214 and 257 clean; emulator 1.0.1111 enforces only the documented 256"
+  expect: "Member must have length less than or equal to 300"
+addedOn: 2026-12-13

@@ -1,0 +1,16 @@
+id: pf-appautoscaling-target-enum
+service: applicationautoscaling
+benchRegion: us-east-1
+resourceTypes: [AWS::ApplicationAutoScaling::ScalableTarget]
+severity: ERROR
+title: "ServiceNamespace and ScalableDimension are case-sensitive API enums"
+constraintSource: https://docs.aws.amazon.com/autoscaling/application/APIReference/API_RegisterScalableTarget.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-13 us-east-1: ServiceNamespace DynamoDB -> \"Resource handler returned message: \"1 validation error detected: Value 'DynamoDB' at 'serviceNamespace' failed to satisfy constraint: Member must satisfy enum value set: [comprehend, rds, sagemaker, appstream, elasticmapreduce, dynamodb, lambda, ecs, cassandra, ec2, neptune, kafka, workspaces, custom-resource, elasticache] (Service: ApplicationAutoScaling, Status Code: 400, ...)\" (HandlerErrorCode: InvalidRequest)\" (ROLLBACK_FAILED: the rollback's delete of the never-registered target fails the same way; the bench cleanup removed the stack); pass dynamodb / dynamodb:table:ReadCapacityUnits -> CREATE_COMPLETE; branch fail template 2026-12-13 us-east-1 (CDKPF_FAIL_VARIANT): dimension (ScalableDimension dynamodb:table:readCapacityUnits) -> \"Value 'dynamodb:table:readCapacityUnits' at 'scalableDimension' failed to satisfy constraint: Member must satisfy enum value set: [...24 dimensions, the same as the SDK model...]\" (ROLLBACK_FAILED, cleaned up). api 2026-12-13 us-east-1 (emulator-sweep #503 triage): RegisterScalableTarget ServiceNamespace ECS and ScalableDimension dynamodb:table:readcapacityunits -> the same enum errors. The bundled engine passes both clean"
+  expect: "at 'serviceNamespace' failed to satisfy constraint: Member must satisfy enum value set"
+  expect-dimension: "at 'scalableDimension' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-13
+variants:
+  - { path: "ServiceNamespace", to: "*", why: "measured 2026-12-13 against the enum RegisterScalableTarget quotes back (the 15 namespaces of the SDK model, test/list-refresh.test.ts): a value outside that set is rejected as the measured 'DynamoDB' and 'ECS' are" }

@@ -1,0 +1,13 @@
+id: pf-avp-policy-condition-equality-operator
+service: verifiedpermissions
+benchRegion: us-east-1
+resourceTypes: [AWS::VerifiedPermissions::Policy, AWS::VerifiedPermissions::PolicyTemplate]
+severity: ERROR
+title: "A Cedar condition compares with ==, not ="
+constraintSource: https://docs.cedarpolicy.com/policies/syntax-grammar.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-13 us-east-1: fail (when { principal = principal } on both resources) -> ROLLBACK_COMPLETE, \"Invalid input (Service: VerifiedPermissions, Status Code: 400) (SDK Attempt Count: 1). At /definition/static/statement: '=' is not a valid operator in Cedar.\"; pass (the same conditions with ==) -> CREATE_COMPLETE. API 2026-12-13 us-east-1 (Mode=OFF store): CreatePolicyTemplate rejects the same condition with the same message, and <=, >= and != in a condition are accepted. Found by the emulator-sweep of 2026-12-13."
+  expect: "'=' is not a valid operator in Cedar"
+addedOn: 2026-12-13
