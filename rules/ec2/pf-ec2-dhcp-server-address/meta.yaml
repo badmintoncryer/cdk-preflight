@@ -1,0 +1,12 @@
+id: pf-ec2-dhcp-server-address
+service: ec2
+resourceTypes: [AWS::EC2::DHCPOptions]
+severity: ERROR
+title: DHCP option server entries must be IP addresses
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-dhcpoptions.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api 2026-12-13 us-east-1: CreateDhcpOptions with ntp-servers notanip, domain-name-servers notanip and netbios-name-servers host.example -> \"InvalidParameterValue: Value (V) for parameter value is invalid. Invalid DHCP option value.\"; ntp-servers '' -> \"Value (empty string for 'ntp-servers' is not allowed) for parameter value is invalid.\"; ntp-servers fd00::123, domain-name-servers fd00::53 and domain-name-servers amazonprovideddns were created (and deleted), so IPv6 entries and the keyword in any case are not judged. bench 2026-12-13 ap-northeast-1: NtpServers [ntp.example.com] -> ROLLBACK_COMPLETE \"Value (ntp.example.com) for parameter value is invalid. Invalid DHCP option value.\"; NtpServers [169.254.169.123] -> CREATE_COMPLETE. Found by the emulator sweep (emulator 1.0.1111 answers \"Expected an IP address\")."
+  expect: "Invalid DHCP option value"
+addedOn: 2026-12-13
