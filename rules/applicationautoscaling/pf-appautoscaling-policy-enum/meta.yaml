@@ -15,3 +15,5 @@ repro:
   expect-metric-type: "at 'targetTrackingScalingPolicyConfiguration.predefinedMetricSpecification.predefinedMetricType' failed to satisfy constraint: Member must satisfy enum value set"
   expect-statistic: "at 'targetTrackingScalingPolicyConfiguration.customizedMetricSpecification.statistic' failed to satisfy constraint: Member must satisfy enum value set"
 addedOn: 2026-12-13
+variants:
+  - { path: "PolicyType", to: "*", why: "measured 2026-12-13 against the enum PutScalingPolicy quotes back ([PredictiveScaling, RightSizing, StepScaling, TargetTrackingScaling]) and the SDK model (test/list-refresh.test.ts): a value outside that set is rejected as the measured 'TargetTracking' is" }

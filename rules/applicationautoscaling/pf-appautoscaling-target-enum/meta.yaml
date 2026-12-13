@@ -12,3 +12,5 @@ repro:
   expect: "at 'serviceNamespace' failed to satisfy constraint: Member must satisfy enum value set"
   expect-dimension: "at 'scalableDimension' failed to satisfy constraint: Member must satisfy enum value set"
 addedOn: 2026-12-13
+variants:
+  - { path: "ServiceNamespace", to: "*", why: "measured 2026-12-13 against the enum RegisterScalableTarget quotes back (the 15 namespaces of the SDK model, test/list-refresh.test.ts): a value outside that set is rejected as the measured 'DynamoDB' and 'ECS' are" }
