@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/mediaconvert/latest/apireference/q
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "CloudFormation real-deploy gate 2026-12-14 us-east-1 (bench/verify-rule.sh, workload account; found by the emulator sweep of #503, triaged first with CreateQueue --pricing-plan RESERVED without reservation plan settings, same rejection): fail stack (PricingPlan RESERVED) ROLLBACK_COMPLETE with: You must provide reservation plan settings when creating a reserved queue. (HandlerErrorCode: InvalidRequest); pass stack (PricingPlan ON_DEMAND) CREATE_COMPLETE. AWS::MediaConvert::Queue has no ReservationPlanSettings property (registry schema 2026-12), so no CloudFormation template can create a reserved queue"
   expect: "You must provide reservation plan settings when creating a reserved queue"
 addedOn: 2026-12-14
