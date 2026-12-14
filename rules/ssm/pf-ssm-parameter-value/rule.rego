@@ -41,6 +41,25 @@ violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
 	regex.match("[A-Z]", d)
 }
 
+# The json data type is only for advanced parameters. Tier left out means
+# Standard; Intelligent-Tiering and a reference stay silent.
+_pf_ssmpv_standard_tier(name) if {
+	p := input.resources[name].properties
+	is_object(p)
+	object.get(p, "Tier", "__pf_absent") == "__pf_absent"
+}
+
+_pf_ssmpv_standard_tier(name) if _pf_lit(name, "Properties.Tier") == "Standard"
+
+violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
+	"Properties.DataType",
+	"DataType json on a Standard tier parameter (Tier left out means Standard); PutParameter fails with \"The json data type is only supported for advanced parameters.\"",
+	"Set Tier to Advanced, or use DataType text", _pf_ssmpv_url) if {
+	some name in resources_of_type("AWS::SSM::Parameter")
+	_pf_lit(name, "Properties.DataType") == "json"
+	_pf_ssmpv_standard_tier(name)
+}
+
 violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
 	"Properties.DataType",
 	"DataType aws:ec2:image needs Type String; PutParameter fails with \"The aws:ec2:image data type is not supported for the following input type: StringList\"",
