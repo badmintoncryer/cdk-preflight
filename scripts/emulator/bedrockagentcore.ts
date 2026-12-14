@@ -13,8 +13,9 @@
  *   WorkloadIdentity -> CreateWorkloadIdentity
  * 参照の順（Ref / GetAtt / Fn::Sub / DependsOn）に作り、状態が *ING を抜けるまで Get で待つ（FAILED は拒否）。
  * 読み戻しは同じ Get、片付けは逆順に Delete（消えるまで待つ）。
- * エミュレータ 1.0.1111 が NotImplemented と答える型（PaymentManager / PaymentCredentialProvider / PaymentConnector /
- * ConsentPortal、それに CodeInterpreterCustom と ApiKeyCredentialProvider の一覧系）は UNIMPLEMENTED に書き、マッパーエラーにする。
+ *   PaymentManager -> CreatePaymentManager、PaymentCredentialProvider -> CreatePaymentCredentialProvider
+ * エミュレータ 1.0.1111 が NotImplemented と答える PaymentConnector（aws/aws-emulator#446）は UNIMPLEMENTED に書き、マッパーエラーにする。
+ * ルールの無い ConsentPortal はマップしない（マッパーエラー）。
  *
  * プロパティは SDK のモデル（@aws-sdk/client-bedrock-agentcore-control の Create*Request$）をたどって写す。CloudFormation の名前の
  * 先頭を小文字にしたものが API の名前で、違うのは Tags（Key/Value のリストのものがある。API はマップ）、OnlineEvaluationConfig の
@@ -24,8 +25,12 @@
  *
  * 前提リソース: AWS::IAM::Role はエミュレータの IAM に作る（CreateAgentRuntime は同じアカウントのロールを引き、信頼ポリシーを見る。
  * 名前は呼び出しごとに生成）。AWS::Lambda::Function もエミュレータに作る（CreateGatewayTarget は関数を引く。名前はテンプレートの
- * FunctionName のまま、無ければ生成。コードと実行ロールは共有の最小のもの）。AWS::Logs::LogGroup も作る。
- * ECR・KMS・Secrets Manager・S3・EFS は形だけ合わせた代役（エミュレータの AgentCore は引かない）。それ以外の型はマッパーエラー。
+ * FunctionName のまま、無ければ生成。コードと実行ロールは共有の最小のもの）。AWS::SecretsManager::Secret も作る
+ * （CreateApiKeyCredentialProvider の EXTERNAL はシークレットを引く。名前は生成）。AWS::Logs::LogGroup も作る。
+ * ECR・KMS・S3・EFS は形だけ合わせた代役（エミュレータの AgentCore は引かない）。それ以外の型（CustomResource など）はマッパーエラー。
+ *
+ * エミュレータ 1.0.1111 は応答の時刻の形が SDK のモデルと合わないので、逆シリアライズの前に時刻の項目を落とす（dropTimes）。
+ * 呼び出しの前には接続ごとに 1 度、前のプロセスの取りこぼしを消す（wipe）。
  */
 import { randomBytes } from 'crypto';
 // scripts/ は開発時だけ走る（client-* は emulator-sweep 用の devDependency）
@@ -191,6 +196,16 @@ export const SPECS: Readonly<Record<string, Spec>> = {
     attrs: { ResourceArn: 'resourceArn' },
     id: (_a, s) => ({ resourceArn: s.resourceArn }), get: 'GetResourcePolicy', del: 'DeleteResourcePolicy',
   },
+  PaymentManager: {
+    op: 'CreatePaymentManager', input: 'CreatePaymentManagerRequest', ref: ['PaymentManagerArn'],
+    attrs: same('PaymentManagerArn', 'PaymentManagerId', 'Status'),
+    id: (a) => ({ paymentManagerId: a.PaymentManagerId }), get: 'GetPaymentManager', del: 'DeletePaymentManager',
+  },
+  PaymentCredentialProvider: {
+    op: 'CreatePaymentCredentialProvider', input: 'CreatePaymentCredentialProviderRequest', ref: ['CredentialProviderArn'],
+    attrs: same('CredentialProviderArn'),
+    id: (_a, s) => ({ name: s.name }), get: 'GetPaymentCredentialProvider', del: 'DeletePaymentCredentialProvider',
+  },
   WorkloadIdentity: {
     op: 'CreateWorkloadIdentity', input: 'CreateWorkloadIdentityRequest', ref: ['Name'],
     attrs: { Name: 'name', WorkloadIdentityArn: 'workloadIdentityArn' },
@@ -198,12 +213,9 @@ export const SPECS: Readonly<Record<string, Spec>> = {
   },
 };
 
-/** エミュレータ 1.0.1111 が NotImplemented と答える型（Create を 1 回ずつ叩いて確かめた、2026-12-14）。 */
+/** エミュレータ 1.0.1111 が NotImplemented（501）と答える型（aws/aws-emulator#446）。 */
 export const UNIMPLEMENTED: Readonly<Record<string, string>> = {
-  PaymentManager: 'CreatePaymentManager',
-  PaymentCredentialProvider: 'CreatePaymentCredentialProvider',
   PaymentConnector: 'CreatePaymentConnector',
-  ConsentPortal: 'CreateConsentPortal',
 };
 
 /** 前提リソース（AgentCore の外）。 */
@@ -634,6 +646,7 @@ const pick = (o: any, path: string): unknown => path.split('.').reduce((x, k) =>
 const NOT_ECHOED: Readonly<Record<string, readonly string[]>> = {
   '*': ['clientToken', 'tags'],
   'OAuth2CredentialProvider': ['oauth2ProviderConfigInput'],
+  'PaymentCredentialProvider': ['providerConfigurationInput'],
   'ApiKeyCredentialProvider': ['apiKey', 'apiKeySecretConfig'],
   'Memory': ['memoryStrategies'],
   'Policy': ['validationMode'],

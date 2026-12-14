@@ -125,15 +125,14 @@ describe('emulator-sweep Bedrock AgentCore mapper', () => {
         try {
           toApiInput(t);
         } catch (e) {
-          expect(String((e as Error).message)).toMatch(/not implemented by emulator|AWS::CloudFormation::CustomResource is not mapped/);
+          expect(String((e as Error).message)).toMatch(/AWS::CloudFormation::CustomResource is not mapped/);
         }
       }
       const pass = JSON.parse(fs.readFileSync(path.join(dir, 'pass.template.json'), 'utf8'));
       const fail = JSON.parse(fs.readFileSync(path.join(dir, 'fail.template.json'), 'utf8'));
       const ms = [...bedrockagentcore.mutants(id, pass, fail)];
       expect(ms[0][0]).toBe('base-pass');
-      // 実装されていない型だけのテンプレート（PaymentCredentialProvider）には変異の対象が無い
-      if (!id.startsWith('pf-agentcore-payment-')) expect(ms.length).toBeGreaterThan(2);
+      expect(ms.length).toBeGreaterThan(2);
     }
   });
 });
