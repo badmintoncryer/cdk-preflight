@@ -2,7 +2,7 @@ id: pf-ssm-parameter-value
 service: ssm
 resourceTypes: [AWS::SSM::Parameter]
 severity: ERROR
-title: "Value must be non-empty and must not contain {{ }}; DataType is text, aws:ec2:image or aws:ssm:integration (lowercase), and aws:ec2:image needs Type String with an ami-... value"
+title: "Value must be non-empty and must not contain {{ }}; DataType is a supported lowercase data type, and aws:ec2:image needs Type String with an ami-... value"
 constraintSource: https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_PutParameter.html
 upstream: none
 repro:

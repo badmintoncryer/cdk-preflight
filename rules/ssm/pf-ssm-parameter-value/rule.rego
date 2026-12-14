@@ -28,11 +28,17 @@ violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
 	_pf_ssmpv_value(name) == ""
 }
 
-_pf_ssmpv_datatypes := ["text", "aws:ec2:image", "aws:ssm:integration"]
+# The resource schema's DataType enum (aws-service-spec 0.1.242 added the
+# boolean ... jsonc set) plus aws:ssm:integration, which the API accepts.
+_pf_ssmpv_datatypes := [
+	"text", "aws:ec2:image", "aws:ssm:integration", "aws:region", "aws:account:id",
+	"boolean", "integer", "float", "binary", "hostname", "email",
+	"ipv4-address", "ipv6-address", "url", "json", "jsonc",
+]
 
 violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
 	"Properties.DataType",
-	sprintf("DataType '%s' is not one of text, aws:ec2:image, aws:ssm:integration; PutParameter fails with \"The following data type is not supported: %s. (Data type names are all lowercase.)\"", [d, d]),
+	sprintf("DataType '%s' is not a supported data type; PutParameter fails with \"The following data type is not supported: %s. (Data type names are all lowercase.)\"", [d, d]),
 	_pf_ssmpv_fix, _pf_ssmpv_url) if {
 	some name in resources_of_type("AWS::SSM::Parameter")
 	d := resolve(name, "Properties.DataType")
