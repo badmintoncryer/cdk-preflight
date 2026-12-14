@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-12-14 us-east-1 (found by the emulator sweep): IPSet Description of 257 characters -> ROLLBACK_COMPLETE with \"1 validation error detected: Value 'ddd...' at 'description' failed to satisfy constraint: Member must have length less than or equal to 256\" (CloudFormation did not stop the stack: the registry schema's Description pattern ends in an unbounded [...]+ before {1,256}, so it caps nothing; a direct CreateIPSet on 2026-12-14 answered the same ValidationException); pass, 256 characters -> CREATE_COMPLETE"
   expect: "Member must have length less than or equal to 256"
 addedOn: 2026-12-14
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "api 2026-12-14 us-east-1: CreateIPSet --scope CLOUDFRONT with a 257-character Description answers the same ValidationException (Member must have length less than or equal to 256)" }
+  - { path: "IPAddressVersion", to: "IPV6", why: "api 2026-12-14 us-east-1: CreateIPSet --ip-address-version IPV6 with a 257-character Description answers the same ValidationException (Member must have length less than or equal to 256)" }

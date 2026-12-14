@@ -12,3 +12,5 @@ repro:
   expect: "Value 'regional' at 'scope' failed to satisfy constraint: Member must satisfy enum value set: [CLOUDFRONT, REGIONAL]"
   expect-tt-case: "No enum constant software.amazon.awssdk.services.wafv2.model.TextTransformationType.none"
 addedOn: 2026-12-14
+variants:
+  - { path: "IPAddressVersion", to: "IPV6", why: "api 2026-12-14 us-east-1: CreateIPSet --scope regional --ip-address-version IPV6 answers the same ValidationException (Member must satisfy enum value set: [CLOUDFRONT, REGIONAL])" }
