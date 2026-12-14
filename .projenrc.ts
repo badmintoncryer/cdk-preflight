@@ -128,6 +128,10 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-application-auto-scaling@^3',
     // emulator-sweep の AWS Backup ファミリー（CreateBackupVault / CreateBackupPlan / CreateBackupSelection / CreateFramework / CreateReportPlan / CreateRestoreTesting* と読み戻し）。
     '@aws-sdk/client-backup@^3',
+    // emulator-sweep の Amazon Bedrock ファミリー（CreateGuardrail / CreateKnowledgeBase / CreateDataSource / CreateFlow / CreatePrompt ほかと読み戻し）。
+    '@aws-sdk/client-bedrock@^3',
+    '@aws-sdk/client-bedrock-agent@^3',
+    '@aws-sdk/client-bedrock-data-automation@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

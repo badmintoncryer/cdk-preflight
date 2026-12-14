@@ -41,6 +41,21 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-bedrock-agent",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-bedrock-data-automation",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-bedrock",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-cloudfront",
       "version": "^3",
       "type": "build"

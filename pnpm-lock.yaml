@@ -48,6 +48,15 @@ importers:
       '@aws-sdk/client-batch':
         specifier: ^3
         version: 3.1188.0
+      '@aws-sdk/client-bedrock':
+        specifier: ^3
+        version: 3.1189.0
+      '@aws-sdk/client-bedrock-agent':
+        specifier: ^3
+        version: 3.1189.0
+      '@aws-sdk/client-bedrock-data-automation':
+        specifier: ^3
+        version: 3.1189.0
       '@aws-sdk/client-cloudfront':
         specifier: ^3
         version: 3.1188.0
@@ -272,6 +281,18 @@ packages:
 
   '@aws-sdk/client-batch@3.1188.0':
     resolution: {integrity: sha512-UToQBIj2Qw/V+lZ/lBruFTQnTGpN3yRzFJJSTvsscPKX7wu0PqLGBj4DHZGNVIfSvoMwlvaTO3wxOMrV0cZIXw==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-bedrock-agent@3.1189.0':
+    resolution: {integrity: sha512-XtkTgiw8108G+YzH+Xqo/JQGZ0ZwhtDmaz47LKeV+P4ithKTj6sUiH3AUfs8kK6j2WMVFcfHeygnKcVU0EzlUw==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-bedrock-data-automation@3.1189.0':
+    resolution: {integrity: sha512-ho00VJ+t/84CQcbZ1mnTlwNc8AI5zPkMUI6LkWoLCebAO5ElY0tKJ9QX05etyN24VBQS1eN1iraoCOU3IlE7mQ==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-bedrock@3.1189.0':
+    resolution: {integrity: sha512-CUIof+9UwtAJtc4WXTgyJx531Cby2k1ETLHZrkkY0T/bqaujNU2zuk/XI7UDjHzBlRTr0UWdwB6jiVuBFwfc1Q==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-cloudformation@3.1187.0':
@@ -556,6 +577,10 @@ packages:
 
   '@aws-sdk/token-providers@3.1188.0':
     resolution: {integrity: sha512-7E9voWpeCvUhMQpXWaaiLcBBosZQ70RTfktefD0gWE1RvP7qtAMTz7oN23BMI73T7uy8n7CI61X97PNgGdlRtQ==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/token-providers@3.1189.0':
+    resolution: {integrity: sha512-fCIStUTBLvyBfXV5rnOUVWk90zQt3GQjvEBNEKNMTs+9QsVNCQlMH94syceGJPQaeXsf+EH+K1h4N4MMVymlhw==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/types@3.975.2':
@@ -3510,6 +3535,40 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
+  '@aws-sdk/client-bedrock-agent@3.1189.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.4
+      '@aws-sdk/credential-provider-node': 3.972.102
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-bedrock-data-automation@3.1189.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.4
+      '@aws-sdk/credential-provider-node': 3.972.102
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-bedrock@3.1189.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.4
+      '@aws-sdk/credential-provider-node': 3.972.102
+      '@aws-sdk/token-providers': 3.1189.0
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
   '@aws-sdk/client-cloudformation@3.1187.0':
     dependencies:
       '@aws-sdk/core': 3.981.3
@@ -4248,6 +4307,15 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/token-providers@3.1188.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.4
+      '@aws-sdk/nested-clients': 3.998.7
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/token-providers@3.1189.0':
     dependencies:
       '@aws-sdk/core': 3.981.4
       '@aws-sdk/nested-clients': 3.998.7
