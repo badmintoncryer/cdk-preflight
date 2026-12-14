@@ -12,3 +12,5 @@ repro:
   expect: "at 'name' failed to satisfy constraint: Member must satisfy regular expression pattern"
   expect-code-interpreter: "at 'name' failed to satisfy constraint: Member must satisfy regular expression pattern"
 addedOn: 2026-12-14
+variants:
+  - { path: "NetworkConfiguration.NetworkMode", to: "VPC", why: "measured 2026-12-14 us-east-1 by direct API: CreateBrowser and CreateCodeInterpreter with name 'a-b' and networkMode VPC (with vpcConfig) fail with the same Member must satisfy regular expression pattern error; the name is validated before the network configuration" }
