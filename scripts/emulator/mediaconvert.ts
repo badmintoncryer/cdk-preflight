@@ -396,16 +396,41 @@ const ENUMS: [string, string[]][] = Object.entries(sdk)
   .filter(([k, v]) => !k.endsWith('$') && isObj(v) && Object.keys(v).length > 0 && Object.values(v).every((x) => typeof x === 'string'))
   .map(([k, v]) => [k, Object.values(v as Record<string, string>)]);
 
+/** 葉を持つ SDK の構造体の名前（H264Settings、AudioCodecSettings など）。CloudFormation の SettingsJson は Settings。 */
+export function structAt(kind: Kind, at: Path): string | undefined {
+  let sch: any = deref(S[kind]);
+  let owner: string | undefined;
+  for (const k of at.slice(0, -1)) {
+    if (Array.isArray(sch) && (sch[0] === 3 || sch[0] === 4)) {
+      const name = k === 'SettingsJson' && sch[2].startsWith('Create') ? 'Settings' : k;
+      const i = (sch[4] as string[]).indexOf(String(name));
+      if (i < 0) return undefined;
+      sch = deref(sch[5][i]);
+    } else if (Array.isArray(sch) && sch[0] === 1) sch = deref(sch[4]);
+    else if (Array.isArray(sch) && sch[0] === 2) sch = deref(sch[5]);
+    else return undefined;
+  }
+  if (Array.isArray(sch) && (sch[0] === 3 || sch[0] === 4)) owner = sch[2];
+  return owner;
+}
+
+const commonPrefix = (a: string, b: string): number => {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return i;
+};
+
 /**
- * 葉の列挙値の兄弟。その値を持つ列挙のうち、名前が項目名で終わり（RateControlMode）、親の構造体名の頭
- * （H264Settings -> H264）で始まるものを選ぶ。決まらなければ項目名で終わるもの、それも無ければ空。
+ * 葉の列挙値の兄弟。その値を持つ列挙のうち、名前が項目名で終わり（RateControlMode）、持ち主の構造体名
+ * （H264Settings、AudioCodecSettings）と頭の一致がいちばん長いものを選ぶ（H264RateControlMode、AudioCodec）。
+ * 項目名で終わるものが無ければ、その値を持つ列挙が 1 つだけのときにそれ。決まらなければ空。
  */
-export function enumSiblings(key: string, parent: string | undefined, value: string): string[] {
+export function enumSiblings(key: string, owner: string | undefined, value: string): string[] {
   const holders = ENUMS.filter(([, vs]) => vs.includes(value));
-  const prefix = parent?.replace(/Settings$/, '');
   const byKey = holders.filter(([n]) => n.endsWith(key));
-  const best = byKey.filter(([n]) => prefix !== undefined && n.startsWith(prefix));
-  const pick = best[0] ?? byKey[0] ?? (holders.length === 1 ? holders[0] : undefined);
+  const score = (n: string) => (owner === undefined ? 0 : commonPrefix(n, owner));
+  const ranked = [...byKey].sort((a, b) => score(b[0]) - score(a[0]) || a[0].length - b[0].length);
+  const pick = ranked[0] ?? (holders.length === 1 ? holders[0] : undefined);
   return pick ? pick[1].filter((x) => x !== value) : [];
 }
 
@@ -419,14 +444,14 @@ function* gOmission(base: P): Gen {
 
 const NAME_KEYS = new Set(['Name']);
 
-function* gValues(base: P): Gen {
+function* gValues(kind: Kind, base: P): Gen {
   for (const [at, v] of leaves(base)) {
     const strs = at.filter((k): k is string => typeof k === 'string');
     const key = strs[strs.length - 1];
     if (key === undefined || (at.length === 1 && NAME_KEYS.has(key))) continue;
     if (typeof v === 'number') for (const n of numberSamples(v)) yield ['number', setAt(base, at, n)];
     if (typeof v === 'string') {
-      const sib = /^[A-Z0-9_]+$/.test(v) ? enumSiblings(key, strs[strs.length - 2], v) : [];
+      const sib = /^[A-Z0-9_]+$/.test(v) ? enumSiblings(key, structAt(kind, at), v) : [];
       for (const e of sib) yield ['enum', setAt(base, at, e)];
       if (sib.length) {
         yield ['enum', setAt(base, at, v.toLowerCase())];
@@ -517,7 +542,8 @@ export const mediaconvert: ApiFamily = {
     for (const id of ids) {
       const kind = KIND_OF[pass.Resources[id].Type];
       const base = clone(propsAt(pass, id));
-      for (const g of [gOmission, gValues, gDuplicates]) for (const [k, p] of g(base)) yield [k, withProps(pass, id, p)];
+      for (const g of [gOmission, gDuplicates]) for (const [k, p] of g(base)) yield [k, withProps(pass, id, p)];
+      for (const [k, p] of gValues(kind, base)) yield [k, withProps(pass, id, p)];
       for (const [k, p] of gAdds(kind, base)) yield [k, withProps(pass, id, p)];
     }
   },

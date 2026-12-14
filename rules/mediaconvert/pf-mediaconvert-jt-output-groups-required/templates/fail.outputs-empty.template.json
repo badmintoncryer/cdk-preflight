@@ -1,0 +1,37 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Mc": {
+      "Type": "AWS::MediaConvert::JobTemplate",
+      "Properties": {
+        "Name": "cdkpf-mc-jt",
+        "SettingsJson": {
+          "TimecodeConfig": {
+            "Source": "ZEROBASED"
+          },
+          "Inputs": [
+            {
+              "AudioSelectors": {
+                "Audio Selector 1": {
+                  "DefaultSelection": "DEFAULT"
+                }
+              }
+            }
+          ],
+          "OutputGroups": [
+            {
+              "Name": "File Group",
+              "OutputGroupSettings": {
+                "Type": "FILE_GROUP_SETTINGS",
+                "FileGroupSettings": {
+                  "Destination": "s3://cdkpf-mc-bucket/out/"
+                }
+              },
+              "Outputs": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}

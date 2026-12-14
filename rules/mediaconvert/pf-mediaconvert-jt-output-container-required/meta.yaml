@@ -1,0 +1,16 @@
+id: pf-mediaconvert-jt-output-container-required
+service: mediaconvert
+resourceTypes: [AWS::MediaConvert::JobTemplate]
+severity: ERROR
+title: "A job template output without a preset states its container"
+constraintSource: https://docs.aws.amazon.com/mediaconvert/latest/apireference/jobtemplates.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "/outputGroups/0/outputs/0: containerSettings is a required property"
+  expect-container-omitted: "/outputGroups/0/outputs/0/containerSettings: container is a required property"
+omissionFails:
+  - "AWS::MediaConvert::JobTemplate.SettingsJson.OutputGroups.*.Outputs.*.ContainerSettings"
+  - "AWS::MediaConvert::JobTemplate.SettingsJson.OutputGroups.*.Outputs.*.ContainerSettings.Container"
+addedOn: 2026-12-14

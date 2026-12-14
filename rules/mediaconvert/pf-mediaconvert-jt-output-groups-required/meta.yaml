@@ -1,0 +1,18 @@
+id: pf-mediaconvert-jt-output-groups-required
+service: mediaconvert
+resourceTypes: [AWS::MediaConvert::JobTemplate]
+severity: ERROR
+title: "A job template needs at least one output group, each with at least one output"
+constraintSource: https://docs.aws.amazon.com/mediaconvert/latest/apireference/jobtemplates.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "/outputGroups: Your job must have at least one output group"
+  expect-output-groups-omitted: "outputGroups is a required property"
+  expect-outputs-empty: "/outputGroups/0/outputs: Should have at least 1 items"
+  expect-outputs-omitted: "/outputGroups/0: outputs is a required property"
+omissionFails:
+  - "AWS::MediaConvert::JobTemplate.SettingsJson.OutputGroups"
+  - "AWS::MediaConvert::JobTemplate.SettingsJson.OutputGroups.*.Outputs"
+addedOn: 2026-12-14

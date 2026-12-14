@@ -1,0 +1,13 @@
+id: pf-mediaconvert-jt-inputs-count
+service: mediaconvert
+resourceTypes: [AWS::MediaConvert::JobTemplate]
+severity: ERROR
+title: "A job template's Inputs holds exactly one input"
+constraintSource: https://docs.aws.amazon.com/mediaconvert/latest/apireference/jobtemplates.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "/inputs: Should have at most 1 items"
+  expect-empty-inputs: "/inputs: Should have at least 1 items"
+addedOn: 2026-12-14
