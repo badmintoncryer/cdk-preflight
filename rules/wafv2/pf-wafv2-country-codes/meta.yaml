@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/waf/latest/APIReference/API_GeoMat
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-14 us-east-1 (found by the emulator sweep): GeoMatchStatement CountryCodes [US, XX] inside a NotStatement -> ROLLBACK_COMPLETE with \"No enum constant software.amazon.awssdk.services.wafv2.model.CountryCode.XX\" (HandlerErrorCode: GeneralServiceException; the registry schema only bounds the length to 1-2); pass [US, XK] -> CREATE_COMPLETE. Lower case is the same failure: a stack with CountryCodes [us] -> \"No enum constant software.amazon.awssdk.services.wafv2.model.CountryCode.us\" (2026-12-14 us-east-1), and CheckCapacity answers ValidationException \"Member must satisfy enum value set\" for both"
   expect: "No enum constant software.amazon.awssdk.services.wafv2.model.CountryCode.XX"
 addedOn: 2026-12-14
