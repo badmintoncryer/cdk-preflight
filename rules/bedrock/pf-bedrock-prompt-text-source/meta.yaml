@@ -13,3 +13,5 @@ repro:
 addedOn: 2026-12-14
 omissionFails:
   - "AWS::Bedrock::Prompt.Variants.*.TemplateConfiguration.Text.Text"
+variants:
+  - { path: "Variants.0.TemplateType", to: "CHAT", why: "measured 2026-12-14 us-east-1: the fail template with TemplateType CHAT rolls back with the same \"Only one of either TextS3Location or Text can be supplied\" (the handler checks the Text block before the TemplateType pairing)" }
