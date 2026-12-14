@@ -28,22 +28,17 @@ violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
 	_pf_ssmpv_value(name) == ""
 }
 
-# The resource schema's DataType enum (aws-service-spec 0.1.242 added the
-# boolean ... jsonc set) plus aws:ssm:integration, which the API accepts.
-_pf_ssmpv_datatypes := [
-	"text", "aws:ec2:image", "aws:ssm:integration", "aws:region", "aws:account:id",
-	"boolean", "integer", "float", "binary", "hostname", "email",
-	"ipv4-address", "ipv6-address", "url", "json", "jsonc",
-]
-
+# The set of data types keeps growing (aws-service-spec 0.1.242 added boolean,
+# integer, json and more), so the rule no longer holds a closed list: it judges
+# only the measured mistake, a data type name written with capitals.
 violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
 	"Properties.DataType",
-	sprintf("DataType '%s' is not a supported data type; PutParameter fails with \"The following data type is not supported: %s. (Data type names are all lowercase.)\"", [d, d]),
+	sprintf("DataType '%s' has capital letters; data type names are all lowercase, and PutParameter fails with \"The following data type is not supported: %s. (Data type names are all lowercase.)\"", [d, d]),
 	_pf_ssmpv_fix, _pf_ssmpv_url) if {
 	some name in resources_of_type("AWS::SSM::Parameter")
-	d := resolve(name, "Properties.DataType")
+	d := _pf_lit(name, "Properties.DataType")
 	is_string(d)
-	not d in _pf_ssmpv_datatypes
+	regex.match("[A-Z]", d)
 }
 
 violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
