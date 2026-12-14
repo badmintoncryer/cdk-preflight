@@ -49,5 +49,5 @@
     "pf-secretsmanager-rotation-lambda-permission AWS::Lambda::Function.Runtime"
   ],
   "agreePass": 3237,
-  "predictMs": 20.493901999902846
+  "predictMs": 24.676562000371746
 }

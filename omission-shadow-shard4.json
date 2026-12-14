@@ -18,5 +18,5 @@
     "pf-s3-notification-destination-policy AWS::Lambda::Function.Runtime"
   ],
   "agreePass": 3459,
-  "predictMs": 23.100830000169708
+  "predictMs": 25.33488499993939
 }
