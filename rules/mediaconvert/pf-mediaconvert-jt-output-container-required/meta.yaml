@@ -10,7 +10,4 @@ repro:
   evidence: "CloudFormation real-deploy gate 2026-12-14 us-east-1 (bench/verify-rule.sh, workload account; found by the emulator sweep of #503, triaged first with CreateJobTemplate on the same SettingsJson): fail stack (an output without Preset and without ContainerSettings) ROLLBACK_COMPLETE with: /outputGroups/0/outputs/0: containerSettings is a required property; pass stack CREATE_COMPLETE (it also holds an output that names only the system preset System-Generic_Hd_Mp4_Avc_Aac_16x9_1280x720p_24Hz_4.5Mbps, without ContainerSettings, which the service accepts); branch fail template container-omitted (ContainerSettings: {}) ROLLBACK_COMPLETE with: /outputGroups/0/outputs/0/containerSettings: container is a required property"
   expect: "/outputGroups/0/outputs/0: containerSettings is a required property"
   expect-container-omitted: "/outputGroups/0/outputs/0/containerSettings: container is a required property"
-omissionFails:
-  - "AWS::MediaConvert::JobTemplate.SettingsJson.OutputGroups.*.Outputs.*.ContainerSettings"
-  - "AWS::MediaConvert::JobTemplate.SettingsJson.OutputGroups.*.Outputs.*.ContainerSettings.Container"
 addedOn: 2026-12-14
