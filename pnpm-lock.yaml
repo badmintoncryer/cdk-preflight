@@ -48,6 +48,9 @@ importers:
       '@aws-sdk/client-batch':
         specifier: ^3
         version: 3.1188.0
+      '@aws-sdk/client-bedrock-agentcore-control':
+        specifier: ^3
+        version: 3.1189.0
       '@aws-sdk/client-cloudfront':
         specifier: ^3
         version: 3.1188.0
@@ -272,6 +275,10 @@ packages:
 
   '@aws-sdk/client-batch@3.1188.0':
     resolution: {integrity: sha512-UToQBIj2Qw/V+lZ/lBruFTQnTGpN3yRzFJJSTvsscPKX7wu0PqLGBj4DHZGNVIfSvoMwlvaTO3wxOMrV0cZIXw==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-bedrock-agentcore-control@3.1189.0':
+    resolution: {integrity: sha512-3wQsqowdoqpWqbyIROsr1fa1qQw7WaILBHWqFMZVljU7OWr6oPruSc28bK/2+KsECv1YKYigU4uXkliZJRnyCA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-cloudformation@3.1187.0':
@@ -3500,6 +3507,17 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/client-batch@3.1188.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.4
+      '@aws-sdk/credential-provider-node': 3.972.102
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-bedrock-agentcore-control@3.1189.0':
     dependencies:
       '@aws-sdk/core': 3.981.4
       '@aws-sdk/credential-provider-node': 3.972.102

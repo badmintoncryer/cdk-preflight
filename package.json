@@ -58,6 +58,7 @@
     "@aws-sdk/client-auto-scaling": "^3",
     "@aws-sdk/client-backup": "^3",
     "@aws-sdk/client-batch": "^3",
+    "@aws-sdk/client-bedrock-agentcore-control": "^3",
     "@aws-sdk/client-cloudfront": "^3",
     "@aws-sdk/client-cloudwatch": "^3",
     "@aws-sdk/client-cloudwatch-logs": "^3",
