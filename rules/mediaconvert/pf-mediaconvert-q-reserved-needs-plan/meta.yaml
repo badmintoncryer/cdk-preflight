@@ -1,0 +1,12 @@
+id: pf-mediaconvert-q-reserved-needs-plan
+service: mediaconvert
+resourceTypes: [AWS::MediaConvert::Queue]
+severity: ERROR
+title: "CloudFormation cannot create a RESERVED MediaConvert queue"
+constraintSource: https://docs.aws.amazon.com/mediaconvert/latest/apireference/queues.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "You must provide reservation plan settings when creating a reserved queue"
+addedOn: 2026-12-14
