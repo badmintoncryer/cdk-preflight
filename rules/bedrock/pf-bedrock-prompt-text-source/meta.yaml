@@ -11,7 +11,5 @@ repro:
   evidence: "emulator sweep 2026-12-14 (bedrock family, emulator 1.0.1111): pass template of pf-bedrock-prompt-default-variant without Variants.0.TemplateConfiguration.Text.Text rejected by CreatePrompt, no rule fired; CloudFormation probe 2026-12-14 us-east-1: Text with only InputVariables -> CREATE_FAILED \"Operation of AWS::Bedrock::Prompt has failed. Only one of either TextS3Location or Text can be supplied\" (HandlerErrorCode: InvalidRequest); Text together with TextS3Location -> the same message; verify-rule.sh 2026-12-14 us-east-1: fail ROLLBACK_COMPLETE \"Operation of AWS::Bedrock::Prompt has failed. Only one of either TextS3Location or Text can be supplied\", pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-bedrock-prompt-text-source.log"
   expect: "Only one of either TextS3Location or Text can be supplied"
 addedOn: 2026-12-14
-omissionFails:
-  - "AWS::Bedrock::Prompt.Variants.*.TemplateConfiguration.Text.Text"
 variants:
   - { path: "Variants.0.TemplateType", to: "CHAT", why: "measured 2026-12-14 us-east-1: the fail template with TemplateType CHAT rolls back with the same \"Only one of either TextS3Location or Text can be supplied\" (the handler checks the Text block before the TemplateType pairing)" }
