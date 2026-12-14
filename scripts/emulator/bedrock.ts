@@ -727,7 +727,8 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
     if (/this emulator holds at most/.test(se.message)) return { outcome: 'inconclusive', stage: 'emulator-cap', errorCode: se.code, errorMessage: se.message };
     // 前の呼び出しの取りこぼしとの衝突は判定に使わない
     if (se.code === 'ConflictException' && /already exists/.test(se.message)) return { outcome: 'inconclusive', stage: 'conflict', errorCode: se.code, errorMessage: se.message };
-    return { outcome: 'rejected', errorCode: se.code, errorMessage: se.message };
+    // 入れ子の S3 Vectors の Request ID は呼び出しごとに変わるので伏せる（資格判定の差分が揺れないように）
+    return { outcome: 'rejected', errorCode: se.code, errorMessage: se.message.replace(/Request ID: [0-9a-fA-F-]+/g, 'Request ID: <id>') };
   };
   try {
     await wipe(c);
