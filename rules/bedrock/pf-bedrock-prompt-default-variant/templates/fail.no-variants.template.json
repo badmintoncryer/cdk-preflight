@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "Prompt": {
+      "Type": "AWS::Bedrock::Prompt",
+      "Properties": {
+        "Name": "cdkpf-pdv-fail-no-variants",
+        "DefaultVariant": "v1"
+      }
+    }
+  }
+}
