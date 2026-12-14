@@ -1,0 +1,13 @@
+id: pf-wafv2-description-length
+service: wafv2
+benchRegion: us-east-1
+resourceTypes: [AWS::WAFv2::WebACL, AWS::WAFv2::RuleGroup, AWS::WAFv2::IPSet, AWS::WAFv2::RegexPatternSet]
+severity: ERROR
+title: "Description of a web ACL, rule group, IP set or regex pattern set must be at most 256 characters"
+constraintSource: https://docs.aws.amazon.com/waf/latest/APIReference/API_CreateWebACL.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "Member must have length less than or equal to 256"
+addedOn: 2026-12-14

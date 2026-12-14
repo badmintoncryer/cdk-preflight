@@ -1,0 +1,13 @@
+id: pf-wafv2-country-codes
+service: wafv2
+benchRegion: us-east-1
+resourceTypes: [AWS::WAFv2::WebACL, AWS::WAFv2::RuleGroup]
+severity: ERROR
+title: "GeoMatchStatement CountryCodes must be upper-case codes from the AWS WAF CountryCode enum"
+constraintSource: https://docs.aws.amazon.com/waf/latest/APIReference/API_GeoMatchStatement.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "No enum constant software.amazon.awssdk.services.wafv2.model.CountryCode.XX"
+addedOn: 2026-12-14

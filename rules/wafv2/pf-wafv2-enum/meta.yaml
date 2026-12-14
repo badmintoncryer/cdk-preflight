@@ -1,0 +1,14 @@
+id: pf-wafv2-enum
+service: wafv2
+benchRegion: us-east-1
+resourceTypes: [AWS::WAFv2::WebACL, AWS::WAFv2::RuleGroup, AWS::WAFv2::IPSet, AWS::WAFv2::RegexPatternSet]
+severity: ERROR
+title: "Scope and TextTransformations Type must be values of the AWS WAF enums (exact case)"
+constraintSource: https://docs.aws.amazon.com/waf/latest/APIReference/API_TextTransformation.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "Value 'regional' at 'scope' failed to satisfy constraint: Member must satisfy enum value set: [CLOUDFRONT, REGIONAL]"
+  expect-tt-case: "No enum constant software.amazon.awssdk.services.wafv2.model.TextTransformationType.none"
+addedOn: 2026-12-14
