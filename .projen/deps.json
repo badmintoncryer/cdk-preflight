@@ -136,6 +136,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-mediaconvert",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-network-firewall",
       "version": "^3",
       "type": "build"
