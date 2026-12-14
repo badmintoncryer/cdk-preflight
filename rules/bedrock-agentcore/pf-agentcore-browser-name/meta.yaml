@@ -1,0 +1,14 @@
+id: pf-agentcore-browser-name
+service: bedrock-agentcore
+benchRegion: us-east-1
+resourceTypes: [AWS::BedrockAgentCore::BrowserCustom, AWS::BedrockAgentCore::CodeInterpreterCustom]
+severity: ERROR
+title: AgentCore custom browser and code interpreter names must match [a-zA-Z][a-zA-Z0-9_]{0,47} (no hyphens)
+constraintSource: https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CreateBrowser.html
+upstream: cfn-schema
+repro:
+  method: real-deploy
+  evidence: "emulator-sweep 2026-12-14 (emulator 1.0.1111): BrowserCustom Name 'a-b' rejected by CreateBrowser while no rule fired; direct API 2026-12-14 us-east-1: CreateBrowser / CreateCodeInterpreter / CreateBrowserProfile with name 'a-b' -> ValidationException: Value 'a-b' at 'name' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-zA-Z][a-zA-Z0-9_]{0,47} (BrowserProfile's registry schema carries that pattern, BrowserCustom's and CodeInterpreterCustom's carry none; the bare engine passes both fail templates). verify-rule.sh 2026-12-14 us-east-1: fail ROLLBACK_COMPLETE (Resource handler returned message: Invalid request provided: 1 validation error detected: Value 'cdkpf-brname-fail' at 'name' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-zA-Z][a-zA-Z0-9_]{0,47}), pass (48-character names, the limit) CREATE_COMPLETE and deleted. Log: bench/logs/pf-agentcore-browser-name.log; branch fail template 2026-12-14 us-east-1 (CDKPF_FAIL_VARIANT): code-interpreter -> ROLLBACK_COMPLETE with Value 'cdkpf-ciname-fail' at 'name' failed to satisfy constraint: Member must satisfy regular expression pattern"
+  expect: "at 'name' failed to satisfy constraint: Member must satisfy regular expression pattern"
+  expect-code-interpreter: "at 'name' failed to satisfy constraint: Member must satisfy regular expression pattern"
+addedOn: 2026-12-14
