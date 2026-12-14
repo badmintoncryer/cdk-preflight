@@ -181,6 +181,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-s3vectors",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-secrets-manager",
       "version": "^3",
       "type": "build"
