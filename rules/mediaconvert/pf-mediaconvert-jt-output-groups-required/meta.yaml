@@ -7,7 +7,7 @@ constraintSource: https://docs.aws.amazon.com/mediaconvert/latest/apireference/j
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "CloudFormation real-deploy gate 2026-12-14 us-east-1 (bench/verify-rule.sh, workload account; found by the emulator sweep of #503, triaged first with CreateJobTemplate on the same SettingsJson): fail stack (OutputGroups: []) ROLLBACK_COMPLETE with: /outputGroups: Your job must have at least one output group. For more information about setting up a MediaConvert job, see https://docs.aws.amazon.com/console/mediaconvert/setting-up-a-job.; pass stack CREATE_COMPLETE; branch fail templates (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE: output-groups-omitted (the pass template without SettingsJson.OutputGroups) -> : outputGroups is a required property; outputs-empty -> /outputGroups/0/outputs: Should have at least 1 items; outputs-omitted (the pass template without OutputGroups[0].Outputs) -> /outputGroups/0: outputs is a required property"
   expect: "/outputGroups: Your job must have at least one output group"
   expect-output-groups-omitted: "outputGroups is a required property"
   expect-outputs-empty: "/outputGroups/0/outputs: Should have at least 1 items"

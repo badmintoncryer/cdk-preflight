@@ -7,7 +7,7 @@ constraintSource: https://docs.aws.amazon.com/mediaconvert/latest/apireference/j
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "CloudFormation real-deploy gate 2026-12-14 us-east-1 (bench/verify-rule.sh, workload account; found by the emulator sweep of #503, triaged first with CreateJobTemplate on the same SettingsJson): fail stack (two Inputs) ROLLBACK_COMPLETE with: /inputs: Should have at most 1 items (HandlerErrorCode: InvalidRequest); pass stack (one input) CREATE_COMPLETE; branch fail template empty-inputs (Inputs: []) ROLLBACK_COMPLETE with: /inputs: Should have at least 1 items. A SettingsJson without Inputs is accepted (CreateJobTemplate, same day), so the rule does not judge an omitted Inputs"
   expect: "/inputs: Should have at most 1 items"
   expect-empty-inputs: "/inputs: Should have at least 1 items"
 addedOn: 2026-12-14
