@@ -57,7 +57,8 @@ describe('emulator-sweep WAFv2 mapper', () => {
     const calls = toApiInput(t);
     expect(calls.map((c) => c.kind)).toEqual(['lg', 'acl', 'log']);
     expect(calls[2].input).toEqual({ LoggingConfiguration: { ResourceArn: attToken('W', 'Arn'), LogDestinationConfigs: [attToken('LG', 'Arn')], RedactedFields: [{ UriPath: {} }] } });
-    const bad = { ...t, Resources: { ...t.Resources, L: { ...t.Resources.L, Properties: { ...t.Resources.L.Properties, RedactedFields: [{ Body: {} }] } } } };
+    const bad = JSON.parse(JSON.stringify(t));
+    bad.Resources.L.Properties.RedactedFields = [{ Body: {} }];
     expect(() => toApiInput(bad)).toThrow(MapperError);
   });
 
