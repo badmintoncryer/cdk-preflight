@@ -211,6 +211,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-wafv2",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@stylistic/eslint-plugin",
       "version": "^2",
       "type": "build"

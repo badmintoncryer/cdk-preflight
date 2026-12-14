@@ -150,6 +150,9 @@ importers:
       '@aws-sdk/client-vpc-lattice':
         specifier: ^3
         version: 3.1189.0
+      '@aws-sdk/client-wafv2':
+        specifier: ^3
+        version: 3.1189.0
       '@stylistic/eslint-plugin':
         specifier: ^2
         version: 2.13.0(eslint@9.39.5)(typescript@6.0.3)
@@ -428,6 +431,10 @@ packages:
 
   '@aws-sdk/client-vpc-lattice@3.1189.0':
     resolution: {integrity: sha512-1s1xUwZWEZL6xUQzL7d46dkOF8JEfii9QhfqVS/Whh5DkfKQC5yThkOdHND8fVsHj/4dEf16kgWUvT4JrktIgw==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-wafv2@3.1189.0':
+    resolution: {integrity: sha512-ADq512LbvFta4w/kpfUV/GJA1SjQOD6kghIKe7jOUJJrJHSz/lAGv6Z6buViHEh5fkR2IOXpH0xBAFyE117yvw==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.981.3':
@@ -3942,6 +3949,17 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/client-vpc-lattice@3.1189.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.4
+      '@aws-sdk/credential-provider-node': 3.972.102
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-wafv2@3.1189.0':
     dependencies:
       '@aws-sdk/core': 3.981.4
       '@aws-sdk/credential-provider-node': 3.972.102
