@@ -1,0 +1,15 @@
+id: pf-agentcore-gateway-target-name-required
+service: bedrock-agentcore
+benchRegion: us-east-1
+resourceTypes: [AWS::BedrockAgentCore::GatewayTarget]
+severity: ERROR
+title: A gateway target other than a runtime target needs Name (CloudFormation does not generate one)
+constraintSource: https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CreateGatewayTarget.html
+upstream: cfn-schema
+repro:
+  method: real-deploy
+  evidence: "emulator-sweep 2026-12-14 (emulator 1.0.1111): a GatewayTarget without Name was rejected by CreateGatewayTarget (name: is required) while no rule fired. bench 2026-12-14 us-east-1 (probe): the pf-agentcore-gateway-target-lambda-region pass template without GatewayTarget.Name -> ROLLBACK_COMPLETE with Target name is required for non-runtime targets. verify-rule.sh 2026-12-14 us-east-1: fail (pass template minus Name, an MCP Lambda target; omission measured, see omissionFails) ROLLBACK_COMPLETE (Resource handler returned message: Target name is required for non-runtime targets (Service: BedrockAgentCoreControl, Status Code: 400)), pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-agentcore-gateway-target-name-required.log"
+  expect: "Target name is required for non-runtime targets"
+addedOn: 2026-12-14
+omissionFails:
+  - "AWS::BedrockAgentCore::GatewayTarget.Name"
