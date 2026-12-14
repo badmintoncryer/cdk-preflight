@@ -466,3 +466,13 @@ lists:
     kind: allow
     growth: grows
     refresh: test/list-refresh.test.ts
+  - file: wafv2/pf-wafv2-country-codes/rule.rego
+    name: _pf_wafcc_codes
+    kind: allow
+    growth: grows
+    refresh: test/list-refresh.test.ts
+  - file: wafv2/pf-wafv2-enum/rule.rego
+    name: _pf_wafenum_tt
+    kind: allow
+    growth: grows
+    refresh: test/list-refresh.test.ts
