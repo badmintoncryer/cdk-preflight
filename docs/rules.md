@@ -795,10 +795,12 @@
 | `pf-bedrock-prompt-router-model-region` | AWS::Bedrock::IntelligentPromptRouter | Prompt router models must be reachable from the deploy Region | ERROR | none |
 | `pf-bedrock-prompt-router-models-count` | AWS::Bedrock::IntelligentPromptRouter | A prompt router routes between exactly two models | ERROR | none |
 | `pf-bedrock-prompt-router-models-unique` | AWS::Bedrock::IntelligentPromptRouter | A prompt router must not list the same model twice | ERROR | none |
+| `pf-bedrock-prompt-text-source` | AWS::Bedrock::Prompt | A Text prompt template takes exactly one of Text or TextS3Location | ERROR | none |
 | `pf-bedrock-prompt-variant-model-or-agent` | AWS::Bedrock::Prompt | A prompt variant takes either ModelId or GenAiResource, not both | ERROR | none |
 | `pf-bedrock-prompt-variant-name-unique` | AWS::Bedrock::Prompt | Prompt variant names must be unique | ERROR | none |
 | `pf-bedrock-prompt-variant-template-type` | AWS::Bedrock::Prompt | A prompt variant's TemplateConfiguration must match its TemplateType | ERROR | none |
 | `pf-agentcore-apikey-provider-secret-source` | AWS::BedrockAgentCore::ApiKeyCredentialProvider | An API key credential provider takes ApiKey when the secret is MANAGED and ApiKeySecretConfig when it is EXTERNAL, never both | ERROR | none |
+| `pf-agentcore-browser-name` | AWS::BedrockAgentCore::BrowserCustom<br>AWS::BedrockAgentCore::CodeInterpreterCustom | AgentCore custom browser and code interpreter names must match [a-zA-Z][a-zA-Z0-9_]{0,47} (no hyphens) | ERROR | cfn-schema |
 | `pf-agentcore-browser-profile-name-unique` | AWS::BedrockAgentCore::BrowserProfile | BrowserProfile names must be unique in the account | ERROR | none |
 | `pf-agentcore-capacity-provider-ephemeral-virtualname-ebs` | AWS::BedrockAgentCore::CapacityProvider | An ephemeral volume mapping sets either VirtualName or Ebs, not both | ERROR | none |
 | `pf-agentcore-capacity-provider-iops-volume-type` | AWS::BedrockAgentCore::CapacityProvider | A capacity provider volume can set Iops only for gp3, io1 or io2 | ERROR | none |
@@ -810,6 +812,7 @@
 | `pf-agentcore-capacity-provider-volume-name-unique` | AWS::BedrockAgentCore::CapacityProvider | Capacity provider volume names must be unique | ERROR | none |
 | `pf-agentcore-config-bundle-components-empty` | AWS::BedrockAgentCore::ConfigurationBundle | A configuration bundle needs at least one component | ERROR | none |
 | `pf-agentcore-dataset-name-unique` | AWS::BedrockAgentCore::Dataset | DatasetName must be unique within the account, compared case-insensitively | ERROR | none |
+| `pf-agentcore-evaluator-instructions-placeholder` | AWS::BedrockAgentCore::Evaluator | An LLM-as-a-judge evaluator's Instructions must contain at least one placeholder allowed for its Level | ERROR | none |
 | `pf-agentcore-evaluator-rating-scale-empty` | AWS::BedrockAgentCore::Evaluator | An LLM-as-a-judge evaluator RatingScale must list at least one scale entry | ERROR | none |
 | `pf-agentcore-execution-role-account` | AWS::BedrockAgentCore::OnlineEvaluationConfig<br>AWS::BedrockAgentCore::Memory | An AgentCore execution role must live in the deploy account | ERROR | none |
 | `pf-agentcore-gateway-authorizer-config-unexpected` | AWS::BedrockAgentCore::Gateway | Gateways with AuthorizerType AWS_IAM or NONE must not set AuthorizerConfiguration | ERROR | none |
@@ -836,6 +839,7 @@
 | `pf-agentcore-gateway-target-lambda-region` | AWS::BedrockAgentCore::GatewayTarget | Lambda gateway targets must be in the gateway's own region | ERROR | none |
 | `pf-agentcore-gateway-target-lambda-tool-name-unique` | AWS::BedrockAgentCore::GatewayTarget | Tool names in a Lambda gateway target's inline ToolSchema must be unique | ERROR | none |
 | `pf-agentcore-gateway-target-lambda-tool-schema-empty` | AWS::BedrockAgentCore::GatewayTarget | Lambda gateway targets need at least one tool in ToolSchema.InlinePayload | ERROR | none |
+| `pf-agentcore-gateway-target-name-required` | AWS::BedrockAgentCore::GatewayTarget | A gateway target other than a runtime target needs Name (CloudFormation does not generate one) | ERROR | cfn-schema |
 | `pf-agentcore-gateway-target-openapi-schema` | AWS::BedrockAgentCore::GatewayTarget | Inline OpenAPI schemas for gateway targets must be OpenAPI 3 with a servers list and an operationId on every operation | ERROR | none |
 | `pf-agentcore-harness-endpoint-name-default` | AWS::BedrockAgentCore::HarnessEndpoint | A HarnessEndpoint cannot be named DEFAULT (the name is reserved) | ERROR | none |
 | `pf-agentcore-harness-endpoint-name-unique` | AWS::BedrockAgentCore::HarnessEndpoint | Endpoint names must be unique within one harness | ERROR | none |
@@ -2608,6 +2612,9 @@
 | `pf-mediaconvert-job-hop-waitminutes-required` | AWS::MediaConvert::JobTemplate | Every queue-hopping destination needs WaitMinutes | ERROR | none |
 | `pf-mediaconvert-job-nielsen-required-fields` | AWS::MediaConvert::JobTemplate | Nielsen non-linear watermarking needs its source id | ERROR | none |
 | `pf-mediaconvert-job-props-enum-values` | AWS::MediaConvert::JobTemplate | AccelerationSettings.Mode and StatusUpdateInterval take only their listed values | ERROR | none |
+| `pf-mediaconvert-jt-inputs-count` | AWS::MediaConvert::JobTemplate | A job template's Inputs holds exactly one input | ERROR | none |
+| `pf-mediaconvert-jt-output-container-required` | AWS::MediaConvert::JobTemplate | A job template output without a preset states its container | ERROR | none |
+| `pf-mediaconvert-jt-output-groups-required` | AWS::MediaConvert::JobTemplate | A job template needs at least one output group, each with at least one output | ERROR | none |
 | `pf-mediaconvert-pkg-group-container` | AWS::MediaConvert::JobTemplate | An output group only accepts its own container | ERROR | none |
 | `pf-mediaconvert-pkg-group-type-block` | AWS::MediaConvert::JobTemplate | An output group needs the settings block that matches its Type | ERROR | none |
 | `pf-mediaconvert-pkg-id3-metadata-passthrough` | AWS::MediaConvert::Preset | ID3 timed-metadata settings need TimedMetadata PASSTHROUGH | ERROR | none |
@@ -2621,13 +2628,14 @@
 | `pf-mediaconvert-prep-nexguard-required-fields` | AWS::MediaConvert::Preset | NexGuard file marker settings need a License | ERROR | none |
 | `pf-mediaconvert-prep-noise-reducer-filter` | AWS::MediaConvert::Preset | SpatialFilterSettings goes with the SPATIAL noise reducer filter | ERROR | none |
 | `pf-mediaconvert-q-pricingplan-enum` | AWS::MediaConvert::Queue | Queue PricingPlan is ON_DEMAND or RESERVED | ERROR | none |
+| `pf-mediaconvert-q-reserved-needs-plan` | AWS::MediaConvert::Queue | CloudFormation cannot create a RESERVED MediaConvert queue | ERROR | none |
 | `pf-mediaconvert-q-status-enum` | AWS::MediaConvert::Queue | Queue Status is ACTIVE or PAUSED | ERROR | none |
 | `pf-mediaconvert-rc-bitrate-required` | AWS::MediaConvert::Preset | CBR and VBR video rate control need a Bitrate | ERROR | none |
 | `pf-mediaconvert-rc-interlace-optimize` | AWS::MediaConvert::Preset | Optimized interlacing needs an interlaced output and no hard telecine | ERROR | none |
 | `pf-mediaconvert-rc-qvbr-maxbitrate` | AWS::MediaConvert::Preset | AV1 QVBR needs MaxBitrate | ERROR | none |
 | `pf-mediaconvert-rc-slowpal-framerate` | AWS::MediaConvert::Preset | SlowPal needs a specified 25 fps framerate | ERROR | none |
-| `pf-mediaconvert-sj-enum-value` | AWS::MediaConvert::Preset | The video codec and the container must be values the service lists | WARN | none |
-| `pf-mediaconvert-sj-string-format` | AWS::MediaConvert::JobTemplate | An HLS output group Destination must be an s3:// URL | ERROR | none |
+| `pf-mediaconvert-sj-enum-value` | AWS::MediaConvert::Preset<br>AWS::MediaConvert::JobTemplate | The video codec and the container must be values the service lists | WARN | none |
+| `pf-mediaconvert-sj-string-format` | AWS::MediaConvert::JobTemplate | An HLS or file output group Destination must be an s3:// URL | ERROR | none |
 | `pf-mediatailor-function-cache-ttl` | AWS::MediaTailor::Function | A MediaTailor function's cache TtlMaximumSeconds is at least TtlMinimumSeconds | ERROR | none |
 | `pf-mediatailor-function-http-output` | AWS::MediaTailor::Function | A MediaTailor HTTP_REQUEST function needs HttpRequestConfiguration.Output | ERROR | none |
 | `pf-mediatailor-function-http-timeout` | AWS::MediaTailor::Function | A MediaTailor HTTP_REQUEST function's RequestTimeoutMilliseconds is at most 2000 | ERROR | none |
@@ -3656,9 +3664,12 @@
 | `pf-wafv2-capacity` | AWS::WAFv2::WebACL<br>AWS::WAFv2::RuleGroup | Rule group Capacity must be 1..5000 and cover the WCUs of its rules; a web ACL is limited to 5000 WCUs | ERROR | none |
 | `pf-wafv2-challenge-immunity-time` | AWS::WAFv2::WebACL<br>AWS::WAFv2::RuleGroup | Challenge immunity time must be at least 300 seconds | ERROR | none |
 | `pf-wafv2-cloudfront-only-features` | AWS::WAFv2::WebACL | ResponseInspection and the Monetize action only work in CLOUDFRONT-scoped web ACLs (Monetize also needs MonetizationConfig) | ERROR | none |
+| `pf-wafv2-country-codes` | AWS::WAFv2::WebACL<br>AWS::WAFv2::RuleGroup | GeoMatchStatement CountryCodes must be upper-case codes from the AWS WAF CountryCode enum | ERROR | none |
 | `pf-wafv2-custom-request-handling` | AWS::WAFv2::WebACL<br>AWS::WAFv2::RuleGroup | Inserted request headers: unique names, at most 10 per action and 100 per web ACL / rule group | ERROR | none |
 | `pf-wafv2-custom-response` | AWS::WAFv2::WebACL<br>AWS::WAFv2::RuleGroup | Custom responses: no content-type or duplicate headers, at most 10 headers, body keys must exist, bodies within 4 KB / 50 entries / 50 KB total | ERROR | none |
 | `pf-wafv2-data-protection` | AWS::WAFv2::WebACL | Data protection fields: FieldKeys required for single-key types, forbidden for QUERY_STRING / BODY, one entry per field type | ERROR | none |
+| `pf-wafv2-description-length` | AWS::WAFv2::WebACL<br>AWS::WAFv2::RuleGroup<br>AWS::WAFv2::IPSet<br>AWS::WAFv2::RegexPatternSet | Description of a web ACL, rule group, IP set or regex pattern set must be at most 256 characters | ERROR | none |
+| `pf-wafv2-enum` | AWS::WAFv2::WebACL<br>AWS::WAFv2::RuleGroup<br>AWS::WAFv2::IPSet<br>AWS::WAFv2::RegexPatternSet | Scope and TextTransformations Type must be values of the AWS WAF enums (exact case) | ERROR | none |
 | `pf-wafv2-ipset-addresses` | AWS::WAFv2::IPSet | IP set addresses must be CIDR blocks of the declared version with a 1..32 / 1..128 prefix and no host bits set | ERROR | none |
 | `pf-wafv2-label-syntax` | AWS::WAFv2::WebACL<br>AWS::WAFv2::RuleGroup | Rule labels and label match keys must follow the label syntax (no reserved words, no empty components, at most 8 components, no labels on rule group references) | ERROR | none |
 | `pf-wafv2-logging-destination` | AWS::WAFv2::LoggingConfiguration | Exactly one log destination whose name starts with aws-waf-logs-, in the web ACL account and region | ERROR | none |
