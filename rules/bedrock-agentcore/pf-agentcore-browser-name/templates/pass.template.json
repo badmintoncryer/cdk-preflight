@@ -1,0 +1,22 @@
+{
+  "Resources": {
+    "Browser": {
+      "Type": "AWS::BedrockAgentCore::BrowserCustom",
+      "Properties": {
+        "Name": "cdkpf_brname_pass_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "NetworkConfiguration": {
+          "NetworkMode": "PUBLIC"
+        }
+      }
+    },
+    "Interpreter": {
+      "Type": "AWS::BedrockAgentCore::CodeInterpreterCustom",
+      "Properties": {
+        "Name": "cdkpf_ciname_pass_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "NetworkConfiguration": {
+          "NetworkMode": "PUBLIC"
+        }
+      }
+    }
+  }
+}

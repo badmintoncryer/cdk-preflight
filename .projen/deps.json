@@ -46,6 +46,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-bedrock-agentcore-control",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-bedrock-data-automation",
       "version": "^3",
       "type": "build"
