@@ -39,3 +39,12 @@ violation contains make_diag_full("pf-wafv2-association-webacl-arn", "ERROR", na
 	input.resources[x]
 	not x in resources_of_type("AWS::WAFv2::WebACL")
 }
+
+violation contains make_diag_full("pf-wafv2-association-webacl-arn", "ERROR", name, "Properties.WebACLArn",
+	sprintf("references %s, a CLOUDFRONT-scoped web ACL; WebACLAssociation takes a REGIONAL web ACL (a CloudFront distribution names its web ACL in DistributionConfig.WebACLId) and AssociateWebACL fails with \"Global WebACLs are not supported for API_GATEWAY associations. Please use a regional WebACL.\"", [x]),
+	"Set Scope: REGIONAL on the web ACL, or attach a CLOUDFRONT web ACL through the distribution's WebACLId", _pf_wafawa_url) if {
+	some name in resources_of_type("AWS::WAFv2::WebACLAssociation")
+	x := _pf_waflib_getatt(input.resources[name].properties.WebACLArn)
+	x in resources_of_type("AWS::WAFv2::WebACL")
+	_pf_waflib_scope(x) == "CLOUDFRONT"
+}

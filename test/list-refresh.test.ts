@@ -20,6 +20,7 @@ import { Runtime } from '@aws-sdk/client-lambda';
 import { HealthCheckRegion, HealthCheckType, ResourceRecordSetRegion, RRType } from '@aws-sdk/client-route-53';
 import { Event } from '@aws-sdk/client-s3';
 import { EventType } from '@aws-sdk/client-sesv2';
+import { CountryCode, TextTransformationType } from '@aws-sdk/client-wafv2';
 
 const RULES = path.join(__dirname, '..', 'rules');
 
@@ -76,6 +77,8 @@ test.each([
   ['applicationautoscaling/pf-appautoscaling-policy-enum/rule.rego', '_pf_aaspen_aggregation_types', MetricAggregationType, []],
   ['applicationautoscaling/pf-appautoscaling-policy-enum/rule.rego', '_pf_aaspen_statistics', MetricStatistic, []],
   ['applicationautoscaling/pf-appautoscaling-policy-enum/rule.rego', '_pf_aaspen_metric_types', MetricType, []],
+  ['wafv2/pf-wafv2-country-codes/rule.rego', '_pf_wafcc_codes', CountryCode, []],
+  ['wafv2/pf-wafv2-enum/rule.rego', '_pf_wafenum_tt', TextTransformationType, []],
 ] as const)('%s %s carries every value of the service model', (file, name, model, retired) => {
   expect(missing(file, name, model as Record<string, string>, retired)).toEqual([]);
 });

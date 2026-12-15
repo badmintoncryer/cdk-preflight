@@ -1,0 +1,16 @@
+id: pf-wafv2-description-length
+service: wafv2
+benchRegion: us-east-1
+resourceTypes: [AWS::WAFv2::WebACL, AWS::WAFv2::RuleGroup, AWS::WAFv2::IPSet, AWS::WAFv2::RegexPatternSet]
+severity: ERROR
+title: "Description of a web ACL, rule group, IP set or regex pattern set must be at most 256 characters"
+constraintSource: https://docs.aws.amazon.com/waf/latest/APIReference/API_CreateWebACL.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-14 us-east-1 (found by the emulator sweep): IPSet Description of 257 characters -> ROLLBACK_COMPLETE with \"1 validation error detected: Value 'ddd...' at 'description' failed to satisfy constraint: Member must have length less than or equal to 256\" (CloudFormation did not stop the stack: the registry schema's Description pattern ends in an unbounded [...]+ before {1,256}, so it caps nothing; a direct CreateIPSet on 2026-12-14 answered the same ValidationException); pass, 256 characters -> CREATE_COMPLETE"
+  expect: "Member must have length less than or equal to 256"
+addedOn: 2026-12-14
+variants:
+  - { path: "Scope", to: "CLOUDFRONT", why: "api 2026-12-14 us-east-1: CreateIPSet --scope CLOUDFRONT with a 257-character Description answers the same ValidationException (Member must have length less than or equal to 256)" }
+  - { path: "IPAddressVersion", to: "IPV6", why: "api 2026-12-14 us-east-1: CreateIPSet --ip-address-version IPV6 with a 257-character Description answers the same ValidationException (Member must have length less than or equal to 256)" }
