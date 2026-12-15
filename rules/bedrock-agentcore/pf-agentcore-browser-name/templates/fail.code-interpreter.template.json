@@ -1,0 +1,13 @@
+{
+  "Resources": {
+    "Interpreter": {
+      "Type": "AWS::BedrockAgentCore::CodeInterpreterCustom",
+      "Properties": {
+        "Name": "cdkpf-ciname-fail",
+        "NetworkConfiguration": {
+          "NetworkMode": "PUBLIC"
+        }
+      }
+    }
+  }
+}

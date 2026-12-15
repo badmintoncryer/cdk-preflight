@@ -1,0 +1,13 @@
+{
+  "Resources": {
+    "Browser": {
+      "Type": "AWS::BedrockAgentCore::BrowserCustom",
+      "Properties": {
+        "Name": "cdkpf-brname-fail",
+        "NetworkConfiguration": {
+          "NetworkMode": "PUBLIC"
+        }
+      }
+    }
+  }
+}

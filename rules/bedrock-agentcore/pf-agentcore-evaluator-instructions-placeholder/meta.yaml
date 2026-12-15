@@ -1,0 +1,16 @@
+id: pf-agentcore-evaluator-instructions-placeholder
+service: bedrock-agentcore
+benchRegion: us-east-1
+resourceTypes: [AWS::BedrockAgentCore::Evaluator]
+severity: ERROR
+title: An LLM-as-a-judge evaluator's Instructions must contain at least one placeholder allowed for its Level
+constraintSource: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/custom-evaluators.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator-sweep 2026-12-14 (emulator 1.0.1111): an empty Instructions on a TRACE evaluator was rejected by CreateEvaluator while no rule fired. Direct API 2026-12-14 us-east-1, CreateEvaluator with Instructions 'Rate the answer': SESSION -> Instructions must contain at least one of the allowed placeholders for SESSION level: available_tools, context, actual_tool_trajectory, expected_tool_trajectory, assertions; TRACE -> ... for TRACE level: context, assistant_turn, expected_response, system_instructions; TOOL_CALL -> ... for TOOL_CALL level: available_tools, context, tool_turn, system_instructions, user_message, available_skills, invoked_skill, skill_content; TRACE with 'Rate the context' (no braces) and with '{available_tools}' (a SESSION placeholder) -> the same TRACE message. verify-rule.sh 2026-12-14 us-east-1: fail (TRACE, only {available_tools}) ROLLBACK_COMPLETE (Resource handler returned message: Instructions must contain at least one of the allowed placeholders for TRACE level: context, assistant_turn, expected_response, system_instructions), pass (TRACE, only {assistant_turn}) CREATE_COMPLETE and deleted. Log: bench/logs/pf-agentcore-evaluator-instructions-placeholder.log"
+  expect: "Instructions must contain at least one of the allowed placeholders for TRACE level"
+addedOn: 2026-12-14
+variants:
+  - { path: "Level", to: "SESSION", why: "measured 2026-12-14 us-east-1 by direct API: CreateEvaluator at SESSION level with no SESSION placeholder fails with Instructions must contain at least one of the allowed placeholders for SESSION level; the rule checks the SESSION list" }
+  - { path: "Level", to: "TOOL_CALL", why: "measured 2026-12-14 us-east-1 by direct API: CreateEvaluator at TOOL_CALL level with no TOOL_CALL placeholder fails with Instructions must contain at least one of the allowed placeholders for TOOL_CALL level; the rule checks the TOOL_CALL list" }

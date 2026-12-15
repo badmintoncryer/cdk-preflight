@@ -8,8 +8,11 @@ constraintSource: https://docs.aws.amazon.com/bedrock/latest/APIReference/API_ag
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-06 us-east-1 (API/CFN probe): DefaultVariant nope with a single variant v1 -> CreatePrompt 400 ValidationException: Default variant must be present in the variants list; verify-rule.sh 2026-09-06 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-bedrock-prompt-default-variant.log"
+  evidence: "bench 2026-09-06 us-east-1 (API/CFN probe): DefaultVariant nope with a single variant v1 -> CreatePrompt 400 ValidationException: Default variant must be present in the variants list; verify-rule.sh 2026-09-06 us-east-1: fail ROLLBACK_COMPLETE, pass CREATE_COMPLETE and deleted. Log: bench/logs/pf-bedrock-prompt-default-variant.log; emulator sweep 2026-12-14 (bedrock family, emulator 1.0.1111): the pass template without Variants rejected by CreatePrompt, no rule fired; CloudFormation probe 2026-12-14 us-east-1: DefaultVariant v1 with Variants omitted, and with Variants [], -> CREATE_FAILED \"Default variant must be present in the variants list. Retry your request with the correct default variant.\" (fail.no-variants is the pass template without Variants); CDKPF_FAIL_VARIANT=no-variants verify-rule.sh 2026-12-14 us-east-1: fail ROLLBACK_COMPLETE \"Default variant must be present in the variants list. Retry your request with the correct default variant.\""
   expect: "Default variant must be present in the variants list"
+  expect-no-variants: "Default variant must be present in the variants list"
 addedOn: 2026-09-06
+omissionFails:
+  - "AWS::Bedrock::Prompt.Variants"
 variants:
   - { path: "Variants.0.TemplateType", to: "CHAT", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_CreatePrompt.html: the rule never reads TemplateType and the constraint it measured does not depend on it; with 'CHAT' the same template is still rejected" }

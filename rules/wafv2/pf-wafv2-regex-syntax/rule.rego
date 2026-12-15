@@ -61,6 +61,13 @@ violation contains make_diag_full("pf-wafv2-regex-syntax", "ERROR", name, pp,
 	count({what | some [what, det] in _pf_wafrx_bad; regex.match(det, re)}) == 0
 }
 
+violation contains make_diag_full("pf-wafv2-regex-syntax", "ERROR", name, pp,
+	"pattern is empty; the create call fails with \"Member must have length greater than or equal to 1\"",
+	"Remove the empty pattern or write a non-empty regular expression", _pf_wafrx_url) if {
+	some [name, pp, re] in _pf_wafrx
+	re == ""
+}
+
 violation contains make_diag_full("pf-wafv2-regex-syntax", "ERROR", name, "Properties.RegularExpressionList",
 	sprintf("%d patterns; a regex pattern set holds at most 10 (the create call fails with WAFLimitsExceededException NUM_PATTERNS_IN_REGEX_PATTERN_SET)", [count(l)]),
 	_pf_wafrx_fix, _pf_wafrx_url) if {

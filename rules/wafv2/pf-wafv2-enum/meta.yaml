@@ -1,0 +1,16 @@
+id: pf-wafv2-enum
+service: wafv2
+benchRegion: us-east-1
+resourceTypes: [AWS::WAFv2::WebACL, AWS::WAFv2::RuleGroup, AWS::WAFv2::IPSet, AWS::WAFv2::RegexPatternSet]
+severity: ERROR
+title: "Scope and TextTransformations Type must be values of the AWS WAF enums (exact case)"
+constraintSource: https://docs.aws.amazon.com/waf/latest/APIReference/API_TextTransformation.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-14 us-east-1 (found by the emulator sweep): IPSet Scope regional -> ROLLBACK_COMPLETE with \"1 validation error detected: Value 'regional' at 'scope' failed to satisfy constraint: Member must satisfy enum value set: [CLOUDFRONT, REGIONAL]\" (the registry schema closes Scope with an enum, yet CloudFormation let the handler send it); pass REGIONAL -> CREATE_COMPLETE; branch fail template 2026-12-14 us-east-1 (CDKPF_FAIL_VARIANT): tt-case (XssMatchStatement TextTransformations Type none) -> ROLLBACK_COMPLETE with \"No enum constant software.amazon.awssdk.services.wafv2.model.TextTransformationType.none\" (HandlerErrorCode: GeneralServiceException)"
+  expect: "Value 'regional' at 'scope' failed to satisfy constraint: Member must satisfy enum value set: [CLOUDFRONT, REGIONAL]"
+  expect-tt-case: "No enum constant software.amazon.awssdk.services.wafv2.model.TextTransformationType.none"
+addedOn: 2026-12-14
+variants:
+  - { path: "IPAddressVersion", to: "IPV6", why: "api 2026-12-14 us-east-1: CreateIPSet --scope regional --ip-address-version IPV6 answers the same ValidationException (Member must satisfy enum value set: [CLOUDFRONT, REGIONAL])" }

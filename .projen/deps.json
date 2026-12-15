@@ -41,6 +41,26 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-bedrock-agent",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-bedrock-agentcore-control",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-bedrock-data-automation",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-bedrock",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-cloudfront",
       "version": "^3",
       "type": "build"
@@ -136,6 +156,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-mediaconvert",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-network-firewall",
       "version": "^3",
       "type": "build"
@@ -162,6 +187,11 @@
     },
     {
       "name": "@aws-sdk/client-s3",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-s3vectors",
       "version": "^3",
       "type": "build"
     },
@@ -207,6 +237,11 @@
     },
     {
       "name": "@aws-sdk/client-vpc-lattice",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-wafv2",
       "version": "^3",
       "type": "build"
     },

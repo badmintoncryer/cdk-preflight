@@ -14,3 +14,14 @@ violation contains make_diag_full("pf-mediaconvert-sj-string-format", "ERROR", g
 	is_string(d)
 	not startswith(d, "s3://")
 }
+
+violation contains make_diag_full("pf-mediaconvert-sj-string-format", "ERROR", grp.rn, sprintf("Properties.SettingsJson.OutputGroups.%d.OutputGroupSettings.FileGroupSettings.Destination", [grp.i]),
+	sprintf("FileGroupSettings.Destination is '%s'; it must be an s3:// URL", [d]),
+	"Use a destination of the form s3://bucket/prefix/", _pf_mc_sj_string_format_url) if {
+	some grp in _pf_mclib_groups
+	fgs := grp.gs.FileGroupSettings
+	_pf_mclib_lit(fgs)
+	d := fgs.Destination
+	is_string(d)
+	not startswith(d, "s3://")
+}
