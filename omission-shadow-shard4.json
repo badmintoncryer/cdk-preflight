@@ -1,0 +1,22 @@
+{
+  "shard": 4,
+  "evaluated": 7000,
+  "predictedReject": 2944,
+  "agreeReject": 2944,
+  "imprecise": 0,
+  "impreciseExamples": [],
+  "dangerous": 0,
+  "dangerousExamples": [],
+  "dangerousClaim": 0,
+  "dangerousClaimExamples": [],
+  "safeMiss": 597,
+  "safeMissF3003": 4,
+  "safeMissF3003Examples": [
+    "pf-agentcore-dataset-name-unique AWS::BedrockAgentCore::Dataset.SchemaType",
+    "pf-agentcore-dataset-name-unique AWS::BedrockAgentCore::Dataset.SchemaType",
+    "pf-agentcore-kms-key-region AWS::BedrockAgentCore::Dataset.SchemaType",
+    "pf-s3-notification-destination-policy AWS::Lambda::Function.Runtime"
+  ],
+  "agreePass": 3459,
+  "predictMs": 25.33488499993939
+}

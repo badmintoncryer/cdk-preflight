@@ -120,7 +120,8 @@ import { applicationautoscaling } from './emulator/applicationautoscaling';
 import { backup } from './emulator/backup';
 import { bedrock } from './emulator/bedrock';
 import { wafv2 } from './emulator/wafv2';
-const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction, ec2SecurityGroup, firehoseDeliveryStream, apigatewayv2Api, iamRole, ecsTaskDefinition, elbv2, apigatewayRestApi, appsync, batch, autoscaling, cloudfront, rds, codebuild, eks, opensearchDomain, vpclattice, glue, elasticache, efs, ec2Family, msk, networkfirewall, servicediscovery, route53resolver, verifiedpermissions, applicationautoscaling, backup, bedrock, wafv2];
+import { mediaconvert } from './emulator/mediaconvert';
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction, ec2SecurityGroup, firehoseDeliveryStream, apigatewayv2Api, iamRole, ecsTaskDefinition, elbv2, apigatewayRestApi, appsync, batch, autoscaling, cloudfront, rds, codebuild, eks, opensearchDomain, vpclattice, glue, elasticache, efs, ec2Family, msk, networkfirewall, servicediscovery, route53resolver, verifiedpermissions, applicationautoscaling, backup, bedrock, wafv2, mediaconvert];
 /** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
 let ACTIVE: ApiFamily[] = FAMILIES;
 
