@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-16 us-east-1: Lambda TrafficRoutingConfig Type ALL_AT_ONCE -> \"Unknown traffic routing type ALL_AT_ONCE\" (ROLLBACK_COMPLETE); pass Type AllAtOnce -> CREATE_COMPLETE. Found by the emulator sweep (codedeploy family)."
   expect: "Unknown traffic routing type ALL_AT_ONCE"
 addedOn: 2026-12-16
+variants:
+  - { path: "TrafficRoutingConfig.Type", to: "*", why: "the API model closes the value set (AllAtOnce, TimeBasedCanary, TimeBasedLinear) and the service names the value it does not know (Unknown traffic routing type <value>), measured with ALL_AT_ONCE on 2026-12-16 us-east-1" }

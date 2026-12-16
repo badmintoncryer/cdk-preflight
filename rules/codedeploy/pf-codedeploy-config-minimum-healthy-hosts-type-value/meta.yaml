@@ -12,3 +12,5 @@ repro:
   expect: "Invalid minimum healthy host type fleet_percent"
   expect-per-zone: "The 'Type' value specified for the 'Minimum healthy hosts per zone' setting is not valid"
 addedOn: 2026-12-16
+variants:
+  - { path: "MinimumHealthyHosts.Type", to: "*", why: "the API model closes the value set (HOST_COUNT, FLEET_PERCENT) and the service names the value it does not know (Invalid minimum healthy host type <value>), measured with fleet_percent on 2026-12-16 us-east-1" }

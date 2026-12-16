@@ -12,3 +12,5 @@ repro:
   expect: "Unknown EC2 Tag Filter type provided:key_only"
   expect-tag-set: "Unknown EC2 Tag Filter type provided:key_only"
 addedOn: 2026-12-16
+variants:
+  - { path: "Ec2TagFilters.0.Type", to: "*", why: "the API model closes the value set (KEY_ONLY, VALUE_ONLY, KEY_AND_VALUE) and the service names the value it does not know (Unknown EC2 Tag Filter type provided:<value>), measured with key_only on 2026-12-16 us-east-1" }
