@@ -1,0 +1,13 @@
+id: pf-elasticbeanstalk-opt-number-format
+service: elasticbeanstalk
+resourceTypes: [AWS::ElasticBeanstalk::ConfigurationTemplate, AWS::ElasticBeanstalk::Environment]
+severity: ERROR
+title: "Numeric options take a number"
+constraintSource: https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/command-options-general.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 ap-northeast-1 (bench/verify-rule.sh): fail aws:elasticbeanstalk:command Timeout '600s' -> Invalid option value: '600s' (Namespace: 'aws:elasticbeanstalk:command', OptionName: 'Timeout'): Value is not a number (ROLLBACK_COMPLETE); pass Timeout '600' -> CREATE_COMPLETE. API probe 2026-12-16 us-east-1 CreateConfigurationTemplate (Node.js 22 AL2023 6.12.7), value 'abc' on every option the rule lists: rejected for all of them (Value is not a number; Period option must be a number; Template does not have a numeric EvaluationPeriods setting; Instance Port must be an integer: abc; Option setting value not an integer; Cookie expiration must be a non-zero positive number (long); Specify a numeric (float) value; Specify a numeric (integer) value; The throughput value (abc) for the volume is invalid; RetentionInDays: Value is not one of the allowed values), while process Port / HealthCheckTimeout 'abc' were accepted (left out). MinSize: '5m', '0x5', 'true' and '' rejected (Value is not a number); ' 5', '+5', '1e1', '05', '5.' parsed as numbers; '-0' and '.5' accepted; Timeout '5d' accepted, 'NaN' / 'Infinity' parsed and range-checked. Found by the emulator sweep (emulator 1.0.1111 answers Value is not a number too)."
+  expect: "Value is not a number"
+addedOn: 2026-12-16
+fixtureRegion: ap-northeast-1
