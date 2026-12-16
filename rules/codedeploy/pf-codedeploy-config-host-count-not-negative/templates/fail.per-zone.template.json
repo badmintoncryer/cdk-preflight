@@ -1,0 +1,20 @@
+{
+  "Resources": {
+    "R1": {
+      "Type": "AWS::CodeDeploy::DeploymentConfig",
+      "Properties": {
+        "ComputePlatform": "Server",
+        "MinimumHealthyHosts": {
+          "Type": "HOST_COUNT",
+          "Value": 1
+        },
+        "ZonalConfig": {
+          "MinimumHealthyHostsPerZone": {
+            "Type": "HOST_COUNT",
+            "Value": -1
+          }
+        }
+      }
+    }
+  }
+}

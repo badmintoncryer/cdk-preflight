@@ -1,0 +1,16 @@
+id: pf-codedeploy-dg-deployment-style-values
+service: codedeploy
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeDeploy::DeploymentGroup]
+severity: ERROR
+title: "DeploymentStyle needs both DeploymentType and DeploymentOption, each a valid value"
+constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_DeploymentStyle.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+  expect-option: "TODO"
+  expect-missing-option: "TODO"
+  expect-missing-type: "TODO"
+addedOn: 2026-12-16

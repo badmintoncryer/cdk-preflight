@@ -1,0 +1,13 @@
+id: pf-codedeploy-config-compute-platform-value
+service: codedeploy
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeDeploy::DeploymentConfig]
+severity: ERROR
+title: "DeploymentConfig ComputePlatform must be Server, Lambda, ECS or Kubernetes"
+constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_CreateDeploymentConfig.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+addedOn: 2026-12-16

@@ -1,0 +1,14 @@
+id: pf-codedeploy-dg-ec2-tag-filter-type-value
+service: codedeploy
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeDeploy::DeploymentGroup]
+severity: ERROR
+title: "EC2 tag filter Type must be KEY_ONLY, VALUE_ONLY or KEY_AND_VALUE"
+constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_EC2TagFilter.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+  expect-tag-set: "TODO"
+addedOn: 2026-12-16

@@ -1,0 +1,13 @@
+id: pf-codedeploy-config-traffic-routing-type-value
+service: codedeploy
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeDeploy::DeploymentConfig]
+severity: ERROR
+title: "TrafficRoutingConfig Type must be AllAtOnce, TimeBasedCanary or TimeBasedLinear"
+constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_TrafficRoutingConfig.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+addedOn: 2026-12-16

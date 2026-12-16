@@ -1,0 +1,14 @@
+id: pf-codedeploy-config-zonal-monitor-duration-range
+service: codedeploy
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeDeploy::DeploymentConfig]
+severity: ERROR
+title: "Zonal monitor durations must be between 0 and 43200 seconds (12 hours)"
+constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_ZonalConfig.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+  expect-first-zone: "TODO"
+addedOn: 2026-12-16

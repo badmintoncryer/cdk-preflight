@@ -1,0 +1,14 @@
+{
+  "Resources": {
+    "R1": {
+      "Type": "AWS::CodeDeploy::DeploymentConfig",
+      "Properties": {
+        "ComputePlatform": "Server",
+        "MinimumHealthyHosts": {
+          "Type": "fleet_percent",
+          "Value": 50
+        }
+      }
+    }
+  }
+}

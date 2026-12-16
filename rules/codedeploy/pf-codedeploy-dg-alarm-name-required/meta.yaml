@@ -1,0 +1,14 @@
+id: pf-codedeploy-dg-alarm-name-required
+service: codedeploy
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeDeploy::DeploymentGroup]
+severity: ERROR
+title: "Every alarm in AlarmConfiguration needs a Name"
+constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_Alarm.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+  expect-missing-name: "TODO"
+addedOn: 2026-12-16

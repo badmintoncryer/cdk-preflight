@@ -1,0 +1,18 @@
+{
+  "Resources": {
+    "R1": {
+      "Type": "AWS::CodeDeploy::DeploymentConfig",
+      "Properties": {
+        "ComputePlatform": "Server",
+        "MinimumHealthyHosts": {
+          "Type": "HOST_COUNT",
+          "Value": 1
+        },
+        "ZonalConfig": {
+          "MonitorDurationInSeconds": 43200,
+          "FirstZoneMonitorDurationInSeconds": 43200
+        }
+      }
+    }
+  }
+}
