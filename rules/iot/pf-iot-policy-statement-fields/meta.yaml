@@ -1,0 +1,13 @@
+id: pf-iot-policy-statement-fields
+service: iot
+benchRegion: us-east-1
+resourceTypes: [AWS::IoT::Policy]
+severity: ERROR
+title: "Every IoT policy statement needs Effect, Action and Resource"
+constraintSource: https://docs.aws.amazon.com/iot/latest/developerguide/iot-policies.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-16 us-east-1: CreatePolicy with a statement without Effect -> \"MalformedPolicyException: Policy document is Malformed: Effect must be explicitly available for a statement\"; without Action -> \"Policy document is Malformed: Missing required field Action\"; without Resource -> \"Policy document is Malformed: Missing required field Resource\" (found by the emulator sweep, #503; NotAction / NotResource stand in for Action / Resource in the pass template, which deploys); bench 2026-12-16 us-east-1: fail -> \"Resource handler returned message: \"Invalid request provided: Policy document is Malformed: Effect must be explicitly available for a statement (Service: Iot, Status Code: 400, Request ID: 96d61935-73b6-4a12-be56-c73c87a4f59c) (SDK Attempt Count: 1)\" (RequestToken: aa785c31-de32-95f5-1d57-00d29d975cfe, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "Policy document is Malformed: Effect must be explicitly available for a statement"
+addedOn: 2026-12-16

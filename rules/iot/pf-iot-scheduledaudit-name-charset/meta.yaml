@@ -1,0 +1,13 @@
+id: pf-iot-scheduledaudit-name-charset
+service: iot
+benchRegion: us-east-1
+resourceTypes: [AWS::IoT::ScheduledAudit]
+severity: ERROR
+title: "ScheduledAuditName accepts only [A-Za-z0-9_-]"
+constraintSource: https://docs.aws.amazon.com/iot/latest/apireference/API_CreateScheduledAudit.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-16 us-east-1: CreateScheduledAudit scheduledAuditName \"cdkpf sa3\" -> \"InvalidRequestException: 1 validation error detected: Value 'cdkpf sa3' at 'scheduledAuditName' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-zA-Z0-9_-]+\". The registry schema allows [a-zA-Z0-9:_-]+ (with a colon, unanchored), but the API does not: a first bench run on 2026-12-16 with \"cdkpf503:sa-f\" was rejected with the same pattern message and ended ROLLBACK_FAILED, so the fail template uses a dot. Both templates carry an AWS::IoT::AccountAuditConfiguration, because CreateScheduledAudit otherwise answers \"Account Audit Configuration for your account have not been set up yet\" (the first pass run on 2026-12-16; found by the emulator sweep, #503); bench 2026-12-16 us-east-1: fail -> \"Resource handler returned message: \"1 validation error detected: Value 'cdkpf503.sa-f' at 'scheduledAuditName' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-zA-Z0-9_-]+ (Service: Iot, Status Code: 400, Request ID: a2a299db-7455-4aa5-a0c0-cce566504c04) (SDK Attempt Count: 1)\" (RequestToken: 79f87e3d-df2e-f65b-7555-7f940aab6257, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "at 'scheduledAuditName' failed to satisfy constraint: Member must satisfy regular expression pattern"
+addedOn: 2026-12-16

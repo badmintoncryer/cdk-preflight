@@ -1,0 +1,13 @@
+id: pf-iot-jobtemplate-id-charset
+service: iot
+benchRegion: us-east-1
+resourceTypes: [AWS::IoT::JobTemplate]
+severity: ERROR
+title: "JobTemplateId accepts only [A-Za-z0-9_-]"
+constraintSource: https://docs.aws.amazon.com/iot/latest/apireference/API_CreateJobTemplate.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-16 us-east-1: CreateJobTemplate jobTemplateId \"cdkpf jt1\" -> \"InvalidRequestException: 1 validation error detected: Value 'cdkpf jt1' at 'jobTemplateId' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-zA-Z0-9_-]+\"; a CloudFormation stack with JobTemplateId \"cdkpf jt\" rolled back with the same message the same day. The registry schema pattern [a-zA-Z0-9_-]+ is unanchored, so the engine passes any id with one valid character (found by the emulator sweep, #503); bench 2026-12-16 us-east-1: fail -> \"Resource handler returned message: \"1 validation error detected: Value 'cdkpf503.jt-f' at 'jobTemplateId' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-zA-Z0-9_-]+ (Service: Iot, Status Code: 400, Request ID: 1f2f7560-5a1b-4131-a1c9-fb63f468eedb) (SDK Attempt Count: 1)\" (RequestToken: a0ef026d-d2d3-3f90-2506-4ecdfc5a73d4, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "at 'jobTemplateId' failed to satisfy constraint: Member must satisfy regular expression pattern"
+addedOn: 2026-12-16

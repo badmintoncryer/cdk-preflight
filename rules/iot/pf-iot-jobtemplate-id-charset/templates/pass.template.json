@@ -1,0 +1,12 @@
+{
+  "Resources": {
+    "Jt": {
+      "Type": "AWS::IoT::JobTemplate",
+      "Properties": {
+        "JobTemplateId": "cdkpf503-jt_p-1",
+        "Description": "cdk-preflight fixture",
+        "Document": "{\"steps\":[]}"
+      }
+    }
+  }
+}

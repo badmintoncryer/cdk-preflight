@@ -36,7 +36,8 @@
  * 「The provisioning role cannot be assumed by AWS IoT」、2026-12-16 実測）。`AWS::Lambda::Function` /
  * `AWS::Lambda::Permission` もエミュレータに作る（CreateCertificateProvider は関数と iot.amazonaws.com の呼び出し許可を
  * 引く: 「Access denied during lambda validation」、実測）。`AWS::SQS::Queue` と `AWS::S3::Bucket` は値の形だけ合わせた
- * 代役（CreateTopicRule も CreateJob も引かない、実測）。カスタムリソース（`Custom::CdkpfProbe`）とその他の型は MapperError。
+ * 代役（CreateTopicRule も CreateJob も引かない、実測）。`AWS::IoT::AccountAuditConfiguration` は下の監査設定で
+ * 置き換える（呼び出しはしない）。カスタムリソース（`Custom::CdkpfProbe`）とその他の型は MapperError。
  * アカウントの状態も接続ごとに 1 回作る: Fleet Indexing（REGISTRY。無いと CreateDynamicThingGroup が ResourceNotFound）と
  * Device Defender の監査設定（全チェック有効 + IoT を信頼する役割。無いと CreateScheduledAudit が「Account Audit
  * Configuration ... have not been set up yet」）。証明書プロバイダーは操作ごとにアカウントで 1 つしか既定にできないので、
@@ -70,13 +71,14 @@ const FN = 'AWS::Lambda::Function';
 const PERM = 'AWS::Lambda::Permission';
 const QUEUE = 'AWS::SQS::Queue';
 const BUCKET = 'AWS::S3::Bucket';
+const AUDIT = 'AWS::IoT::AccountAuditConfiguration';
 const REGION = 'us-east-1';
 export const EMULATOR_ACCOUNT = '000000000000';
 const TOP_FIELDS = ['Type', 'Properties', 'DependsOn', 'Metadata', 'DeletionPolicy', 'UpdateReplacePolicy', 'Condition'];
 
 export type Kind = 'topicrule' | 'policy' | 'thing' | 'thingtype' | 'thinggroup' | 'authorizer' | 'domainconfig' | 'rolealias'
 | 'job' | 'jobtemplate' | 'mitigation' | 'provtemplate' | 'scheduledaudit' | 'trd' | 'certprovider' | 'command' | 'certificate' | 'ppa';
-type Prereq = 'role' | 'function' | 'permission' | 'queue' | 'bucket';
+type Prereq = 'role' | 'function' | 'permission' | 'queue' | 'bucket' | 'audit';
 
 interface Spec {
   readonly kind: Kind;
@@ -123,16 +125,19 @@ export const SPECS: Readonly<Record<string, Spec>> = {
 };
 export const KIND_OF: Readonly<Record<string, Kind>> = Object.fromEntries(Object.entries(SPECS).map(([t, s]) => [t, s.kind]));
 
-const PREREQ_OF: Readonly<Record<string, Prereq>> = { [ROLE]: 'role', [FN]: 'function', [PERM]: 'permission', [QUEUE]: 'queue', [BUCKET]: 'bucket' };
+const PREREQ_OF: Readonly<Record<string, Prereq>> = {
+  [ROLE]: 'role', [FN]: 'function', [PERM]: 'permission', [QUEUE]: 'queue', [BUCKET]: 'bucket', [AUDIT]: 'audit',
+};
 const PREREQ_ATTS: Readonly<Record<Prereq, readonly string[]>> = {
   role: ['Arn', 'RoleId'],
   function: ['Arn'],
   permission: [],
   queue: ['Arn', 'QueueName', 'QueueUrl'],
   bucket: ['Arn', 'DomainName', 'RegionalDomainName'],
+  audit: [],
 };
 /** 同じ深さで並んだときに作る順（前提リソースが先、参照されやすい IoT の型が先）。 */
-const ORDER: readonly string[] = [ROLE, QUEUE, BUCKET, FN, PERM, ...Object.keys(SPECS)];
+const ORDER: readonly string[] = [ROLE, QUEUE, BUCKET, FN, PERM, AUDIT, ...Object.keys(SPECS)];
 
 const isObj = (v: unknown): v is Record<string, any> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -557,6 +562,11 @@ function mapPrereq(type: string, id: string, p: Record<string, any>): Omit<Step,
     case 'queue':
       // 代役: 値の形だけ（どの IoT の API もキューを引かない）。名前だけ使う
       return { id, type, kind, input: { QueueName: p.QueueName === undefined ? TOKEN.gen(id) : str(p.QueueName, `${w}.QueueName`) } };
+    case 'audit': {
+      // アカウントの監査設定は接続ごとに全チェック有効で作ってある（prepare）。ここでは形だけ確かめる
+      only(p, ['AccountId', 'RoleArn', 'AuditCheckConfigurations', 'AuditNotificationTargetConfigurations'], w);
+      return { id, type, kind, input: {} };
+    }
     case 'bucket':
       return { id, type, kind, input: { BucketName: p.BucketName === undefined ? TOKEN.gen(id) : str(p.BucketName, `${w}.BucketName`) } };
     default:
@@ -769,6 +779,8 @@ async function createPrereq(cs: Clients, s: Step, sent: Record<string, any>, cle
         return { step: s, sent, name: sent.QueueName, arn: `arn:aws:sqs:${REGION}:${EMULATOR_ACCOUNT}:${sent.QueueName}` };
       case 'bucket':
         return { step: s, sent, name: sent.BucketName, arn: `arn:aws:s3:::${sent.BucketName}` };
+      case 'audit':
+        return { step: s, sent, name: EMULATOR_ACCOUNT };
       default:
         throw new Error(`not a prerequisite: ${s.kind}`);
     }
@@ -784,6 +796,7 @@ function prereqValues(x: Created): Record<string, string> {
     case 'role': v[`ref:${id}`] = x.name!; v[`att:${id}.Arn`] = x.arn!; v[`att:${id}.RoleId`] = x.rid ?? ''; break;
     case 'function': v[`ref:${id}`] = x.name!; v[`att:${id}.Arn`] = x.arn!; break;
     case 'permission': v[`ref:${id}`] = x.name!; break;
+    case 'audit': v[`ref:${id}`] = x.name!; break;
     case 'queue': {
       const url = `https://sqs.${REGION}.amazonaws.com/${EMULATOR_ACCOUNT}/${x.name}`;
       v[`ref:${id}`] = url; v[`att:${id}.QueueUrl`] = url; v[`att:${id}.Arn`] = x.arn!; v[`att:${id}.QueueName`] = x.name!;

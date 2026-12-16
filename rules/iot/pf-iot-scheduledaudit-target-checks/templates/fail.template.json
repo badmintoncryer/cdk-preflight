@@ -1,0 +1,55 @@
+{
+  "Resources": {
+    "Sa": {
+      "Type": "AWS::IoT::ScheduledAudit",
+      "Properties": {
+        "ScheduledAuditName": "cdkpf503_satc_f",
+        "Frequency": "WEEKLY",
+        "DayOfWeek": "MON",
+        "TargetCheckNames": []
+      },
+      "DependsOn": "Audit"
+    },
+    "AuditRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "iot.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSIoTDeviceDefenderAudit"
+          }
+        ]
+      }
+    },
+    "Audit": {
+      "Type": "AWS::IoT::AccountAuditConfiguration",
+      "Properties": {
+        "AccountId": {
+          "Ref": "AWS::AccountId"
+        },
+        "RoleArn": {
+          "Fn::GetAtt": [
+            "AuditRole",
+            "Arn"
+          ]
+        },
+        "AuditCheckConfigurations": {
+          "CaCertificateExpiringCheck": {
+            "Enabled": true
+          }
+        }
+      }
+    }
+  }
+}

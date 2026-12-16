@@ -1,0 +1,13 @@
+id: pf-iot-scheduledaudit-target-checks
+service: iot
+benchRegion: us-east-1
+resourceTypes: [AWS::IoT::ScheduledAudit]
+severity: ERROR
+title: "A scheduled audit needs at least one TargetCheckNames entry"
+constraintSource: https://docs.aws.amazon.com/iot/latest/apireference/API_CreateScheduledAudit.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-16 us-east-1: CreateScheduledAudit targetCheckNames [] -> \"InvalidRequestException: Argument targetCheckNames is required\"; the registry schema requires TargetCheckNames but sets no minItems, so the engine passes an empty list. Both templates carry an AWS::IoT::AccountAuditConfiguration (without it the pass answers \"Account Audit Configuration for your account have not been set up yet\", measured 2026-12-16; found by the emulator sweep, #503); bench 2026-12-16 us-east-1: fail -> \"Resource handler returned message: \"Argument targetCheckNames is required (Service: Iot, Status Code: 400, Request ID: 32db1c11-d947-4486-a079-46f097c8a982) (SDK Attempt Count: 1)\" (RequestToken: 4300dc24-0e8f-35b9-6875-ec448303974e, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "Argument targetCheckNames is required"
+addedOn: 2026-12-16
