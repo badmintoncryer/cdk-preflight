@@ -1,0 +1,15 @@
+id: pf-codepipeline-cat-category-enum
+service: codepipeline
+benchRegion: us-east-1
+resourceTypes: [AWS::CodePipeline::CustomActionType]
+severity: ERROR
+title: "A custom action type's Category is one of the action categories, spelled exactly"
+constraintSource: https://docs.aws.amazon.com/codepipeline/latest/APIReference/API_CreateCustomActionType.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 us-east-1: CustomActionType Category \"build\" -> \"1 validation error detected: Value at 'category' failed to satisfy constraint: Member must satisfy enum value set: [Approval, Deploy, Build, Test, Compute, Invoke, Source, Rule]\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE; the registry schema types Category as an open string; emulator-sweep 2026-12-16 (aws-emulator 1.0.1111) found it. The pass fixture names the custom action type after the stack id's GUID, as pf-codepipeline-cat-queryable-max-1 does"
+  expect: "Value at 'category' failed to satisfy constraint: Member must satisfy enum value set: [Approval, Deploy, Build, Test, Compute, Invoke, Source, Rule]"
+addedOn: 2026-12-16
+variants:
+  - { path: "Category", to: "*", why: "api-probe 2026-12-16 us-east-1: CreateCustomActionType with Category 'Foo' -> the same 'Value at category ... enum value set: [Approval, Deploy, Build, Test, Compute, Invoke, Source, Rule]' rejection; the set is closed by the API model" }

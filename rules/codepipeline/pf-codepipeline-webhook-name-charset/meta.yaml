@@ -1,0 +1,16 @@
+id: pf-codepipeline-webhook-name-charset
+service: codepipeline
+benchRegion: us-east-1
+resourceTypes: [AWS::CodePipeline::Webhook]
+severity: ERROR
+title: "A webhook name is made of [A-Za-z0-9.@_-]"
+constraintSource: https://docs.aws.amazon.com/codepipeline/latest/APIReference/API_WebhookDefinition.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 us-east-1: webhook Name \"cdkpf bad hook\" -> \"1 validation error detected: Value at 'webhook.name' failed to satisfy constraint: Member must satisfy regular expression pattern: [A-Za-z0-9.@\\-_]+\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE; the 100-character limit is in the registry schema (engine F3033), so only the pattern is judged; emulator-sweep 2026-12-16 (aws-emulator 1.0.1111) found it"
+  expect: "Value at 'webhook.name' failed to satisfy constraint: Member must satisfy regular expression pattern: [A-Za-z0-9.@"
+addedOn: 2026-12-16
+variants:
+  - { path: "Authentication", to: "IP", why: "api-probe 2026-12-16 us-east-1: PutWebhook with Authentication IP and name 'cdkpf bad hook' -> the same 'Value at webhook.name ... regular expression pattern' rejection" }
+  - { path: "Authentication", to: "UNAUTHENTICATED", why: "api-probe 2026-12-16 us-east-1: PutWebhook with Authentication UNAUTHENTICATED and name 'cdkpf bad hook' -> the same 'Value at webhook.name ... regular expression pattern' rejection" }
