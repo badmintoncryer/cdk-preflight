@@ -3,9 +3,7 @@
   "R": {
    "Type": "AWS::CodePipeline::Pipeline",
    "Properties": {
-    "Name": {
-     "Fn::Sub": "${AWS::StackName}-pipeline.v1@x_y"
-    },
+    "Name": "cdkpf-pipeline-name.boundary@100_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     "RoleArn": {
      "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdkpf-codesuite-probe"
     },

@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/codepipeline/latest/userguide/acti
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-16 us-east-1: Version \"2\" on the AWS S3 deploy action -> \"ActionType (Category: 'Deploy', Provider: 'S3', Owner: 'AWS', Version: '2') in action 'Dep' is not available in region 'US_EAST_1'\" (ROLLBACK_COMPLETE); api-probe 2026-12-16 us-east-1: Manual approval Version \"2\" -> same message; ListActionTypes --action-owner-filter AWS us-east-1 2026-12-16: 25 action types, every one version 1; emulator-sweep 2026-12-16 (aws-emulator 1.0.1111) found it"
+  evidence: "bench 2026-12-16 us-east-1: Version \"2\" on the AWS S3 deploy action -> \"ActionType (Category: 'Deploy', Provider: 'S3', Owner: 'AWS', Version: '2') in action 'Dep' is not available in region 'US_EAST_1'\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE; api-probe 2026-12-16 us-east-1: Manual approval Version \"2\" -> same message; ListActionTypes --action-owner-filter AWS us-east-1 2026-12-16: 25 action types, every one version 1; emulator-sweep 2026-12-16 (aws-emulator 1.0.1111) found it"
   expect: "ActionType (Category: 'Deploy', Provider: 'S3', Owner: 'AWS', Version: '2') in action 'Dep' is not available in region"
 addedOn: 2026-12-16

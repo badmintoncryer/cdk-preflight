@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/codepipeline/latest/APIReference/A
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-16 us-east-1: Owner \"aws\" on the S3 deploy action -> \"1 validation error detected: Value at 'pipeline.stages.2.member.actions.1.member.actionTypeId.owner' failed to satisfy constraint: Member must satisfy enum value set: [Custom, AWS, ThirdParty]\" (ROLLBACK_COMPLETE); the registry schema types Owner as an open string; emulator-sweep 2026-12-16 (aws-emulator 1.0.1111) found it"
+  evidence: "bench 2026-12-16 us-east-1: Owner \"aws\" on the S3 deploy action -> \"1 validation error detected: Value at 'pipeline.stages.2.member.actions.1.member.actionTypeId.owner' failed to satisfy constraint: Member must satisfy enum value set: [Custom, AWS, ThirdParty]\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE; the registry schema types Owner as an open string; emulator-sweep 2026-12-16 (aws-emulator 1.0.1111) found it"
   expect: "actionTypeId.owner' failed to satisfy constraint: Member must satisfy enum value set: [Custom, AWS, ThirdParty]"
 addedOn: 2026-12-16
