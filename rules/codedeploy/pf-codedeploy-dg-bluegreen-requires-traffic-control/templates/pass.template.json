@@ -23,7 +23,7 @@
           }
         ],
         "DeploymentStyle": {
-          "DeploymentType": "BLUE_GREEN",
+          "DeploymentType": "IN_PLACE",
           "DeploymentOption": "WITH_TRAFFIC_CONTROL"
         },
         "LoadBalancerInfo": {
@@ -32,15 +32,6 @@
               "Name": "cdkpf-nope"
             }
           ]
-        },
-        "BlueGreenDeploymentConfiguration": {
-          "DeploymentReadyOption": {
-            "ActionOnTimeout": "CONTINUE_DEPLOYMENT"
-          },
-          "TerminateBlueInstancesOnDeploymentSuccess": {
-            "Action": "KEEP_ALIVE",
-            "TerminationWaitTimeInMinutes": 0
-          }
         }
       }
     }
