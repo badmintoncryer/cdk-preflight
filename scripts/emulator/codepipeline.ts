@@ -394,7 +394,7 @@ function ensureFixtureRole(c: Clients): Promise<void> {
 
 /**
  * 往復比較用の形。タグは Get に戻らない（別の ListTagsForResource）ので比べない。Webhook の SecretToken は伏せて
- * 戻る（`****`）ので比べない。
+ * 戻る（`****`）ので比べない。カスタムアクションタイプは ListActionTypes の形（id と actionConfigurationProperties）で比べる。
  */
 export function roundTripView(kind: Kind, input: Record<string, unknown>): Record<string, unknown> {
   if (kind === 'pipeline') return clone(input.pipeline as Record<string, unknown>);
@@ -403,8 +403,11 @@ export function roundTripView(kind: Kind, input: Record<string, unknown>): Recor
     if (isObj(w.authenticationConfiguration)) delete w.authenticationConfiguration.SecretToken;
     return w;
   }
-  const { tags: _t, category, provider, version, ...rest } = input;
-  return { id: { category, owner: 'Custom', provider, version }, ...rest };
+  // ListActionTypes は configurationProperties を actionConfigurationProperties の名前で返す
+  const { tags: _t, category, provider, version, configurationProperties, ...rest } = input;
+  const out: Record<string, unknown> = { id: { category, owner: 'Custom', provider, version }, ...rest };
+  if (configurationProperties !== undefined) out.actionConfigurationProperties = configurationProperties;
+  return out;
 }
 
 async function create(c: CodePipelineClient, r: ResourceCall, input: Record<string, unknown>): Promise<void> {

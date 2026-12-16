@@ -160,8 +160,8 @@ describe('emulator-sweep CodePipeline mapper', () => {
     expect(roundTripView('pipeline', { pipeline: { name: 'p' }, tags: [{ key: 'k', value: 'v' }] })).toEqual({ name: 'p' });
     expect(roundTripView('webhook', { webhook: { name: 'w', authenticationConfiguration: { SecretToken: 't', AllowedIPRange: '10.0.0.0/8' } } }))
       .toEqual({ name: 'w', authenticationConfiguration: { AllowedIPRange: '10.0.0.0/8' } });
-    expect(roundTripView('cat', { category: 'Build', provider: 'x', version: '1', tags: [], settings: { entityUrlTemplate: 'u' } }))
-      .toEqual({ id: { category: 'Build', owner: 'Custom', provider: 'x', version: '1' }, settings: { entityUrlTemplate: 'u' } });
+    expect(roundTripView('cat', { category: 'Build', provider: 'x', version: '1', tags: [], settings: { entityUrlTemplate: 'u' }, configurationProperties: [{ name: 'a' }] }))
+      .toEqual({ id: { category: 'Build', owner: 'Custom', provider: 'x', version: '1' }, settings: { entityUrlTemplate: 'u' }, actionConfigurationProperties: [{ name: 'a' }] });
   });
 
   test('selects every CodePipeline rule', () => {
