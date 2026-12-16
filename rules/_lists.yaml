@@ -402,6 +402,10 @@ lists:
     name: _pf_eblib_ns_prefix
     kind: allow
     growth: grows
+  - file: elasticbeanstalk/pf-elasticbeanstalk-opt-number-format/rule.rego
+    name: _pf_eb_opt_number_format_keys
+    kind: deny
+    growth: grows
   - file: _lib/cognito.rego
     name: _pf_coglib_ses_pool_regions
     kind: deny

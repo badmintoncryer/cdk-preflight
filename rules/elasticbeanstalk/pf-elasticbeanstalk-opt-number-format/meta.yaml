@@ -11,3 +11,5 @@ repro:
   expect: "Value is not a number"
 addedOn: 2026-12-16
 fixtureRegion: ap-northeast-1
+variants:
+  - { path: "OptionSettings.0.Value", to: "*", why: "measured 2026-12-16 us-east-1 CreateConfigurationTemplate: the rule fires only on values that Java cannot read as a number, and 'abc', '600s', '5m', '0x5' and 'true' were each rejected with Value is not a number (or the option's own not-a-number message), while numeric spellings (' 5', '+5', '1e1', '5.', '5d') are left alone by the rule" }
