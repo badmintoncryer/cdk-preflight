@@ -139,6 +139,14 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-mediaconvert@^3',
     // emulator-sweep の Bedrock AgentCore コントロールプレーン ファミリー（CreateAgentRuntime / CreateMemory / CreateGateway / CreateGatewayTarget ほかと読み戻し）。
     '@aws-sdk/client-bedrock-agentcore-control@^3',
+    // emulator-sweep の CodePipeline ファミリー（CreatePipeline / CreateCustomActionType / PutWebhook と読み戻し）。
+    '@aws-sdk/client-codepipeline@^3',
+    // emulator-sweep の CodeDeploy ファミリー（CreateApplication / CreateDeploymentConfig / CreateDeploymentGroup と読み戻し）。
+    '@aws-sdk/client-codedeploy@^3',
+    // emulator-sweep の IoT Core ファミリー（CreateTopicRule / CreatePolicy / CreateThing / CreateJobTemplate ほかと読み戻し）。
+    '@aws-sdk/client-iot@^3',
+    // emulator-sweep の Elastic Beanstalk ファミリー（CreateApplication / CreateApplicationVersion / CreateConfigurationTemplate / CreateEnvironment と読み戻し）。
+    '@aws-sdk/client-elastic-beanstalk@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
