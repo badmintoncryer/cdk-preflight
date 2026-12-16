@@ -1,0 +1,19 @@
+id: pf-iot-policy-statement-fields
+service: iot
+benchRegion: us-east-1
+resourceTypes: [AWS::IoT::Policy]
+severity: ERROR
+title: "Every IoT policy statement needs Effect, Action and Resource"
+constraintSource: https://docs.aws.amazon.com/iot/latest/developerguide/iot-policies.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-16 us-east-1: CreatePolicy with a statement without Effect -> \"MalformedPolicyException: Policy document is Malformed: Effect must be explicitly available for a statement\"; without Action -> \"Policy document is Malformed: Missing required field Action\"; without Resource -> \"Policy document is Malformed: Missing required field Resource\" (found by the emulator sweep, #503; NotAction / NotResource stand in for Action / Resource in the pass template, which deploys); bench 2026-12-16 us-east-1: fail -> \"Resource handler returned message: \"Invalid request provided: Policy document is Malformed: Effect must be explicitly available for a statement (Service: Iot, Status Code: 400, Request ID: 96d61935-73b6-4a12-be56-c73c87a4f59c) (SDK Attempt Count: 1)\" (RequestToken: aa785c31-de32-95f5-1d57-00d29d975cfe, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE; the fail templates are the pass template minus one key each (Statement.1.Effect, Statement.0.Action, Statement.0.Resource); bench 2026-12-16 us-east-1: fail.noaction -> \"Resource handler returned message: \"Invalid request provided: Policy document is Malformed: Missing required field Action (Service: Iot, Status Code: 400, Request ID: b9bd7f9a-2d3f-4abc-a8cf-d2c1da28d54c) (SDK Attempt Count: 1)\" (RequestToken: 44b2f5f9-e0f7-bf1d-c1e1-6b845b63e1da, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); fail.noresource -> \"Resource handler returned message: \"Invalid request provided: Policy document is Malformed: Missing required field Resource (Service: Iot, Status Code: 400, Request ID: e564bd3f-885b-474a-8dca-d7cd1c7bd9fe) (SDK Attempt Count: 1)\" (RequestToken: 6a8936f8-78d4-5429-cf58-ad2c44a4ea4c, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE)"
+  expect: "Policy document is Malformed: Effect must be explicitly available for a statement"
+  expect-noaction: "Policy document is Malformed: Missing required field Action"
+  expect-noresource: "Policy document is Malformed: Missing required field Resource"
+addedOn: 2026-12-16
+omissionFails:
+  - "AWS::IoT::Policy.PolicyDocument.Statement.*.Effect"
+  - "AWS::IoT::Policy.PolicyDocument.Statement.*.Action"
+  - "AWS::IoT::Policy.PolicyDocument.Statement.*.Resource"

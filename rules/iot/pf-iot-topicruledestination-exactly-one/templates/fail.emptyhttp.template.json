@@ -1,0 +1,10 @@
+{
+  "Resources": {
+    "EmptyHttp": {
+      "Type": "AWS::IoT::TopicRuleDestination",
+      "Properties": {
+        "HttpUrlProperties": {}
+      }
+    }
+  }
+}

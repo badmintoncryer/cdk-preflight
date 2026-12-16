@@ -1,0 +1,15 @@
+id: pf-iot-mitigationaction-name-charset
+service: iot
+benchRegion: us-east-1
+resourceTypes: [AWS::IoT::MitigationAction]
+severity: ERROR
+title: "ActionName accepts only [A-Za-z0-9_-]"
+constraintSource: https://docs.aws.amazon.com/iot/latest/apireference/API_CreateMitigationAction.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-16 us-east-1: CreateMitigationAction actionName \"cdkpf ma2\" -> \"InvalidRequestException: 1 validation error detected: Value 'cdkpf ma2' at 'actionName' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-zA-Z0-9_-]+\". The registry schema allows [a-zA-Z0-9:_-]+ (with a colon, unanchored), but the API does not: a first bench run on 2026-12-16 with ActionName \"cdkpf503:ma-f\" was rejected with \"Value 'cdkpf503:ma-f' at 'actionName' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-zA-Z0-9_-]+\" and the stack ended ROLLBACK_FAILED, so the fail template uses a dot (found by the emulator sweep, #503); bench 2026-12-16 us-east-1: fail -> \"Resource handler returned message: \"1 validation error detected: Value 'cdkpf503.ma-f' at 'actionName' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-zA-Z0-9_-]+ (Service: Iot, Status Code: 400, Request ID: 7b30a09e-57be-4043-abab-6f0499509a49) (SDK Attempt Count: 1)\" (RequestToken: 631022b6-243a-6167-f73d-02e50da50588, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "at 'actionName' failed to satisfy constraint: Member must satisfy regular expression pattern"
+addedOn: 2026-12-16
+variants:
+  - { path: "ActionParams.UpdateDeviceCertificateParams.Action", to: "UNSET_VALUE", why: "reviewed 2026-12-16 against https://docs.aws.amazon.com/iot/latest/apireference/API_CreateMitigationAction.html: the actionName pattern is checked on the request itself (a 400 validation error), so the template is still rejected with Action 'UNSET_VALUE' instead of 'DEACTIVATE'" }

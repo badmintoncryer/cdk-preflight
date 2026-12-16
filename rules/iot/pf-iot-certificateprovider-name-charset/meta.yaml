@@ -1,0 +1,13 @@
+id: pf-iot-certificateprovider-name-charset
+service: iot
+benchRegion: us-east-1
+resourceTypes: [AWS::IoT::CertificateProvider]
+severity: ERROR
+title: "CertificateProviderName accepts only [A-Za-z0-9_=,@-]"
+constraintSource: https://docs.aws.amazon.com/iot/latest/apireference/API_CreateCertificateProvider.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-16 us-east-1: CreateCertificateProvider certificateProviderName \"cdkpf cp1\" -> \"InvalidRequestException: 1 validation error detected: Value at 'certificateProviderName' failed to satisfy constraint: Member must satisfy regular expression pattern: [\\w=,@-]+\". The registry schema pattern is unanchored and the engine's \\w is Unicode, so the range is spelled out as ASCII like the other IoT name rules (found by the emulator sweep, #503); bench 2026-12-16 us-east-1: fail -> \"Resource handler returned message: \"Invalid request provided: 1 validation error detected: Value at 'certificateProviderName' failed to satisfy constraint: Member must satisfy regular expression pattern: [\\w=,@-]+ (Service: Iot, Status Code: 400, Request ID: 2939b8da-0053-4896-ad02-a4065f738769) (SDK Attempt Count: 1)\" (RequestToken: bf8a6fbe-6109-7771-5af6-f206938359ae, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "at 'certificateProviderName' failed to satisfy constraint: Member must satisfy regular expression pattern"
+addedOn: 2026-12-16

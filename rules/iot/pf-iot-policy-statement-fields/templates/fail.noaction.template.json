@@ -1,0 +1,24 @@
+{
+  "Resources": {
+    "P": {
+      "Type": "AWS::IoT::Policy",
+      "Properties": {
+        "PolicyName": "cdkpf503-polfld-fa",
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Resource": "*"
+            },
+            {
+              "Effect": "Deny",
+              "NotAction": "iot:Publish",
+              "Resource": "*"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
