@@ -1,0 +1,17 @@
+{
+  "Resources": {
+    "R1": {
+      "Type": "AWS::CodeDeploy::DeploymentConfig",
+      "Properties": {
+        "ComputePlatform": "Lambda",
+        "TrafficRoutingConfig": {
+          "Type": "TimeBasedLinear",
+          "TimeBasedLinear": {
+            "LinearPercentage": 10,
+            "LinearInterval": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+id: pf-codedeploy-config-traffic-shift-interval-min
+service: codedeploy
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeDeploy::DeploymentConfig]
+severity: ERROR
+title: "Canary and linear traffic shifting intervals must be at least 1 minute"
+constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_TimeBasedCanary.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 us-east-1: TimeBasedCanary CanaryInterval 0 -> \"Canary interval must be between 1 and 2880 minutes (2 days)\" (ROLLBACK_COMPLETE); pass CanaryInterval 1 -> CREATE_COMPLETE. Branch linear: TimeBasedLinear LinearInterval 0 -> \"Total Traffic shifting intervals must be positive integers up to 2880 minutes (2 days)\" (ROLLBACK_COMPLETE). api-probe 2026-12-16 us-east-1: CanaryInterval -1 and LinearInterval -1 are refused with the same two messages. Found by the emulator sweep (codedeploy family)."
+  expect: "Canary interval must be between 1 and 2880 minutes (2 days)"
+  expect-linear: "Total Traffic shifting intervals must be positive integers up to 2880 minutes (2 days)"
+addedOn: 2026-12-16
