@@ -658,7 +658,19 @@ const GENERIC = [gOmission, gValues, gDuplicates, gNames, gFlags];
 // ---------------------------------------------------------------- known gaps
 
 /** 本物の AWS で測った API と CloudFormation の差（疑いは real-deploy ゲートで確かめてから足す）。 */
-export const KNOWN_GAPS: KnownGap[] = [];
+export const KNOWN_GAPS: KnownGap[] = [
+  {
+    id: 'webhook-hmac-secret-token-generated',
+    why: 'PutWebhook refuses GITHUB_HMAC without AuthenticationConfiguration.SecretToken, but the CloudFormation handler deploys it '
+      + '(it fills in a token itself), so a rule may not judge the omission',
+    evidence: 'api-probe 2026-12-16 us-east-1: PutWebhook GITHUB_HMAC with an empty authenticationConfiguration -> '
+      + '"InvalidWebhookAuthenticationParametersException: Optional[\'authenticationConfig\' should contain only one property: \'SecretToken\']"; '
+      + 'omission bench 2026-11-26 us-east-1 (pf-codepipeline-webhook-authentication-configuration): the same webhook through CloudFormation -> CREATE_COMPLETE',
+    matches: (apiInput, emu) => emu.errorCode === 'InvalidWebhookAuthenticationParametersException'
+      && ((apiInput as any)?.calls ?? []).some((c: any) => c?.kind === 'webhook' && c.input?.webhook?.authentication === 'GITHUB_HMAC'
+        && (c.input.webhook.authenticationConfiguration?.SecretToken === undefined)),
+  },
+];
 
 // ---------------------------------------------------------------- family
 

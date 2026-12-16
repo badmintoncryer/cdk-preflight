@@ -1,0 +1,13 @@
+id: pf-codepipeline-action-config-value-empty
+service: codepipeline
+benchRegion: us-east-1
+resourceTypes: [AWS::CodePipeline::Pipeline]
+severity: ERROR
+title: "An action Configuration value is not an empty string"
+constraintSource: https://docs.aws.amazon.com/codepipeline/latest/APIReference/API_ActionDeclaration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 us-east-1: the S3 deploy action's Configuration.ObjectKey \"\" -> \"1 validation error detected: Value at 'pipeline.stages.2.member.actions.1.member.configuration' failed to satisfy constraint: Map value must satisfy constraint: [Member must have length less than or equal to 50000, Member must have length greater than or equal to 1]\" (ROLLBACK_COMPLETE); the CloudFormation handler forwards the empty string; emulator-sweep 2026-12-16 (aws-emulator 1.0.1111) found it"
+  expect: "member.configuration' failed to satisfy constraint: Map value must satisfy constraint: [Member must have length less than or equal to 50000, Member must have length greater than or equal to 1]"
+addedOn: 2026-12-16

@@ -184,3 +184,16 @@ describe('emulator-sweep CodePipeline mapper', () => {
     }
   });
 });
+
+describe('emulator-sweep CodePipeline known gaps', () => {
+  test('GITHUB_HMAC without SecretToken is the handler-generated-token gap, with a token it is not', () => {
+    const gap = codepipeline.knownGaps.find((g) => g.id === 'webhook-hmac-secret-token-generated')!;
+    const tpl = (cfg: unknown) => codepipeline.canonical(toApiInput({
+      Resources: { W: { Type: WEBHOOK, Properties: { Authentication: 'GITHUB_HMAC', AuthenticationConfiguration: cfg, TargetPipeline: 'p', TargetAction: 'a', Filters: [] } } },
+    }));
+    const emu = { outcome: 'rejected' as const, errorCode: 'InvalidWebhookAuthenticationParametersException' };
+    expect(gap.matches(tpl({}), emu)).toBe(true);
+    expect(gap.matches(tpl({ SecretToken: 't', AllowedIPRange: '10.0.0.0/8' }), emu)).toBe(false);
+    expect(gap.matches(tpl({}), { outcome: 'rejected', errorCode: 'ValidationException' })).toBe(false);
+  });
+});
