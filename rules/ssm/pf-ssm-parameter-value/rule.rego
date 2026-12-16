@@ -41,8 +41,10 @@ violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
 	regex.match("[A-Z]", d)
 }
 
-# The json data type is only for advanced parameters. Tier left out means
-# Standard; Intelligent-Tiering and a reference stay silent.
+# The json data type is only for advanced parameters. Tier left out takes the
+# account's default parameter tier, which is Standard unless the account changed
+# the /ssm/parameter-store/default-parameter-tier setting; the template cannot
+# tell, so this block is a WARN. Intelligent-Tiering and a reference stay silent.
 _pf_ssmpv_standard_tier(name) if {
 	p := input.resources[name].properties
 	is_object(p)
@@ -51,9 +53,9 @@ _pf_ssmpv_standard_tier(name) if {
 
 _pf_ssmpv_standard_tier(name) if _pf_lit(name, "Properties.Tier") == "Standard"
 
-violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
+violation contains make_diag_full("pf-ssm-parameter-value", "WARN", name,
 	"Properties.DataType",
-	"DataType json on a Standard tier parameter (Tier left out means Standard); PutParameter fails with \"The json data type is only supported for advanced parameters.\"",
+	"DataType json on a Standard tier parameter (Tier left out uses the account default, Standard unless changed); PutParameter fails with \"The json data type is only supported for advanced parameters.\"",
 	"Set Tier to Advanced, or use DataType text", _pf_ssmpv_url) if {
 	some name in resources_of_type("AWS::SSM::Parameter")
 	_pf_lit(name, "Properties.DataType") == "json"
