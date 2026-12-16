@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
-  expect-per-zone: "TODO"
+  evidence: "bench 2026-12-16 us-east-1: MinimumHealthyHosts HOST_COUNT -1 -> \"The value for the minimum healthy hosts should not be negative\" (ROLLBACK_COMPLETE); pass HOST_COUNT 0 for both MinimumHealthyHosts and MinimumHealthyHostsPerZone -> CREATE_COMPLETE. Branch per-zone: ZonalConfig.MinimumHealthyHostsPerZone HOST_COUNT -1 -> \"The value of the 'Minimum healthy hosts per zone' setting cannot be negative.\" (ROLLBACK_COMPLETE). api-probe 2026-12-16 us-east-1: CreateDeploymentConfig HOST_COUNT 0 is accepted. Found by the emulator sweep (codedeploy family)."
+  expect: "The value for the minimum healthy hosts should not be negative"
+  expect-per-zone: "The value of the 'Minimum healthy hosts per zone' setting cannot be negative"
 addedOn: 2026-12-16

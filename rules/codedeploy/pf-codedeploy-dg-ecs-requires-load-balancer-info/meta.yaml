@@ -8,6 +8,8 @@ constraintSource: https://docs.aws.amazon.com/codedeploy/latest/userguide/deploy
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-16 us-east-1: ECS application, BLUE_GREEN + WITH_TRAFFIC_CONTROL deployment group with ECSServices and no LoadBalancerInfo -> \"For ECS deployment group, loadBalancerInfo must be specified\" (ROLLBACK_COMPLETE). The fail template is the pass template without LoadBalancerInfo (the omission declared below). The ECS service named does not exist: the load balancer check comes first. The pass template (the same group with a TargetGroupPairInfoList) is not deployed: it needs an ECS service with the CODE_DEPLOY controller behind an Application Load Balancer, a billed fixture; api-probe 2026-12-16 us-east-1 gives the same message for an ECS group with no DeploymentStyle either. Found by the emulator sweep (codedeploy family)."
+  expect: "For ECS deployment group, loadBalancerInfo must be specified"
 addedOn: 2026-12-16
+omissionFails:
+  - "AWS::CodeDeploy::DeploymentGroup.LoadBalancerInfo"

@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
-  expect-per-zone: "TODO"
+  evidence: "bench 2026-12-16 us-east-1: MinimumHealthyHosts Type fleet_percent -> \"Invalid minimum healthy host type fleet_percent\" (ROLLBACK_COMPLETE); pass HOST_COUNT for both MinimumHealthyHosts and ZonalConfig.MinimumHealthyHostsPerZone -> CREATE_COMPLETE. Branch per-zone: ZonalConfig.MinimumHealthyHostsPerZone Type host_count -> \"The 'Type' value specified for the 'Minimum healthy hosts per zone' setting is not valid.\" (ROLLBACK_COMPLETE). Found by the emulator sweep (codedeploy family)."
+  expect: "Invalid minimum healthy host type fleet_percent"
+  expect-per-zone: "The 'Type' value specified for the 'Minimum healthy hosts per zone' setting is not valid"
 addedOn: 2026-12-16

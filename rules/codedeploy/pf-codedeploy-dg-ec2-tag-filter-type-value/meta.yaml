@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
-  expect-tag-set: "TODO"
+  evidence: "bench 2026-12-16 us-east-1: Ec2TagFilters Type key_only -> \"Unknown EC2 Tag Filter type provided:key_only\" (ROLLBACK_COMPLETE); pass Type KEY_ONLY -> CREATE_COMPLETE. Branch tag-set: Ec2TagSet group filter Type key_only -> \"Unknown EC2 Tag Filter type provided:key_only\" (ROLLBACK_COMPLETE). Found by the emulator sweep (codedeploy family)."
+  expect: "Unknown EC2 Tag Filter type provided:key_only"
+  expect-tag-set: "Unknown EC2 Tag Filter type provided:key_only"
 addedOn: 2026-12-16

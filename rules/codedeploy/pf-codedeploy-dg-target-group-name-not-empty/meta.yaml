@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-16 us-east-1: LoadBalancerInfo.TargetGroupInfoList [{Name: \"\"}] -> \"The specification for load balancing in the deployment group is invalid. The deploymentOption value is set to WITH_TRAFFIC_CONTROL, but no target group name has been specified in targetGroupInfoList.\" (ROLLBACK_COMPLETE); pass Name cdkpf-nope -> CREATE_COMPLETE. Found by the emulator sweep (codedeploy family)."
+  expect: "no target group name has been specified in targetGroupInfoList"
 addedOn: 2026-12-16

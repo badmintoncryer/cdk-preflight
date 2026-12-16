@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-16 us-east-1: Lambda TrafficRoutingConfig Type ALL_AT_ONCE -> \"Unknown traffic routing type ALL_AT_ONCE\" (ROLLBACK_COMPLETE); pass Type AllAtOnce -> CREATE_COMPLETE. Found by the emulator sweep (codedeploy family)."
+  expect: "Unknown traffic routing type ALL_AT_ONCE"
 addedOn: 2026-12-16

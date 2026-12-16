@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-16 us-east-1: DeploymentConfig ComputePlatform server -> \"ComputePlatform 'server' is not valid. Valid values are [Server, Lambda, ECS, Kubernetes]\" (ROLLBACK_COMPLETE); pass ComputePlatform Server -> CREATE_COMPLETE. Found by the emulator sweep (codedeploy family)."
+  expect: "is not valid. Valid values are [Server, Lambda, ECS, Kubernetes]"
 addedOn: 2026-12-16

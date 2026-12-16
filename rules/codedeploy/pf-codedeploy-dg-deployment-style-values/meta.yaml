@@ -3,14 +3,15 @@ service: codedeploy
 benchRegion: us-east-1
 resourceTypes: [AWS::CodeDeploy::DeploymentGroup]
 severity: ERROR
-title: "DeploymentStyle needs both DeploymentType and DeploymentOption, each a valid value"
+title: "DeploymentStyle needs a DeploymentOption, and both members must be valid values"
 constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_DeploymentStyle.html
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
-  expect-option: "TODO"
-  expect-missing-option: "TODO"
-  expect-missing-type: "TODO"
+  evidence: "bench 2026-12-16 us-east-1: DeploymentStyle DeploymentType in_place -> \"Deployment type can only be IN_PLACE or BLUE_GREEN\" (ROLLBACK_COMPLETE); pass IN_PLACE + WITHOUT_TRAFFIC_CONTROL -> CREATE_COMPLETE. Branch option: DeploymentOption without_traffic_control -> \"Deployment option can only be WITH_TRAFFIC_CONTROL or WITHOUT_TRAFFIC_CONTROL\" (ROLLBACK_COMPLETE). Branch missing-option: DeploymentStyle with only DeploymentType IN_PLACE (the pass template without DeploymentOption) -> \"Deployment type or deployment option cannot be null or empty\" (ROLLBACK_COMPLETE). The reverse omission deploys: a DeploymentStyle with only DeploymentOption WITHOUT_TRAFFIC_CONTROL -> CREATE_COMPLETE (2026-12-16 us-east-1; the handler fills DeploymentType although the raw API refuses it), so the rule does not judge a missing DeploymentType. Found by the emulator sweep (codedeploy family)."
+  expect: "Deployment type can only be IN_PLACE or BLUE_GREEN"
+  expect-option: "Deployment option can only be WITH_TRAFFIC_CONTROL or WITHOUT_TRAFFIC_CONTROL"
+  expect-missing-option: "Deployment type or deployment option cannot be null or empty"
 addedOn: 2026-12-16
+omissionFails:
+  - "AWS::CodeDeploy::DeploymentGroup.DeploymentStyle.DeploymentOption"

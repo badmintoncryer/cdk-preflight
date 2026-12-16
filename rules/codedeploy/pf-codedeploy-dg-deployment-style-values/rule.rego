@@ -2,8 +2,11 @@ package cdk_preflight
 
 import rego.v1
 
-# Both members of DeploymentStyle are open strings in the registry schema, are
-# compared case-sensitively, and are both required once the object is written.
+# Both members of DeploymentStyle are open strings in the registry schema and are
+# compared case-sensitively. DeploymentOption is required once the object is
+# written; an omitted DeploymentType is filled in by the CloudFormation handler
+# (a DeploymentStyle with only DeploymentOption deployed, 2026-12-16 us-east-1,
+# while the raw API refuses it), so that omission is not judged.
 _pf_cdstyle(name) := s if {
 	s := _pf_codedeploylib_obj(_pf_codedeploylib_props(name), "DeploymentStyle")
 	not s.__conditional
@@ -38,15 +41,4 @@ violation contains make_diag_full("pf-codedeploy-dg-deployment-style-values", "E
 	some name in resources_of_type("AWS::CodeDeploy::DeploymentGroup")
 	s := _pf_cdstyle(name)
 	not _pf_codedeploylib_has(s, "DeploymentOption")
-}
-
-violation contains make_diag_full("pf-codedeploy-dg-deployment-style-values", "ERROR", name,
-	"Properties.DeploymentStyle.DeploymentType",
-	"DeploymentStyle has no DeploymentType; the deployment group create fails with \"Deployment type or deployment option cannot be null or empty\"",
-	"Write both members: DeploymentType IN_PLACE with DeploymentOption WITHOUT_TRAFFIC_CONTROL is the in-place default, or leave DeploymentStyle out entirely",
-	"https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_DeploymentStyle.html") if {
-	some name in resources_of_type("AWS::CodeDeploy::DeploymentGroup")
-	s := _pf_cdstyle(name)
-	_pf_codedeploylib_has(s, "DeploymentOption")
-	not _pf_codedeploylib_has(s, "DeploymentType")
 }
