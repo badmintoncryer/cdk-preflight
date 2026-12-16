@@ -28,16 +28,36 @@ violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
 	_pf_ssmpv_value(name) == ""
 }
 
-_pf_ssmpv_datatypes := ["text", "aws:ec2:image", "aws:ssm:integration"]
+# The set of data types keeps growing (aws-service-spec 0.1.242 added boolean,
+# integer, json and more), so the rule no longer holds a closed list: it judges
+# only the measured mistake, a data type name written with capitals.
+violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
+	"Properties.DataType",
+	sprintf("DataType '%s' has capital letters; data type names are all lowercase, and PutParameter fails with \"The following data type is not supported: %s. (Data type names are all lowercase.)\"", [d, d]),
+	_pf_ssmpv_fix, _pf_ssmpv_url) if {
+	some name in resources_of_type("AWS::SSM::Parameter")
+	d := _pf_lit(name, "Properties.DataType")
+	is_string(d)
+	regex.match("[A-Z]", d)
+}
+
+# The json data type is only for advanced parameters. Tier left out means
+# Standard; Intelligent-Tiering and a reference stay silent.
+_pf_ssmpv_standard_tier(name) if {
+	p := input.resources[name].properties
+	is_object(p)
+	object.get(p, "Tier", "__pf_absent") == "__pf_absent"
+}
+
+_pf_ssmpv_standard_tier(name) if _pf_lit(name, "Properties.Tier") == "Standard"
 
 violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
 	"Properties.DataType",
-	sprintf("DataType '%s' is not one of text, aws:ec2:image, aws:ssm:integration; PutParameter fails with \"The following data type is not supported: %s. (Data type names are all lowercase.)\"", [d, d]),
-	_pf_ssmpv_fix, _pf_ssmpv_url) if {
+	"DataType json on a Standard tier parameter (Tier left out means Standard); PutParameter fails with \"The json data type is only supported for advanced parameters.\"",
+	"Set Tier to Advanced, or use DataType text", _pf_ssmpv_url) if {
 	some name in resources_of_type("AWS::SSM::Parameter")
-	d := resolve(name, "Properties.DataType")
-	is_string(d)
-	not d in _pf_ssmpv_datatypes
+	_pf_lit(name, "Properties.DataType") == "json"
+	_pf_ssmpv_standard_tier(name)
 }
 
 violation contains make_diag_full("pf-ssm-parameter-value", "ERROR", name,
