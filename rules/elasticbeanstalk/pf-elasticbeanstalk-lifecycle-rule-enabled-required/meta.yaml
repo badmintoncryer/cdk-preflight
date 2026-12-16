@@ -1,0 +1,14 @@
+id: pf-elasticbeanstalk-lifecycle-rule-enabled-required
+service: elasticbeanstalk
+resourceTypes: [AWS::ElasticBeanstalk::Application]
+severity: ERROR
+title: "Every version lifecycle rule sets Enabled"
+constraintSource: https://docs.aws.amazon.com/elasticbeanstalk/latest/api/API_MaxCountRule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 ap-northeast-1 (bench/verify-rule.sh): fail MaxCountRule {MaxCount: 10} without Enabled -> Value null at 'resourceLifecycleConfig.versionLifecycleConfig.maxCountRule.enabled' failed to satisfy constraint: Member must not be null (ROLLBACK_COMPLETE); fail.max-age MaxAgeRule {MaxAgeInDays: 30} without Enabled -> Value null at 'resourceLifecycleConfig.versionLifecycleConfig.maxAgeRule.enabled' failed to satisfy constraint: Member must not be null (ROLLBACK_COMPLETE); pass MaxCountRule Enabled true and MaxAgeRule Enabled false -> CREATE_COMPLETE. The fail templates are the pass shape minus Enabled (four levels deep, below the omission sweep's three, so no omissionFails entry is needed). Found by the emulator sweep (emulator 1.0.1111 answers MissingRequiredParameter the same way)."
+  expect: "versionLifecycleConfig.maxCountRule.enabled' failed to satisfy constraint: Member must not be null"
+  expect-max-age: "versionLifecycleConfig.maxAgeRule.enabled' failed to satisfy constraint: Member must not be null"
+addedOn: 2026-12-16
+fixtureRegion: ap-northeast-1
