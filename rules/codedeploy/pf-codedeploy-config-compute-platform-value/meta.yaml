@@ -1,0 +1,15 @@
+id: pf-codedeploy-config-compute-platform-value
+service: codedeploy
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeDeploy::DeploymentConfig]
+severity: ERROR
+title: "DeploymentConfig ComputePlatform must be Server, Lambda, ECS or Kubernetes"
+constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_CreateDeploymentConfig.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 us-east-1: DeploymentConfig ComputePlatform server -> \"ComputePlatform 'server' is not valid. Valid values are [Server, Lambda, ECS, Kubernetes]\" (ROLLBACK_COMPLETE); pass ComputePlatform Server -> CREATE_COMPLETE. Found by the emulator sweep (codedeploy family)."
+  expect: "is not valid. Valid values are [Server, Lambda, ECS, Kubernetes]"
+addedOn: 2026-12-16
+variants:
+  - { path: "ComputePlatform", to: "*", why: "the service error lists the whole value set (Valid values are [Server, Lambda, ECS, Kubernetes]); api-probe 2026-12-16 us-east-1: server and SERVER are both refused with it, so any value outside the set is refused" }

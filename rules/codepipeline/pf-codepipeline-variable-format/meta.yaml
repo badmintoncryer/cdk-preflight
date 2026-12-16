@@ -1,0 +1,16 @@
+id: pf-codepipeline-variable-format
+service: codepipeline
+benchRegion: us-east-1
+resourceTypes: [AWS::CodePipeline::Pipeline]
+severity: ERROR
+title: "A pipeline variable name is [A-Za-z0-9@_-]+ and its DefaultValue is not empty"
+constraintSource: https://docs.aws.amazon.com/codepipeline/latest/APIReference/API_PipelineVariableDeclaration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 us-east-1: variable Name \"v.1\" on a V2 pipeline -> \"1 validation error detected: Value at 'pipeline.variables.1.member.name' failed to satisfy constraint: Member must satisfy regular expression pattern: [A-Za-z0-9@\\-_]+\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE; bench 2026-12-16 us-east-1 (fail.empty-default): DefaultValue \"\" -> \"1 validation error detected: Value at 'pipeline.variables.1.member.defaultValue' failed to satisfy constraint: Member must have length greater than or equal to 1\" (ROLLBACK_COMPLETE); emulator-sweep 2026-12-16 (aws-emulator 1.0.1111) found both"
+  expect: "Value at 'pipeline.variables.1.member.name' failed to satisfy constraint: Member must satisfy regular expression pattern: [A-Za-z0-9@"
+  expect-empty-default: "Value at 'pipeline.variables.1.member.defaultValue' failed to satisfy constraint: Member must have length greater than or equal to 1"
+addedOn: 2026-12-16
+variants:
+  - { path: "PipelineType", to: "V1", why: "api-probe 2026-12-16 us-east-1: CreatePipeline V1 with variable name 'v.1' -> the same 'pipeline.variables.1.member.name ... regular expression pattern' rejection (a V1 pipeline with a valid variable fails anyway: Pipeline variable can only be used with V2 pipelines)" }

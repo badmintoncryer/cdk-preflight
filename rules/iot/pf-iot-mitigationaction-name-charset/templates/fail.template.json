@@ -1,0 +1,38 @@
+{
+  "Resources": {
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "iot.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        }
+      }
+    },
+    "Ma": {
+      "Type": "AWS::IoT::MitigationAction",
+      "Properties": {
+        "ActionName": "cdkpf503.ma-f",
+        "RoleArn": {
+          "Fn::GetAtt": [
+            "Role",
+            "Arn"
+          ]
+        },
+        "ActionParams": {
+          "UpdateDeviceCertificateParams": {
+            "Action": "DEACTIVATE"
+          }
+        }
+      }
+    }
+  }
+}

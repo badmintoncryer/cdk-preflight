@@ -81,6 +81,16 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-codedeploy",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-codepipeline",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-cognito-identity-provider",
       "version": "^3",
       "type": "build"
@@ -111,6 +121,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-elastic-beanstalk",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-elastic-load-balancing-v2",
       "version": "^3",
       "type": "build"
@@ -137,6 +152,11 @@
     },
     {
       "name": "@aws-sdk/client-iam",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-iot",
       "version": "^3",
       "type": "build"
     },

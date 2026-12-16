@@ -1,0 +1,14 @@
+id: pf-codedeploy-config-zonal-monitor-duration-range
+service: codedeploy
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeDeploy::DeploymentConfig]
+severity: ERROR
+title: "Zonal monitor durations must be between 0 and 43200 seconds (12 hours)"
+constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_ZonalConfig.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 us-east-1: ZonalConfig MonitorDurationInSeconds 43201 -> \"The value of the 'monitorDurationInSeconds' setting must not be negative and must not exceed 12 hours.\" (ROLLBACK_COMPLETE); pass MonitorDurationInSeconds and FirstZoneMonitorDurationInSeconds 43200 -> CREATE_COMPLETE. Branch first-zone: ZonalConfig FirstZoneMonitorDurationInSeconds 43201 -> \"The value of 'firstZoneMonitorDurationInSeconds' must not be negative and must not exceed 12 hours.\" (ROLLBACK_COMPLETE). api-probe 2026-12-16 us-east-1: 0 is accepted for both, -1 is refused for both with the same messages. Found by the emulator sweep (codedeploy family)."
+  expect: "The value of the 'monitorDurationInSeconds' setting must not be negative and must not exceed 12 hours"
+  expect-first-zone: "The value of 'firstZoneMonitorDurationInSeconds' must not be negative and must not exceed 12 hours"
+addedOn: 2026-12-16

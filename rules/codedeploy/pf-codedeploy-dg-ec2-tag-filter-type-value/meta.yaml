@@ -1,0 +1,16 @@
+id: pf-codedeploy-dg-ec2-tag-filter-type-value
+service: codedeploy
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeDeploy::DeploymentGroup]
+severity: ERROR
+title: "EC2 tag filter Type must be KEY_ONLY, VALUE_ONLY or KEY_AND_VALUE"
+constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_EC2TagFilter.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 us-east-1: Ec2TagFilters Type key_only -> \"Unknown EC2 Tag Filter type provided:key_only\" (ROLLBACK_COMPLETE); pass Type KEY_ONLY -> CREATE_COMPLETE. Branch tag-set: Ec2TagSet group filter Type key_only -> \"Unknown EC2 Tag Filter type provided:key_only\" (ROLLBACK_COMPLETE). Found by the emulator sweep (codedeploy family)."
+  expect: "Unknown EC2 Tag Filter type provided:key_only"
+  expect-tag-set: "Unknown EC2 Tag Filter type provided:key_only"
+addedOn: 2026-12-16
+variants:
+  - { path: "Ec2TagFilters.0.Type", to: "*", why: "the API model closes the value set (KEY_ONLY, VALUE_ONLY, KEY_AND_VALUE) and the service names the value it does not know (Unknown EC2 Tag Filter type provided:<value>), measured with key_only on 2026-12-16 us-east-1" }

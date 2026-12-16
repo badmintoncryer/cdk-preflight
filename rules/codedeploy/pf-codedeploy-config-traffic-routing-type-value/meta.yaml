@@ -1,0 +1,15 @@
+id: pf-codedeploy-config-traffic-routing-type-value
+service: codedeploy
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeDeploy::DeploymentConfig]
+severity: ERROR
+title: "TrafficRoutingConfig Type must be AllAtOnce, TimeBasedCanary or TimeBasedLinear"
+constraintSource: https://docs.aws.amazon.com/codedeploy/latest/APIReference/API_TrafficRoutingConfig.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 us-east-1: Lambda TrafficRoutingConfig Type ALL_AT_ONCE -> \"Unknown traffic routing type ALL_AT_ONCE\" (ROLLBACK_COMPLETE); pass Type AllAtOnce -> CREATE_COMPLETE. Found by the emulator sweep (codedeploy family)."
+  expect: "Unknown traffic routing type ALL_AT_ONCE"
+addedOn: 2026-12-16
+variants:
+  - { path: "TrafficRoutingConfig.Type", to: "*", why: "the API model closes the value set (AllAtOnce, TimeBasedCanary, TimeBasedLinear) and the service names the value it does not know (Unknown traffic routing type <value>), measured with ALL_AT_ONCE on 2026-12-16 us-east-1" }

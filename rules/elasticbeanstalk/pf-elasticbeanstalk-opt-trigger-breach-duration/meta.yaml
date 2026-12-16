@@ -1,0 +1,13 @@
+id: pf-elasticbeanstalk-opt-trigger-breach-duration
+service: elasticbeanstalk
+resourceTypes: [AWS::ElasticBeanstalk::ConfigurationTemplate, AWS::ElasticBeanstalk::Environment]
+severity: ERROR
+title: "Auto Scaling trigger EvaluationPeriods x Period is at most 600"
+constraintSource: https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/command-options-general.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 ap-northeast-1 (bench/verify-rule.sh): fail Period 14 x EvaluationPeriods 43 -> Invalid option value: '602' (Namespace: 'aws:autoscaling:trigger', OptionName: 'BreachDuration'): Value exceeds maximum allowed value: 600 (ROLLBACK_COMPLETE); pass Period 10 x EvaluationPeriods 60 and EvaluationPeriods 120 alone (Period default 5) -> CREATE_COMPLETE. API probe 2026-12-16 us-east-1 CreateConfigurationTemplate (Node.js 22 AL2023 6.12.7): Period 1 x 600 ok, 60 x 10 ok, 60 x 11 -> '660' BreachDuration rejected, 5 x 120 ok, 5 x 121 -> '605' rejected, EvaluationPeriods 121 alone -> '605' rejected (default Period 5), 600 x 1 ok, Period 1 x EvaluationPeriods 601 -> 'EvaluationPeriods' exceeds maximum 600; an explicit BreachDuration 5 next to EvaluationPeriods 121 is still rejected with '605' (recomputed). DescribeConfigurationOptions: Period default 5, EvaluationPeriods default 1, BreachDuration 1-600. Found by the emulator sweep (emulator 1.0.1111 checks only EvaluationPeriods <= 600, not the product)."
+  expect: "OptionName: 'BreachDuration'): Value exceeds maximum allowed value: 600"
+addedOn: 2026-12-16
+fixtureRegion: ap-northeast-1
