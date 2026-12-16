@@ -1194,27 +1194,38 @@
 | `pf-codecommit-trigger-name-unique` | AWS::CodeCommit::Repository | Trigger names must be unique within a repository | ERROR | none |
 | `pf-codecommit-triggers-max-10` | AWS::CodeCommit::Repository | A repository may declare at most 10 triggers | ERROR | none |
 | `pf-codedeploy-app-compute-platform-value` | AWS::CodeDeploy::Application | Application ComputePlatform must be Server, Lambda, ECS or Kubernetes | ERROR | pending-engine |
+| `pf-codedeploy-config-compute-platform-value` | AWS::CodeDeploy::DeploymentConfig | DeploymentConfig ComputePlatform must be Server, Lambda, ECS or Kubernetes | ERROR | none |
 | `pf-codedeploy-config-fleet-percent-range` | AWS::CodeDeploy::DeploymentConfig | MinimumHealthyHosts FLEET_PERCENT must be below 100 | ERROR | none |
+| `pf-codedeploy-config-host-count-not-negative` | AWS::CodeDeploy::DeploymentConfig | A HOST_COUNT minimum of healthy hosts cannot be negative | ERROR | none |
 | `pf-codedeploy-config-lambda-forbids-minimum-healthy-hosts` | AWS::CodeDeploy::DeploymentConfig | MinimumHealthyHosts is only valid on the Server compute platform | ERROR | none |
 | `pf-codedeploy-config-lambda-requires-traffic-routing` | AWS::CodeDeploy::DeploymentConfig | A Lambda or ECS deployment configuration must set TrafficRoutingConfig | ERROR | none |
+| `pf-codedeploy-config-minimum-healthy-hosts-type-value` | AWS::CodeDeploy::DeploymentConfig | MinimumHealthyHosts Type must be HOST_COUNT or FLEET_PERCENT | ERROR | none |
 | `pf-codedeploy-config-name-reserved-prefix` | AWS::CodeDeploy::DeploymentConfig | A custom deployment configuration may not use the CodeDeployDefault. prefix | ERROR | none |
 | `pf-codedeploy-config-server-forbids-traffic-routing` | AWS::CodeDeploy::DeploymentConfig | TrafficRoutingConfig is not valid on the Server compute platform | ERROR | none |
 | `pf-codedeploy-config-server-requires-minimum-healthy-hosts` | AWS::CodeDeploy::DeploymentConfig | A Server deployment configuration must set MinimumHealthyHosts | ERROR | none |
 | `pf-codedeploy-config-traffic-routing-block-matches-type` | AWS::CodeDeploy::DeploymentConfig | TrafficRoutingConfig must carry exactly the sub-block its Type names | ERROR | none |
 | `pf-codedeploy-config-traffic-routing-percentage-range` | AWS::CodeDeploy::DeploymentConfig | Traffic routing percentage must be between 1 and 99 | ERROR | none |
+| `pf-codedeploy-config-traffic-routing-type-value` | AWS::CodeDeploy::DeploymentConfig | TrafficRoutingConfig Type must be AllAtOnce, TimeBasedCanary or TimeBasedLinear | ERROR | none |
 | `pf-codedeploy-config-traffic-shift-interval-max` | AWS::CodeDeploy::DeploymentConfig | A traffic shift may not take more than 2880 minutes end to end | ERROR | none |
+| `pf-codedeploy-config-traffic-shift-interval-min` | AWS::CodeDeploy::DeploymentConfig | Canary and linear traffic shifting intervals must be at least 1 minute | ERROR | none |
 | `pf-codedeploy-config-zonal-minimum-healthy-per-zone-range` | AWS::CodeDeploy::DeploymentConfig | ZonalConfig MinimumHealthyHostsPerZone FLEET_PERCENT must be below 100 | ERROR | none |
+| `pf-codedeploy-config-zonal-monitor-duration-range` | AWS::CodeDeploy::DeploymentConfig | Zonal monitor durations must be between 0 and 43200 seconds (12 hours) | ERROR | none |
 | `pf-codedeploy-config-zonal-server-only` | AWS::CodeDeploy::DeploymentConfig | ZonalConfig is only supported on the Server compute platform | ERROR | none |
 | `pf-codedeploy-dg-alarm-configuration-enabled-requires-alarms` | AWS::CodeDeploy::DeploymentGroup | An enabled AlarmConfiguration needs at least one alarm | ERROR | none |
+| `pf-codedeploy-dg-alarm-name-required` | AWS::CodeDeploy::DeploymentGroup | Every alarm in AlarmConfiguration needs a Name | ERROR | none |
 | `pf-codedeploy-dg-autorollback-enabled-requires-events` | AWS::CodeDeploy::DeploymentGroup | An enabled AutoRollbackConfiguration needs at least one event | ERROR | none |
+| `pf-codedeploy-dg-autorollback-event-value` | AWS::CodeDeploy::DeploymentGroup | AutoRollbackConfiguration Events must be DEPLOYMENT_FAILURE, DEPLOYMENT_STOP_ON_ALARM or DEPLOYMENT_STOP_ON_REQUEST | ERROR | none |
 | `pf-codedeploy-dg-blue-green-config-required-members` | AWS::CodeDeploy::DeploymentGroup | BlueGreenDeploymentConfiguration must carry DeploymentReadyOption and TerminateBlueInstancesOnDeploymentSuccess | ERROR | none |
 | `pf-codedeploy-dg-bluegreen-requires-traffic-control` | AWS::CodeDeploy::DeploymentGroup<br>AWS::CodeDeploy::Application | A BLUE_GREEN deployment style requires WITH_TRAFFIC_CONTROL | ERROR | none |
 | `pf-codedeploy-dg-copy-asg-requires-asg` | AWS::CodeDeploy::DeploymentGroup | COPY_AUTO_SCALING_GROUP needs exactly one Auto Scaling group on the deployment group | ERROR | none |
 | `pf-codedeploy-dg-deployment-config-platform-match` | AWS::CodeDeploy::DeploymentGroup<br>AWS::CodeDeploy::Application<br>AWS::CodeDeploy::DeploymentConfig | DeploymentConfigName must belong to the application's compute platform | ERROR | none |
 | `pf-codedeploy-dg-deployment-ready-continue-no-wait-time` | AWS::CodeDeploy::DeploymentGroup | CONTINUE_DEPLOYMENT does not take a WaitTimeInMinutes | ERROR | none |
 | `pf-codedeploy-dg-deployment-ready-stop-requires-wait-time` | AWS::CodeDeploy::DeploymentGroup | STOP_DEPLOYMENT needs a WaitTimeInMinutes above zero | ERROR | none |
+| `pf-codedeploy-dg-deployment-style-values` | AWS::CodeDeploy::DeploymentGroup | DeploymentStyle needs a DeploymentOption, and both members must be valid values | ERROR | none |
 | `pf-codedeploy-dg-ec2-filters-server-platform-only` | AWS::CodeDeploy::DeploymentGroup<br>AWS::CodeDeploy::Application | Instance tag filters are only valid on the Server compute platform | ERROR | none |
+| `pf-codedeploy-dg-ec2-tag-filter-type-value` | AWS::CodeDeploy::DeploymentGroup | EC2 tag filter Type must be KEY_ONLY, VALUE_ONLY or KEY_AND_VALUE | ERROR | none |
 | `pf-codedeploy-dg-ec2-tag-filters-xor-tag-set` | AWS::CodeDeploy::DeploymentGroup | Ec2TagFilters and Ec2TagSet cannot both be specified | ERROR | none |
+| `pf-codedeploy-dg-ecs-requires-load-balancer-info` | AWS::CodeDeploy::Application<br>AWS::CodeDeploy::DeploymentGroup | An ECS deployment group needs LoadBalancerInfo | ERROR | none |
 | `pf-codedeploy-dg-ecs-services-requires-ecs-platform` | AWS::CodeDeploy::DeploymentGroup<br>AWS::CodeDeploy::Application | ECSServices is only valid on the ECS compute platform | ERROR | none |
 | `pf-codedeploy-dg-lambda-forbids-blue-green-config` | AWS::CodeDeploy::DeploymentGroup<br>AWS::CodeDeploy::Application | BlueGreenDeploymentConfiguration is not valid on the Lambda compute platform | ERROR | none |
 | `pf-codedeploy-dg-lambda-requires-blue-green-traffic-control` | AWS::CodeDeploy::DeploymentGroup<br>AWS::CodeDeploy::Application | A Lambda deployment group must be BLUE_GREEN with WITH_TRAFFIC_CONTROL | ERROR | none |
@@ -1223,23 +1234,29 @@
 | `pf-codedeploy-dg-revision-github-server-only` | AWS::CodeDeploy::DeploymentGroup | A GitHub revision can only be deployed on the EC2/On-Premises platform | ERROR | none |
 | `pf-codedeploy-dg-tag-filter-type-value-consistency` | AWS::CodeDeploy::DeploymentGroup | A KEY_ONLY tag filter carries no Value and a VALUE_ONLY tag filter carries no Key | ERROR | none |
 | `pf-codedeploy-dg-target-group-name-max-32` | AWS::CodeDeploy::DeploymentGroup | A TargetGroupInfo Name is a target group name of at most 32 characters, never an ARN | ERROR | none |
+| `pf-codedeploy-dg-target-group-name-not-empty` | AWS::CodeDeploy::DeploymentGroup | A target group in TargetGroupInfoList needs a non-empty Name | ERROR | none |
 | `pf-codedeploy-dg-termination-wait-max` | AWS::CodeDeploy::DeploymentGroup | TerminationWaitTimeInMinutes may not exceed 2880 (two days) | ERROR | none |
 | `pf-codedeploy-dg-traffic-control-requires-load-balancer` | AWS::CodeDeploy::DeploymentGroup | A Server deployment group routing traffic needs a load balancer or target group | ERROR | none |
 | `pf-codedeploy-dg-trigger-name-and-target-unique` | AWS::CodeDeploy::DeploymentGroup | Trigger names and trigger target ARNs are each unique within a deployment group | ERROR | none |
 | `pf-codedeploy-dg-trigger-target-region` | AWS::CodeDeploy::DeploymentGroup | A trigger's SNS topic must live in the deployment group's own Region | ERROR | none |
 | `pf-codedeploy-dg-triggers-max-10` | AWS::CodeDeploy::DeploymentGroup | A deployment group may carry at most 10 notification triggers | ERROR | none |
 | `pf-codepipeline-action-config-required-keys` | AWS::CodePipeline::Pipeline | An action's Configuration must carry the keys its provider requires | ERROR | none |
+| `pf-codepipeline-action-config-value-empty` | AWS::CodePipeline::Pipeline | An action Configuration value is not an empty string | ERROR | none |
+| `pf-codepipeline-action-owner-enum` | AWS::CodePipeline::Pipeline | An action's ActionTypeId.Owner is exactly AWS, ThirdParty or Custom | ERROR | none |
 | `pf-codepipeline-action-type-id-combination` | AWS::CodePipeline::Pipeline | An action's Category, Owner and Provider must be a published combination | ERROR | none |
 | `pf-codepipeline-artifact-name-charset` | AWS::CodePipeline::Pipeline | An artifact name is at most 100 characters of letters, digits, underscore and hyphen | ERROR | none |
 | `pf-codepipeline-artifact-store-encryption-key-kms` | AWS::CodePipeline::Pipeline | An artifact store's EncryptionKey.Type must be the literal KMS | ERROR | pending-engine |
 | `pf-codepipeline-artifact-stores-region-of-pipeline` | AWS::CodePipeline::Pipeline | The cross-region ArtifactStores list must include the pipeline's own region | ERROR | none |
+| `pf-codepipeline-aws-action-version` | AWS::CodePipeline::Pipeline | An AWS-owned action provider is published only as version 1 | ERROR | none |
 | `pf-codepipeline-cat-artifact-min-le-max` | AWS::CodePipeline::CustomActionType | A custom action type's MinimumCount must not exceed its MaximumCount | ERROR | none |
+| `pf-codepipeline-cat-category-enum` | AWS::CodePipeline::CustomActionType | A custom action type's Category is one of the action categories, spelled exactly | ERROR | none |
 | `pf-codepipeline-cat-queryable-max-1` | AWS::CodePipeline::CustomActionType | At most one configuration property of a custom action type may be Queryable | ERROR | none |
 | `pf-codepipeline-cat-queryable-not-secret` | AWS::CodePipeline::CustomActionType | A Queryable configuration property must be Required and not Secret | ERROR | none |
 | `pf-codepipeline-cross-region-action-needs-store` | AWS::CodePipeline::Pipeline | A cross-region action needs the plural ArtifactStores, not a single ArtifactStore | ERROR | none |
 | `pf-codepipeline-first-stage-source-only` | AWS::CodePipeline::Pipeline | The first stage of a pipeline may contain source actions only | ERROR | none |
 | `pf-codepipeline-non-source-stage-required` | AWS::CodePipeline::Pipeline | A pipeline needs at least one action whose category is not Source | ERROR | none |
 | `pf-codepipeline-parallel-mode-no-rollback-condition` | AWS::CodePipeline::Pipeline | A PARALLEL pipeline cannot have a stage that exits failure with ROLLBACK | ERROR | none |
+| `pf-codepipeline-pipeline-name-charset` | AWS::CodePipeline::Pipeline | A pipeline name is at most 100 characters of [A-Za-z0-9.@_-] | ERROR | none |
 | `pf-codepipeline-run-order-range` | AWS::CodePipeline::Pipeline | An action's RunOrder must be between 1 and 999 | ERROR | none |
 | `pf-codepipeline-source-action-first-stage-only` | AWS::CodePipeline::Pipeline | Source actions may appear in the first stage only | ERROR | none |
 | `pf-codepipeline-stage-count-max` | AWS::CodePipeline::Pipeline | A pipeline may hold at most 50 stages | ERROR | none |
@@ -1254,10 +1271,12 @@
 | `pf-codepipeline-v1-stage-conditions` | AWS::CodePipeline::Pipeline | Stage conditions need a V2 pipeline | ERROR | none |
 | `pf-codepipeline-v1-triggers` | AWS::CodePipeline::Pipeline | Git triggers need a V2 pipeline | ERROR | none |
 | `pf-codepipeline-v1-variables` | AWS::CodePipeline::Pipeline | Pipeline-level variables need a V2 pipeline | ERROR | none |
+| `pf-codepipeline-variable-format` | AWS::CodePipeline::Pipeline | A pipeline variable name is [A-Za-z0-9@_-]+ and its DefaultValue is not empty | ERROR | none |
 | `pf-codepipeline-variable-names-unique` | AWS::CodePipeline::Pipeline | Pipeline-level variable names must be unique | ERROR | none |
 | `pf-codepipeline-variables-max-50` | AWS::CodePipeline::Pipeline | A pipeline may declare at most 50 pipeline-level variables | ERROR | none |
 | `pf-codepipeline-webhook-authentication-configuration` | AWS::CodePipeline::Webhook | AuthenticationConfiguration must carry exactly the property the Authentication mode takes | ERROR | none |
 | `pf-codepipeline-webhook-filters-max-5` | AWS::CodePipeline::Webhook | A webhook may declare at most 5 filters | ERROR | none |
+| `pf-codepipeline-webhook-name-charset` | AWS::CodePipeline::Webhook | A webhook name is made of [A-Za-z0-9.@_-] | ERROR | none |
 | `pf-codestar-notification-sns-aws-managed-key` | AWS::CodeStarNotifications::NotificationRule<br>AWS::SNS::Topic | AWS CodeStar Notifications cannot publish to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
 | `pf-cognito-alias-username-exclusive` | AWS::Cognito::UserPool | AliasAttributes and UsernameAttributes are mutually exclusive | ERROR | none |
 | `pf-cognito-analytics-application-requires-role` | AWS::Cognito::UserPoolClient | Pinpoint ApplicationId needs a RoleArn | ERROR | none |
@@ -1838,6 +1857,7 @@
 | `pf-elasticache-user-iam-auth` | AWS::ElastiCache::User | An IAM-authenticated user takes neither NoPasswordRequired nor Passwords | ERROR | none |
 | `pf-elasticache-user-id` | AWS::ElastiCache::User<br>AWS::ElastiCache::UserGroup | A user or user group id starts with a letter, holds no underscores or consecutive hyphens, and is at most 40 characters | ERROR | none |
 | `pf-elasticache-valkey-user-password` | AWS::ElastiCache::User | A Valkey user cannot be password-less | ERROR | none |
+| `pf-elasticbeanstalk-lifecycle-rule-enabled-required` | AWS::ElasticBeanstalk::Application | Every version lifecycle rule sets Enabled | ERROR | none |
 | `pf-elasticbeanstalk-lifecycle-rule-fields` | AWS::ElasticBeanstalk::Application | Version lifecycle rules: enabled needs a value of at least 1, only one may be enabled | ERROR | none |
 | `pf-elasticbeanstalk-lifecycle-service-role-required` | AWS::ElasticBeanstalk::Application | A version lifecycle configuration needs a ServiceRole | ERROR | none |
 | `pf-elasticbeanstalk-opt-ad-directory-id-format` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Active Directory DirectoryId is d- plus 10 hex characters | ERROR | none |
@@ -1860,6 +1880,7 @@
 | `pf-elasticbeanstalk-opt-logs-retention` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Log retention takes a supported number of days | ERROR | none |
 | `pf-elasticbeanstalk-opt-managed-actions-requires` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Managed actions need PreferredStartTime and UpdateLevel | ERROR | none |
 | `pf-elasticbeanstalk-opt-namespace-known` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | OptionSettings namespaces must exist | WARN | none |
+| `pf-elasticbeanstalk-opt-number-format` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Numeric options take a number | ERROR | none |
 | `pf-elasticbeanstalk-opt-process-range` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Environment process port and health check timeout are within range | ERROR | none |
 | `pf-elasticbeanstalk-opt-regex-catalog` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Format-checked options must match their pattern | ERROR | none |
 | `pf-elasticbeanstalk-opt-rolling-duration` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Rolling update Timeout and PauseTime are ISO 8601 durations within limits | ERROR | none |
@@ -1873,6 +1894,7 @@
 | `pf-elasticbeanstalk-opt-sched-resource-name` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Scheduled action options carry a ResourceName | ERROR | none |
 | `pf-elasticbeanstalk-opt-secrets-arn-service` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Environment secrets point at Secrets Manager or SSM ARNs | ERROR | none |
 | `pf-elasticbeanstalk-opt-traffic-splitting-alb` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | TrafficSplitting deployments need an Application Load Balancer | ERROR | none |
+| `pf-elasticbeanstalk-opt-trigger-breach-duration` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Auto Scaling trigger EvaluationPeriods x Period is at most 600 | ERROR | none |
 | `pf-elasticbeanstalk-opt-trigger-range` | AWS::ElasticBeanstalk::ConfigurationTemplate<br>AWS::ElasticBeanstalk::Environment | Auto Scaling trigger period, evaluation periods and thresholds are within range | ERROR | none |
 | `pf-elasticbeanstalk-tmpl-platform-stack-exclusive` | AWS::ElasticBeanstalk::ConfigurationTemplate | PlatformArn and SolutionStackName are mutually exclusive | ERROR | none |
 | `pf-elasticbeanstalk-tmpl-source-required` | AWS::ElasticBeanstalk::ConfigurationTemplate | A ConfigurationTemplate needs a platform, a source template or an environment to start from | ERROR | none |
@@ -2309,6 +2331,7 @@
 | `pf-iot-authorizer-signing-keys` | AWS::IoT::Authorizer | An authorizer with token signing on needs TokenKeyName | ERROR | none |
 | `pf-iot-certificate-mode-combo` | AWS::IoT::Certificate | A certificate must use one of the three accepted property combinations | ERROR | none |
 | `pf-iot-certificateprovider-lambda-region` | AWS::IoT::CertificateProvider | A certificate provider's Lambda must live in the provider's region | ERROR | none |
+| `pf-iot-certificateprovider-name-charset` | AWS::IoT::CertificateProvider | CertificateProviderName accepts only [A-Za-z0-9_=,@-] | ERROR | none |
 | `pf-iot-command-namespace-combo` | AWS::IoT::Command | An AWS-IoT command needs a Payload and refuses MandatoryParameters | ERROR | none |
 | `pf-iot-domainconfiguration-auth-combo` | AWS::IoT::DomainConfiguration | AuthenticationType needs ApplicationProtocol, and CUSTOM_AUTH needs an AuthorizerConfig | ERROR | none |
 | `pf-iot-domainconfiguration-name-charset` | AWS::IoT::DomainConfiguration | DomainConfigurationName accepts only [A-Za-z0-9_.-] | ERROR | cfn-schema |
@@ -2317,12 +2340,15 @@
 | `pf-iot-job-document-required` | AWS::IoT::Job | An IoT job needs a job document | ERROR | none |
 | `pf-iot-jobtemplate-abort-threshold` | AWS::IoT::JobTemplate | AbortCriteria ThresholdPercentage must be greater than 0 | ERROR | none |
 | `pf-iot-jobtemplate-document-exactly-one` | AWS::IoT::JobTemplate | A job template needs exactly one of Document and DocumentSource | ERROR | none |
+| `pf-iot-jobtemplate-id-charset` | AWS::IoT::JobTemplate | JobTemplateId accepts only [A-Za-z0-9_-] | ERROR | none |
 | `pf-iot-jobtemplate-rate-increase-criteria` | AWS::IoT::JobTemplate | RateIncreaseCriteria takes one of the two thing counts | ERROR | none |
+| `pf-iot-mitigationaction-name-charset` | AWS::IoT::MitigationAction | ActionName accepts only [A-Za-z0-9_-] | ERROR | none |
 | `pf-iot-mitigationaction-params-exactly-one` | AWS::IoT::MitigationAction | ActionParams carries exactly one parameter type | ERROR | none |
 | `pf-iot-policy-document-effect` | AWS::IoT::Policy | A policy statement's Effect must be Allow or Deny | ERROR | none |
 | `pf-iot-policy-document-statement` | AWS::IoT::Policy | An IoT policy document must carry at least one statement | ERROR | none |
 | `pf-iot-policy-document-version` | AWS::IoT::Policy | An IoT policy document's Version must be 2012-10-17 | ERROR | none |
 | `pf-iot-policy-name-charset` | AWS::IoT::Policy | PolicyName accepts only [A-Za-z0-9_+=,.@-] | ERROR | none |
+| `pf-iot-policy-statement-fields` | AWS::IoT::Policy | Every IoT policy statement needs Effect, Action and Resource | ERROR | none |
 | `pf-iot-policyprincipal-principal-format` | AWS::IoT::PolicyPrincipalAttachment | A PolicyPrincipalAttachment principal must be a certificate ARN or a Cognito identity | ERROR | none |
 | `pf-iot-provisioningtemplate-body-json` | AWS::IoT::ProvisioningTemplate | TemplateBody must be parseable JSON | ERROR | none |
 | `pf-iot-provisioningtemplate-hook-region` | AWS::IoT::ProvisioningTemplate | A pre-provisioning hook's Lambda must live in the template's region | ERROR | none |
@@ -2330,6 +2356,8 @@
 | `pf-iot-rolealias-name-charset` | AWS::IoT::RoleAlias | RoleAlias accepts only [A-Za-z0-9_=,@-] | ERROR | none |
 | `pf-iot-rule-lambda-permission` | AWS::IoT::TopicRule<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | An IoT rule's Lambda action needs a permission that lets iot.amazonaws.com invoke the function | WARN | none |
 | `pf-iot-scheduledaudit-frequency-day` | AWS::IoT::ScheduledAudit | Frequency decides which day property is required | ERROR | none |
+| `pf-iot-scheduledaudit-name-charset` | AWS::IoT::ScheduledAudit | ScheduledAuditName accepts only [A-Za-z0-9_-] | ERROR | none |
+| `pf-iot-scheduledaudit-target-checks` | AWS::IoT::ScheduledAudit | A scheduled audit needs at least one TargetCheckNames entry | ERROR | none |
 | `pf-iot-sql-from-topic-filter` | AWS::IoT::TopicRule | A rule's FROM topic filter must use # only as the last level and + alone in its level | ERROR | none |
 | `pf-iot-sql-version-functions` | AWS::IoT::TopicRule | encode() needs AwsIotSqlVersion 2016-03-23 | ERROR | none |
 | `pf-iot-sql-version-value` | AWS::IoT::TopicRule | AwsIotSqlVersion must be 2015-10-08, 2016-03-23, 2016-03-23-beta or beta | ERROR | none |
