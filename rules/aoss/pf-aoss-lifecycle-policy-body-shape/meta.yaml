@@ -1,0 +1,20 @@
+id: pf-aoss-lifecycle-policy-body-shape
+service: aoss
+benchRegion: us-east-1
+resourceTypes: [AWS::OpenSearchServerless::LifecyclePolicy]
+severity: ERROR
+title: "A retention policy is an object with a non-empty Rules list, and every rule has ResourceType, a Resource list and a retention"
+constraintSource: https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-16 us-east-1 (all ROLLBACK_COMPLETE, HandlerErrorCode InvalidRequest, each the pass document with one change): fail Policy {} -> \"Policy json is invalid, error: [$.Rules: is missing but it is required]\"; pass (one rule: ResourceType index, Resource [index/probe-s/logs], MinIndexRetention 20d) -> CREATE_COMPLETE; fail.array (the pass document wrapped in an array) -> \"[$: array found, object expected]\"; fail.empty-rules (Rules []) -> \"[$.Rules: there must be a minimum of 1 items in the array]\"; fail.no-resource-type -> \"[$.Rules[0].ResourceType: is missing but it is required]\"; fail.no-resource -> \"[$.Rules[0].Resource: is missing but it is required]\"; fail.empty-resource (Resource []) -> \"[$.Rules[0].Resource: there must be a minimum of 1 items in the array]\"; fail.resource-string (Resource a string) -> \"[$.Rules[0].Resource: string found, array expected]\"; fail.no-retention (neither retention key) -> \"[$.Rules[0].MinIndexRetention: is missing but it is required, $.Rules[0].NoMinIndexRetention: is missing but it is required]\". api 2026-12-16 us-east-1 CreateSecurityPolicy (encryption) accepts Rules [] where CreateLifecyclePolicy does not, so the rule stays on Type retention. Lead: emulator sweep 2026-12-16 (AWS Emulator 1.0.1111, aoss family) rejected each shape with its own wording (e.g. \"policy must carry a Rules list\") while no rule fired."
+  expect: "[$.Rules: is missing but it is required]"
+  expect-array: "[$: array found, object expected]"
+  expect-empty-rules: "[$.Rules: there must be a minimum of 1 items in the array]"
+  expect-no-resource-type: "[$.Rules[0].ResourceType: is missing but it is required]"
+  expect-no-resource: "[$.Rules[0].Resource: is missing but it is required]"
+  expect-empty-resource: "[$.Rules[0].Resource: there must be a minimum of 1 items in the array]"
+  expect-resource-string: "[$.Rules[0].Resource: string found, array expected]"
+  expect-no-retention: "[$.Rules[0].MinIndexRetention: is missing but it is required, $.Rules[0].NoMinIndexRetention: is missing but it is required]"
+addedOn: 2026-12-16
