@@ -11,3 +11,5 @@ repro:
   expect: "Neptune is not a valid enum value. Supported values"
 benchRegion: us-east-1
 addedOn: 2026-12-17
+variants:
+  - { path: "Engine", to: "*", why: "reviewed 2026-12-17 against the registry schema aws-neptune-globalcluster.json (Engine enum [neptune]) and the bench run of the same day: CloudFormation's raw-schema validation rejects any value outside the enum with 'is not a valid enum value. Supported values: [neptune]', as it did for the measured 'Neptune'" }
