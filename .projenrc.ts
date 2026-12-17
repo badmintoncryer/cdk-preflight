@@ -162,6 +162,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-amp@^3',
     // emulator-sweep の SES ファミリー（受信ルール系の SES v1 API。v2 は上の client-sesv2）。
     '@aws-sdk/client-ses@^3',
+    // emulator-sweep の CloudWatch Synthetics ファミリー（CreateCanary / CreateGroup / AssociateResource と読み戻し）。
+    '@aws-sdk/client-synthetics@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
