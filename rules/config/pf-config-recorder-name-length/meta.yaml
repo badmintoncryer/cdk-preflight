@@ -1,0 +1,13 @@
+id: pf-config-recorder-name-length
+service: config
+benchRegion: us-east-1
+resourceTypes: [AWS::Config::ConfigurationRecorder]
+severity: ERROR
+title: "A configuration recorder name is at most 256 characters"
+constraintSource: https://docs.aws.amazon.com/config/latest/APIReference/API_ConfigurationRecorder.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (257-char Name) -> ROLLBACK_COMPLETE \"1 validation error detected: Value '[rrr...]' at 'configurationRecorderNames' failed to satisfy constraint: Member must satisfy constraint: [Member must have length less than or equal to 256 ...]\"; direct PutConfigurationRecorder 2026-12-17 -> \"at 'configurationRecorder.name' failed to satisfy constraint: Member must have length less than or equal to 256\""
+  expect: "Member must have length less than or equal to 256"
+addedOn: 2026-12-17

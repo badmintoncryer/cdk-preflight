@@ -1,0 +1,13 @@
+id: pf-config-remediation-max-attempts-range
+service: config
+benchRegion: us-east-1
+resourceTypes: [AWS::Config::RemediationConfiguration]
+severity: ERROR
+title: "MaximumAutomaticAttempts is 1 to 25"
+constraintSource: https://docs.aws.amazon.com/config/latest/APIReference/API_RemediationConfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (MaximumAutomaticAttempts 0 and 26) -> ROLLBACK_COMPLETE \"1 validation error detected: Value '0' at 'remediationConfigurations.1.member.maximumAutomaticAttempts' failed to satisfy constraint: Member must have value greater than or equal to 1\"; direct PutRemediationConfigurations 2026-12-17 with 26 -> \"Member must have value less than or equal to 25\""
+  expect: "maximumAutomaticAttempts' failed to satisfy constraint"
+addedOn: 2026-12-17

@@ -1,0 +1,16 @@
+id: pf-config-rule-source-identifier-required
+service: config
+benchRegion: us-east-1
+resourceTypes: [AWS::Config::ConfigRule]
+severity: ERROR
+title: "An AWS or CUSTOM_LAMBDA rule source needs SourceIdentifier"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-config-configrule-source.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (Owner AWS, no SourceIdentifier) -> ROLLBACK_COMPLETE \"A source identifier should be provided. (Service: Config, Status Code: 400)\"; fail.custom-lambda (Owner CUSTOM_LAMBDA, no SourceIdentifier) -> ROLLBACK_COMPLETE \"A source identifier should be provided. (Service: Config, Status Code: 400)\"; the fail template is the pass template without Source.SourceIdentifier"
+  expect: "A source identifier should be provided"
+  expect-custom-lambda: "A source identifier should be provided"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Config::ConfigRule.Source.SourceIdentifier"

@@ -1,0 +1,14 @@
+id: pf-config-rule-scope-tag-length
+service: config
+benchRegion: us-east-1
+resourceTypes: [AWS::Config::ConfigRule]
+severity: ERROR
+title: "Scope.TagKey is at most 128 characters and Scope.TagValue at most 256"
+constraintSource: https://docs.aws.amazon.com/config/latest/APIReference/API_Scope.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (129-char TagKey) -> ROLLBACK_COMPLETE \"... at 'configRule.scope.tagKey' failed to satisfy constraint: Member must have length less than or equal to 128\"; fail.tag-value (257-char TagValue) -> ROLLBACK_COMPLETE \"... at 'configRule.scope.tagValue' failed to satisfy constraint: Member must have length less than or equal to 256\""
+  expect: "Member must have length less than or equal to 128"
+  expect-tag-value: "Member must have length less than or equal to 256"
+addedOn: 2026-12-17

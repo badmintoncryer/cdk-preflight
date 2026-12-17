@@ -1,0 +1,13 @@
+id: pf-config-rule-custom-policy-runtime
+service: config
+benchRegion: us-east-1
+resourceTypes: [AWS::Config::ConfigRule]
+severity: ERROR
+title: "CustomPolicyDetails.PolicyRuntime must be guard-2.x.x"
+constraintSource: https://docs.aws.amazon.com/config/latest/APIReference/API_CustomPolicyDetails.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (PolicyRuntime guard-1.x.x) -> ROLLBACK_COMPLETE \"1 validation error detected: Value 'guard-1.x.x' at 'configRule.source.customPolicyDetails.policyRuntime' failed to satisfy constraint: Member must satisfy regular expression pattern: guard\\\\-2\\\\.x\\\\.x\""
+  expect: "Member must satisfy regular expression pattern: guard"
+addedOn: 2026-12-17

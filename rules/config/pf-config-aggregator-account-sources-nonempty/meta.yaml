@@ -1,0 +1,13 @@
+id: pf-config-aggregator-account-sources-nonempty
+service: config
+benchRegion: us-east-1
+resourceTypes: [AWS::Config::ConfigurationAggregator]
+severity: ERROR
+title: "An empty AccountAggregationSources list is no aggregation source"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-config-configurationaggregator.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (AccountAggregationSources []) -> ROLLBACK_COMPLETE \"Invalid request provided: The configuration aggregator cannot be created because your request is missing either the AccountAggregationSource or the OrganizationAggregationSource. Include the appropriate aggregation source and try again.\""
+  expect: "missing either the AccountAggregationSource or the OrganizationAggregationSource"
+addedOn: 2026-12-17

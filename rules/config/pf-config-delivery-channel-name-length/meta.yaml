@@ -1,0 +1,13 @@
+id: pf-config-delivery-channel-name-length
+service: config
+benchRegion: us-east-1
+resourceTypes: [AWS::Config::DeliveryChannel]
+severity: ERROR
+title: "A delivery channel name is at most 256 characters"
+constraintSource: https://docs.aws.amazon.com/config/latest/APIReference/API_DeliveryChannel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (257-char Name) -> ROLLBACK_COMPLETE \"1 validation error detected: Value '[ccc...]' at 'deliveryChannelNames' failed to satisfy constraint: Member must satisfy constraint: [Member must have length less than or equal to 256 ...]\"; direct PutDeliveryChannel 2026-12-17 -> \"at 'deliveryChannel.name' failed to satisfy constraint: Member must have length less than or equal to 256\"; pass (256-char Name, same template as pf-config-recorder-name-length pass)"
+  expect: "Member must have length less than or equal to 256"
+addedOn: 2026-12-17

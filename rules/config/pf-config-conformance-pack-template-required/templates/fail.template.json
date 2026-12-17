@@ -1,0 +1,11 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Pack": {
+      "Type": "AWS::Config::ConformancePack",
+      "Properties": {
+        "ConformancePackName": "cdkpf-pack-notemplate"
+      }
+    }
+  }
+}
