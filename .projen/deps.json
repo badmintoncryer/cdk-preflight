@@ -171,6 +171,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-global-accelerator",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-glue",
       "version": "^3",
       "type": "build"
