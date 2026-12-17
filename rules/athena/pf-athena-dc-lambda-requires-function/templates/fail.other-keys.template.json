@@ -1,0 +1,16 @@
+{
+  "Resources": {
+    "R": {
+      "Type": "AWS::Athena::DataCatalog",
+      "Properties": {
+        "Name": "cdkpf-dc-lambda-fn",
+        "Type": "LAMBDA",
+        "Parameters": {
+          "catalog-id": {
+            "Ref": "AWS::AccountId"
+          }
+        }
+      }
+    }
+  }
+}

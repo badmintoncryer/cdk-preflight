@@ -3,11 +3,13 @@ service: athena
 benchRegion: us-east-1
 resourceTypes: [AWS::Athena::WorkGroup]
 severity: ERROR
-title: "ExpectedBucketOwner must be at least 12 characters (a 12-digit account ID)"
+title: "ExpectedBucketOwner must be a 12-digit account ID"
 constraintSource: https://docs.aws.amazon.com/athena/latest/APIReference/API_ResultConfiguration.html
 upstream: pending-engine
 repro:
   method: real-deploy
-  evidence: "api-probe 2026-09-13 us-east-1: CreateWorkGroup -> \"Parameter validation failed: Invalid length for parameter Configuration.ResultConfiguration.ExpectedBucketOwner, value: 4, valid min length: 12\"; bench 2026-09-13 us-east-1: 11-digit ExpectedBucketOwner fail -> \"Invalid request provided: 1 validation error detected: Value at 'configuration.resultConfiguration.expectedBucketOwner' failed to satisfy constraint: Member must have length greater than or equal to 12\" (ROLLBACK_COMPLETE); pass 12-digit -> CREATE_COMPLETE"
+  evidence: "api-probe 2026-09-13 us-east-1: CreateWorkGroup -> \"Parameter validation failed: Invalid length for parameter Configuration.ResultConfiguration.ExpectedBucketOwner, value: 4, valid min length: 12\"; bench 2026-09-13 us-east-1: 11-digit ExpectedBucketOwner fail -> \"Invalid request provided: 1 validation error detected: Value at 'configuration.resultConfiguration.expectedBucketOwner' failed to satisfy constraint: Member must have length greater than or equal to 12\" (ROLLBACK_COMPLETE); pass 12-digit -> CREATE_COMPLETE; emulator sweep 2026-12-17 (aws-emulator 1.0.1111): 13 characters and 12 letters are rejected and nothing caught them; api-probe 2026-12-17 us-east-1: CreateWorkGroup ExpectedBucketOwner 1234567890123 -> \"Member must have length less than or equal to 12\", abcdefghijkl -> \"Member must satisfy regular expression pattern: ^[0-9]+$\"; bench 2026-12-17 us-east-1: fail.too-long -> \"Resource handler returned message: \"Invalid request provided: 1 validation error detected: Value at 'configuration.resultConfiguration.expectedBucketOwner' failed to satisfy constraint: Member must have length less than or equal to 12 (Service: Athena, Status Code: 400, ...)\" (ROLLBACK_COMPLETE); fail.non-digit -> \"Resource handler returned message: \"Invalid request provided: 1 validation error detected: Value at 'configuration.resultConfiguration.expectedBucketOwner' failed to satisfy constraint: Member must satisfy regular expression pattern: ^[0-9]+$ (Service: Athena, Status Code: 400, ...)\" (ROLLBACK_COMPLETE)"
   expect: "1 validation error detected: Value at 'configuration.resultConfiguration.expectedBucketOwner' failed to satisfy constraint: Member must have length greater than or equal to 12"
+  expect-too-long: "Member must have length less than or equal to 12"
+  expect-non-digit: "Member must satisfy regular expression pattern: ^[0-9]+$"
 addedOn: 2026-09-13
