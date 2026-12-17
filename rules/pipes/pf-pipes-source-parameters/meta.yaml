@@ -1,6 +1,6 @@
 id: pf-pipes-source-parameters
 service: pipes
-resourceTypes: [AWS::Pipes::Pipe]
+resourceTypes: [AWS::Pipes::Pipe, AWS::SQS::Queue, AWS::Kinesis::Stream, AWS::DynamoDB::Table, AWS::MSK::Cluster, AWS::AmazonMQ::Broker]
 severity: ERROR
 title: Source parameters must match the source, and stream sources require theirs
 constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-pipes-pipe-pipesourceparameters.html
@@ -8,7 +8,8 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-07 us-east-1: a Kinesis stream source with no SourceParameters -> ROLLBACK_COMPLETE \"SourceParameters.KinesisStreamParameters Missing required parameter.\" A DynamoDB stream source behaves the same. A block that does not match the source ARN gives \"Invalid source parameter provided for source\". Measured the same day via pipes:CreatePipe, where each of KinesisStream/DynamoDBStream/SqsQueue/ActiveMQBroker/ManagedStreamingKafka parameters was accepted on its own matching source.; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: kinesis-block-on-sqs (kinesis block on sqs) -> {\"ValidationErrorFields\":[{\"Name\":\"KinesisStreamParameters\",\"Message\":\"Invalid source parameter provided for source sqs.\"}]}"
+  evidence: "bench 2026-09-07 us-east-1: a Kinesis stream source with no SourceParameters -> ROLLBACK_COMPLETE \"SourceParameters.KinesisStreamParameters Missing required parameter.\" A DynamoDB stream source behaves the same. A block that does not match the source ARN gives \"Invalid source parameter provided for source\". Measured the same day via pipes:CreatePipe, where each of KinesisStream/DynamoDBStream/SqsQueue/ActiveMQBroker/ManagedStreamingKafka parameters was accepted on its own matching source.; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: kinesis-block-on-sqs (kinesis block on sqs) -> {\"ValidationErrorFields\":[{\"Name\":\"KinesisStreamParameters\",\"Message\":\"Invalid source parameter provided for source sqs.\"}]}; emulator sweep follow-up 2026-12-17 us-east-1 (pipes:CreatePipe): an MSK cluster ARN without SourceParameters -> \"SourceParameters.ManagedStreamingKafkaParameters Missing required parameter.\", an smk:// URI without SourceParameters -> \"SourceParameters.SelfManagedKafkaParameters Missing required parameter.\"; sources referenced by Ref / Fn::GetAtt (a Kinesis stream, a DynamoDB StreamArn) are now read by resource type, after the emulator rejected them with the same messages; branch fail template 2026-12-17 us-east-1 (CDKPF_FAIL_VARIANT=mq-missing, an Amazon MQ broker ARN without SourceParameters) -> ROLLBACK_COMPLETE {\"ValidationErrorFields\":[{\"Name\":\"MQBrokerParameters\",\"Message\":\"Missing required parameter. One of ActiveMQBrokerParameters or RabbitMQBrokerParameters is required for mq source.\"}]}"
   expect: "Missing required parameter."
   expect-kinesis-block-on-sqs: "Invalid source parameter provided for source sqs"
+  expect-mq-missing: "One of ActiveMQBrokerParameters or RabbitMQBrokerParameters is required for mq source."
 addedOn: 2026-09-07
