@@ -1,0 +1,25 @@
+{
+  "Resources": {
+    "Rule": {
+      "Type": "AWS::XRay::SamplingRule",
+      "Properties": {
+        "SamplingRule": {
+          "Priority": 9012,
+          "FixedRate": 0.05,
+          "ReservoirSize": 1,
+          "Host": "*",
+          "HTTPMethod": "*",
+          "URLPath": "*",
+          "ServiceName": "*",
+          "ServiceType": "*",
+          "ResourceARN": "*",
+          "Version": 1,
+          "RuleName": "pfxr-attrval-f",
+          "Attributes": {
+            "k": ""
+          }
+        }
+      }
+    }
+  }
+}

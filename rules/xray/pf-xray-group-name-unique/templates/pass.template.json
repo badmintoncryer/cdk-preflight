@@ -1,0 +1,18 @@
+{
+  "Resources": {
+    "GroupA": {
+      "Type": "AWS::XRay::Group",
+      "Properties": {
+        "GroupName": "pfxr-uniq-pa",
+        "FilterExpression": "service(\"cdkpf-no-such-service\")"
+      }
+    },
+    "GroupB": {
+      "Type": "AWS::XRay::Group",
+      "Properties": {
+        "GroupName": "pfxr-uniq-pb",
+        "FilterExpression": "service(\"cdkpf-no-such-service\")"
+      }
+    }
+  }
+}

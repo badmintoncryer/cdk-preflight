@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "Group": {
+      "Type": "AWS::XRay::Group",
+      "Properties": {
+        "GroupName": "default",
+        "FilterExpression": "service(\"cdkpf-no-such-service\")"
+      }
+    }
+  }
+}
