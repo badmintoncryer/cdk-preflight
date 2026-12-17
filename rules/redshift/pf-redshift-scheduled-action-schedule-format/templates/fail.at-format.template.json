@@ -1,0 +1,61 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "R": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "scheduler.redshift.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "pf66-redshift-scheduler",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "redshift:PauseCluster",
+                    "redshift:ResumeCluster",
+                    "redshift:DescribeClusters"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "S": {
+      "Type": "AWS::Redshift::ScheduledAction",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Delete",
+      "Properties": {
+        "ScheduledActionName": "pf-redshift-scheduled-action-schedule-format-at-format",
+        "IamRole": {
+          "Fn::GetAtt": [
+            "R",
+            "Arn"
+          ]
+        },
+        "TargetAction": {
+          "PauseCluster": {
+            "ClusterIdentifier": "cdkpf-no-such-cluster"
+          }
+        },
+        "Schedule": "at(2031-01-01T00:00)"
+      }
+    }
+  }
+}

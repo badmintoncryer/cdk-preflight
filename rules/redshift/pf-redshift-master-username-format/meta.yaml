@@ -1,0 +1,15 @@
+id: pf-redshift-master-username-format
+service: redshift
+resourceTypes: [AWS::Redshift::Cluster]
+severity: ERROR
+title: "MasterUsername must be lowercase, start with a letter and use only [a-z0-9_+.@-]"
+constraintSource: https://docs.aws.amazon.com/redshift/latest/APIReference/API_CreateCluster.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-16 us-east-1 (CreateCluster with a non-existent ClusterSubnetGroupName as a safety net, so an accepted input stops at ClusterSubnetGroupNotFoundFault and no cluster is created): MasterUsername Pfadmin / 1admin / 'pf admin' / pf$admin -> \"InvalidParameterValue: MasterUsername parameter must be lowercase, begin with a letter, contain only alphanumeric characters, underscore ('_'), plus sign ('+'), dot ('.'), at ('@'), or hyphen ('-'), and be less than 128 characters.\"; pf-admin, pf+a.b@c, pf_a+b.c@d-e and a 127- and a 128-character name -> ClusterSubnetGroupNotFoundFault (accepted; the 128 end is the engine schema's maxLength). Found by the emulator sweep (issue #503). bench 2026-12-16 us-east-1: fail (MasterUsername Pfadmin) -> \"Resource handler returned message: \"MasterUsername parameter must be lowercase, begin with a letter, contain only alphanumeric characters, underscore ('_'), plus sign ('+'), dot ('.'), at ('@'), or hyphen ('-'), and be less than 128 characters. (Service: Redshift, Status Code: 400, Request ID: b827ef7a-ef8a-4ffa-ae82-dac83b951cef) (SDK Attempt Count: 1)\" (RequestToken: e4d7e8ff-35c1-c628-f383-f9ec612a14e9, HandlerErrorCode: GeneralServiceException)\" (ROLLBACK_COMPLETE); pass is byte-identical to the pass template of pf-redshift-master-password-length (MasterUsername pfadmin), CREATE_COMPLETE on bench 2026-09-22, so it was not deployed again (a pass deploy creates a billed ra3.large cluster)"
+  expect: "MasterUsername parameter must be lowercase, begin with a letter, contain only alphanumeric characters"
+addedOn: 2026-12-16
+variants:
+  - { path: "MasterUsername", to: "*", why: "api-probe 2026-12-16 us-east-1: the rule fires on a name outside ^[a-z][a-z0-9_+.@-]*$, the set the API's message states; Pfadmin, 1admin, 'pf admin' and pf$admin were refused, pf-admin, pf+a.b@c and pf_a+b.c@d-e accepted" }
