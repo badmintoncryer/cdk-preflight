@@ -261,6 +261,18 @@ function tagMismatches(sent: { Key: string; Value: string }[] | undefined, got: 
   return m(sent) === m(got ?? []) ? [] : [`${at}Tags: submitted ${m(sent)} != returned ${m(got ?? [])}`];
 }
 
+/** ListTagsForResource はページを分けて返す（50 件で 2 ページになる。エミュレータで実測）。 */
+async function listTags(c: Clients, arn: string | undefined): Promise<any[]> {
+  const out: any[] = [];
+  let token: string | undefined;
+  do {
+    const r = await c.xray.send(new ListTagsForResourceCommand({ ResourceARN: arn, NextToken: token }));
+    out.push(...(r.Tags ?? []));
+    token = r.NextToken;
+  } while (token);
+  return out;
+}
+
 async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOutcome> {
   let calls: XRayCall[];
   try {
@@ -313,8 +325,7 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
           const { Tags: sentTags, ...rest } = x.input;
           mismatches.push(...subsetMismatches(canonicalJson(rest), canonicalJson(got), at));
           if (sentTags !== undefined) {
-            const t = await c.xray.send(new ListTagsForResourceCommand({ ResourceARN: created?.GroupARN }));
-            mismatches.push(...tagMismatches(sentTags, t.Tags, at));
+            mismatches.push(...tagMismatches(sentTags, await listTags(c, created?.GroupARN), at));
           }
         } else if (x.kind === 'rule') {
           const arn = created?.SamplingRule?.RuleARN;
@@ -323,8 +334,7 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
           if (!got) mismatches.push(`${at}SamplingRule: not listed by GetSamplingRules`);
           else mismatches.push(...subsetMismatches(canonicalJson(ruleView(x.input.SamplingRule)), canonicalJson(got), `${at}SamplingRule.`));
           if (x.input.Tags !== undefined) {
-            const t = await c.xray.send(new ListTagsForResourceCommand({ ResourceARN: arn }));
-            mismatches.push(...tagMismatches(x.input.Tags, t.Tags, at));
+            mismatches.push(...tagMismatches(x.input.Tags, await listTags(c, arn), at));
           }
         } else if (x.kind === 'policy') {
           const ps = (await c.xray.send(new ListResourcePoliciesCommand({}))).ResourcePolicies ?? [];
