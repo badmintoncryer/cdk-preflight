@@ -8,6 +8,8 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_FAILED \"Invalid request provided: Invalid combination of parameters in EventSelectors. When includeManagementEvents is false, DataResources must not be empty\"; pass -> CREATE_COMPLETE; direct PutEventSelectors on a trail (us-east-1 2026-12-17): IncludeManagementEvents false with DataResources [] -> same message; the fail template is the pass template without EventSelectors[0].DataResources"
   expect: "When includeManagementEvents is false, DataResources must not be empty"
 addedOn: 2026-12-17
+omissionFails:
+  - "AWS::CloudTrail::Trail.EventSelectors.*.DataResources"

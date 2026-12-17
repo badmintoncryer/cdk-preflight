@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_FAILED \"Invalid request provided: Invalid combination of parameters in EventSelectors. When includeManagementEvents is false, ExcludeManagementEventSources must be empty\"; pass -> CREATE_COMPLETE"
   expect: "When includeManagementEvents is false, ExcludeManagementEventSources must be empty"
 addedOn: 2026-12-17

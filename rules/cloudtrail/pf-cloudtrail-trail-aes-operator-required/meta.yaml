@@ -8,6 +8,8 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_FAILED \"Invalid request provided: One or more of the selectors for the readOnly field is empty.\"; pass -> CREATE_COMPLETE; direct PutEventSelectors on a trail (us-east-1 2026-12-17): an eventCategory or eventName field selector without an operator -> \"One or more of the selectors for the eventCategory field is empty.\" / \"... eventName field is empty.\"; the fail template is the pass template without AdvancedEventSelectors[0].FieldSelectors[1].Equals"
   expect: "One or more of the selectors for the readOnly field is empty"
 addedOn: 2026-12-17
+omissionFails:
+  - "AWS::CloudTrail::Trail.AdvancedEventSelectors.*.FieldSelectors.*.Equals"

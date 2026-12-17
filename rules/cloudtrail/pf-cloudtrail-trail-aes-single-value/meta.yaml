@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_FAILED \"Invalid request provided: There are too many values specified for resources.type. The resources.type field can have a maximum of 1 values.\"; pass -> CREATE_COMPLETE; direct PutEventSelectors on a trail (us-east-1 2026-12-17): eventCategory [Data, Management] -> \"The eventCategory field can have a maximum of 1 values\"; readOnly [true, false] -> \"The readOnly field can have a maximum of 1 values\""
   expect: "There are too many values specified for resources.type. The resources.type field can have a maximum of 1 values"
 addedOn: 2026-12-17

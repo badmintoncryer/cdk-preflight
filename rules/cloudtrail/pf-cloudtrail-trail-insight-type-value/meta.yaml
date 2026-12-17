@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_FAILED \"Invalid request provided: The provided value is not a valid Insights type: ApiErrorRate. Valid Insight types are: ApiCallRateInsight and ApiErrorRateInsight. Verify your input and then try again.\"; pass -> CREATE_COMPLETE; direct PutInsightSelectors (us-east-1 2026-12-17): InsightType X -> InvalidInsightSelectorsException with the same message"
   expect: "The provided value is not a valid Insights type: ApiErrorRate"
 addedOn: 2026-12-17
