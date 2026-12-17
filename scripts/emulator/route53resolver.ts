@@ -74,7 +74,7 @@ export const KIND_OF: Readonly<Record<string, Kind>> = {
   [`${NS}ResolverRuleAssociation`]: 'ruleassoc',
 };
 /** 作る順（参照される側が先）。同じタイプの中は論理 ID 順。 */
-const ORDER: readonly string[] = [VPC, VPC_CIDR, SUBNET, SG, LG, ...Object.keys(KIND_OF)];
+export const ORDER: readonly string[] = [VPC, VPC_CIDR, SUBNET, SG, LG, ...Object.keys(KIND_OF)];
 const TOP_FIELDS = ['Type', 'Properties', 'DependsOn', 'Metadata', 'DeletionPolicy', 'UpdateReplacePolicy', 'Condition'];
 
 const isObj = (v: unknown): v is Record<string, any> => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -128,14 +128,18 @@ const PSEUDO: Record<string, string> = {
 
 type Resources = Record<string, any>;
 
-function refValue(id: string, res: Resources, where: string): string {
+/** 他のファミリー（Route 53 Profiles）が自分のリソースタイプを参照できるようにするための、タイプ -> GetAtt できる属性。 */
+export type ExtraAttrs = Readonly<Record<string, readonly string[]>>;
+
+function refValue(id: string, res: Resources, where: string, extra: ExtraAttrs = {}): string {
   const t = res[id]?.Type;
-  if (t !== undefined && ORDER.includes(t)) return TOKEN.ref(id);
+  if (t !== undefined && (ORDER.includes(t) || extra[t] !== undefined)) return TOKEN.ref(id);
   throw new MapperError(`${where}: Ref to ${JSON.stringify(id)} cannot be resolved`);
 }
 
-function attValue(id: string, attr: string, res: Resources, where: string): unknown {
+function attValue(id: string, attr: string, res: Resources, where: string, extra: ExtraAttrs = {}): unknown {
   const t = res[id]?.Type;
+  if (t !== undefined && extra[t]?.includes(attr)) return TOKEN.att(id, attr);
   // VPC の Ipv6CidrBlocks はリスト（Amazon 提供の /56 を 1 つだけ扱う）
   if (t === VPC && attr === 'Ipv6CidrBlocks') return [TOKEN.att(id, 'Ipv6CidrBlock')];
   if (t !== undefined && attrsOf(t)?.includes(attr)) return TOKEN.att(id, attr);
@@ -145,55 +149,55 @@ function attValue(id: string, attr: string, res: Resources, where: string): unkn
 const ATT_IPV6_RE = /^\$\{cdkpf:att:([^.}]+)\.Ipv6CidrBlock\}$/;
 
 /** 値の中の組み込み関数を解決する（擬似パラメータと、作るリソースのトークン）。 */
-export function resolveValue(v: unknown, res: Resources, where: string): unknown {
+export function resolveValue(v: unknown, res: Resources, where: string, extra: ExtraAttrs = {}): unknown {
   if (typeof v === 'string') {
     if (v.includes('{{resolve:')) throw new MapperError(`${where}: dynamic reference ${v} is not mapped`);
     return v;
   }
-  if (Array.isArray(v)) return v.map((x, i) => resolveValue(x, res, `${where}[${i}]`));
+  if (Array.isArray(v)) return v.map((x, i) => resolveValue(x, res, `${where}[${i}]`, extra));
   if (!isObj(v)) return v;
   const keys = Object.keys(v);
   const one = keys.length === 1 ? keys[0] : undefined;
   if (one === 'Ref') {
     if (typeof v.Ref !== 'string') throw new MapperError(`${where}: malformed Ref`);
     if (PSEUDO[v.Ref] !== undefined) return PSEUDO[v.Ref];
-    return refValue(v.Ref, res, where);
+    return refValue(v.Ref, res, where, extra);
   }
   if (one === 'Fn::GetAtt') {
     const ga = v['Fn::GetAtt'];
     const [id, attr] = Array.isArray(ga) ? ga : typeof ga === 'string' ? ga.split('.') : [];
     if (typeof id !== 'string' || typeof attr !== 'string') throw new MapperError(`${where}: malformed Fn::GetAtt`);
-    return attValue(id, attr, res, where);
+    return attValue(id, attr, res, where, extra);
   }
   if (one === 'Fn::Sub') {
     if (typeof v['Fn::Sub'] !== 'string') throw new MapperError(`${where}: Fn::Sub with variables is not supported`);
     return resolveValue(v['Fn::Sub'].replace(/\$\{([^}!]*)\}/g, (_m: string, name: string) => {
       if (PSEUDO[name] !== undefined) return PSEUDO[name];
       const [id, attr] = name.split('.');
-      const x = attr === undefined ? refValue(id, res, where) : attValue(id, attr, res, where);
+      const x = attr === undefined ? refValue(id, res, where, extra) : attValue(id, attr, res, where, extra);
       if (typeof x !== 'string') throw new MapperError(`${where}: Fn::Sub variable \${${name}} is not a string`);
       return x;
-    }), res, where);
+    }), res, where, extra);
   }
   if (one === 'Fn::Join') {
     const j = v['Fn::Join'];
     if (!Array.isArray(j) || j.length !== 2 || typeof j[0] !== 'string') throw new MapperError(`${where}: malformed Fn::Join`);
-    const parts = resolveValue(j[1], res, `${where}.Fn::Join`);
+    const parts = resolveValue(j[1], res, `${where}.Fn::Join`, extra);
     if (!Array.isArray(parts)) throw new MapperError(`${where}: Fn::Join of a non-list`);
     return parts.map((p, i) => { if (typeof p !== 'string') throw new MapperError(`${where}.Fn::Join[${i}]: not a string`); return p; }).join(j[0]);
   }
   if (one === 'Fn::Split') {
     const s = v['Fn::Split'];
     if (!Array.isArray(s) || s.length !== 2 || typeof s[0] !== 'string' || s[0] === '') throw new MapperError(`${where}: malformed Fn::Split`);
-    const text = resolveValue(s[1], res, `${where}.Fn::Split`);
+    const text = resolveValue(s[1], res, `${where}.Fn::Split`, extra);
     if (typeof text !== 'string') throw new MapperError(`${where}: Fn::Split of a non-string`);
     return text.split(s[0]);
   }
   if (one === 'Fn::Select') {
     const s = v['Fn::Select'];
     if (!Array.isArray(s) || s.length !== 2) throw new MapperError(`${where}: malformed Fn::Select`);
-    const i = Number(resolveValue(s[0], res, `${where}.Fn::Select[0]`));
-    const list = resolveValue(s[1], res, `${where}.Fn::Select[1]`);
+    const i = Number(resolveValue(s[0], res, `${where}.Fn::Select[0]`, extra));
+    const list = resolveValue(s[1], res, `${where}.Fn::Select[1]`, extra);
     if (!Array.isArray(list) || !Number.isInteger(i) || i < 0 || i >= list.length) throw new MapperError(`${where}: Fn::Select out of range`);
     return list[i];
   }
@@ -205,7 +209,7 @@ export function resolveValue(v: unknown, res: Resources, where: string): unknown
   if (one === 'Fn::Cidr') {
     const c = v['Fn::Cidr'];
     if (!Array.isArray(c) || c.length !== 3) throw new MapperError(`${where}: malformed Fn::Cidr`);
-    const block = resolveValue(c[0], res, `${where}.Fn::Cidr[0]`);
+    const block = resolveValue(c[0], res, `${where}.Fn::Cidr[0]`, extra);
     const count = Number(c[1]);
     const hostBits = Number(c[2]);
     const m = typeof block === 'string' ? ATT_IPV6_RE.exec(block) : null;
@@ -216,7 +220,7 @@ export function resolveValue(v: unknown, res: Resources, where: string): unknown
   }
   if (keys.some((k) => k.startsWith('Fn::') || k === 'Ref')) throw new MapperError(`${where}: intrinsic ${keys.join(', ')} is not supported`);
   const out: Record<string, unknown> = {};
-  for (const k of keys) out[k] = resolveValue(v[k], res, `${where}.${k}`);
+  for (const k of keys) out[k] = resolveValue(v[k], res, `${where}.${k}`, extra);
   return out;
 }
 
@@ -391,7 +395,7 @@ const bool = (v: unknown, where: string): boolean => {
   throw new MapperError(`${where}: not a boolean: ${JSON.stringify(v)}`);
 };
 
-function mapPrereq(id: string, type: string, p: Record<string, any>): Record<string, any> {
+export function mapPrereq(id: string, type: string, p: Record<string, any>): Record<string, any> {
   const w = `${id}.Properties`;
   const o: Record<string, any> = {};
   switch (type) {
@@ -466,9 +470,9 @@ export function replaceTokens<T>(v: T, values: Record<string, string>, names: Re
 
 // ---------------------------------------------------------------- emulator call
 
-interface Clients { readonly r: r53r.Route53ResolverClient; readonly ec2: ec2.EC2Client; readonly logs: logsSdk.CloudWatchLogsClient }
+export interface Clients { readonly r: r53r.Route53ResolverClient; readonly ec2: ec2.EC2Client; readonly logs: logsSdk.CloudWatchLogsClient }
 const clientCache = new WeakMap<EmulatorConnection, Clients>();
-function clients(conn: EmulatorConnection): Clients {
+export function clients(conn: EmulatorConnection): Clients {
   let c = clientCache.get(conn);
   if (!c) {
     const cfg = clientConfig(conn);
@@ -485,7 +489,7 @@ function clients(conn: EmulatorConnection): Clients {
 const notFound = (e: any) => /NotFound|does not exist/i.test(`${serviceError(e)?.code ?? ''} ${serviceError(e)?.message ?? ''}`);
 
 /** 遷移中の状態でなくなるまで待つ。 */
-async function settle(get: () => Promise<string | undefined>): Promise<string | undefined> {
+export async function settle(get: () => Promise<string | undefined>): Promise<string | undefined> {
   let s: string | undefined;
   for (let i = 0; i < 300; i++) {
     s = await get();
@@ -496,7 +500,7 @@ async function settle(get: () => Promise<string | undefined>): Promise<string | 
 }
 
 /** 消えるまで待つ（Get が NotFound を返すか、状態が遷移中でなくなるまで）。 */
-async function gone(get: () => Promise<string | undefined>): Promise<void> {
+export async function gone(get: () => Promise<string | undefined>): Promise<void> {
   try {
     await settle(get);
   } catch (e) {
@@ -504,7 +508,7 @@ async function gone(get: () => Promise<string | undefined>): Promise<void> {
   }
 }
 
-async function createPrereq(cs: Clients, s: Step, sent: Record<string, any>, values: Record<string, string>, cleanup: (() => Promise<unknown>)[]): Promise<void> {
+export async function createPrereq(cs: Clients, s: Step, sent: Record<string, any>, values: Record<string, string>, cleanup: (() => Promise<unknown>)[]): Promise<void> {
   const c = cs.ec2;
   const put = (attrs: Record<string, string | undefined>, ref: string) => {
     values[TOKEN.ref(s.id)] = ref;
@@ -552,7 +556,7 @@ async function createPrereq(cs: Clients, s: Step, sent: Record<string, any>, val
 const rid = () => `cdkpf-${randomBytes(8).toString('hex')}`;
 
 /** 作ったものの読み戻しと片付けに使う鍵。 */
-interface Created { readonly step: Step; readonly sent: Step; readonly key: string }
+export interface Created { readonly step: Step; readonly sent: Step; readonly key: string }
 
 const OK: Readonly<Record<Kind, string | undefined>> = {
   fdl: 'COMPLETE',
@@ -568,7 +572,7 @@ const OK: Readonly<Record<Kind, string | undefined>> = {
 };
 
 /** 作って ID / ARN を values に入れ、片付けを積む。成功の状態でなければ拒否の理由を返す。 */
-async function createResolver(c: r53r.Route53ResolverClient, kind: Kind, s: Step, sent: Step, values: Record<string, string>,
+export async function createResolver(c: r53r.Route53ResolverClient, kind: Kind, s: Step, sent: Step, values: Record<string, string>,
   cleanup: (() => Promise<unknown>)[]): Promise<{ key: string; bad?: string }> {
   const put = (attrs: Record<string, string | undefined>, ref: string) => {
     values[TOKEN.ref(s.id)] = ref;
@@ -704,7 +708,7 @@ async function createResolver(c: r53r.Route53ResolverClient, kind: Kind, s: Step
  * 取りこぼしを全部消す（関連付け -> ルール -> エンドポイント -> ファイアウォール -> クエリログ設定 -> DNSSEC）。
  * AWS 管理のドメインリストと自動定義のルールは消さない。このファミリーはエミュレータを専有する前提。
  */
-async function wipe(c: r53r.Route53ResolverClient): Promise<void> {
+export async function wipe(c: r53r.Route53ResolverClient): Promise<void> {
   const q = <T>(p: Promise<T>) => p.catch(() => undefined);
   for (const a of (await c.send(new r53r.ListResolverRuleAssociationsCommand({ MaxResults: 100 }))).ResolverRuleAssociations ?? []) {
     if (String(a.ResolverRuleId).startsWith('rslvr-autodefined')) continue;
@@ -768,7 +772,7 @@ export function roundTripView(kind: Kind, input: Record<string, any>): Record<st
   return v;
 }
 
-async function roundTrip(c: r53r.Route53ResolverClient, x: Created): Promise<string[]> {
+export async function roundTrip(c: r53r.Route53ResolverClient, x: Created): Promise<string[]> {
   const kind = KIND_OF[x.step.type];
   const at = `${x.step.id}.`;
   const out: string[] = [];

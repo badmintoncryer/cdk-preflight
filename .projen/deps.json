@@ -266,6 +266,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-route53profiles",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-route53resolver",
       "version": "^3",
       "type": "build"
