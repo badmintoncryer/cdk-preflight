@@ -6,6 +6,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-amp",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-api-gateway",
       "version": "^3",
       "type": "build"
@@ -62,6 +67,11 @@
     },
     {
       "name": "@aws-sdk/client-cloudfront",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-cloudtrail",
       "version": "^3",
       "type": "build"
     },
@@ -171,6 +181,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-kinesis-analytics-v2",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-kinesis",
       "version": "^3",
       "type": "build"
@@ -242,6 +257,11 @@
     },
     {
       "name": "@aws-sdk/client-servicediscovery",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-ses",
       "version": "^3",
       "type": "build"
     },

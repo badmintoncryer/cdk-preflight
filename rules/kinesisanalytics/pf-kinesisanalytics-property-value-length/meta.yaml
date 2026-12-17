@@ -1,0 +1,14 @@
+id: pf-kinesisanalytics-property-value-length
+service: kinesisanalytics
+resourceTypes: [AWS::KinesisAnalyticsV2::Application]
+benchRegion: us-east-1
+severity: ERROR
+title: "Property values must be 1 to 2048 characters long"
+constraintSource: https://docs.aws.amazon.com/managed-flink/latest/apiv2/API_PropertyGroup.html
+upstream: cfn-schema
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1 (workload-dev): fail template (a PropertyMap value \"\") -> ROLLBACK_COMPLETE with \"Validation failed with 1 error(s). Call DescribeEvents to retrieve the full list of issues with resource and property details, resolve each error, then retry the operation. [DescribeEvents: PROPERTY_VALIDATION App /Resources/App/Properties/ApplicationConfiguration/EnvironmentProperties/PropertyGroups/0/PropertyMap/k: #/ApplicationConfiguration/EnvironmentProperties/PropertyGroups/0/PropertyMap/k: expected minLength: 1, actual: 0]\"; pass template (values of 1 and 2048 characters) -> CREATE_COMPLETE; branch fail templates 2026-12-17 us-east-1 (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE: too-long (a 2049-character value) -> [DescribeEvents: PROPERTY_VALIDATION App /Resources/App/Properties/ApplicationConfiguration/EnvironmentProperties/PropertyGroups/0/PropertyMap/k: #/ApplicationConfiguration/EnvironmentProperties/PropertyGroups/0/PropertyMap/k: expected maxLength: 2048, actual: 2049]. The registry schema carries the bounds under patternProperties and CloudFormation's server-side validation enforces them, while the bundled engine is silent -> upstream: cfn-schema. Found by the emulator sweep (emulator 1.0.1111 rejects both with the API's length constraint)."
+  expect: "expected minLength: 1, actual: 0"
+  expect-too-long: "expected maxLength: 2048, actual: 2049"
+addedOn: 2026-12-17

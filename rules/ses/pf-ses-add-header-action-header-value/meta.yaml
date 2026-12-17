@@ -1,0 +1,14 @@
+id: pf-ses-add-header-action-header-value
+service: ses
+benchRegion: us-east-1
+resourceTypes: [AWS::SES::ReceiptRule]
+severity: ERROR
+title: "An AddHeaderAction's HeaderValue has no line breaks and at most 2,048 characters"
+constraintSource: https://docs.aws.amazon.com/ses/latest/APIReference/API_AddHeaderAction.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail template (HeaderValue of 2,049 characters) -> ROLLBACK_COMPLETE with Resource handler returned message: \"Header value exceeds 2048 characters (Service: Ses, Status Code: 400)\" (HandlerErrorCode: InvalidRequest); pass template (2,048 characters) -> CREATE_COMPLETE. Branch line-break (bench 2026-12-17 us-east-1, CDKPF_FAIL_VARIANT=line-break): HeaderValue \"cdk-preflight\\nX-Injected: 1\" -> ROLLBACK_COMPLETE with Resource handler returned message: \"Invalid header value: cdk-preflight0x000aX-Injected: 1 (Service: Ses, Status Code: 400)\" (HandlerErrorCode: InvalidRequest). api 2026-12-17 us-east-1: \"a\\nb\" and \"a\\rb\" are rejected with \"Invalid header value: a0x000ab\" / \"a0x000db\", 2,049 characters with \"Header value exceeds 2048 characters\"; a tab, NUL, DEL, a non-ASCII letter, the empty string and 2,048 characters are accepted."
+  expect: "Header value exceeds 2048 characters"
+  expect-line-break: "Invalid header value: cdk-preflight0x000aX-Injected: 1"
+addedOn: 2026-12-17

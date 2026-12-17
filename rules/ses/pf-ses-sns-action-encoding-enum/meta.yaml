@@ -1,0 +1,13 @@
+id: pf-ses-sns-action-encoding-enum
+service: ses
+benchRegion: us-east-1
+resourceTypes: [AWS::SES::ReceiptRule]
+severity: ERROR
+title: "An SNSAction's Encoding is UTF-8 or Base64, spelled exactly"
+constraintSource: https://docs.aws.amazon.com/ses/latest/APIReference/API_SNSAction.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail template (SNSAction.Encoding \"base64\" on a topic of the same stack with an ses.amazonaws.com publish policy) -> ROLLBACK_COMPLETE with Resource handler returned message: \"1 validation error detected: Value at 'rule.actions.1.member.sNSAction.encoding' failed to satisfy constraint: Member must satisfy enum value set: [Base64, UTF-8] (Service: Ses, Status Code: 400)\" (HandlerErrorCode: InvalidRequest); pass template (\"Base64\") -> CREATE_COMPLETE. api 2026-12-17 us-east-1: utf-8 and base64 are rejected with the same sentence before the topic is looked up (a nonexistent topic answers \"Could not publish to SNS topic\" only for UTF-8 / Base64)."
+  expect: "Value at 'rule.actions.1.member.sNSAction.encoding' failed to satisfy constraint: Member must satisfy enum value set: [Base64, UTF-8]"
+addedOn: 2026-12-17

@@ -1,0 +1,18 @@
+id: pf-cloudtrail-trail-es-management-needs-data
+service: cloudtrail
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudTrail::Trail]
+severity: ERROR
+title: "An event selector that excludes management events needs data resources"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-eventselector.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_FAILED \"Invalid request provided: Invalid combination of parameters in EventSelectors. When includeManagementEvents is false, DataResources must not be empty\"; pass -> CREATE_COMPLETE; direct PutEventSelectors on a trail (us-east-1 2026-12-17): IncludeManagementEvents false with DataResources [] -> same message; the fail template is the pass template without EventSelectors[0].DataResources"
+  expect: "When includeManagementEvents is false, DataResources must not be empty"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::CloudTrail::Trail.EventSelectors.*.DataResources"
+variants:
+  - { path: "EventSelectors.0.ReadWriteType", to: "ReadOnly", why: "measured 2026-12-17 us-east-1 with a direct PutEventSelectors on a trail: the same selector with ReadWriteType ReadOnly is rejected with the same message" }
+  - { path: "EventSelectors.0.ReadWriteType", to: "WriteOnly", why: "measured 2026-12-17 us-east-1 with a direct PutEventSelectors on a trail: the same selector with ReadWriteType WriteOnly is rejected with the same message" }

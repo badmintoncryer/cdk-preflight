@@ -1,0 +1,13 @@
+id: pf-ses-stop-action-scope-enum
+service: ses
+benchRegion: us-east-1
+resourceTypes: [AWS::SES::ReceiptRule]
+severity: ERROR
+title: "A StopAction's Scope is RuleSet, spelled exactly"
+constraintSource: https://docs.aws.amazon.com/ses/latest/APIReference/API_StopAction.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail template (StopAction.Scope \"RULESET\") -> ROLLBACK_COMPLETE with Resource handler returned message: \"1 validation error detected: Value at 'rule.actions.1.member.stopAction.scope' failed to satisfy constraint: Member must satisfy enum value set: [RuleSet] (Service: Ses, Status Code: 400)\" (HandlerErrorCode: InvalidRequest); pass template (\"RuleSet\") -> CREATE_COMPLETE. api 2026-12-17 us-east-1: ruleset and RULESET are rejected with the same sentence, RuleSet is accepted."
+  expect: "Value at 'rule.actions.1.member.stopAction.scope' failed to satisfy constraint: Member must satisfy enum value set: [RuleSet]"
+addedOn: 2026-12-17

@@ -1,0 +1,13 @@
+id: pf-cloudtrail-trail-aes-duplicate-selector
+service: cloudtrail
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudTrail::Trail]
+severity: ERROR
+title: "Two advanced event selectors with the same name and the same field selectors are duplicates"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-advancedfieldselector.html
+upstream: cfn-schema
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (two selectors with the same field selectors in another order) -> ROLLBACK_COMPLETE \"Validation failed with 1 error(s). [DescribeEvents: PROPERTY_VALIDATION Trail /Resources/Trail/Properties/AdvancedEventSelectors: #/AdvancedEventSelectors: array items are not unique]\" (the registry schema closes it at CreateStack; the bundled engine is silent); pass -> CREATE_COMPLETE; direct PutEventSelectors on a trail (us-east-1 2026-12-17): the same pair, and two selectors both named a with equal field selectors -> \"A duplicate list of event selectors was found. Only one list of event selectors is allowed.\"; differently named selectors, or only one of them named, with equal field selectors -> accepted"
+  expect: "#/AdvancedEventSelectors: array items are not unique"
+addedOn: 2026-12-17

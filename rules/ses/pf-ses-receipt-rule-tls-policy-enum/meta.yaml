@@ -1,0 +1,15 @@
+id: pf-ses-receipt-rule-tls-policy-enum
+service: ses
+benchRegion: us-east-1
+resourceTypes: [AWS::SES::ReceiptRule]
+severity: ERROR
+title: "A receipt rule's TlsPolicy is Require or Optional (mixed case, not the configuration set's REQUIRE)"
+constraintSource: https://docs.aws.amazon.com/ses/latest/APIReference/API_ReceiptRule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail template (Rule.TlsPolicy \"REQUIRE\", the configuration set's spelling) -> ROLLBACK_COMPLETE with Resource handler returned message: \"1 validation error detected: Value at 'rule.tlsPolicy' failed to satisfy constraint: Member must satisfy enum value set: [Optional, Require] (Service: Ses, Status Code: 400)\" (HandlerErrorCode: InvalidRequest); pass template (\"Require\") -> CREATE_COMPLETE. api 2026-12-17 us-east-1: REQUIRE, require and the empty string are rejected with the same sentence, Require and Optional are accepted. The registry schema leaves Rule.TlsPolicy an open string, so the engine reports nothing."
+  expect: "Value at 'rule.tlsPolicy' failed to satisfy constraint: Member must satisfy enum value set: [Optional, Require]"
+variants:
+  - { path: "Rule.TlsPolicy", to: "*", why: "api 2026-12-17 us-east-1: the service closes the set itself (Member must satisfy enum value set: [Optional, Require]); REQUIRE, require and the empty string were each rejected with that sentence, so any other value is rejected the same way" }
+addedOn: 2026-12-17

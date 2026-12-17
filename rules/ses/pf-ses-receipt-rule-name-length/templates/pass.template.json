@@ -1,0 +1,27 @@
+{
+  "Resources": {
+    "RS": {
+      "Type": "AWS::SES::ReceiptRuleSet",
+      "Properties": {}
+    },
+    "RR": {
+      "Type": "AWS::SES::ReceiptRule",
+      "Properties": {
+        "RuleSetName": {
+          "Ref": "RS"
+        },
+        "Rule": {
+          "Name": "pf-ses-rule-len-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "Actions": [
+            {
+              "AddHeaderAction": {
+                "HeaderName": "X-PF",
+                "HeaderValue": "cdk-preflight"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

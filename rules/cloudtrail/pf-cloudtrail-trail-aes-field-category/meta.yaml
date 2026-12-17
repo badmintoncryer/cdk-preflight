@@ -1,0 +1,13 @@
+id: pf-cloudtrail-trail-aes-field-category
+service: cloudtrail
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudTrail::Trail]
+severity: ERROR
+title: "Each eventCategory accepts only its own advanced event selector fields"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-advancedfieldselector.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_FAILED \"Invalid request provided: The following field is not allowed when the eventCategory field value equals Management: eventName.\"; pass -> CREATE_COMPLETE; direct PutEventSelectors on a trail (us-east-1 2026-12-17): rejected \"...equals Management: X\" for X in eventName, eventType, errorCode, resources.type, resources.ARN, sessionCredentialFromConsole, userIdentity.arn, vpcEndpointId (eventSource and readOnly accepted); \"...equals Data: X\" for errorCode and vpcEndpointId (eventName, eventSource, eventType, readOnly, sessionCredentialFromConsole, userIdentity.arn accepted); \"...equals NetworkActivity: X\" for readOnly, eventType, resources.type, resources.ARN, sessionCredentialFromConsole (eventName, errorCode, userIdentity.arn, vpcEndpointId accepted)"
+  expect: "The following field is not allowed when the eventCategory field value equals Management: eventName"
+addedOn: 2026-12-17

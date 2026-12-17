@@ -154,6 +154,14 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-redshift-serverless@^3',
     // emulator-sweep の Amazon Keyspaces ファミリー（CreateKeyspace / CreateType / CreateTable と読み戻し）。
     '@aws-sdk/client-keyspaces@^3',
+    // emulator-sweep の CloudTrail ファミリー（CreateTrail / PutEventSelectors / CreateEventDataStore / CreateChannel / PutResourcePolicy / CreateDashboard と読み戻し）。
+    '@aws-sdk/client-cloudtrail@^3',
+    // emulator-sweep の Managed Service for Apache Flink ファミリー（CreateApplication / AddApplication* と読み戻し）。
+    '@aws-sdk/client-kinesis-analytics-v2@^3',
+    // emulator-sweep の Amazon Managed Service for Prometheus ファミリー（CreateWorkspace / CreateRuleGroupsNamespace / PutResourcePolicy / CreateAnomalyDetector ほかと読み戻し）。
+    '@aws-sdk/client-amp@^3',
+    // emulator-sweep の SES ファミリー（受信ルール系の SES v1 API。v2 は上の client-sesv2）。
+    '@aws-sdk/client-ses@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

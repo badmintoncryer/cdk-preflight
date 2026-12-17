@@ -1,0 +1,16 @@
+id: pf-cloudtrail-trail-es-exclude-sources-value
+service: cloudtrail
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudTrail::Trail]
+severity: WARN
+title: "ExcludeManagementEventSources accepts only kms.amazonaws.com and rdsdata.amazonaws.com"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-eventselector.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_FAILED \"Invalid request provided: One or more ExcludeManagementEventSources values are invalid.\"; pass -> CREATE_COMPLETE; direct PutEventSelectors on a trail (us-east-1 2026-12-17): rdsdata.amazonaws.com and kms.amazonaws.com accepted"
+  expect: "One or more ExcludeManagementEventSources values are invalid"
+addedOn: 2026-12-17
+variants:
+  - { path: "EventSelectors.0.ReadWriteType", to: "ReadOnly", why: "measured 2026-12-17 us-east-1 with a direct PutEventSelectors on a trail: the same selector with ReadWriteType ReadOnly is rejected with the same message" }
+  - { path: "EventSelectors.0.ReadWriteType", to: "WriteOnly", why: "measured 2026-12-17 us-east-1 with a direct PutEventSelectors on a trail: the same selector with ReadWriteType WriteOnly is rejected with the same message" }

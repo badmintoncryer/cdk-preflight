@@ -1,0 +1,13 @@
+id: pf-aps-ws-am-definition-not-empty
+service: aps
+resourceTypes: [AWS::APS::Workspace]
+benchRegion: us-east-1
+severity: ERROR
+title: "An Alertmanager definition, when present, has content"
+constraintSource: https://docs.aws.amazon.com/prometheus/latest/APIReference/API_CreateAlertManagerDefinition.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (AlertManagerDefinition \"\") -> ROLLBACK_COMPLETE \"Resource handler returned message: \\\"ValidationException: Malformed Alertmanager definition.\\\" (HandlerErrorCode: InvalidRequest)\"; pass (route and receiver r1 under alertmanager_config: |) -> CREATE_COMPLETE, deleted. Blank and comment-only bodies measured on the API the same day (aws amp create-alert-manager-definition with data \"  \\n\" and \"# only a comment\\n\" -> ValidationException \"Malformed Alertmanager definition.\"). Found by the emulator sweep (aps family, emulator 1.0.1111 rejects \"\" too, with \"the alert manager definition must not be empty\"); nothing in the pack or the engine caught it"
+  expect: "ValidationException: Malformed Alertmanager definition"
+addedOn: 2026-12-17

@@ -1,0 +1,16 @@
+id: pf-kinesisanalytics-glue-catalog-database
+service: kinesisanalytics
+resourceTypes: [AWS::KinesisAnalyticsV2::Application]
+benchRegion: us-east-1
+severity: ERROR
+title: "A Studio CatalogConfiguration needs a GlueDataCatalogConfiguration with a DatabaseARN"
+constraintSource: https://docs.aws.amazon.com/managed-flink/latest/apiv2/API_GlueDataCatalogConfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1 (workload-dev): fail template (Studio GlueDataCatalogConfiguration {}) -> ROLLBACK_COMPLETE with \"Resource handler returned message: \"1 validation error detected: Value null at 'applicationConfiguration.zeppelinApplicationConfiguration.catalogConfiguration.glueDataCatalogConfiguration.databaseARN' failed to satisfy constraint: Member must not be null (Service: KinesisAnalyticsV2, Status Code: 400, ...)\"\"; pass template -> CREATE_COMPLETE; branch fail templates 2026-12-17 us-east-1 (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE: no-glue (CatalogConfiguration {}) -> 1 validation error detected: Value null at 'applicationConfiguration.zeppelinApplicationConfiguration.catalogConfiguration.glueDataCatalogConfiguration' failed to satisfy constraint: Member must not be null. The registry schema requires neither member, so the bundled engine is silent. Found by the emulator sweep (emulator 1.0.1111 rejects the DatabaseARN case the same way)."
+  expect: "glueDataCatalogConfiguration.databaseARN' failed to satisfy constraint: Member must not be null"
+  expect-no-glue: "catalogConfiguration.glueDataCatalogConfiguration' failed to satisfy constraint: Member must not be null"
+addedOn: 2026-12-17
+variants:
+  - { path: "ApplicationMode", to: "STREAMING", why: "measured 2026-12-17 us-east-1 with a direct CreateApplication (ZEPPELIN-FLINK-3_0, ApplicationMode STREAMING): the same missing member is refused with the same 'Value null at ...' ValidationException, which the service's input validation raises before it looks at the mode" }
