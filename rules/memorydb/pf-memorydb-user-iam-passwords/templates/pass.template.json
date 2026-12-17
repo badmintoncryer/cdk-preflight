@@ -1,0 +1,14 @@
+{
+  "Resources": {
+    "U": {
+      "Type": "AWS::MemoryDB::User",
+      "Properties": {
+        "UserName": "cdkpf-iampasswords",
+        "AccessString": "on ~* &* +@all",
+        "AuthenticationMode": {
+          "Type": "iam"
+        }
+      }
+    }
+  }
+}

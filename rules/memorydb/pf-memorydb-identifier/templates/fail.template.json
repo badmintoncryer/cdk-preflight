@@ -1,0 +1,17 @@
+{
+  "Resources": {
+    "U": {
+      "Type": "AWS::MemoryDB::User",
+      "Properties": {
+        "UserName": "cdkpf-identifier--a",
+        "AccessString": "on ~* &* +@all",
+        "AuthenticationMode": {
+          "Type": "password",
+          "Passwords": [
+            "cdkpfBenchPwxxxx"
+          ]
+        }
+      }
+    }
+  }
+}

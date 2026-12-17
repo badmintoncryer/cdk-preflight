@@ -1,0 +1,10 @@
+{
+  "Resources": {
+    "A": {
+      "Type": "AWS::MemoryDB::ACL",
+      "Properties": {
+        "ACLName": "9cdkpf-identifier-a"
+      }
+    }
+  }
+}

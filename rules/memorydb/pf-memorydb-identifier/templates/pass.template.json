@@ -1,0 +1,30 @@
+{
+  "Resources": {
+    "U": {
+      "Type": "AWS::MemoryDB::User",
+      "Properties": {
+        "UserName": "cdkpf-identifier-uxxxxxxxxxxxxxxxxxxxxxx",
+        "AccessString": "on ~* &* +@all",
+        "AuthenticationMode": {
+          "Type": "password",
+          "Passwords": [
+            "cdkpfBenchPwxxxx"
+          ]
+        }
+      }
+    },
+    "A": {
+      "Type": "AWS::MemoryDB::ACL",
+      "Properties": {
+        "ACLName": "cdkpf-identifier-axxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    "P": {
+      "Type": "AWS::MemoryDB::ParameterGroup",
+      "Properties": {
+        "ParameterGroupName": "cdkpf-identifier-pxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "Family": "memorydb_redis7"
+      }
+    }
+  }
+}

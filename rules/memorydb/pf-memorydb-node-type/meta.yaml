@@ -1,0 +1,12 @@
+id: pf-memorydb-node-type
+service: memorydb
+resourceTypes: [AWS::MemoryDB::Cluster]
+severity: ERROR
+title: "A MemoryDB node type starts with db."
+constraintSource: https://docs.aws.amazon.com/memorydb/latest/devguide/nodes.supportedtypes.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "TBD"
+addedOn: 2026-12-17

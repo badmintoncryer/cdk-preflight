@@ -1,0 +1,12 @@
+id: pf-memorydb-user-iam-passwords
+service: memorydb
+resourceTypes: [AWS::MemoryDB::User]
+severity: ERROR
+title: "An iam user has no passwords"
+constraintSource: https://docs.aws.amazon.com/memorydb/latest/APIReference/API_AuthenticationMode.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "TBD"
+addedOn: 2026-12-17
