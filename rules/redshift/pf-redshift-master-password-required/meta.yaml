@@ -1,0 +1,15 @@
+id: pf-redshift-master-password-required
+service: redshift
+resourceTypes: [AWS::Redshift::Cluster]
+severity: ERROR
+title: "A new cluster needs MasterUserPassword unless ManageMasterPassword is true"
+constraintSource: https://docs.aws.amazon.com/redshift/latest/APIReference/API_CreateCluster.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-16 us-east-1 (CreateCluster with a non-existent ClusterSubnetGroupName as a safety net): no MasterUserPassword and no ManageMasterPassword, and the same with --no-manage-master-password -> \"InvalidParameterValue: You're trying to opt out of having Amazon Redshift manage your admin credentials with AWS Secrets Manager without setting your own admin password. Set an admin password, then try again.\" Found by the emulator sweep (issue #503). bench 2026-12-16 us-east-1: fail (the pass template without MasterUserPassword) -> the CloudFormation handler does not pass the API's message on: \"Resource handler returned message: \"Cluster c-tjblleygylac Not Found Resource of type '%s' with identifier '%s' was not found.\" (RequestToken: db13cdc4-76a9-eded-3ccb-3dbf0e56f160, HandlerErrorCode: NotFound)\" one second after CREATE_IN_PROGRESS (ROLLBACK_COMPLETE, no cluster was created); the only difference from the pass template is the omitted password, and the pass template is byte-identical to the pass template of pf-redshift-master-password-length, CREATE_COMPLETE on bench 2026-09-22, so it was not deployed again (a pass deploy creates a billed ra3.large cluster); omission: the fail template is the pass template without AWS::Redshift::Cluster.MasterUserPassword (measured above)"
+  expect: "Not Found Resource of type '%s' with identifier '%s' was not found"
+addedOn: 2026-12-16
+omissionFails:
+  - "AWS::Redshift::Cluster.MasterUserPassword"

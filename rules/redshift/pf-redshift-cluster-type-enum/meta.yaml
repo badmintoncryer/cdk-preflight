@@ -1,0 +1,13 @@
+id: pf-redshift-cluster-type-enum
+service: redshift
+resourceTypes: [AWS::Redshift::Cluster]
+severity: ERROR
+title: "ClusterType must be single-node or multi-node"
+constraintSource: https://docs.aws.amazon.com/redshift/latest/APIReference/API_CreateCluster.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-16 us-east-1 (CreateCluster with a non-existent ClusterSubnetGroupName as a safety net): ClusterType single -> \"InvalidParameterValue: Invalid cluster type. Cluster type can be one of multi-node or single-node\"; ClusterType Single-Node -> ClusterSubnetGroupNotFoundFault (accepted: the API folds the case, so the rule compares lower-cased; AWS Emulator 1.0.1111 rejects Single-Node). Found by the emulator sweep (issue #503). bench 2026-12-16 us-east-1: fail (ClusterType single) -> \"Resource handler returned message: \"Invalid cluster type. Cluster type can be one of multi-node or single-node (Service: Redshift, Status Code: 400, Request ID: 50cd63f8-ce73-4285-b5ee-dcdb67a097d7) (SDK Attempt Count: 1)\" (RequestToken: 641b431e-e8fc-a898-3def-db962d4918fc, HandlerErrorCode: GeneralServiceException)\" (ROLLBACK_COMPLETE); pass is byte-identical to the pass template of pf-redshift-master-password-length (ClusterType single-node), CREATE_COMPLETE on bench 2026-09-22, so it was not deployed again (a pass deploy creates a billed ra3.large cluster)"
+  expect: "Invalid cluster type. Cluster type can be one of multi-node or single-node"
+addedOn: 2026-12-16
