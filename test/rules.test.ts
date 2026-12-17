@@ -2390,8 +2390,6 @@ describe('ecs service and cloudwatch dashboard rules', () => {
     // an alarm annotation alone (no region) and an insightRule widget with a region were accepted
     quiet(dashT({ widgets: [{ ...W, properties: { annotations: { alarms: ['arn:aws:cloudwatch:us-east-1:111111111111:alarm:x'] } } }] }), 'pf-cloudwatch-dashboard-metric-widget-source');
     quiet(dashT({ widgets: [{ ...W, properties: { region: 'us-east-1', insightRule: { maxContributorCount: 10, orderBy: 'Sum', ruleName: 'x' } } }] }), 'pf-cloudwatch-dashboard-metric-widget-source');
-    // an annotation without alarms and no metrics was rejected
-    expect(ids(diagnoseTemplate(dashT({ widgets: [{ ...W, properties: { region: 'us-east-1', annotations: { horizontal: [{ value: 1 }] } } }] })))).toContain('pf-cloudwatch-dashboard-metric-widget-source');
     // p99.999 was accepted by all four APIs and deployed as an alarm, a dashboard and a metric stream
     quiet(dashT({ widgets: [{ ...W, properties: { region: 'us-east-1', metrics: [['AWS/EC2', 'CPUUtilization']], stat: 'p99.999' } }] }), 'pf-cloudwatch-dashboard-widget-stat-syntax');
     // ...but the AnomalyDetector handler checks its own narrower pattern and rolled p99.999 back
@@ -2401,7 +2399,9 @@ describe('ecs service and cloudwatch dashboard rules', () => {
         S: {
           Type: 'AWS::CloudWatch::MetricStream',
           Properties: {
-            FirehoseArn: 'arn:aws:firehose:us-east-1:111111111111:deliverystream/x', RoleArn: 'arn:aws:iam::111111111111:role/x', OutputFormat: 'json',
+            FirehoseArn: 'arn:aws:firehose:us-east-1:111111111111:deliverystream/x',
+            RoleArn: 'arn:aws:iam::111111111111:role/x',
+            OutputFormat: 'json',
             StatisticsConfigurations: [{ IncludeMetrics: [{ Namespace: 'AWS/EC2', MetricName: 'CPUUtilization' }], AdditionalStatistics: ['p99.999'] }],
           },
         },

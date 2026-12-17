@@ -11,3 +11,5 @@ repro:
   expect: "INVALID_RULE_BODY: MissingKey encountered at AggregateOn in the RuleBody"
   expect-no-log-groups: "INVALID_RULE_BODY: MissingKey encountered at LogGroupNames in the RuleBody"
 addedOn: 2026-12-17
+variants:
+  - { path: "RuleState", to: "ENABLED", why: "PutInsightRule validates RuleName and RuleBody whatever the state: on 2026-12-17 (us-east-1) the ENABLED fail templates of pf-cloudwatch-insight-rule-keys-max, -log-groups, -log-format, -schema, -contribution-filters and -body-unknown-key were rejected by the same INVALID_RULE_NAME / INVALID_RULE_BODY / RULE_BODY_COMPLEXITY validator this rule quotes" }
