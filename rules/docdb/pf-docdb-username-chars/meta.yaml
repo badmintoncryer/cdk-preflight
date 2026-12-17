@@ -1,0 +1,13 @@
+id: pf-docdb-username-chars
+service: docdb
+resourceTypes: [AWS::DocDB::DBCluster]
+severity: ERROR
+title: "MasterUsername allows only letters, digits and underscores"
+constraintSource: https://docs.aws.amazon.com/documentdb/latest/developerguide/API_CreateDBCluster.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1: CreateDBCluster MasterUsername a-b -> \"InvalidParameterValue: Invalid master user name\"; a_b accepted (cluster created and deleted at once), so '_' is allowed although the API reference says letters or numbers (emulator-sweep suspect, #503); bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"Invalid master user name (Service: Rds, Status Code: 400, Request ID: 27c399cf-59e5-4bf3-b9a1-d1ceeab2cbad) (SDK Attempt Count: 1)\" (RequestToken: 87795cb7-3b70-8aa6-b05c-06829b118842, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "Invalid master user name"
+addedOn: 2026-12-17

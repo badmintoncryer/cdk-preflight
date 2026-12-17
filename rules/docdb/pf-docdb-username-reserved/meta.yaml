@@ -1,0 +1,13 @@
+id: pf-docdb-username-reserved
+service: docdb
+resourceTypes: [AWS::DocDB::DBCluster]
+severity: ERROR
+title: "MasterUsername must not be a reserved word"
+constraintSource: https://docs.aws.amazon.com/documentdb/latest/developerguide/API_CreateDBCluster.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1: CreateDBCluster MasterUsername admin / Admin / serviceadmin / rdsadmin / a -> \"InvalidParameterValue: MasterUsername admin cannot be used as it is a reserved word used by the engine\" (each its own name); root and b accepted (created and deleted at once); emulator 1.0.1111 accepts admin, serviceadmin and a (emulator-sweep, #503); bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"MasterUsername admin cannot be used as it is a reserved word used by the engine (Service: Rds, Status Code: 400, Request ID: 57242389-2131-4438-adfd-2e91789dc282) (SDK Attempt Count: 1)\" (RequestToken: e95ec533-9ad8-989b-30d6-94ca568875ac, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "cannot be used as it is a reserved word used by the engine"
+addedOn: 2026-12-17

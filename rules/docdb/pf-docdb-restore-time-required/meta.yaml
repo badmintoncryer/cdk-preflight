@@ -1,0 +1,13 @@
+id: pf-docdb-restore-time-required
+service: docdb
+resourceTypes: [AWS::DocDB::DBCluster]
+severity: ERROR
+title: "A point-in-time restore needs RestoreToTime or UseLatestRestorableTime"
+constraintSource: https://docs.aws.amazon.com/documentdb/latest/developerguide/API_RestoreDBClusterToPointInTime.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "emulator-sweep 2026-12-17 (#503): RestoreDBClusterToPointInTime with neither RestoreToTime nor UseLatestRestorableTime -> \"RestoreToTime must be specified if the UseLatestRestorableTime parameter isn't provided\" on emulator 1.0.1111; the CloudFormation handler checks it first with its own message; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"Failed to create DB Cluster with id: cl-r-lkg9fef2ck1u due to error: You must specify RestoreToTime or UseLatestRestorableTime\" (RequestToken: 0103cde1-9361-23a7-14a4-f6867073e94e, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "You must specify RestoreToTime or UseLatestRestorableTime"
+addedOn: 2026-12-17
