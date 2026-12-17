@@ -6,7 +6,8 @@ import rego.v1
 # accept only letters, digits, "_" and "-" (".", ":", "+", "=", "@" and "%" are rejected, although the
 # message lists them as valid: "The resource name isn't valid. Valid characters: A-Z, a-z, 0-9, and . : + = @
 # _ % - (hyphen)."; ChannelName with ":" fails in automatic tagging instead), and at most 50 characters
-# ("The specified resource name isn't valid. The length cannot exceed 50").
+# ("The specified resource name isn't valid. The length cannot exceed 50"). An empty ManifestName or SourceGroup
+# -> "The channel isn't valid. Every output must have a ManifestName attribute." (or SourceGroup).
 _pf_mtcnf_url := "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html"
 
 _pf_mtcnf_names(name) := array.concat(
@@ -36,4 +37,13 @@ violation contains make_diag_full("pf-mediatailor-channel-name-format", "ERROR",
 	some name in resources_of_type("AWS::MediaTailor::Channel")
 	some n in _pf_mtcnf_names(name)
 	count(n.v) > 50
+}
+
+violation contains make_diag_full("pf-mediatailor-channel-name-format", "ERROR", name, n.path,
+	sprintf("%s is empty; MediaTailor rejects the channel", [n.path]),
+	"Give every output a non-empty ManifestName and SourceGroup",
+	_pf_mtcnf_url) if {
+	some name in resources_of_type("AWS::MediaTailor::Channel")
+	some n in _pf_mtcnf_names(name)
+	n.v == ""
 }

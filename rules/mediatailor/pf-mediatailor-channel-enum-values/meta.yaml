@@ -1,0 +1,14 @@
+id: pf-mediatailor-channel-enum-values
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel]
+severity: ERROR
+title: "A channel's PlaybackMode and Tier use the exact enum values"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateChannel): PlaybackMode loop -> \"Value for PlaybackMode is not valid.\", Tier basic -> \"Value for Tier is not valid.\"; the bundled engine reports these values only as a warning (W3030), so nothing blocks the deploy; CloudFormation refuses them in its server-side validation before the handler runs; bench 2026-12-17 us-east-1: fail -> Validation failed with 1 error(s). Call DescribeEvents to retrieve the full list of issues with resource and property details, resolve each error, then retry the operation. [DescribeEvents: PROPERTY_VALIDATION X /Resources/X/Properties/PlaybackMode: loop is not a valid enum value. Supported values: [LOOP, LINEAR]] (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.tier -> Validation failed with 1 error(s). Call DescribeEvents to retrieve the full list of issues with resource and property details, resolve each error, then retry the operation. [DescribeEvents: PROPERTY_VALIDATION X /Resources/X/Properties/Tier: basic is not a valid enum value. Supported values: [BASIC, STANDARD]] (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: found by the emulator sweep 2026-12-17 (AWS Emulator 1.0.1111 answers \"Value 'loop' at 'playbackMode' failed to satisfy constraint: Member must satisfy enum value set: [LOOP, LINEAR]\")"
+  expect: "PlaybackMode: loop is not a valid enum value"
+  expect-tier: "Tier: basic is not a valid enum value"
+addedOn: 2026-12-17
