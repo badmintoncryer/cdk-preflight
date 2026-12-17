@@ -56,3 +56,14 @@ violation contains make_diag_full("pf-kinesisanalytics-property-group-members", 
 	some [name, i, g] in _pf_kinpgm_groups
 	not _pf_kinlib_has(g, "PropertyGroupId")
 }
+
+violation contains make_diag_full("pf-kinesisanalytics-property-group-members", "ERROR", name,
+	"Properties.ApplicationConfiguration.EnvironmentProperties",
+	"EnvironmentProperties has no PropertyGroups; CreateApplication fails with \"Value null at 'applicationConfiguration.environmentProperties.propertyGroups' failed to satisfy constraint: Member must not be null\"",
+	"Give EnvironmentProperties a PropertyGroups list (an empty list is accepted), or drop EnvironmentProperties",
+	_pf_kinpgm_url) if {
+	some name in resources_of_type("AWS::KinesisAnalyticsV2::Application")
+	ep := _pf_kinlib_obj(_pf_kinlib_appcfg(name), "EnvironmentProperties")
+	not _pf_kinpgm_intrinsic(ep)
+	not _pf_kinlib_has(ep, "PropertyGroups")
+}

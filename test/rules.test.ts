@@ -4127,6 +4127,8 @@ describe('kinesis / managed flink rules', () => {
     fires(groups([{ PropertyGroupId: 'a', PropertyMap: {} }]), 'pf-kinesisanalytics-property-group-members');
     fires(groups([{ PropertyMap: { k: '1' } }]), 'pf-kinesisanalytics-property-group-members');
     silent(groups([{ PropertyGroupId: 'a', PropertyMap: { k: '1' } }]), 'pf-kinesisanalytics-property-group-members');
+    fires(app({ ApplicationConfiguration: { EnvironmentProperties: {} } }), 'pf-kinesisanalytics-property-group-members');
+    silent(groups([]), 'pf-kinesisanalytics-property-group-members');
     silent(groups([{ PropertyGroupId: 'a', PropertyMap: { Ref: 'Map' } }]), 'pf-kinesisanalytics-property-group-members');
     fires(groups([{ PropertyGroupId: 'a', PropertyMap: { k: '' } }]), 'pf-kinesisanalytics-property-value-length');
     fires(groups([{ PropertyGroupId: 'a', PropertyMap: { k: 'a'.repeat(2049) } }]), 'pf-kinesisanalytics-property-value-length');

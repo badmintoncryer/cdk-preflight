@@ -12,3 +12,5 @@ repro:
   expect: "glueDataCatalogConfiguration.databaseARN' failed to satisfy constraint: Member must not be null"
   expect-no-glue: "catalogConfiguration.glueDataCatalogConfiguration' failed to satisfy constraint: Member must not be null"
 addedOn: 2026-12-17
+variants:
+  - { path: "ApplicationMode", to: "STREAMING", why: "measured 2026-12-17 us-east-1 with a direct CreateApplication (ZEPPELIN-FLINK-3_0, ApplicationMode STREAMING): the same missing member is refused with the same 'Value null at ...' ValidationException, which the service's input validation raises before it looks at the mode" }
