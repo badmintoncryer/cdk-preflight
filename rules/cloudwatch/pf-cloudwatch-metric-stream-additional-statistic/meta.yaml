@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReferen
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-08 ap-northeast-1: fail -> ROLLBACK_COMPLETE with \"Invalid request provided: Unsupported statistic p101 for selected OutputFormat\"; the pass side is not benched: it needs a real destination or would create an account-wide policy. api probe 2026-09-08 us-east-1: PutMetricStream with AdditionalStatistics [\"p101\"] -> \"Unsupported statistic p101 for selected OutputFormat\". Bare engine clean (the schema types the list as plain strings)."
+  evidence: "bench 2026-09-08 ap-northeast-1: fail -> ROLLBACK_COMPLETE with \"Invalid request provided: Unsupported statistic p101 for selected OutputFormat\"; the pass side is not benched: it needs a real destination or would create an account-wide policy. api probe 2026-09-08 us-east-1: PutMetricStream with AdditionalStatistics [\"p101\"] -> \"Unsupported statistic p101 for selected OutputFormat\". Bare engine clean (the schema types the list as plain strings). FIX 2026-12-17 (an error message taken for the rule): the shared grammar capped percentile fractions at 2 digits; PutMetricStream accepted p99.999 and p99.9999, and a CloudFormation MetricStream with p99.999 reached CREATE_COMPLETE (us-east-1). The grammar now takes up to 10 digits as the service's own pattern does."
   expect: "Unsupported statistic p101 for selected OutputFormat"
 addedOn: 2026-09-08

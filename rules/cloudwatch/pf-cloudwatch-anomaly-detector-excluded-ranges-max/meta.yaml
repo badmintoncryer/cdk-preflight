@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReferen
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"Input has invalid parameter.\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutAnomalyDetector with 11 excluded time ranges -> InvalidParameterValue Input has invalid parameter.; the same request with 10 ranges accepted. The service names nothing more specific. Bare engine clean on every fail template."
+  expect: "Input has invalid parameter."
 addedOn: 2026-12-17

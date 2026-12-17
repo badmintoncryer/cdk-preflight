@@ -7,6 +7,7 @@ constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"INVALID_RULE_BODY: MissingKey encountered at AggregateOn in the RuleBody. (SDK Attempt Count: 1)\"; pass -> CREATE_COMPLETE. fail.no-log-groups (CDKPF_FAIL_VARIANT) -> ROLLBACK_COMPLETE with Resource handler returned message: \"INVALID_RULE_BODY: MissingKey encountered at LogGroupNames in the RuleBody. (SDK Attempt Count: 1)\". api probe 2026-12-17 us-east-1: PutInsightRule without LogGroupNames, LogFormat, Contribution or AggregateOn -> INVALID_RULE_BODY: MissingKey encountered at <key> in the RuleBody. for each; LogGroupARNs in place of LogGroupNames accepted. Bare engine clean on every fail template."
+  expect: "INVALID_RULE_BODY: MissingKey encountered at AggregateOn in the RuleBody"
+  expect-no-log-groups: "INVALID_RULE_BODY: MissingKey encountered at LogGroupNames in the RuleBody"
 addedOn: 2026-12-17

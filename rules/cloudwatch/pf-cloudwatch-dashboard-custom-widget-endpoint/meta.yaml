@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReferen
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"The dashboard body is invalid, there are 1 validation errors: [ { \"dataPath\": \"/widgets/0/properties\", \"message\": \"Should have required property 'endpoint'\" } ] (SDK Attempt Count: 1)\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutDashboard with a custom widget without endpoint -> the same validation error; with an endpoint ARN of a function that does not exist -> accepted. Bare engine clean on every fail template."
+  expect: "Should have required property 'endpoint'"
 addedOn: 2026-12-17

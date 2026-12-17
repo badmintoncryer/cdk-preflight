@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReferen
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"Either single metric attributes, SingleMetricAnomalyDetector or MetricMathAnomalyDetector can be set, found single metric attributes, SingleMetricAnomalyDetector.\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutAnomalyDetector with top-level Namespace/MetricName/Stat plus SingleMetricAnomalyDetector -> InvalidParameterCombination with the same text. Bare engine clean on every fail template."
+  expect: "Either single metric attributes, SingleMetricAnomalyDetector or MetricMathAnomalyDetector can be set"
 addedOn: 2026-12-17

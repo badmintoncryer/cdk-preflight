@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"INVALID_RULE_BODY: Empty encountered at Keys in the RuleBody. (SDK Attempt Count: 1)\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutInsightRule with Contribution.Keys [] -> the same message. Bare engine clean on every fail template."
+  expect: "INVALID_RULE_BODY: Empty encountered at Keys in the RuleBody"
 addedOn: 2026-12-17

@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReferen
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"Invalid request provided: Invalid Name\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutMetricStream refused a.b, a.b-c_d, 'a b', aa., a@b, a:b, a/b with Invalid Name; accepted a_b, a-b, abc_, A1. Bare engine clean on every fail template."
+  expect: "Invalid Name"
 addedOn: 2026-12-17

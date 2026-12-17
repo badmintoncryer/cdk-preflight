@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReferen
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"INVALID_RULE_NAME: RuleName \"pf ir probe\" does not match the pattern: [A-Za-z0-9][A-Za-z0-9\\-\\_\\.]{0,126}[A-Za-z0-9] (SDK Attempt Count: 1)\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutInsightRule rejected 'bad name', 'bad/name', 'a', 'a-' and a 129-character name with INVALID_RULE_NAME; accepted 'a.b-c_d' and a 128-character name. Bare engine clean on every fail template."
+  expect: "INVALID_RULE_NAME: RuleName"
 addedOn: 2026-12-17

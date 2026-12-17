@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReferen
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"Invalid request provided: AdditionalStatistics less than 1\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutMetricStream with AdditionalStatistics [] -> the same message. Bare engine clean on every fail template."
+  expect: "AdditionalStatistics less than 1"
 addedOn: 2026-12-17

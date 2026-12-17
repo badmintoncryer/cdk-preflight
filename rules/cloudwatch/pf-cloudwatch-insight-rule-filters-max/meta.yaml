@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
-  expect: "TODO"
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"RULE_BODY_COMPLEXITY: A RuleBody must have no more than 4 \"Filters\" in the \"Contribution\". (SDK Attempt Count: 1)\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutInsightRule with 5 Contribution.Filters -> the same message; 4 accepted. Bare engine clean on every fail template."
+  expect: "RULE_BODY_COMPLEXITY: A RuleBody must have no more than 4"
 addedOn: 2026-12-17
