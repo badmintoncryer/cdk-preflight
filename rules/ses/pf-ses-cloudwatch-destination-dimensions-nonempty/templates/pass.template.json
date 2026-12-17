@@ -1,0 +1,31 @@
+{
+  "Resources": {
+    "CS": {
+      "Type": "AWS::SES::ConfigurationSet",
+      "Properties": {}
+    },
+    "ED": {
+      "Type": "AWS::SES::ConfigurationSetEventDestination",
+      "Properties": {
+        "ConfigurationSetName": {
+          "Ref": "CS"
+        },
+        "EventDestination": {
+          "Enabled": true,
+          "MatchingEventTypes": [
+            "SEND"
+          ],
+          "CloudWatchDestination": {
+            "DimensionConfigurations": [
+              {
+                "DimensionName": "ses-source",
+                "DimensionValueSource": "messageTag",
+                "DefaultDimensionValue": "none"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

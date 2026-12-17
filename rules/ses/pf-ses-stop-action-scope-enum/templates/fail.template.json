@@ -1,0 +1,26 @@
+{
+  "Resources": {
+    "RS": {
+      "Type": "AWS::SES::ReceiptRuleSet",
+      "Properties": {}
+    },
+    "RR": {
+      "Type": "AWS::SES::ReceiptRule",
+      "Properties": {
+        "RuleSetName": {
+          "Ref": "RS"
+        },
+        "Rule": {
+          "Name": "pf-ses-stop",
+          "Actions": [
+            {
+              "StopAction": {
+                "Scope": "RULESET"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "Resources": {
+    "CS": {
+      "Type": "AWS::SES::ConfigurationSet",
+      "Properties": {
+        "TrackingOptions": {
+          "HttpsPolicy": "REQUIRE"
+        }
+      }
+    }
+  }
+}

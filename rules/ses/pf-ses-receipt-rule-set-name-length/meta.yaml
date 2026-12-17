@@ -1,0 +1,13 @@
+id: pf-ses-receipt-rule-set-name-length
+service: ses
+benchRegion: us-east-1
+resourceTypes: [AWS::SES::ReceiptRuleSet]
+severity: ERROR
+title: "A receipt rule set's name is at most 64 characters"
+constraintSource: https://docs.aws.amazon.com/ses/latest/APIReference/API_CreateReceiptRuleSet.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail template (RuleSetName of 65 characters, letters and dashes only) -> ROLLBACK_FAILED with Resource handler returned message: \"Not a valid ruleSetName: pf-ses-rs-len-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (Service: Ses, Status Code: 400)\" (HandlerErrorCode: InvalidRequest); pass template (64 characters) -> CREATE_COMPLETE. ROLLBACK_FAILED because the rollback cannot delete a rule set that was never created; verify-rule removed the stack with the resource retained and no rule set was left. api 2026-12-17 us-east-1: 64 characters accepted, 65 rejected with the same sentence."
+  expect: "Not a valid ruleSetName: pf-ses-rs-len-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+addedOn: 2026-12-17
