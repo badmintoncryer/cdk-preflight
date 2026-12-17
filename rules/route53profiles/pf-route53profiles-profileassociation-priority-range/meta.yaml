@@ -1,0 +1,13 @@
+id: pf-route53profiles-profileassociation-priority-range
+service: route53profiles
+benchRegion: us-east-1
+resourceTypes: [AWS::Route53Profiles::ProfileAssociation]
+severity: ERROR
+title: "A Route 53 Profile association priority must be between 100 and 9900"
+constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_route53profiles_AssociateProfile.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "TBD"
+addedOn: 2026-12-17
