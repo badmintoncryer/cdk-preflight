@@ -305,7 +305,7 @@ function clients(conn: EmulatorConnection) {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const notFound = (e: any) => /EntityDoesNotExist|NotFound/.test(String(e?.name ?? e?.Code ?? ''));
-const TRANSITIONAL = new Set(['Requested', 'Creating', 'Updating', 'Restoring', 'Deleting']);
+const TRANSITIONAL = new Set(['Requested', 'Creating', 'Updating', 'Restoring']);
 
 async function describeOne(ds: DirectoryServiceClient, id: string): Promise<any> {
   return (await ds.send(new DescribeDirectoriesCommand({ DirectoryIds: [id] }))).DirectoryDescriptions?.[0];
@@ -336,7 +336,9 @@ async function remove(ds: DirectoryServiceClient, id: string): Promise<void> {
   }
   for (let i = 0; i < 300; i++) {
     try {
-      if ((await describeOne(ds, id)) === undefined) return;
+      // 消したディレクトリは DirectoryIds で引くとしばらく Stage Deleted で返る（エミュレータ 1.0.1111）
+      const got = await describeOne(ds, id);
+      if (got === undefined || got.Stage === 'Deleted') return;
     } catch (e) {
       if (notFound(e)) return;
     }
