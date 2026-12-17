@@ -2,12 +2,16 @@ package cdk_preflight
 
 import rego.v1
 
-# 名前（無ければ印）。名前が組み込み関数なら undefined で、その組は判定しない
-_pf_ctdupsel_name(s) := "__pf_absent" if object.get(s, "Name", "__pf_absent") == "__pf_absent"
+# 同じ名前: どちらも名前を書いていないか、どちらも同じ文字列。名前が組み込み関数なら判定しない
+_pf_ctdupsel_same_name(a, b) if {
+	object.get(a, "Name", "__pf_absent") == "__pf_absent"
+	object.get(b, "Name", "__pf_absent") == "__pf_absent"
+}
 
-_pf_ctdupsel_name(s) := n if {
-	n := object.get(s, "Name", null)
+_pf_ctdupsel_same_name(a, b) if {
+	n := object.get(a, "Name", null)
 	is_string(n)
+	object.get(b, "Name", null) == n
 }
 
 # フィールドセレクタの集合（順序は見ない）。値が全部文字列のときだけ
@@ -48,6 +52,6 @@ violation contains make_diag_full("pf-cloudtrail-trail-aes-duplicate-selector", 
 	some i, a in sels
 	some j, b in sels
 	i < j
-	_pf_ctdupsel_name(a) == _pf_ctdupsel_name(b)
+	_pf_ctdupsel_same_name(a, b)
 	_pf_ctdupsel_set(a) == _pf_ctdupsel_set(b)
 }

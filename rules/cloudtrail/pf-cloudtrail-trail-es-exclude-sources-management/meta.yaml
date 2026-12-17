@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_FAILED \"Invalid request provided: Invalid combination of parameters in EventSelectors. When includeManagementEvents is false, ExcludeManagementEventSources must be empty\"; pass -> CREATE_COMPLETE"
   expect: "When includeManagementEvents is false, ExcludeManagementEventSources must be empty"
 addedOn: 2026-12-17
+variants:
+  - { path: "EventSelectors.0.ReadWriteType", to: "ReadOnly", why: "measured 2026-12-17 us-east-1 with a direct PutEventSelectors on a trail: the same selector with ReadWriteType ReadOnly is rejected with the same message" }
+  - { path: "EventSelectors.0.ReadWriteType", to: "WriteOnly", why: "measured 2026-12-17 us-east-1 with a direct PutEventSelectors on a trail: the same selector with ReadWriteType WriteOnly is rejected with the same message" }

@@ -13,3 +13,6 @@ repro:
 addedOn: 2026-12-17
 omissionFails:
   - "AWS::CloudTrail::Trail.EventSelectors.*.DataResources"
+variants:
+  - { path: "EventSelectors.0.ReadWriteType", to: "ReadOnly", why: "measured 2026-12-17 us-east-1 with a direct PutEventSelectors on a trail: the same selector with ReadWriteType ReadOnly is rejected with the same message" }
+  - { path: "EventSelectors.0.ReadWriteType", to: "WriteOnly", why: "measured 2026-12-17 us-east-1 with a direct PutEventSelectors on a trail: the same selector with ReadWriteType WriteOnly is rejected with the same message" }
