@@ -231,6 +231,9 @@ importers:
       '@aws-sdk/client-synthetics':
         specifier: ^3
         version: 3.1192.0
+      '@aws-sdk/client-transfer':
+        specifier: ^3
+        version: 3.1193.0
       '@aws-sdk/client-verifiedpermissions':
         specifier: ^3
         version: 3.1189.0
@@ -629,6 +632,10 @@ packages:
 
   '@aws-sdk/client-synthetics@3.1192.0':
     resolution: {integrity: sha512-F8Bkev0x55Hz/svECkVqiChqxcncPgQ4Z41WEcq47wfFpCH92cRActcwK3Em7x08LRtCAGaRZIopnfXyAF4j5g==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-transfer@3.1193.0':
+    resolution: {integrity: sha512-1BYMKUea/vp34iPzLYDADkhrC6IY3CybUusHY8UEodSEQ3pWao3PHluzQtrkB1BOYLKKNxFD2HI+fg+L5+yU+w==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-verifiedpermissions@3.1189.0':
@@ -4598,6 +4605,17 @@ snapshots:
     dependencies:
       '@aws-sdk/core': 3.982.1
       '@aws-sdk/credential-provider-node': 3.973.1
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-transfer@3.1193.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/credential-provider-node': 3.973.2
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.43.2
       '@smithy/fetch-http-handler': 5.8.1
