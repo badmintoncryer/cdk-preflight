@@ -154,6 +154,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-redshift-serverless@^3',
     // emulator-sweep の Amazon Keyspaces ファミリー（CreateKeyspace / CreateType / CreateTable と読み戻し）。
     '@aws-sdk/client-keyspaces@^3',
+    // emulator-sweep の Amazon Managed Service for Prometheus ファミリー（CreateWorkspace / CreateRuleGroupsNamespace / PutResourcePolicy / CreateAnomalyDetector ほかと読み戻し）。
+    '@aws-sdk/client-amp@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

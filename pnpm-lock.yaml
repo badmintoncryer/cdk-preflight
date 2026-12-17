@@ -27,6 +27,9 @@ importers:
       '@aws-sdk/client-acm':
         specifier: ^3
         version: 3.1188.0
+      '@aws-sdk/client-amp':
+        specifier: ^3
+        version: 3.1192.0
       '@aws-sdk/client-api-gateway':
         specifier: ^3
         version: 3.1188.0
@@ -289,6 +292,10 @@ packages:
 
   '@aws-sdk/client-acm@3.1188.0':
     resolution: {integrity: sha512-xIQZCm65rSoPs/JStvq0Hoev7t3Pkv0Bi/T1JbxwSQZU/3jN3AG1n3hq9MyEAKlUIiFyRES+/SEq+hBv7nH0qA==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-amp@3.1192.0':
+    resolution: {integrity: sha512-GqNq5owQoas505u1zaHPcl9HgSuBLava4dGxhRLWCu4gi7Q7VFunnLBKYWGaTiUfc7Ez/o/fulZWOnd5R1gHjA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-api-gateway@3.1188.0':
@@ -3620,6 +3627,17 @@ snapshots:
       '@aws-sdk/credential-provider-node': 3.972.102
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-amp@3.1192.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/credential-provider-node': 3.973.1
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
       '@smithy/fetch-http-handler': 5.8.1
       '@smithy/node-http-handler': 4.14.2
       '@smithy/types': 4.21.0
