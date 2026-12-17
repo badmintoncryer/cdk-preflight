@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3820-blue" alt="3820 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3842-blue" alt="3842 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -295,7 +295,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **DirectoryService** | `MicrosoftAD` (10) |
 | **DMS** | `EventSubscription` (1) |
 | **DocDB** | `DBCluster` (21), `DBInstance` (1), `DBSubnetGroup` (3), `EventSubscription` (1) |
-| **DocDBElastic** | `Cluster` (7) |
+| **DocDBElastic** | `Cluster` (18) |
 | **DynamoDB** | `GlobalTable` (25), `Table` (38) |
 | **EC2** | `ClientVpnAuthorizationRule` (1), `ClientVpnEndpoint` (6), `CustomerGateway` (1), `DHCPOptions` (3), `EIPAssociation` (1), `FlowLog` (4), `Instance` (10), `InstanceEventWindow` (2), `KeyPair` (1), `LaunchTemplate` (12), `NatGateway` (2), `NetworkAclEntry` (2), `NetworkInterface` (2), `PlacementGroup` (4), `PrefixList` (4), `Route` (1), `SecondaryNetwork` (1), `SecurityGroup` (14), `SecurityGroupEgress` (8), `SecurityGroupIngress` (8), `Subnet` (17), `SubnetCidrReservation` (1), `TrafficMirrorTarget` (1), `TransitGateway` (2), `TransitGatewayRoute` (1), `Volume` (6), `VPC` (3), `VPCCidrBlock` (1), `VPCEndpoint` (4), `VPCGatewayAttachment` (1), `VPNConnection` (5) |
 | **ECR** | `PullThroughCacheRule` (3), `RegistryScanningConfiguration` (1), `ReplicationConfiguration` (1), `Repository` (9), `RepositoryCreationTemplate` (11), `SigningConfiguration` (1) |
@@ -309,9 +309,9 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **EventSchemas** | `Discoverer` (1), `Registry` (1), `RegistryPolicy` (1), `Schema` (1) |
 | **EventsV2** | `Subscriber` (5) |
 | **FSx** | `FileSystem` (1) |
-| **GlobalAccelerator** | `Accelerator` (1), `EndpointGroup` (5), `Listener` (2) |
+| **GlobalAccelerator** | `Accelerator` (1), `EndpointGroup` (10), `Listener` (3) |
 | **Glue** | `Classifier` (6), `Connection` (5), `Crawler` (10), `CustomEntityType` (1), `Database` (1), `DataQualityRuleset` (1), `Job` (19), `MLTransform` (4), `Partition` (1), `Schema` (3), `SecurityConfiguration` (1), `Session` (1), `Table` (3), `Trigger` (15), `UserDefinedFunction` (2), `Workflow` (1) |
-| **Grafana** | `Workspace` (7) |
+| **Grafana** | `Workspace` (8) |
 | **IAM** | `Group` (29), `GroupPolicy` (22), `InstanceProfile` (3), `ManagedPolicy` (34), `OIDCProvider` (2), `Policy` (33), `Role` (51), `RolePolicy` (22), `ServiceLinkedRole` (1), `User` (30), `UserPolicy` (22) |
 | **IoT** | `Authorizer` (3), `Certificate` (1), `CertificateProvider` (2), `Command` (1), `DomainConfiguration` (3), `Job` (2), `JobTemplate` (4), `MitigationAction` (2), `Policy` (5), `PolicyPrincipalAttachment` (1), `ProvisioningTemplate` (3), `RoleAlias` (1), `ScheduledAudit` (3), `Thing` (1), `ThingGroup` (2), `TopicRule` (6), `TopicRuleDestination` (2) |
 | **Kinesis** | `Channel` (3), `ResourcePolicy` (5), `Stream` (10), `StreamConsumer` (3) |
@@ -334,7 +334,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **Redshift** | `Cluster` (25), `EventSubscription` (2), `ScheduledAction` (2), `Snapshot` (1), `UsageLimit` (2) |
 | **RedshiftServerless** | `Namespace` (5), `Workgroup` (6) |
 | **Route53** | `CidrCollection` (11), `DNSSEC` (3), `HealthCheck` (32), `HostedZone` (15), `KeySigningKey` (9), `QueryLoggingConfig` (3), `RecordSet` (77), `RecordSetGroup` (80) |
-| **Route53Profiles** | `ProfileAssociation` (1), `ProfileResourceAssociation` (6) |
+| **Route53Profiles** | `ProfileAssociation` (4), `ProfileResourceAssociation` (8) |
 | **Route53Resolver** | `FirewallDomainList` (3), `FirewallRuleGroup` (18), `FirewallRuleGroupAssociation` (4), `ResolverDNSSECConfig` (1), `ResolverEndpoint` (19), `ResolverQueryLoggingConfig` (2), `ResolverQueryLoggingConfigAssociation` (2), `ResolverRule` (17), `ResolverRuleAssociation` (1) |
 | **S3** | `AccessPoint` (1), `Bucket` (71), `BucketPolicy` (4), `StorageLens` (5), `StorageLensGroup` (3) |
 | **S3Express** | `AccessPoint` (3), `DirectoryBucket` (12) |

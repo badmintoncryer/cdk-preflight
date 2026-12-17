@@ -1505,11 +1505,22 @@
 | `pf-docdb-username-reserved` | AWS::DocDB::DBCluster | MasterUsername must not be a reserved word | ERROR | none |
 | `pf-docdbelastic-admin-password-charset` | AWS::DocDBElastic::Cluster | AdminUserPassword must not contain a forward slash, double quote or at sign | ERROR | none |
 | `pf-docdbelastic-admin-password-length` | AWS::DocDBElastic::Cluster | AdminUserPassword must be 8-99 characters | ERROR | none |
+| `pf-docdbelastic-admin-password-required` | AWS::DocDBElastic::Cluster | AdminUserPassword is required by CreateCluster | ERROR | none |
 | `pf-docdbelastic-admin-username-first-char` | AWS::DocDBElastic::Cluster | AdminUserName must start with a letter | ERROR | none |
+| `pf-docdbelastic-admin-username-format` | AWS::DocDBElastic::Cluster | AdminUserName must be 1-63 letters or numbers | ERROR | none |
+| `pf-docdbelastic-admin-username-reserved` | AWS::DocDBElastic::Cluster | AdminUserName must not be a reserved engine user name | ERROR | none |
+| `pf-docdbelastic-auth-type-enum` | AWS::DocDBElastic::Cluster | AuthType must be PLAIN_TEXT or SECRET_ARN | ERROR | none |
+| `pf-docdbelastic-backup-retention-range` | AWS::DocDBElastic::Cluster | BackupRetentionPeriod must be 1-35 days | ERROR | none |
+| `pf-docdbelastic-backup-window` | AWS::DocDBElastic::Cluster | PreferredBackupWindow must be hh24:mi-hh24:mi and 30 minutes to 8 hours long | ERROR | none |
+| `pf-docdbelastic-cluster-name-format` | AWS::DocDBElastic::Cluster | ClusterName must be letters and numbers joined by single hyphens, starting with a letter | ERROR | none |
 | `pf-docdbelastic-maintenance-window-duration` | AWS::DocDBElastic::Cluster | PreferredMaintenanceWindow must span at least 30 minutes | ERROR | none |
+| `pf-docdbelastic-maintenance-window-format` | AWS::DocDBElastic::Cluster | PreferredMaintenanceWindow must be ddd:hh24:mi-ddd:hh24:mi | ERROR | none |
+| `pf-docdbelastic-secret-arn-password` | AWS::DocDBElastic::Cluster | With AuthType SECRET_ARN, AdminUserPassword must be a secret ARN | ERROR | none |
 | `pf-docdbelastic-shard-capacity-enum` | AWS::DocDBElastic::Cluster | ShardCapacity must be one of 2, 4, 8, 16, 32 or 64 vCPUs | ERROR | none |
 | `pf-docdbelastic-shard-count-max` | AWS::DocDBElastic::Cluster | ShardCount must not exceed 32 | ERROR | none |
+| `pf-docdbelastic-shard-count-min` | AWS::DocDBElastic::Cluster | ShardCount and ShardInstanceCount must be at least 1 | ERROR | none |
 | `pf-docdbelastic-shard-instance-count-max` | AWS::DocDBElastic::Cluster | ShardInstanceCount must not exceed 16 | ERROR | none |
+| `pf-docdbelastic-window-overlap` | AWS::DocDBElastic::Cluster | PreferredBackupWindow must not overlap PreferredMaintenanceWindow | ERROR | none |
 | `pf-dynamodb-attribute-definitions-required` | AWS::DynamoDB::Table | A table needs AttributeDefinitions | ERROR | none |
 | `pf-dynamodb-attribute-definitions-usage` | AWS::DynamoDB::Table | Every AttributeDefinitions entry must be used by a key schema | ERROR | retired: engine E3039 covers it from aws-cdk-lib 2.268.0 |
 | `pf-dynamodb-attribute-type` | AWS::DynamoDB::Table | AttributeType must be S, N or B | ERROR | pending-engine |
@@ -2239,14 +2250,20 @@
 | `pf-firehose-splunk-hec-endpoint-https` | AWS::KinesisFirehose::DeliveryStream | A Splunk HEC endpoint must be an HTTPS URL | ERROR | none |
 | `pf-firehose-stream-name-pattern` | AWS::KinesisFirehose::DeliveryStream | DeliveryStreamName uses only letters, digits, underscore, period and hyphen | ERROR | none |
 | `pf-fsx-windows-ad-fqdn-max-47` | AWS::FSx::FileSystem | FSx for Windows Single-AZ 2 and Multi-AZ need an AD FQDN of at most 47 characters | ERROR | none |
+| `pf-ga-ec2-endpoint-client-ip-preservation` | AWS::GlobalAccelerator::EndpointGroup | EC2 instance endpoints cannot turn off client IP preservation | ERROR | none |
 | `pf-ga-endpoint-group-region-supported` | AWS::GlobalAccelerator::EndpointGroup | EndpointGroupRegion must be a real AWS Region | WARN | none |
 | `pf-ga-endpoint-group-unique-per-listener-region` | AWS::GlobalAccelerator::EndpointGroup | A listener holds at most one endpoint group per Region | ERROR | none |
+| `pf-ga-endpoint-id-not-empty` | AWS::GlobalAccelerator::EndpointGroup | An endpoint configuration needs a non-empty EndpointId | ERROR | none |
 | `pf-ga-flow-logs-require-bucket-and-prefix` | AWS::GlobalAccelerator::Accelerator | Flow logs need both FlowLogsS3Bucket and FlowLogsS3Prefix | ERROR | none |
 | `pf-ga-health-check-interval-10-or-30` | AWS::GlobalAccelerator::EndpointGroup | HealthCheckIntervalSeconds must be 10 or 30 | ERROR | none |
+| `pf-ga-health-check-port-min-1` | AWS::GlobalAccelerator::EndpointGroup | HealthCheckPort must not be 0 | ERROR | none |
+| `pf-ga-listener-port-range-min-1` | AWS::GlobalAccelerator::Listener | Listener ports start at 1, not 0 | ERROR | none |
 | `pf-ga-listener-port-range-order` | AWS::GlobalAccelerator::Listener | A listener PortRange must have FromPort <= ToPort | ERROR | none |
 | `pf-ga-listener-port-ranges-unique-per-accelerator` | AWS::GlobalAccelerator::Listener | Listeners on one accelerator must not share port ranges | ERROR | none |
+| `pf-ga-port-override-endpoint-port-min-1` | AWS::GlobalAccelerator::EndpointGroup | A port override's EndpointPort must be 1 or above | ERROR | none |
 | `pf-ga-port-override-endpoint-port-not-in-listener-range` | AWS::GlobalAccelerator::EndpointGroup | A port override must not target a listener port of the accelerator | ERROR | none |
 | `pf-ga-port-override-listener-port-in-range` | AWS::GlobalAccelerator::EndpointGroup | A port override must name a listener port the listener accepts | ERROR | none |
+| `pf-ga-port-override-listener-port-unique` | AWS::GlobalAccelerator::EndpointGroup | An endpoint group overrides each listener port at most once | ERROR | none |
 | `pf-glue-classifier-csv-custom-datatype` | AWS::Glue::Classifier | Custom CSV datatypes come from the supported set | WARN | pending-engine |
 | `pf-glue-classifier-csv-custom-datatype-flag` | AWS::Glue::Classifier | ContainsCustomDatatype and CustomDatatypeConfigured travel together | ERROR | none |
 | `pf-glue-classifier-csv-quote-symbol` | AWS::Glue::Classifier | The CSV quote symbol differs from the delimiter | ERROR | none |
@@ -2324,6 +2341,7 @@
 | `pf-grafana-ws-current-account-requires-role-arn` | AWS::Grafana::Workspace | A workspace that needs a RoleArn has one | ERROR | none |
 | `pf-grafana-ws-data-sources-enum` | AWS::Grafana::Workspace | DataSources names a service Grafana can read | ERROR | pending-engine |
 | `pf-grafana-ws-description-charset` | AWS::Grafana::Workspace | A workspace description avoids the symbol category | ERROR | none |
+| `pf-grafana-ws-enum-values` | AWS::Grafana::Workspace | AccountAccessType, PermissionType and AuthenticationProviders use the exact enum values | ERROR | pending-engine |
 | `pf-grafana-ws-nac-id-prefix` | AWS::Grafana::Workspace | A network access control list holds prefix-list ids | ERROR | none |
 | `pf-grafana-ws-notification-destinations-enum` | AWS::Grafana::Workspace | NotificationDestinations names SNS | ERROR | pending-engine |
 | `pf-grafana-ws-organization-access-requires-ous` | AWS::Grafana::Workspace | Organization-wide account access lists the organizational units | ERROR | none |
@@ -3231,10 +3249,14 @@
 | `pf-route53-weighted-group-same-ttl` | AWS::Route53::RecordSetGroup | Weighted record sets sharing a name and type must have the same TTL | ERROR | none |
 | `pf-route53-weighted-max-100-same-name-type` | AWS::Route53::RecordSetGroup | A weighted group may hold at most 100 record sets per name and type | ERROR | none |
 | `pf-route53-zonename-trailing-dot` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | HostedZoneName must end with a trailing dot | ERROR | none |
+| `pf-route53profiles-association-name-format` | AWS::Route53Profiles::ProfileAssociation<br>AWS::Route53Profiles::ProfileResourceAssociation | A Route 53 Profile association name is up to 64 letters, digits, hyphens, underscores, apostrophes or spaces | ERROR | none |
 | `pf-route53profiles-profileassociation-one-per-vpc` | AWS::Route53Profiles::ProfileAssociation | Every Route 53 Profile association of a VPC after the first needs a Priority | ERROR | none |
+| `pf-route53profiles-profileassociation-priority-range` | AWS::Route53Profiles::ProfileAssociation | A Route 53 Profile association priority must be between 100 and 9900 | ERROR | none |
+| `pf-route53profiles-profileassociation-priority-unique` | AWS::Route53Profiles::ProfileAssociation | Route 53 Profile associations of one VPC need different priorities | ERROR | none |
+| `pf-route53profiles-profileresourceassociation-duplicate-resource` | AWS::Route53Profiles::ProfileResourceAssociation | A resource can be associated with the same Route 53 Profile only once | ERROR | none |
 | `pf-route53profiles-profileresourceassociation-priority-range` | AWS::Route53Profiles::ProfileResourceAssociation | A ProfileResourceAssociation priority must be between 101 and 9899 | ERROR | none |
 | `pf-route53profiles-profileresourceassociation-querylogging-max` | AWS::Route53Profiles::ProfileResourceAssociation | A Profile cannot hold more than one Resolver query logging config | ERROR | none |
-| `pf-route53profiles-profileresourceassociation-resourcearn-type` | AWS::Route53Profiles::ProfileResourceAssociation | A Profile can only take a private hosted zone, DNS Firewall rule group, Resolver rule or interface VPC endpoint | ERROR | none |
+| `pf-route53profiles-profileresourceassociation-resourcearn-type` | AWS::Route53Profiles::ProfileResourceAssociation | A Profile can only take a private hosted zone, DNS Firewall rule group, Resolver rule, Resolver query logging config or interface VPC endpoint | ERROR | none |
 | `pf-route53profiles-profileresourceassociation-resourceproperties-json` | AWS::Route53Profiles::ProfileResourceAssociation | ProfileResourceAssociation ResourceProperties must be a JSON object string | ERROR | none |
 | `pf-route53profiles-profileresourceassociation-rulegroup-requires-properties` | AWS::Route53Profiles::ProfileResourceAssociation | Associating a DNS Firewall rule group with a Profile requires ResourceProperties | ERROR | none |
 | `pf-route53profiles-profileresourceassociation-rulegroups-max` | AWS::Route53Profiles::ProfileResourceAssociation | A Profile cannot hold more than 5 DNS Firewall rule groups | ERROR | none |
