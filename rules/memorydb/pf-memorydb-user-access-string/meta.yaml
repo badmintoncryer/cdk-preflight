@@ -8,5 +8,9 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-17 us-east-1: AccessString with nopass -> ROLLBACK_COMPLETE with \"Password rules are not supported in access string. Please use Passwords parameter to set/update user password.\"; pass (resetkeys) -> CREATE_COMPLETE; branch fail template 2026-12-17 us-east-1 (CDKPF_FAIL_VARIANT) reset -> ROLLBACK_COMPLETE with reset rule is not supported in user api.; api 2026-12-17 us-east-1: >pw, <pw, #abc, !abc, NOPASS and resetpass give the same password-rules message, a bare > gives The access-string is invalid. (not claimed), resetkeys, resetchannels, allkeys and clearselectors are accepted."
+  expect: "Password rules are not supported in access string"
+  expect-reset: "reset rule is not supported in user api"
 addedOn: 2026-12-17
+variants:
+  - { path: "AuthenticationMode.Type", to: "iam", why: "api 2026-12-17 us-east-1: CreateUser AccessString with nopass and AuthenticationMode Type iam -> the same Password rules are not supported in access string message" }

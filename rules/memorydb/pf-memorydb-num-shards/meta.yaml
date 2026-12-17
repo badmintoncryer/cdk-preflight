@@ -8,5 +8,6 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-17 us-east-1: NumShards 0 -> ROLLBACK_COMPLETE with \"Number of shards cannot be less than 1.\"; pass (NumShards 1) not deployed (--fail-only: a cluster is billed; NumShards 1 is the value of every other MemoryDB cluster fixture that deployed)."
+  expect: "Number of shards cannot be less than 1"
 addedOn: 2026-12-17

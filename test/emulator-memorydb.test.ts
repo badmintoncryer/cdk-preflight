@@ -11,10 +11,22 @@ const CLUSTER = 'AWS::MemoryDB::Cluster';
 describe('emulator-sweep MemoryDB mapper', () => {
   test('CloudFormation names are the API names; numbers and booleans are typed, DataTiering becomes a boolean', () => {
     expect(mapResource(CLUSTER, {
-      ClusterName: 'c', NodeType: 'db.t4g.small', ACLName: 'open-access', NumShards: '1', Port: '6379', DataTiering: 'true', TLSEnabled: 'false',
+      ClusterName: 'c',
+      NodeType: 'db.t4g.small',
+      ACLName: 'open-access',
+      NumShards: '1',
+      Port: '6379',
+      DataTiering: 'true',
+      TLSEnabled: 'false',
       Tags: [{ Key: 'k', Value: 'v' }],
     }, 'C').input).toEqual({
-      ClusterName: 'c', NodeType: 'db.t4g.small', ACLName: 'open-access', NumShards: 1, Port: 6379, DataTiering: true, TLSEnabled: false,
+      ClusterName: 'c',
+      NodeType: 'db.t4g.small',
+      ACLName: 'open-access',
+      NumShards: 1,
+      Port: 6379,
+      DataTiering: true,
+      TLSEnabled: false,
       Tags: [{ Key: 'k', Value: 'v' }],
     });
   });

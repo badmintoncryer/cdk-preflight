@@ -8,5 +8,12 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-17 us-east-1: pass template without AccessString (the fail template) -> ROLLBACK_COMPLETE with \"The access-string cannot be null.\" (GeneralServiceException); pass template -> CREATE_COMPLETE; branch fail template 2026-12-17 us-east-1 (CDKPF_FAIL_VARIANT) no-authentication-mode (pass template without AuthenticationMode) -> ROLLBACK_COMPLETE with Resource handler returned message: null (HandlerErrorCode: InternalFailure), the handler's only words for it. Same results in a probe stack of 2026-12-17 us-east-1. The registry schema requires only UserName."
+  expect: "The access-string cannot be null"
+  expect-no-authentication-mode: "HandlerErrorCode: InternalFailure"
 addedOn: 2026-12-17
+omissionFails:
+  - "AWS::MemoryDB::User.AccessString"
+  - "AWS::MemoryDB::User.AuthenticationMode"
+variants:
+  - { path: "AuthenticationMode.Type", to: "iam", why: "api 2026-12-17 us-east-1: CreateUser without AccessString and AuthenticationMode Type iam (SDK call) -> InvalidParameterValueException The access-string cannot be null." }

@@ -8,5 +8,17 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-17 us-east-1: fail template (UserName cdkpf-identifier--a) -> ROLLBACK_COMPLETE with \"User id must begin with a letter; must contain only ASCII letters, digits, and hyphens; and must not end with a hyphen or contain two consecutive hyphens.\"; pass template (40 character user and ACL names, 255 character parameter group name) -> CREATE_COMPLETE; branch fail templates 2026-12-17 us-east-1 (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE: user-name-41-chars -> User id length must be less than 40.; cluster-name (trailing hyphen) -> Cluster name specified is not a valid identifier. Identifiers must begin with a letter; ...; cluster-name-41-chars -> Cluster name cannot be longer than 40 characters.; acl-name (leading digit) -> Invalid request provided: ACL must begin with a letter; must contain only lowercase ASCII letters, digits, and hyphens; and must not end with a hyphen or contain two consecutive hyphens.; acl-name-41-chars -> ACL name length must be less than 40.; parameter-group-name (two hyphens) -> The parameter ParameterGroupName is not a valid identifier. Identifiers must begin with a letter; ...; parameter-group-name-256-chars -> The parameter ParameterGroupName is not a valid identifier because it is longer than 255 characters.; subnet-group-name (underscores) -> Invalid request provided: Invalid request provided: Name must begin with a letter; must contain only lowercase ASCII letters, digits, and hyphens; ...; cluster-acl-name (Cluster ACLName open--access) -> Acl name specified is not a valid identifier. Identifiers must begin with a letter; .... api 2026-12-17 us-east-1: CreateCluster / CreateUser / CreateACL accept a 40 character name and uppercase letters (stored lower-cased); CreateCluster with a 41 character ACLName answers ACLNotFoundFault (no length check on the reference, so that row has no cap). The ACL and subnet group handlers also refuse uppercase letters (lowercase only) where the API does not; the rule does not claim that."
+  expect: "User id must begin with a letter; must contain only ASCII letters, digits, and hyphens; and must not end with a hyphen or contain two consecutive hyphens"
+  expect-user-name-41-chars: "User id length must be less than 40"
+  expect-cluster-name: "Cluster name specified is not a valid identifier"
+  expect-cluster-name-41-chars: "Cluster name cannot be longer than 40 characters"
+  expect-acl-name: "ACL must begin with a letter; must contain only lowercase ASCII letters, digits, and hyphens"
+  expect-acl-name-41-chars: "ACL name length must be less than 40"
+  expect-parameter-group-name: "The parameter ParameterGroupName is not a valid identifier. Identifiers must begin with a letter"
+  expect-parameter-group-name-256-chars: "The parameter ParameterGroupName is not a valid identifier because it is longer than 255 characters"
+  expect-subnet-group-name: "Name must begin with a letter; must contain only lowercase ASCII letters, digits, and hyphens"
+  expect-cluster-acl-name: "Acl name specified is not a valid identifier"
 addedOn: 2026-12-17
+variants:
+  - { path: "AuthenticationMode.Type", to: "iam", why: "api 2026-12-17 us-east-1: CreateUser UserName cdkpf--iam with AuthenticationMode Type iam -> the same User id must begin with a letter message; the name check does not depend on the authentication type" }

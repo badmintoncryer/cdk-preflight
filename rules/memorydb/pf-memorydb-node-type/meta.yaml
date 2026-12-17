@@ -8,5 +8,8 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-17 us-east-1: NodeType cache.t4g.small -> ROLLBACK_COMPLETE with \"Invalid node type specified.\"; pass not deployed (--fail-only: a cluster is billed and takes about 15 minutes; db.t4g.small is the node type of every other MemoryDB fixture that deployed). api 2026-12-17 us-east-1: t4g.small -> Node Type specified is not a valid node type.; the rule claims only the db. prefix, not the node type list."
+  expect: "Invalid node type specified"
 addedOn: 2026-12-17
+variants:
+  - { path: "NodeType", to: "*", why: "api 2026-12-17 us-east-1: every MemoryDB node type starts with db. (devguide nodes.supportedtypes); CreateCluster refused cache.t4g.small (Invalid node type specified.) and t4g.small (Node Type specified is not a valid node type.)" }

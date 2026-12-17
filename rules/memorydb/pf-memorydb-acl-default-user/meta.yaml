@@ -8,5 +8,6 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-17 us-east-1: ACL UserNames [default] -> ROLLBACK_COMPLETE with \"default user can't be added to another ACL.\"; pass (UserNames is a Ref to a new user) -> CREATE_COMPLETE."
+  expect: "default user can't be added to another ACL"
 addedOn: 2026-12-17

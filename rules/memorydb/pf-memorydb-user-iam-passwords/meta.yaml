@@ -8,5 +8,6 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "bench 2026-12-17 us-east-1: AuthenticationMode Type iam with one Passwords entry -> ROLLBACK_COMPLETE with \"Password field is not allowed with authentication type: iam\"; pass (Type iam, no Passwords) -> CREATE_COMPLETE."
+  expect: "Password field is not allowed with authentication type: iam"
 addedOn: 2026-12-17
