@@ -1,0 +1,17 @@
+id: pf-grafana-ws-enum-values
+service: grafana
+resourceTypes: [AWS::Grafana::Workspace]
+benchRegion: us-east-1
+severity: ERROR
+title: "AccountAccessType, PermissionType and AuthenticationProviders use the exact enum values"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-grafana-workspace.html
+upstream: pending-engine
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1 (workload-dev, --fail-only, one stack per violation block): fail (PermissionType \"customer_managed\") -> ROLLBACK_COMPLETE with \"Validation failed with 1 error(s). Call DescribeEvents to retrieve the full list of issues with resource and property details, resolve each error, then retry the operation. [DescribeEvents: PROPERTY_VALIDATION CdkpfGfWs /Resources/CdkpfGfWs/Properties/PermissionType: customer_managed is not a valid enum value. Supported values: [CUSTOMER_MANAGED, SERVICE_MANAGED]]\"; branch fail templates (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE at the same server-side validation, before the handler runs: account-access-type (AccountAccessType \"current_account\") -> [DescribeEvents: PROPERTY_VALIDATION CdkpfGfWs /Resources/CdkpfGfWs/Properties/AccountAccessType: current_account is not a valid enum value. Supported values: [CURRENT_ACCOUNT, ORGANIZATION]]; auth-providers (AuthenticationProviders [\"saml\"]) -> [DescribeEvents: PROPERTY_VALIDATION CdkpfGfWs /Resources/CdkpfGfWs/Properties/AuthenticationProviders/0: saml is not a valid enum value. Supported values: [AWS_SSO, SAML]]. The bundled engine reports these values only as W3030/WARN, so nothing blocks the deploy (upstream: pending-engine). Found by the emulator sweep (emulator 1.0.1111 answers BadRequestException: Invalid request body for all three). pass (upper-case values) not deployed (--fail-only) and silent under rule-check"
+  expect: "PermissionType: customer_managed is not a valid enum value"
+  expect-account-access-type: "AccountAccessType: current_account is not a valid enum value"
+  expect-auth-providers: "AuthenticationProviders/0: saml is not a valid enum value"
+addedOn: 2026-12-17
+variants:
+  - { path: "AccountAccessType", to: "ORGANIZATION", why: "2026-12-17: the rejection is CloudFormation's server-side schema validation of PermissionType on its own (PROPERTY_VALIDATION /Properties/PermissionType), which runs before the handler and does not read AccountAccessType; the account-access-type branch template measured the same validation on a sibling property" }
