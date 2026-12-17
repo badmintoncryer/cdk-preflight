@@ -17,6 +17,8 @@
  * LimitsPerLabelSets[].LabelSet の Name/Value）は API のマップにする（同じキーが 2 度あると写せないので MapperError）。
  * IgnoreNearExpected / MissingDataAction は API の union（書かれたメンバーだけ送る。空のオブジェクトは空のまま送る）。
  * 知らない項目は MapperError（黙って捨てると、送っていない入力をエミュレータが「受理した」ことになる）。
+ * 空の WorkspaceConfiguration と LogGroupArn の無い LoggingConfiguration はハンドラが API を呼ばないので送らない
+ * （どちらも 2026-12-17 us-east-1 の実デプロイで CREATE_COMPLETE）。
  *
  * 組み込み関数: Ref / Fn::GetAtt（Arn / WorkspaceId / PrometheusEndpoint）でテンプレートのワークスペースを指せる。
  * ワークスペースの ARN と ID は作るまで決まらないので、写像では `@@cdkpf-ws:<論理 ID>:<属性>@@` の印にしておき、
@@ -240,14 +242,17 @@ function mapWorkspace(p: Record<string, any>, where: string): WorkspaceCall {
     if (c.RetentionPeriodInDays !== undefined) cfg.retentionPeriodInDays = num(c.RetentionPeriodInDays, `${w}.RetentionPeriodInDays`);
     if (c.OutOfOrderTimeWindowInSeconds !== undefined) cfg.outOfOrderTimeWindowInSeconds = num(c.OutOfOrderTimeWindowInSeconds, `${w}.OutOfOrderTimeWindowInSeconds`);
     if (c.RuleQueryOffsetInSeconds !== undefined) cfg.ruleQueryOffsetInSeconds = num(c.RuleQueryOffsetInSeconds, `${w}.RuleQueryOffsetInSeconds`);
-    out.configuration = cfg;
+    // 空の WorkspaceConfiguration はハンドラが API を呼ばない（2026-12-17 us-east-1 で CREATE_COMPLETE、API 直叩きは
+    // "Empty workspace configuration." で拒否）ので送らない
+    if (Object.keys(cfg).length) out.configuration = cfg;
   }
   if (p.AlertManagerDefinition !== undefined) out.alertManager = str(p.AlertManagerDefinition, `${where}.AlertManagerDefinition`);
   if (p.LoggingConfiguration !== undefined) {
     const w = `${where}.LoggingConfiguration`;
     const l = obj(p.LoggingConfiguration, w);
     only(l, ['LogGroupArn'], w);
-    out.logging = l.LogGroupArn === undefined ? {} : { logGroupArn: str(l.LogGroupArn, `${w}.LogGroupArn`) };
+    // LogGroupArn の無い LoggingConfiguration もハンドラは API を呼ばない（2026-12-17 us-east-1 で CREATE_COMPLETE）
+    if (l.LogGroupArn !== undefined) out.logging = { logGroupArn: str(l.LogGroupArn, `${w}.LogGroupArn`) };
   }
   if (p.QueryLoggingConfiguration !== undefined) {
     const w = `${where}.QueryLoggingConfiguration`;
@@ -288,6 +293,7 @@ function mapIgnore(v: unknown, where: string): Record<string, number> {
 }
 
 function mapAnomalyDetector(p: Record<string, any>, where: string): Record<string, unknown> {
+  if (p.Workspace === undefined) throw new MapperError(`${where}: no Workspace`);
   const out: Record<string, unknown> = {};
   if (p.Workspace !== undefined) out.workspaceId = workspaceIdOf(p.Workspace, `${where}.Workspace`);
   if (p.Alias !== undefined) out.alias = str(p.Alias, `${where}.Alias`);
@@ -335,6 +341,9 @@ export function mapResource(type: string, props: unknown, logicalId: string, res
   let input: Record<string, unknown>;
   if (kind === 'workspace') {
     input = mapWorkspace(p, logicalId) as unknown as Record<string, unknown>;
+  } else if (kind !== 'ad' && (kind === 'rp' ? p.WorkspaceArn : p.Workspace) === undefined) {
+    // 必須。無ければ CloudFormation の検証が先に落とす（API には送れない）
+    throw new MapperError(`${logicalId}: no ${kind === 'rp' ? 'WorkspaceArn' : 'Workspace'}`);
   } else if (kind === 'rgn') {
     input = {};
     if (p.Workspace !== undefined) input.workspaceId = workspaceIdOf(p.Workspace, `${logicalId}.Workspace`);

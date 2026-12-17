@@ -27,6 +27,13 @@ describe('emulator-sweep APS mapper', () => {
     });
   });
 
+  test('an empty WorkspaceConfiguration or LoggingConfiguration is not sent, as the handler does not call the API', () => {
+    const c = mapResource(`${NS}Workspace`, { Alias: 'w', WorkspaceConfiguration: {}, LoggingConfiguration: {} }, 'Ws') as any;
+    expect(c.input.configuration).toBeUndefined();
+    expect(c.input.logging).toBeUndefined();
+    expect(() => mapResource(`${NS}AnomalyDetector`, { Alias: 'a', Configuration: {} }, 'Ad')).toThrow(/no Workspace/);
+  });
+
   test('unknown fields and duplicate map keys are mapper errors', () => {
     expect(() => mapResource(`${NS}Workspace`, { Bogus: 1 }, 'W')).toThrow(MapperError);
     expect(() => mapResource(`${NS}Workspace`, { LoggingConfiguration: { LogGroupArn: 'x', Nope: 1 } }, 'W')).toThrow(/unhandled fields in W\.LoggingConfiguration: Nope/);
