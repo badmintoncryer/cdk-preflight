@@ -1,0 +1,13 @@
+id: pf-cloudtrail-trail-aes-operator-required
+service: cloudtrail
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudTrail::Trail]
+severity: ERROR
+title: "Every advanced field selector needs an operator"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-advancedfieldselector.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "One or more of the selectors for the readOnly field is empty"
+addedOn: 2026-12-17

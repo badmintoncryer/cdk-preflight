@@ -1,0 +1,13 @@
+id: pf-cloudtrail-trail-aes-duplicate-selector
+service: cloudtrail
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudTrail::Trail]
+severity: ERROR
+title: "Two advanced event selectors with the same name and the same field selectors are duplicates"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-advancedfieldselector.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "A duplicate list of event selectors was found"
+addedOn: 2026-12-17

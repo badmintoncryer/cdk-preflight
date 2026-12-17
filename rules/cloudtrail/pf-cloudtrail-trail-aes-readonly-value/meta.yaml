@@ -1,0 +1,13 @@
+id: pf-cloudtrail-trail-aes-readonly-value
+service: cloudtrail
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudTrail::Trail]
+severity: ERROR
+title: "readOnly takes the string true or false"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-advancedfieldselector.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "The readOnly field value is not valid"
+addedOn: 2026-12-17

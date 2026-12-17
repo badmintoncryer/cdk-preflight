@@ -1,0 +1,13 @@
+id: pf-cloudtrail-trail-insight-type-value
+service: cloudtrail
+benchRegion: us-east-1
+resourceTypes: [AWS::CloudTrail::Trail]
+severity: ERROR
+title: "InsightType is ApiCallRateInsight or ApiErrorRateInsight"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cloudtrail-trail-insightselector.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "The provided value is not a valid Insights type: ApiErrorRate"
+addedOn: 2026-12-17
