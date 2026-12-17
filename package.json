@@ -92,6 +92,7 @@
     "@aws-sdk/client-kinesis-analytics-v2": "^3",
     "@aws-sdk/client-kms": "^3",
     "@aws-sdk/client-mediaconvert": "^3",
+    "@aws-sdk/client-memorydb": "^3",
     "@aws-sdk/client-neptune": "^3",
     "@aws-sdk/client-network-firewall": "^3",
     "@aws-sdk/client-opensearch": "^3",
