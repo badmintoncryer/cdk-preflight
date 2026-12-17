@@ -63,7 +63,10 @@ violation contains make_diag_full("pf-docdbelastic-window-overlap", "ERROR", nam
 	is_string(mw)
 	b := _pf_dbeov_backup(bw)
 	m := _pf_dbeov_maint(mw)
-	b[1] > 0
-	m[1] > 0
+	# only windows that pass their own checks (30 minutes to 8 hours); others fail on those first
+	b[1] >= 30
+	b[1] <= 480
+	m[1] >= 30
+	m[1] <= 480
 	_pf_dbeov_overlaps(b, m)
 }

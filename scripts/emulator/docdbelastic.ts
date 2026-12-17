@@ -11,6 +11,9 @@
  * Tags だけ形が違う（CloudFormation は Key / Value の配列、API は文字列の写像。同じ Key が 2 度あれば MapperError）。
  * clientToken は API にしか無いので送らない。スキーマに無い項目、組み込み関数、Condition、ほかのリソースは MapperError
  * （このファミリーのテンプレートはクラスターだけで、サブネットやセキュリティグループを作る必要がない）。
+ * 例外は AWS::SecretsManager::Secret の Ref（AuthType SECRET_ARN の AdminUserPassword）で、エミュレータのアカウントの
+ * シークレット ARN の形に置き換え、シークレット自体は作らない（エミュレータ 1.0.1111 は SECRET_ARN の値を確かめない。
+ * ARN でない文字列すら受理する、2026-12-17 に実測）。
  *
  * 名前: ClusterName は英字と数字を同じ種類の乱数の文字に替えて送る（rds.ts の rerandomize。長さとほかの文字は残すので、
  * 名前の書式と長さの検査は残る）。
@@ -33,6 +36,10 @@ import { rerandomize } from './rds';
 // ---------------------------------------------------------------- constants
 
 export const CLUSTER = 'AWS::DocDBElastic::Cluster';
+const SECRET = 'AWS::SecretsManager::Secret';
+const SECRET_FIELDS = ['Description', 'GenerateSecretString', 'KmsKeyId', 'Name', 'SecretString', 'Tags'];
+/** テンプレートのシークレットの Ref の代わり（エミュレータのアカウントの ARN の形）。 */
+export const secretArn = (id: string) => `arn:aws:secretsmanager:us-east-1:000000000000:secret:cdkpf-${id.toLowerCase().replace(/[^a-z0-9]/g, '')}-AbCdEf`;
 
 /** CloudFormation のレジストリスキーマにある書ける項目（ClusterArn / ClusterEndpoint は読み取り専用）。 */
 export const CFN_FIELDS: readonly string[] = [
@@ -49,7 +56,8 @@ const camel = (k: string) => k[0].toLowerCase() + k.slice(1);
 
 // ---------------------------------------------------------------- mapper
 
-function scalarString(v: unknown, where: string): string {
+function scalarString(v: unknown, where: string, secrets: ReadonlySet<string> = new Set()): string {
+  if (isObj(v) && Object.keys(v).length === 1 && typeof v.Ref === 'string' && secrets.has(v.Ref)) return secretArn(v.Ref);
   if (intrinsic(v)) throw new MapperError(`${where}: intrinsic functions are not supported`);
   if (typeof v === 'string') return v;
   if (typeof v === 'number' || typeof v === 'boolean') return String(v);
@@ -68,7 +76,7 @@ export interface ClusterCall {
   readonly input: Record<string, unknown>;
 }
 
-export function mapCluster(props: unknown, logicalId: string): ClusterCall {
+export function mapCluster(props: unknown, logicalId: string, secrets: ReadonlySet<string> = new Set()): ClusterCall {
   const where = `${logicalId}.Properties`;
   const p = props === undefined ? {} : props;
   if (!isObj(p)) throw new MapperError(`${where}: not an object`);
@@ -77,9 +85,7 @@ export function mapCluster(props: unknown, logicalId: string): ClusterCall {
   const input: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(p)) {
     const at = `${where}.${k}`;
-    if (STRINGS.has(k)) input[camel(k)] = scalarString(v, at);
-    else if (INTEGERS.has(k)) input[camel(k)] = integer(v, at);
-    else if (LISTS.has(k)) {
+    if (STRINGS.has(k)) {input[camel(k)] = scalarString(v, at, k === 'AdminUserPassword' ? secrets : undefined);} else if (INTEGERS.has(k)) {input[camel(k)] = integer(v, at);} else if (LISTS.has(k)) {
       if (!Array.isArray(v)) throw new MapperError(`${at}: not a list`);
       input[camel(k)] = v.map((x, i) => scalarString(x, `${at}[${i}]`));
     } else {
@@ -108,17 +114,26 @@ export function toApiInput(template: any): ClusterCall[] {
   const resources: Record<string, any> = template.Resources;
   const deps = new Map<string, string[]>();
   const calls = new Map<string, ClusterCall>();
+  const secrets = new Set<string>();
   for (const id of Object.keys(resources).sort()) {
     const r = resources[id];
     if (!isObj(r)) throw new MapperError(`${id}: not an object`);
     const unknown = Object.keys(r).filter((k) => !TOP_FIELDS.includes(k));
     if (unknown.length) throw new MapperError(`unhandled fields in ${id}: ${unknown.sort().join(', ')}`);
     if (r.Condition !== undefined) throw new MapperError(`${id}: Condition is not supported`);
-    if (r.Type !== CLUSTER) throw new MapperError(`${id}: resource type ${r.Type} is not mapped`);
+    if (r.Type === SECRET) {
+      const extra = Object.keys(isObj(r.Properties) ? r.Properties : {}).filter((k) => !SECRET_FIELDS.includes(k));
+      if (extra.length) throw new MapperError(`unhandled fields in ${id}.Properties: ${extra.sort().join(', ')}`);
+      secrets.add(id);
+    } else if (r.Type !== CLUSTER) {throw new MapperError(`${id}: resource type ${r.Type} is not mapped`);}
+  }
+  for (const id of Object.keys(resources).sort()) {
+    const r = resources[id];
+    if (r.Type !== CLUSTER) continue;
     const d = r.DependsOn === undefined ? [] : Array.isArray(r.DependsOn) ? r.DependsOn : [r.DependsOn];
     for (const x of d) if (typeof x !== 'string' || !resources[x]) throw new MapperError(`${id}.DependsOn: ${JSON.stringify(x)} is not a resource`);
-    deps.set(id, d);
-    calls.set(id, mapCluster(r.Properties, id));
+    deps.set(id, d.filter((x: string) => resources[x].Type === CLUSTER));
+    calls.set(id, mapCluster(r.Properties, id, secrets));
   }
   if (!calls.size) throw new MapperError(`no ${CLUSTER}`);
   // DependsOn の順（トポロジカル順、同じ段は論理 ID 順）
@@ -281,7 +296,8 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
 
 // ---------------------------------------------------------------- template helpers
 
-const clusterIds = (template: any): string[] => Object.keys(template?.Resources ?? {}).sort().filter((id) => template.Resources[id]?.Type === CLUSTER);
+const clusterIds = (template: any): string[] => Object.keys(template?.Resources ?? {}).sort()
+  .filter((id) => template.Resources[id]?.Type === CLUSTER);
 
 /** 変異の対象: pass と fail でプロパティが違う最初のクラスター、無ければ論理 ID 順で最初のクラスター。 */
 export function targetOf(pass: any, fail?: any): string {

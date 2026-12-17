@@ -8,6 +8,8 @@ constraintSource: https://docs.aws.amazon.com/documentdb/latest/developerguide/A
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateCluster with a nonexistent subnet id as a guard, so a request that passes validation fails on the subnet instead of creating a cluster; the control with valid values answers \"The subnet ID 'subnet-00000000000000000' does not exist\"): AuthType plain_text and IAM -> \"1 validation error detected: Value '<v>' at 'authType' failed to satisfy constraint: Member must satisfy enum value set: [PLAIN_TEXT, SECRET_ARN]\" (the registry schema has no enum for AuthType); bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"1 validation error detected: Value 'plain_text' at 'authType' failed to satisfy constraint: Member must satisfy enum value set: [PLAIN_TEXT, SECRET_ARN] (Service: DocDbElastic, Status Code: 400, Request ID: bf5eb25c-8319-4d88-a505-4e115f9cd157) (SDK Attempt Count: 1)\" (RequestToken: e14fe653-83d9-2070-9796-c733493af23d, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass: fail-only (an elastic cluster is billed per hour and takes minutes to create; the pass template is not deployed); lead: emulator sweep 2026-12-17 (AWS Emulator 1.0.1111, docdbelastic family): the emulator rejected plain_text and IAM with the same sentence while no rule fired"
   expect: "Member must satisfy enum value set: [PLAIN_TEXT, SECRET_ARN]"
 addedOn: 2026-12-17
+variants:
+  - { path: "AuthType", to: "*", why: "api-probe 2026-12-17 us-east-1: plain_text and IAM both rejected with the enum sentence; the service model of CreateCluster closes authType to PLAIN_TEXT and SECRET_ARN, so every other string is outside it" }

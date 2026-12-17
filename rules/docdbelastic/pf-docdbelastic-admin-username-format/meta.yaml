@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateCluster with a nonexistent subnet id as a guard, so a request that passes validation fails on the subnet instead of creating a cluster; the control with valid values answers \"The subnet ID 'subnet-00000000000000000' does not exist\"): AdminUserName a-b -> \"Invalid admin user name - a-b.\", a_b -> \"Invalid admin user name - a_b.\", 64 letters -> \"Invalid admin user name - aaaa...\" (64), 63 letters -> subnet check (accepted); bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"Invalid admin user name - pf-admin. (Service: DocDbElastic, Status Code: 400, Request ID: 9624789b-1859-4eca-a096-c086109cbbdb) (SDK Attempt Count: 1)\" (RequestToken: d4a34c44-ab0a-c13d-0877-dc8209869885, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass: fail-only (an elastic cluster is billed per hour and takes minutes to create; the pass template is not deployed); lead: emulator sweep 2026-12-17 (AWS Emulator 1.0.1111, docdbelastic family): the emulator rejected a-b, a_b and 64 letters (\"AdminUserName must begin with a letter and contain only letters or numbers\", \"must contain from 1 to 63 letters or numbers\") while no rule fired"
   expect: "Invalid admin user name - pf-admin"
 addedOn: 2026-12-17

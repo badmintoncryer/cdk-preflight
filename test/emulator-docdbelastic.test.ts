@@ -1,7 +1,7 @@
 // emulator-sweep の DocumentDB Elastic Clusters マッパー（scripts/emulator/docdbelastic.ts）。エミュレータは要らない。
 import * as fs from 'fs';
 import * as path from 'path';
-import { docdbelastic, mapCluster, nameMap, roundTrip, targetOf, toApiInput } from '../scripts/emulator/docdbelastic';
+import { docdbelastic, mapCluster, nameMap, roundTrip, secretArn, targetOf, toApiInput } from '../scripts/emulator/docdbelastic';
 
 const CLUSTER = 'AWS::DocDBElastic::Cluster';
 const BASE = { AdminUserName: 'pfadmin', AdminUserPassword: 'pfpassword1234', AuthType: 'PLAIN_TEXT', ShardCapacity: 2, ShardCount: 1, ClusterName: 'cdkpf-a' };
@@ -30,6 +30,19 @@ describe('emulator-sweep DocumentDB Elastic Clusters mapper', () => {
     expect(() => mapCluster({ ...BASE, Tags: [{ Key: 'k', Value: 'a' }, { Key: 'k', Value: 'b' }] }, 'C')).toThrow(/duplicate tag key/);
     expect(() => toApiInput({ Resources: { K: { Type: 'AWS::KMS::Key', Properties: {} } } })).toThrow(/not mapped/);
     expect(() => toApiInput({ Resources: { C: { Type: CLUSTER, Condition: 'X', Properties: BASE } } })).toThrow(/Condition/);
+  });
+
+  test('a Ref to a Secrets Manager secret in AdminUserPassword becomes a secret ARN; elsewhere it is a mapper error', () => {
+    const calls = toApiInput({
+      Resources: {
+        S: { Type: 'AWS::SecretsManager::Secret', Properties: { GenerateSecretString: { PasswordLength: 16 } } },
+        C: { Type: CLUSTER, Properties: { ...BASE, AuthType: 'SECRET_ARN', AdminUserPassword: { Ref: 'S' } }, DependsOn: 'S' },
+      },
+    });
+    expect(calls.map((c) => c.logicalId)).toEqual(['C']);
+    expect(calls[0].input.adminUserPassword).toBe(secretArn('S'));
+    expect(() => toApiInput({ Resources: { S: { Type: 'AWS::SecretsManager::Secret' }, C: { Type: CLUSTER, Properties: { ...BASE, KmsKeyId: { Ref: 'S' } } } } })).toThrow(/intrinsic/);
+    expect(() => toApiInput({ Resources: { S: { Type: 'AWS::SecretsManager::Secret', Properties: { Bogus: 1 } }, C: { Type: CLUSTER, Properties: BASE } } })).toThrow(/unhandled fields/);
   });
 
   test('clusters are created in DependsOn order and written names are re-randomized', () => {

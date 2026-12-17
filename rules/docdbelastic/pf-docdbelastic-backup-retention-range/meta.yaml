@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateCluster with a nonexistent subnet id as a guard, so a request that passes validation fails on the subnet instead of creating a cluster; the control with valid values answers \"The subnet ID 'subnet-00000000000000000' does not exist\"): BackupRetentionPeriod 0 -> \"Invalid Input - '0'. BackupRetentionPeriod should be between 1 and 35.\", 36 -> the same with '36'; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"Invalid Input - '36'. BackupRetentionPeriod should be between 1 and 35. (Service: DocDbElastic, Status Code: 400, Request ID: 1c3375f0-8774-4d4b-bd46-32772659a226) (SDK Attempt Count: 1)\" (RequestToken: 121ed8d2-3d1f-113d-2833-c20053281022, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass: fail-only (an elastic cluster is billed per hour and takes minutes to create; the pass template is not deployed); lead: found while triaging the emulator sweep 2026-12-17 (AWS Emulator 1.0.1111 accepts 0 and 36)"
   expect: "Invalid Input - '36'. BackupRetentionPeriod should be between 1 and 35"
 addedOn: 2026-12-17

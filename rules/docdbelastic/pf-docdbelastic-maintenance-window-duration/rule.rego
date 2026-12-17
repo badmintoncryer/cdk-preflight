@@ -45,6 +45,24 @@ violation contains make_diag_full("pf-docdbelastic-maintenance-window-duration",
 	n < 30
 }
 
+# A window that ends earlier in the week than it starts, other than one that runs from Saturday into Sunday,
+# fails with "Maintenance window cannot end before it begins." instead (api-probe 2026-12-17: sun:05:00-sun:04:00),
+# so the 8-hour block leaves it alone.
+_pf_dbemw_backwards(w) if {
+	parts := split(lower(w), "-")
+	p1 := split(parts[0], ":")
+	p2 := split(parts[1], ":")
+	start := (_pf_dbemw_days[p1[0]] * 1440) + _pf_dbemw_min(sprintf("%s:%s", [p1[1], p1[2]]))
+	end := (_pf_dbemw_days[p2[0]] * 1440) + _pf_dbemw_min(sprintf("%s:%s", [p2[1], p2[2]]))
+	end < start
+	not _pf_dbemw_sat_to_sun(p1[0], p2[0])
+}
+
+_pf_dbemw_sat_to_sun(a, b) if {
+	a == "sat"
+	b == "sun"
+}
+
 violation contains make_diag_full("pf-docdbelastic-maintenance-window-duration", "ERROR", name,
 	"Properties.PreferredMaintenanceWindow",
 	sprintf("the maintenance window '%s' is %d minutes long; CreateCluster fails with \"Maintenance window must be at most 8 hours long.\"", [w, n]),
@@ -55,4 +73,5 @@ violation contains make_diag_full("pf-docdbelastic-maintenance-window-duration",
 	not input.resources[w]
 	n := _pf_dbemw_minutes(w)
 	n > 480
+	not _pf_dbemw_backwards(w)
 }

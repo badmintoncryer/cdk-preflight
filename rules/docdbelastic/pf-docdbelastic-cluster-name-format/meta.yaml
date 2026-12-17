@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateCluster with a nonexistent subnet id as a guard, so a request that passes validation fails on the subnet instead of creating a cluster; the control with valid values answers \"The subnet ID 'subnet-00000000000000000' does not exist\"): 1cdkpf, cdkpf-, cdkpf--a and cdkpf_a -> \"Invalid cluster name - <name>.\"; 51 letters -> same sentence (left to the engine's maxLength 50); 50 letters and CdkPf-A -> subnet check (accepted). The registry schema has the pattern [a-zA-z][a-zA-Z0-9]*(-[a-zA-Z0-9]+)* without anchors, so the engine passes these names; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"Invalid cluster name - cdkpf--dbe-cn-fail. (Service: DocDbElastic, Status Code: 400, Request ID: 9b950838-8047-4537-a498-dc260b1eafff) (SDK Attempt Count: 1)\" (RequestToken: 8d48b6e8-dca2-9cbf-0ad1-9f3abcfb623f, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass: fail-only (an elastic cluster is billed per hour and takes minutes to create; the pass template is not deployed); lead: emulator sweep 2026-12-17 (AWS Emulator 1.0.1111, docdbelastic family): the emulator rejected names starting with a digit or a hyphen, ending in a hyphen, with a doubled hyphen, an underscore or a space while no rule fired"
   expect: "Invalid cluster name - cdkpf--dbe-cn-fail"
 addedOn: 2026-12-17

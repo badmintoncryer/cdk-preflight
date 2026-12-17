@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TBD"
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateCluster with a nonexistent subnet id as a guard, so a request that passes validation fails on the subnet instead of creating a cluster; the control with valid values answers \"The subnet ID 'subnet-00000000000000000' does not exist\"): backup 05:00-05:30 with maintenance sun:05:00-sun:05:30 -> \"The backup window and maintenance window must not overlap.\"; backup 05:00-05:30 with maintenance sun:05:30-sun:06:00 or sun:04:30-sun:05:00 -> subnet check (accepted), so windows that only touch do not overlap; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"The backup window and maintenance window must not overlap. (Service: DocDbElastic, Status Code: 400, Request ID: 6e6462d6-3028-46e9-aa72-3d0ede974970) (SDK Attempt Count: 1)\" (RequestToken: db4c983c-7fc5-c646-c9b6-e2263f891499, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass: fail-only (an elastic cluster is billed per hour and takes minutes to create; the pass template is not deployed); lead: the emulator sweep 2026-12-17 (AWS Emulator 1.0.1111) generated the overlapping pair and accepted it"
   expect: "The backup window and maintenance window must not overlap"
 addedOn: 2026-12-17
