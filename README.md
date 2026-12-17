@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3799-blue" alt="3799 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3820-blue" alt="3820 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -258,22 +258,23 @@ See [docs/rules.md](docs/rules.md) for the generated rule table.
 
 <!-- supported-resources:start -->
 <details>
-<summary><b>464 resource types across 88 services</b> — click to expand</summary>
+<summary><b>469 resource types across 90 services</b> — click to expand</summary>
 
 Resource names are relative to `AWS::<Service>::`; the number in parentheses is how many rules target that type.
 
 | Service | Resource types |
 |---|---|
 | **(any resource type)** | `*` (14) |
+| **AmazonMQ** | `Broker` (1) |
 | **ApiGateway** | `ApiKey` (1), `Authorizer` (5), `Deployment` (3), `DocumentationPart` (1), `DomainName` (4), `GatewayResponse` (1), `Method` (16), `Model` (3), `Resource` (2), `RestApi` (6), `Stage` (9), `UsagePlan` (5), `VpcLink` (1) |
 | **ApiGatewayV2** | `Api` (10), `Authorizer` (11), `DomainName` (3), `Integration` (19), `IntegrationResponse` (1), `Model` (2), `Route` (7), `RouteResponse` (2), `Stage` (9), `VpcLink` (1) |
 | **ApplicationAutoScaling** | `ScalableTarget` (23), `ScalingPolicy` (31) |
 | **AppSync** | `Api` (8), `ApiCache` (4), `ApiKey` (2), `ChannelNamespace` (5), `DataSource` (17), `DomainName` (1), `FunctionConfiguration` (25), `GraphQLApi` (19), `GraphQLSchema` (12), `Resolver` (34), `SourceApiAssociation` (3) |
 | **APS** | `AnomalyDetector` (9), `ResourcePolicy` (5), `RuleGroupsNamespace` (10), `Workspace` (13) |
-| **Athena** | `DataCatalog` (6), `WorkGroup` (8) |
+| **Athena** | `DataCatalog` (8), `WorkGroup` (11) |
 | **AutoScaling** | `AutoScalingGroup` (46), `LifecycleHook` (8), `ScalingPolicy` (42), `ScheduledAction` (13), `WarmPool` (4) |
 | **Backup** | `BackupPlan` (13), `BackupSelection` (6), `BackupVault` (5), `Framework` (3), `LogicallyAirGappedBackupVault` (2), `ReportPlan` (3), `RestoreTestingPlan` (7), `RestoreTestingSelection` (4) |
-| **Batch** | `ComputeEnvironment` (41), `ConsumableResource` (3), `JobDefinition` (113), `JobQueue` (18), `SchedulingPolicy` (10), `ServiceEnvironment` (7) |
+| **Batch** | `ComputeEnvironment` (41), `ConsumableResource` (3), `JobDefinition` (113), `JobQueue` (19), `SchedulingPolicy` (10), `ServiceEnvironment` (7) |
 | **BCM** | `ScheduledReport` (1) |
 | **Bedrock** | `ApplicationInferenceProfile` (2), `AutomatedReasoningPolicy` (3), `Blueprint` (3), `DataAutomationProject` (8), `DataSource` (12), `Flow` (14), `Guardrail` (19), `IntelligentPromptRouter` (5), `KnowledgeBase` (18), `Prompt` (5) |
 | **BedrockAgentCore** | `ApiKeyCredentialProvider` (1), `BrowserCustom` (2), `BrowserProfile` (1), `CapacityProvider` (8), `CodeInterpreterCustom` (2), `ConfigurationBundle` (3), `Dataset` (2), `Evaluator` (4), `Gateway` (16), `GatewayRateLimit` (5), `GatewayRule` (5), `GatewayTarget` (12), `Harness` (3), `HarnessEndpoint` (2), `Memory` (14), `OAuth2CredentialProvider` (5), `OnlineEvaluationConfig` (3), `PaymentCredentialProvider` (1), `PaymentManager` (1), `Policy` (3), `ResourcePolicy` (1), `Runtime` (16), `RuntimeEndpoint` (1) |
@@ -295,16 +296,16 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **DMS** | `EventSubscription` (1) |
 | **DocDB** | `DBCluster` (21), `DBInstance` (1), `DBSubnetGroup` (3), `EventSubscription` (1) |
 | **DocDBElastic** | `Cluster` (7) |
-| **DynamoDB** | `GlobalTable` (25), `Table` (37) |
+| **DynamoDB** | `GlobalTable` (25), `Table` (38) |
 | **EC2** | `ClientVpnAuthorizationRule` (1), `ClientVpnEndpoint` (6), `CustomerGateway` (1), `DHCPOptions` (3), `EIPAssociation` (1), `FlowLog` (4), `Instance` (10), `InstanceEventWindow` (2), `KeyPair` (1), `LaunchTemplate` (12), `NatGateway` (2), `NetworkAclEntry` (2), `NetworkInterface` (2), `PlacementGroup` (4), `PrefixList` (4), `Route` (1), `SecondaryNetwork` (1), `SecurityGroup` (14), `SecurityGroupEgress` (8), `SecurityGroupIngress` (8), `Subnet` (17), `SubnetCidrReservation` (1), `TrafficMirrorTarget` (1), `TransitGateway` (2), `TransitGatewayRoute` (1), `Volume` (6), `VPC` (3), `VPCCidrBlock` (1), `VPCEndpoint` (4), `VPCGatewayAttachment` (1), `VPNConnection` (5) |
 | **ECR** | `PullThroughCacheRule` (3), `RegistryScanningConfiguration` (1), `ReplicationConfiguration` (1), `Repository` (9), `RepositoryCreationTemplate` (11), `SigningConfiguration` (1) |
-| **ECS** | `CapacityProvider` (3), `Cluster` (5), `Service` (39), `TaskDefinition` (76), `TaskSet` (2) |
+| **ECS** | `CapacityProvider` (3), `Cluster` (6), `Service` (39), `TaskDefinition` (76), `TaskSet` (2) |
 | **EFS** | `AccessPoint` (1), `FileSystem` (8), `MountTarget` (4) |
 | **EKS** | `AccessEntry` (15), `Addon` (5), `Cluster` (28), `FargateProfile` (5), `IdentityProviderConfig` (3), `Nodegroup` (21), `PodIdentityAssociation` (5) |
 | **ElastiCache** | `CacheCluster` (10), `ReplicationGroup` (14), `ServerlessCache` (2), `User` (6), `UserGroup` (2) |
 | **ElasticBeanstalk** | `Application` (3), `ConfigurationTemplate` (38), `Environment` (36) |
 | **ElasticLoadBalancingV2** | `Listener` (57), `ListenerCertificate` (2), `ListenerRule` (38), `LoadBalancer` (37), `TargetGroup` (63), `TrustStore` (1), `TrustStoreRevocation` (1) |
-| **Events** | `ApiDestination` (1), `Archive` (5), `Connection` (1), `Endpoint` (2), `EventBus` (2), `Rule` (33) |
+| **Events** | `ApiDestination` (1), `Archive` (5), `Connection` (1), `Endpoint` (2), `EventBus` (3), `Rule` (33) |
 | **EventSchemas** | `Discoverer` (1), `Registry` (1), `RegistryPolicy` (1), `Schema` (1) |
 | **EventsV2** | `Subscriber` (5) |
 | **FSx** | `FileSystem` (1) |
@@ -313,24 +314,24 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **Grafana** | `Workspace` (7) |
 | **IAM** | `Group` (29), `GroupPolicy` (22), `InstanceProfile` (3), `ManagedPolicy` (34), `OIDCProvider` (2), `Policy` (33), `Role` (51), `RolePolicy` (22), `ServiceLinkedRole` (1), `User` (30), `UserPolicy` (22) |
 | **IoT** | `Authorizer` (3), `Certificate` (1), `CertificateProvider` (2), `Command` (1), `DomainConfiguration` (3), `Job` (2), `JobTemplate` (4), `MitigationAction` (2), `Policy` (5), `PolicyPrincipalAttachment` (1), `ProvisioningTemplate` (3), `RoleAlias` (1), `ScheduledAudit` (3), `Thing` (1), `ThingGroup` (2), `TopicRule` (6), `TopicRuleDestination` (2) |
-| **Kinesis** | `Channel` (3), `ResourcePolicy` (5), `Stream` (7), `StreamConsumer` (3) |
+| **Kinesis** | `Channel` (3), `ResourcePolicy` (5), `Stream` (10), `StreamConsumer` (3) |
 | **KinesisAnalyticsV2** | `Application` (24), `ApplicationCloudWatchLoggingOption` (1), `ApplicationOutput` (1), `ApplicationReferenceDataSource` (1) |
-| **KinesisFirehose** | `DeliveryStream` (71) |
+| **KinesisFirehose** | `DeliveryStream` (72) |
 | **KMS** | `Alias` (2), `Key` (13), `ReplicaKey` (4) |
 | **Lambda** | `Alias` (9), `CodeSigningConfig` (1), `EventInvokeConfig` (5), `EventSourceMapping` (58), `Function` (61), `LayerVersion` (6), `LayerVersionPermission` (3), `NetworkConnector` (2), `Permission` (18), `Url` (9), `Version` (3), `WebFunctionEndpoint` (2) |
 | **Logs** | `AccountPolicy` (6), `DeliveryDestination` (3), `Destination` (1), `LogAnomalyDetector` (2), `LogGroup` (14), `MetricFilter` (11), `QueryDefinition` (1), `ResourcePolicy` (1), `SubscriptionFilter` (7), `Transformer` (3) |
 | **MediaConvert** | `JobTemplate` (13), `Preset` (32), `Queue` (3) |
 | **MediaTailor** | `Function` (4) |
-| **MemoryDB** | `Cluster` (8), `User` (1) |
-| **MSK** | `BatchScramSecret` (2), `Cluster` (31), `ClusterPolicy` (1), `Configuration` (4), `Replicator` (10), `ServerlessCluster` (4) |
+| **MemoryDB** | `ACL` (2), `Cluster` (11), `ParameterGroup` (1), `SubnetGroup` (1), `User` (5) |
+| **MSK** | `BatchScramSecret` (2), `Cluster` (32), `ClusterPolicy` (1), `Configuration` (4), `Replicator` (10), `ServerlessCluster` (4) |
 | **Neptune** | `DBCluster` (11), `DBClusterParameterGroup` (3), `DBInstance` (3), `DBParameterGroup` (2), `DBSubnetGroup` (3), `GlobalCluster` (2) |
 | **NeptuneGraph** | `Graph` (2), `PrivateGraphEndpoint` (1) |
 | **NetworkFirewall** | `ContainerAssociation` (1), `FirewallPolicy` (20), `RuleGroup` (37), `TLSInspectionConfiguration` (7) |
 | **OpenSearchServerless** | `AccessPolicy` (8), `Collection` (2), `CollectionGroup` (3), `LifecyclePolicy` (6), `SecurityConfig` (5), `SecurityPolicy` (15) |
 | **OpenSearchService** | `Domain` (69) |
-| **Pipes** | `Pipe` (9) |
+| **Pipes** | `Pipe` (11) |
 | **RDS** | `DBCluster` (23), `DBInstance` (40), `DBParameterGroup` (2), `DBProxy` (4), `DBProxyTargetGroup` (2), `DBShardGroup` (1), `DBSubnetGroup` (3), `EventSubscription` (4), `OptionGroup` (1) |
-| **Redshift** | `Cluster` (24), `EventSubscription` (2), `ScheduledAction` (2), `Snapshot` (1), `UsageLimit` (2) |
+| **Redshift** | `Cluster` (25), `EventSubscription` (2), `ScheduledAction` (2), `Snapshot` (1), `UsageLimit` (2) |
 | **RedshiftServerless** | `Namespace` (5), `Workgroup` (6) |
 | **Route53** | `CidrCollection` (11), `DNSSEC` (3), `HealthCheck` (32), `HostedZone` (15), `KeySigningKey` (9), `QueryLoggingConfig` (3), `RecordSet` (77), `RecordSetGroup` (80) |
 | **Route53Profiles** | `ProfileAssociation` (1), `ProfileResourceAssociation` (6) |
@@ -341,17 +342,18 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **SecretsManager** | `ResourcePolicy` (2), `RotationSchedule` (5), `Secret` (5), `SecretTargetAttachment` (1) |
 | **ServiceDiscovery** | `HttpNamespace` (3), `Instance` (20), `PrivateDnsNamespace` (7), `PublicDnsNamespace` (5), `Service` (14) |
 | **SES** | `ConfigurationSet` (1), `ConfigurationSetEventDestination` (10), `ContactList` (1), `EmailIdentity` (6), `ReceiptRule` (14), `ReceiptRuleSet` (2), `Template` (1) |
-| **SNS** | `Subscription` (15), `Topic` (29), `TopicInlinePolicy` (1), `TopicPolicy` (4) |
-| **SQS** | `Queue` (14), `QueueInlinePolicy` (1), `QueuePolicy` (2) |
+| **SNS** | `Subscription` (15), `Topic` (31), `TopicInlinePolicy` (1), `TopicPolicy` (4) |
+| **SQS** | `Queue` (17), `QueueInlinePolicy` (1), `QueuePolicy` (2) |
 | **SSM** | `Association` (4), `Document` (4), `MaintenanceWindow` (2), `MaintenanceWindowTarget` (1), `MaintenanceWindowTask` (1), `Parameter` (7) |
 | **StepFunctions** | `Activity` (4), `StateMachine` (29) |
 | **Synthetics** | `Canary` (21) |
+| **Timestream** | `Table` (1) |
 | **Transcribe** | `Vocabulary` (2) |
 | **Transfer** | `Server` (2) |
 | **VerifiedPermissions** | `IdentitySource` (3), `Policy` (31), `PolicyStore` (27), `PolicyStoreAlias` (1), `PolicyTemplate` (34) |
 | **VpcLattice** | `AccessLogSubscription` (3), `AuthPolicy` (3), `DomainVerification` (1), `Listener` (13), `ResourceConfiguration` (30), `ResourceGateway` (6), `ResourcePolicy` (1), `Rule` (8), `Service` (2), `ServiceNetwork` (1), `ServiceNetworkResourceAssociation` (3), `ServiceNetworkServiceAssociation` (3), `ServiceNetworkVpcAssociation` (8), `TargetGroup` (16) |
 | **WAFv2** | `IPSet` (5), `LoggingConfiguration` (3), `RegexPatternSet` (5), `RuleGroup` (21), `WebACL` (26), `WebACLAssociation` (2) |
-| **XRay** | `Group` (1), `ResourcePolicy` (3), `SamplingRule` (6) |
+| **XRay** | `Group` (4), `ResourcePolicy` (3), `SamplingRule` (10) |
 
 </details>
 <!-- supported-resources:end -->

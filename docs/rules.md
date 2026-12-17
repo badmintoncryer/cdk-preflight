@@ -362,15 +362,20 @@
 | `pf-athena-dc-hive-requires-metadata-function` | AWS::Athena::DataCatalog | A HIVE data catalog requires the metadata-function parameter | ERROR | none |
 | `pf-athena-dc-lambda-function-xor-split` | AWS::Athena::DataCatalog | A Lambda data catalog uses 'function' or the metadata/record pair, never both | ERROR | none |
 | `pf-athena-dc-lambda-record-requires-metadata` | AWS::Athena::DataCatalog | 'metadata-function' and 'record-function' must be set together | ERROR | none |
+| `pf-athena-dc-lambda-requires-function` | AWS::Athena::DataCatalog | A LAMBDA data catalog must name its connector function | ERROR | none |
 | `pf-athena-dc-name-charset` | AWS::Athena::DataCatalog | A data catalog name may use only letters, digits, underscore, at sign and hyphen | ERROR | pending-engine |
 | `pf-athena-dc-name-max-128` | AWS::Athena::DataCatalog | A data catalog name may be at most 128 characters | ERROR | pending-engine |
+| `pf-athena-dc-name-reserved` | AWS::Athena::DataCatalog | The data catalog name AwsDataCatalog is reserved (in any case) | ERROR | none |
 | `pf-athena-wg-cse-kms-requires-key` | AWS::Athena::WorkGroup | CSE_KMS result encryption requires a KmsKey | ERROR | none |
 | `pf-athena-wg-engine-version-enum` | AWS::Athena::WorkGroup | SelectedEngineVersion must be AUTO or a published engine version | ERROR | pending-engine |
-| `pf-athena-wg-expected-bucket-owner-12-digits` | AWS::Athena::WorkGroup | ExpectedBucketOwner must be at least 12 characters (a 12-digit account ID) | ERROR | pending-engine |
+| `pf-athena-wg-expected-bucket-owner-12-digits` | AWS::Athena::WorkGroup | ExpectedBucketOwner must be a 12-digit account ID | ERROR | pending-engine |
 | `pf-athena-wg-managed-storage-xor-output-location` | AWS::Athena::WorkGroup | Managed query results and a ResultConfiguration cannot both be set | ERROR | none |
 | `pf-athena-wg-name-charset` | AWS::Athena::WorkGroup | A workgroup name may use only letters, digits, period, underscore and hyphen | ERROR | pending-engine |
+| `pf-athena-wg-name-max-128` | AWS::Athena::WorkGroup | A workgroup name may be at most 128 characters | ERROR | pending-engine |
+| `pf-athena-wg-name-not-primary` | AWS::Athena::WorkGroup | A workgroup cannot be named 'primary' | ERROR | none |
 | `pf-athena-wg-output-location-s3-uri` | AWS::Athena::WorkGroup | The query result OutputLocation must be an s3:// URI | ERROR | none |
 | `pf-athena-wg-spark-requires-execution-role` | AWS::Athena::WorkGroup | A PySpark workgroup must set an ExecutionRole | ERROR | none |
+| `pf-athena-wg-spark-requires-result-configuration` | AWS::Athena::WorkGroup | A PySpark workgroup must set a ResultConfiguration | ERROR | none |
 | `pf-athena-wg-sse-kms-requires-key` | AWS::Athena::WorkGroup | SSE_KMS result encryption requires a KmsKey | ERROR | none |
 | `pf-asg-allocation-strategy-enum` | AWS::AutoScaling::AutoScalingGroup | On-Demand and Spot allocation strategies come from the published lists | WARN | none |
 | `pf-asg-az-region` | AWS::AutoScaling::AutoScalingGroup | Availability Zones belong to the Region the group deploys into | ERROR | none |
@@ -2722,15 +2727,22 @@
 | `pf-mediatailor-function-http-output` | AWS::MediaTailor::Function | A MediaTailor HTTP_REQUEST function needs HttpRequestConfiguration.Output | ERROR | none |
 | `pf-mediatailor-function-http-timeout` | AWS::MediaTailor::Function | A MediaTailor HTTP_REQUEST function's RequestTimeoutMilliseconds is at most 2000 | ERROR | none |
 | `pf-mediatailor-function-id-charset` | AWS::MediaTailor::Function | A MediaTailor function's FunctionId has only letters, digits and underscores | ERROR | none |
+| `pf-memorydb-acl-default-user` | AWS::MemoryDB::ACL | An ACL cannot list the default user | ERROR | none |
 | `pf-memorydb-data-tiering-node-type` | AWS::MemoryDB::Cluster | DataTiering only works on r6gd node types | ERROR | none |
 | `pf-memorydb-engine` | AWS::MemoryDB::Cluster | MemoryDB runs Valkey or Redis, not Memcached | ERROR | none |
+| `pf-memorydb-identifier` | AWS::MemoryDB::Cluster<br>AWS::MemoryDB::User<br>AWS::MemoryDB::ACL<br>AWS::MemoryDB::ParameterGroup<br>AWS::MemoryDB::SubnetGroup | MemoryDB names start with a letter, hold no consecutive or trailing hyphens and fit the length cap | ERROR | none |
 | `pf-memorydb-kms-key-region` | AWS::MemoryDB::Cluster | KmsKeyId must name a key in the deploy region | ERROR | none |
 | `pf-memorydb-maintenance-window` | AWS::MemoryDB::Cluster | MaintenanceWindow must be ddd:hh24:mi-ddd:hh24:mi and span at least 60 minutes | ERROR | none |
+| `pf-memorydb-node-type` | AWS::MemoryDB::Cluster | A MemoryDB node type starts with db. | ERROR | none |
+| `pf-memorydb-num-shards` | AWS::MemoryDB::Cluster | NumShards is at least 1 | ERROR | none |
 | `pf-memorydb-port` | AWS::MemoryDB::Cluster | Port must be in 1150-8004 or 8006-65535 | ERROR | none |
 | `pf-memorydb-replicas-per-shard` | AWS::MemoryDB::Cluster | NumReplicasPerShard is 0-5 | ERROR | none |
 | `pf-memorydb-snapshot-retention` | AWS::MemoryDB::Cluster | SnapshotRetentionLimit is 0-35 days | ERROR | none |
 | `pf-memorydb-snapshot-window` | AWS::MemoryDB::Cluster | SnapshotWindow must be hh24:mi-hh24:mi and must not overlap the maintenance window | ERROR | none |
+| `pf-memorydb-user-access-string` | AWS::MemoryDB::User | A MemoryDB access string carries no password or reset rules | ERROR | none |
+| `pf-memorydb-user-iam-passwords` | AWS::MemoryDB::User | An iam user has no passwords | ERROR | none |
 | `pf-memorydb-user-password` | AWS::MemoryDB::User | A password user needs passwords of 16-128 characters | ERROR | none |
+| `pf-memorydb-user-required` | AWS::MemoryDB::User | A MemoryDB user needs AccessString and AuthenticationMode | ERROR | none |
 | `pf-msk-broker-count-multiple-of-az` | AWS::MSK::Cluster | The MSK broker count must be a multiple of the number of client subnets | ERROR | none |
 | `pf-msk-broker-logs-any-required` | AWS::MSK::Cluster | LoggingInfo.BrokerLogs must name at least one log destination | ERROR | none |
 | `pf-msk-broker-logs-cloudwatch-loggroup-required` | AWS::MSK::Cluster | Enabling CloudWatch Logs broker logs requires the LogGroup to be named | ERROR | none |
@@ -2934,15 +2946,17 @@
 | `pf-opensearch-warm-requires-master` | AWS::OpenSearchService::Domain | UltraWarm needs dedicated master nodes | ERROR | none |
 | `pf-opensearch-warm-type-family` | AWS::OpenSearchService::Domain | WarmType takes an ultrawarm1 or oi2 type | WARN | none |
 | `pf-opensearch-zone-awareness-config-requires-enabled` | AWS::OpenSearchService::Domain | ZoneAwarenessConfig needs ZoneAwarenessEnabled | ERROR | none |
-| `pf-pipes-batch-size-target-limit` | AWS::Pipes::Pipe | Source BatchSize is capped by what the target accepts per call | ERROR | none |
+| `pf-pipes-batch-size-target-limit` | AWS::Pipes::Pipe<br>AWS::SQS::Queue<br>AWS::SNS::Topic<br>AWS::Events::EventBus<br>AWS::Kinesis::Stream<br>AWS::KinesisFirehose::DeliveryStream | Source BatchSize is capped by what the target accepts per call | ERROR | none |
 | `pf-pipes-cross-region` | AWS::Pipes::Pipe | A pipe's source and target must be in the pipe's Region | ERROR | none |
 | `pf-pipes-enrichment-type` | AWS::Pipes::Pipe | Pipe enrichment must be Lambda, Step Functions, API Gateway or an API destination | ERROR | none |
 | `pf-pipes-filter-pattern` | AWS::Pipes::Pipe | A pipe filter Pattern must be a valid, non-empty event pattern | ERROR | none |
 | `pf-pipes-input-template-variables` | AWS::Pipes::Pipe | InputTemplate may only use the aws.pipes.* reserved variables | WARN | none |
 | `pf-pipes-log-configuration` | AWS::Pipes::Pipe | A log level other than OFF needs a destination, and S3 logs must be JSON | ERROR | none |
-| `pf-pipes-source-parameters` | AWS::Pipes::Pipe | Source parameters must match the source, and stream sources require theirs | ERROR | none |
+| `pf-pipes-source-parameters` | AWS::Pipes::Pipe<br>AWS::SQS::Queue<br>AWS::Kinesis::Stream<br>AWS::DynamoDB::Table<br>AWS::MSK::Cluster<br>AWS::AmazonMQ::Broker | Source parameters must match the source, and stream sources require theirs | ERROR | none |
+| `pf-pipes-source-target-same` | AWS::Pipes::Pipe | A pipe's Source and Target must be different resources | ERROR | none |
 | `pf-pipes-target-parameters` | AWS::Pipes::Pipe | Target parameters must match the target's resource type | ERROR | none |
-| `pf-pipes-target-sns-fifo` | AWS::Pipes::Pipe | A FIFO SNS topic cannot be a pipe target | ERROR | none |
+| `pf-pipes-target-parameters-required` | AWS::Pipes::Pipe<br>AWS::SQS::Queue<br>AWS::Kinesis::Stream<br>AWS::Batch::JobQueue<br>AWS::ECS::Cluster<br>AWS::Redshift::Cluster<br>AWS::Timestream::Table | FIFO SQS, Kinesis, Batch, ECS, Redshift and Timestream targets need their TargetParameters block | ERROR | none |
+| `pf-pipes-target-sns-fifo` | AWS::Pipes::Pipe<br>AWS::SNS::Topic | A FIFO SNS topic cannot be a pipe target | ERROR | none |
 | `pf-rds-backtrack` | AWS::RDS::DBCluster | Backtrack only works on aurora-mysql, with a window of at most 259200 seconds | ERROR | none |
 | `pf-rds-backup-retention-range` | AWS::RDS::DBInstance | BackupRetentionPeriod must be at most 35 days | ERROR | retired: engine E3719 covers it from aws-cdk-lib 2.271.0 |
 | `pf-rds-backup-window-duration` | AWS::RDS::DBInstance | The backup window must be at least 30 minutes | ERROR | none |
@@ -3793,13 +3807,20 @@
 | `pf-wafv2-statement-nesting` | AWS::WAFv2::WebACL<br>AWS::WAFv2::RuleGroup | And/Or need two nested statements; managed rule group, rule group reference and rate-based statements cannot be nested | ERROR | none |
 | `pf-wafv2-text-transformations` | AWS::WAFv2::WebACL<br>AWS::WAFv2::RuleGroup | Text transformations: unique priorities, at most 10, and pre-parse transformations only on query-argument components with pre-parse types | ERROR | none |
 | `pf-wafv2-token-domains` | AWS::WAFv2::WebACL | Token domains must be registrable domains (no bare labels, TLDs or public suffixes), at most 10 | ERROR | none |
+| `pf-xray-group-filter-expression-required` | AWS::XRay::Group | Group.FilterExpression is required by CreateGroup | ERROR | none |
+| `pf-xray-group-name-reserved-default` | AWS::XRay::Group | Group.GroupName Default is reserved in any letter case | ERROR | none |
+| `pf-xray-group-name-unique` | AWS::XRay::Group | Group.GroupName must be unique in the template | ERROR | none |
 | `pf-xray-group-notifications-require-insights` | AWS::XRay::Group | InsightsConfiguration notifications need insights enabled | ERROR | none |
 | `pf-xray-resourcepolicy-document-well-formed` | AWS::XRay::ResourcePolicy | ResourcePolicy.PolicyDocument must be a well-formed resource policy | ERROR | none |
 | `pf-xray-resourcepolicy-name-pattern` | AWS::XRay::ResourcePolicy | ResourcePolicy.PolicyName charset | ERROR | none |
 | `pf-xray-resourcepolicy-xray-actions-only` | AWS::XRay::ResourcePolicy | ResourcePolicy may only grant xray: actions | ERROR | none |
 | `pf-xray-samplingrule-attribute-key-max-32` | AWS::XRay::SamplingRule | SamplingRule.Attributes keys and values are limited to 32 characters | ERROR | none |
+| `pf-xray-samplingrule-attribute-value-nonempty` | AWS::XRay::SamplingRule | SamplingRule.Attributes values must not be empty | ERROR | none |
 | `pf-xray-samplingrule-attributes-max-5` | AWS::XRay::SamplingRule | SamplingRule.Attributes is limited to 5 entries | ERROR | none |
 | `pf-xray-samplingrule-name-arn-exclusive` | AWS::XRay::SamplingRule | SamplingRule cannot carry both RuleName and RuleARN | ERROR | none |
 | `pf-xray-samplingrule-name-or-arn-required` | AWS::XRay::SamplingRule | SamplingRule must set RuleName or RuleARN | ERROR | none |
 | `pf-xray-samplingrule-name-reserved-default` | AWS::XRay::SamplingRule | SamplingRule.RuleName Default is taken by the built-in rule | ERROR | none |
+| `pf-xray-samplingrule-name-unique` | AWS::XRay::SamplingRule | SamplingRule.RuleName must be unique in the template | ERROR | none |
+| `pf-xray-samplingrule-resource-arn-format` | AWS::XRay::SamplingRule | SamplingRule.ResourceARN must be *, empty or start with arn: | ERROR | none |
 | `pf-xray-samplingrule-version-must-be-1` | AWS::XRay::SamplingRule | SamplingRule.Version must be 1 | ERROR | none |
+| `pf-xray-samplingrule-version-required` | AWS::XRay::SamplingRule | SamplingRule.Version is required by CreateSamplingRule | ERROR | none |
