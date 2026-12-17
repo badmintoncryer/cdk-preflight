@@ -9,7 +9,7 @@
         "MasterUserPassword": "benchpass123",
         "ServerlessV2ScalingConfiguration": {
           "MinCapacity": 0.5,
-          "MaxCapacity": 256.5
+          "MaxCapacity": 257
         }
       }
     }

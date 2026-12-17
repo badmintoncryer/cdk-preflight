@@ -12,16 +12,26 @@ const INSTANCE = 'AWS::DocDB::DBInstance';
 describe('emulator-sweep DocumentDB mapper', () => {
   test('CloudFormation names are the API names, values are typed, Engine is docdb and an omitted identifier is generated', () => {
     expect(mapResource(CLUSTER, {
-      MasterUsername: 'u', MasterUserPassword: 'p', Port: '27018', StorageEncrypted: 'true',
-      ServerlessV2ScalingConfiguration: { MinCapacity: '0.5', MaxCapacity: 8 }, Tags: [{ Key: 'k', Value: 'v' }], RotateMasterUserPassword: true,
+      MasterUsername: 'u',
+      MasterUserPassword: 'p',
+      Port: '27018',
+      StorageEncrypted: 'true',
+      ServerlessV2ScalingConfiguration: { MinCapacity: '0.5', MaxCapacity: 8 },
+      Tags: [{ Key: 'k', Value: 'v' }],
+      RotateMasterUserPassword: true,
     }, 'C')).toEqual({
       logicalId: 'C',
       kind: 'cluster',
       op: 'create',
       input: {
-        MasterUsername: 'u', MasterUserPassword: 'p', Port: 27018, StorageEncrypted: true,
-        ServerlessV2ScalingConfiguration: { MinCapacity: 0.5, MaxCapacity: 8 }, Tags: [{ Key: 'k', Value: 'v' }],
-        Engine: 'docdb', DBClusterIdentifier: nameToken('C'),
+        MasterUsername: 'u',
+        MasterUserPassword: 'p',
+        Port: 27018,
+        StorageEncrypted: true,
+        ServerlessV2ScalingConfiguration: { MinCapacity: 0.5, MaxCapacity: 8 },
+        Tags: [{ Key: 'k', Value: 'v' }],
+        Engine: 'docdb',
+        DBClusterIdentifier: nameToken('C'),
       },
     });
     expect(mapResource(INSTANCE, { DBClusterIdentifier: 'c', DBInstanceClass: 'db.t3.medium', CertificateRotationRestart: true }, 'I').input)
@@ -100,11 +110,18 @@ describe('emulator-sweep DocumentDB mapper', () => {
 
   test('round trip compares only the echoed fields, case-insensitively for identifiers and windows', () => {
     expect(roundTrip('cluster', {
-      DBClusterIdentifier: 'Cdkpf-A', MasterUserPassword: 'secret', PreferredMaintenanceWindow: 'Mon:07:00-Mon:07:30',
-      DBClusterParameterGroupName: 'pg', EnableCloudwatchLogsExports: ['profiler', 'audit'], BackupRetentionPeriod: 7,
+      DBClusterIdentifier: 'Cdkpf-A',
+      MasterUserPassword: 'secret',
+      PreferredMaintenanceWindow: 'Mon:07:00-Mon:07:30',
+      DBClusterParameterGroupName: 'pg',
+      EnableCloudwatchLogsExports: ['profiler', 'audit'],
+      BackupRetentionPeriod: 7,
     }, {
-      DBClusterIdentifier: 'cdkpf-a', PreferredMaintenanceWindow: 'mon:07:00-mon:07:30', DBClusterParameterGroup: 'pg',
-      EnabledCloudwatchLogsExports: ['audit', 'profiler'], BackupRetentionPeriod: 1,
+      DBClusterIdentifier: 'cdkpf-a',
+      PreferredMaintenanceWindow: 'mon:07:00-mon:07:30',
+      DBClusterParameterGroup: 'pg',
+      EnabledCloudwatchLogsExports: ['audit', 'profiler'],
+      BackupRetentionPeriod: 1,
     })).toEqual(['BackupRetentionPeriod: submitted 7 != returned 1']);
   });
 
