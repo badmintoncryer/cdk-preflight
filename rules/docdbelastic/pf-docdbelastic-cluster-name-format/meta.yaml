@@ -1,0 +1,13 @@
+id: pf-docdbelastic-cluster-name-format
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "ClusterName must be letters and numbers joined by single hyphens, starting with a letter"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-docdbelastic-cluster.html#cfn-docdbelastic-cluster-clustername
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "Invalid cluster name - cdkpf--dbe-cn-fail"
+addedOn: 2026-12-17

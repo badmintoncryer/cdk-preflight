@@ -1,0 +1,13 @@
+id: pf-docdbelastic-window-overlap
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "PreferredBackupWindow must not overlap PreferredMaintenanceWindow"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-docdbelastic-cluster.html#cfn-docdbelastic-cluster-preferredbackupwindow
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "The backup window and maintenance window must not overlap"
+addedOn: 2026-12-17

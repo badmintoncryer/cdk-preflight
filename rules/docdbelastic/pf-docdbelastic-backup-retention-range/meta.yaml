@@ -1,0 +1,13 @@
+id: pf-docdbelastic-backup-retention-range
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "BackupRetentionPeriod must be 1-35 days"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-docdbelastic-cluster.html#cfn-docdbelastic-cluster-backupretentionperiod
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "Invalid Input - '36'. BackupRetentionPeriod should be between 1 and 35"
+addedOn: 2026-12-17

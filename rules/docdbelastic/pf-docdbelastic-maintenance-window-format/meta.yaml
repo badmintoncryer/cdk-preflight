@@ -1,0 +1,13 @@
+id: pf-docdbelastic-maintenance-window-format
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "PreferredMaintenanceWindow must be ddd:hh24:mi-ddd:hh24:mi"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-docdbelastic-cluster.html#cfn-docdbelastic-cluster-preferredmaintenancewindow
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "Invalid maintenance window time '05:00' specified"
+addedOn: 2026-12-17

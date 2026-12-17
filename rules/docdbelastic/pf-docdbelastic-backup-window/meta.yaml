@@ -1,0 +1,15 @@
+id: pf-docdbelastic-backup-window
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "PreferredBackupWindow must be hh24:mi-hh24:mi and 30 minutes to 8 hours long"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-docdbelastic-cluster.html#cfn-docdbelastic-cluster-preferredbackupwindow
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "Backup window must be at least 30 minutes long"
+  expect-max-length: "Backup window must be at most 8 hours long"
+  expect-format: "Invalid backup window time 'sun:03:00' specified"
+addedOn: 2026-12-17

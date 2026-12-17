@@ -1,0 +1,13 @@
+id: pf-docdbelastic-auth-type-enum
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "AuthType must be PLAIN_TEXT or SECRET_ARN"
+constraintSource: https://docs.aws.amazon.com/documentdb/latest/developerguide/API_elastic_CreateCluster.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "Member must satisfy enum value set: [PLAIN_TEXT, SECRET_ARN]"
+addedOn: 2026-12-17

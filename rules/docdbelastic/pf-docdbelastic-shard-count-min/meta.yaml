@@ -1,0 +1,14 @@
+id: pf-docdbelastic-shard-count-min
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "ShardCount and ShardInstanceCount must be at least 1"
+constraintSource: https://docs.aws.amazon.com/documentdb/latest/developerguide/limits.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "Invalid Input - '0'. ShardCount should be between 1 and 32"
+  expect-instance-count: "Invalid Input - '0'. ShardInstanceCount should be between 1 and 16"
+addedOn: 2026-12-17

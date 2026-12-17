@@ -1,0 +1,13 @@
+id: pf-docdbelastic-secret-arn-password
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "With AuthType SECRET_ARN, AdminUserPassword must be a secret ARN"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-docdbelastic-cluster.html#cfn-docdbelastic-cluster-authtype
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "Invalid ARN specified for admin secret"
+addedOn: 2026-12-17

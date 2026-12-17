@@ -1,0 +1,13 @@
+id: pf-docdbelastic-admin-username-reserved
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "AdminUserName must not be a reserved engine user name"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-docdbelastic-cluster.html#cfn-docdbelastic-cluster-adminusername
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TBD"
+  expect: "AdminUsername 'admin' cannot be used as it is a reserved word used by the engine"
+addedOn: 2026-12-17
