@@ -1,0 +1,15 @@
+id: pf-neptune-description-not-blank
+service: neptune
+resourceTypes: [AWS::Neptune::DBSubnetGroup, AWS::Neptune::DBClusterParameterGroup, AWS::Neptune::DBParameterGroup]
+severity: ERROR
+title: "Neptune subnet group and parameter group descriptions must not be empty"
+constraintSource: https://docs.aws.amazon.com/neptune/latest/apiref/API_CreateDBSubnetGroup.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (emulator-sweep neptune): CreateDBSubnetGroup DBSubnetGroupDescription '' -> \"InvalidParameterValue: The parameter DBSubnetGroupDescription must be provided and must not be blank.\"; CreateDBClusterParameterGroup / CreateDBParameterGroup Description '' -> \"InvalidParameterValue: The parameter Description must be provided and must not be blank.\"; a single space is accepted by all three (created, then deleted). The engine reports nothing for the empty string."
+  expect: "The parameter Description must be provided and must not be blank"
+  expect-pg: "The parameter Description must be provided and must not be blank"
+  expect-sng: "The parameter DBSubnetGroupDescription must be provided and must not be blank"
+benchRegion: us-east-1
+addedOn: 2026-12-17

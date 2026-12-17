@@ -1,0 +1,15 @@
+id: pf-neptune-description-printable
+service: neptune
+resourceTypes: [AWS::Neptune::DBSubnetGroup, AWS::Neptune::DBClusterParameterGroup, AWS::Neptune::DBParameterGroup]
+severity: ERROR
+title: "Neptune subnet group and parameter group descriptions must be printable ASCII"
+constraintSource: https://docs.aws.amazon.com/neptune/latest/apiref/API_CreateDBSubnetGroup.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (emulator-sweep neptune): CreateDBSubnetGroup DBSubnetGroupDescription 'テスト用' -> \"InvalidParameterValue: The parameter DBSubnetGroupDescription must not contain non-printable control characters.\"; CreateDBClusterParameterGroup / CreateDBParameterGroup Description 'テスト用' -> \"InvalidParameterValue: The parameter Description must not contain non-printable control characters.\" Neptune, like RDS (pf-rds-description-printable), classifies non-ASCII text as non-printable. The engine has no pattern for either property."
+  expect: "The parameter Description must not contain non-printable control characters"
+  expect-pg: "The parameter Description must not contain non-printable control characters"
+  expect-sng: "The parameter DBSubnetGroupDescription must not contain non-printable control characters"
+benchRegion: us-east-1
+addedOn: 2026-12-17

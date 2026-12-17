@@ -1,0 +1,8 @@
+{
+  "Resources": {
+    "PG": {
+      "Type": "AWS::Neptune::DBClusterParameterGroup",
+      "Properties": { "Family": "neptune1.4", "Description": "cdkpf ~ printable", "Parameters": { "neptune_enable_audit_log": "0" } }
+    }
+  }
+}
