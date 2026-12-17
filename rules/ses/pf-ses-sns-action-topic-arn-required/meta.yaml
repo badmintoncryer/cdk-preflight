@@ -1,0 +1,13 @@
+id: pf-ses-sns-action-topic-arn-required
+service: ses
+benchRegion: us-east-1
+resourceTypes: [AWS::SES::ReceiptRule]
+severity: ERROR
+title: "An SNSAction that sets Encoding needs a TopicArn"
+constraintSource: https://docs.aws.amazon.com/ses/latest/APIReference/API_SNSAction.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail template (SNSAction with Encoding UTF-8 and no TopicArn) -> ROLLBACK_COMPLETE with Resource handler returned message: \"1 validation error detected: Value at 'rule.actions.1.member.sNSAction.topicArn' failed to satisfy constraint: Member must not be null (Service: Ses, Status Code: 400)\" (HandlerErrorCode: InvalidRequest); pass template (TopicArn to a topic of the same stack whose policy lets ses.amazonaws.com publish) -> CREATE_COMPLETE. api 2026-12-17 us-east-1: CreateReceiptRule with SNSAction {Encoding: UTF-8} answers the same sentence, while an empty SNSAction {} is accepted (as an empty Actions entry is), so the rule only fires when the SNSAction writes something. Found by the emulator sweep (1.0.1111 rejects the same input with the same sentence)."
+  expect: "Value at 'rule.actions.1.member.sNSAction.topicArn' failed to satisfy constraint: Member must not be null"
+addedOn: 2026-12-17

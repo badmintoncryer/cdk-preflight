@@ -30,8 +30,11 @@
  * 専有する前提）。
  *
  * 前提リソース: AWS::SNS::Topic（CreateTopic、KmsMasterKeyId / DisplayName は属性）、AWS::SNS::TopicPolicy（SetTopicAttributes
- * Policy）、AWS::Events::EventBus（CreateEventBus）をエミュレータに作り、呼び出しの最後に消す。
- * 参照: SES の資源の Ref は名前（ReceiptRule は規則名）、Topic の Ref は ARN、EventBus の Ref は名前、GetAtt Arn は ARN。
+ * Policy）、AWS::Events::EventBus（CreateEventBus）、AWS::Lambda::Function（CreateFunction、テンプレートの名前だけを写し、
+ * コードは 1 ファイルの python、実行ロールは接続ごとに 1 つの共有ロールという代役）、AWS::Lambda::Permission（AddPermission）を
+ * エミュレータに作り、呼び出しの最後に消す（エミュレータの CreateReceiptRule は SNS トピックと Lambda 関数の有無を確かめる。
+ * 1.0.1111 で実測）。AWS::IAM::Role は作らず、GetAtt Arn を形だけ合わせる。
+ * 参照: SES の資源の Ref は名前（ReceiptRule は規則名）、Topic の Ref は ARN、EventBus / Function の Ref は名前、GetAtt Arn は ARN。
  * Fn::Sub / Fn::Join は擬似パラメータと上の参照だけ解く。未知のプロパティ・ほかのリソースタイプ・ほかの組み込み関数は
  * MapperError（黙って捨てない）。
  */
@@ -39,6 +42,10 @@ import { createHash } from 'crypto';
 // scripts/ は開発時だけ走る（client-* は emulator-sweep 用の devDependency）
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { CreateEventBusCommand, DeleteEventBusCommand, EventBridgeClient } from '@aws-sdk/client-eventbridge';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { CreateRoleCommand, IAMClient } from '@aws-sdk/client-iam';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { AddPermissionCommand, CreateFunctionCommand, DeleteFunctionCommand, LambdaClient } from '@aws-sdk/client-lambda';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import {
   CreateReceiptFilterCommand, CreateReceiptRuleCommand, CreateReceiptRuleSetCommand, DeleteReceiptFilterCommand,
@@ -60,6 +67,7 @@ import {
   ApiFamily, canonicalJson, clientConfig, clone, EmulatorConnection, EmulatorOutcome, KnownGap,
   localOnly, MapperError, Mutant, serviceError, subsetMismatches,
 } from './family';
+import { zipOne } from './s3-notification';
 
 // ---------------------------------------------------------------- constants
 
@@ -83,7 +91,10 @@ export const KIND_OF: Readonly<Record<string, Kind>> = {
 const TOPIC = 'AWS::SNS::Topic';
 const TOPIC_POLICY = 'AWS::SNS::TopicPolicy';
 const EVENT_BUS = 'AWS::Events::EventBus';
-const PREREQ_TYPES = [TOPIC, TOPIC_POLICY, EVENT_BUS];
+const FUNCTION = 'AWS::Lambda::Function';
+const PERMISSION = 'AWS::Lambda::Permission';
+const ROLE = 'AWS::IAM::Role';
+const PREREQ_TYPES = [TOPIC, TOPIC_POLICY, EVENT_BUS, FUNCTION, PERMISSION, ROLE];
 
 const isObj = (v: unknown): v is Record<string, any> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const lc = (id: string) => id.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -138,6 +149,7 @@ const PSEUDO: Record<string, string> = {
 
 const topicArn = (name: string) => `arn:aws:sns:${REGION}:${EMULATOR_ACCOUNT}:${name}`;
 const busArn = (name: string) => `arn:aws:events:${REGION}:${EMULATOR_ACCOUNT}:event-bus/${name}`;
+const functionArn = (name: string) => `arn:aws:lambda:${REGION}:${EMULATOR_ACCOUNT}:function:${name}`;
 
 /** 書かれた名前（リテラルか、解ける参照）か、生成した名前。 */
 function ownName(resources: Record<string, any>, id: string, v: unknown, where: string, seen: Set<string>): string {
@@ -162,6 +174,14 @@ function refValue(resources: Record<string, any>, id: string, attr: string | und
       if (attr === undefined || attr === 'Name') return n;
       return attr === 'Arn' ? busArn(n) : undefined;
     }
+    case FUNCTION: {
+      const n = ownName(resources, id, p.FunctionName, `${w}.FunctionName`, s2);
+      if (attr === undefined) return n;
+      return attr === 'Arn' ? functionArn(n) : undefined;
+    }
+    case ROLE:
+      // 代役: 関数はどれも接続ごとに 1 つ作る共有ロールで動く。ARN は形だけ合わせる
+      return attr === 'Arn' ? `arn:aws:iam::${EMULATOR_ACCOUNT}:role/${generatedName(id)}` : attr === undefined ? generatedName(id) : undefined;
     default:
   }
   const kind = KIND_OF[r.Type];
@@ -447,6 +467,28 @@ function mapBus(resources: Record<string, any>, id: string): BusCall {
   return { logicalId: id, name: p.Name === undefined ? generatedName(id) : str(p.Name, `${where}.Name`) };
 }
 
+export interface FunctionCall { readonly logicalId: string; readonly name: string }
+export interface PermissionCall { readonly logicalId: string; readonly input: Record<string, string> }
+
+/**
+ * Lambda 関数は前提リソースとしてエミュレータに作る（エミュレータの CreateReceiptRule は関数の有無を確かめる。1.0.1111 で実測）。
+ * コードと実行ロールは代役（1 ファイルの python 関数と、接続ごとに 1 つの共有ロール）で、テンプレートが書いた名前だけを写す。
+ */
+function mapFunction(resources: Record<string, any>, id: string): FunctionCall {
+  const where = `${id}.Properties`;
+  const p = obj(resources[id].Properties ?? {}, where);
+  return { logicalId: id, name: ownName(resources, id, p.FunctionName, `${where}.FunctionName`, new Set()) };
+}
+
+function mapPermission(resources: Record<string, any>, id: string): PermissionCall {
+  const where = `${id}.Properties`;
+  const p = obj(resolveValue(resources[id].Properties ?? {}, resources, where), where);
+  only(p, ['FunctionName', 'Action', 'Principal', 'SourceAccount', 'SourceArn'], where);
+  const input: Record<string, string> = {};
+  for (const k of Object.keys(p)) input[k] = str(p[k], `${where}.${k}`);
+  return { logicalId: id, input };
+}
+
 // ---------------------------------------------------------------- template -> API input
 
 export interface ResourceCall {
@@ -459,6 +501,8 @@ export interface ResourceCall {
 }
 
 export interface SesApiInput {
+  readonly functions: FunctionCall[];
+  readonly permissions: PermissionCall[];
   readonly topics: TopicCall[];
   readonly topicPolicies: TopicPolicyCall[];
   readonly buses: BusCall[];
@@ -500,9 +544,14 @@ export function toApiInput(template: any): SesApiInput {
     if (!['AWSTemplateFormatVersion', 'Description', 'Resources', 'Outputs', 'Metadata'].includes(k)) throw new MapperError(`unhandled fields in template: ${k}`);
   }
   const resources: Record<string, any> = template.Resources;
-  const out: { topics: TopicCall[]; topicPolicies: TopicPolicyCall[]; buses: BusCall[]; calls: ResourceCall[] } = {
-    topics: [], topicPolicies: [], buses: [], calls: [],
-  };
+  const out: {
+    functions: FunctionCall[];
+    permissions: PermissionCall[];
+    topics: TopicCall[];
+    topicPolicies: TopicPolicyCall[];
+    buses: BusCall[];
+    calls: ResourceCall[];
+  } = { functions: [], permissions: [], topics: [], topicPolicies: [], buses: [], calls: [] };
   for (const id of Object.keys(resources).sort()) {
     const r = resources[id];
     if (!isObj(r)) throw new MapperError(`${id}: not an object`);
@@ -512,6 +561,9 @@ export function toApiInput(template: any): SesApiInput {
     if (type === TOPIC) { out.topics.push(mapTopic(resources, id)); continue; }
     if (type === TOPIC_POLICY) { out.topicPolicies.push(mapTopicPolicy(resources, id)); continue; }
     if (type === EVENT_BUS) { out.buses.push(mapBus(resources, id)); continue; }
+    if (type === FUNCTION) { out.functions.push(mapFunction(resources, id)); continue; }
+    if (type === PERMISSION) { out.permissions.push(mapPermission(resources, id)); continue; }
+    if (type === ROLE) continue;
     const c = mapResource(type, r.Properties, id, resources);
     const dependsOn = r.DependsOn === undefined ? [] : Array.isArray(r.DependsOn) ? r.DependsOn : [r.DependsOn];
     const deps = [...new Set([...c.deps, ...dependsOn.filter((d: unknown) => typeof d === 'string' && KIND_OF[resources[d]?.Type] !== undefined)])];
@@ -538,7 +590,14 @@ function topoSort(calls: ResourceCall[]): ResourceCall[] {
 
 // ---------------------------------------------------------------- emulator call
 
-interface Clients { readonly v2: SESv2Client; readonly v1: SESClient; readonly sns: SNSClient; readonly events: EventBridgeClient }
+interface Clients {
+  readonly v2: SESv2Client;
+  readonly v1: SESClient;
+  readonly sns: SNSClient;
+  readonly events: EventBridgeClient;
+  readonly iam: IAMClient;
+  readonly lambda: LambdaClient;
+}
 const clientCache = new WeakMap<EmulatorConnection, Clients>();
 function clients(conn: EmulatorConnection): Clients {
   let c = clientCache.get(conn);
@@ -548,11 +607,29 @@ function clients(conn: EmulatorConnection): Clients {
     const v1 = new SESClient(clientConfig(conn));
     const sns = new SNSClient(clientConfig(conn));
     const events = new EventBridgeClient(clientConfig(conn));
-    for (const x of [v2, v1, sns, events]) localOnly(x, host);
-    c = { v2, v1, sns, events };
+    const iam = new IAMClient(clientConfig(conn));
+    const lambda = new LambdaClient(clientConfig(conn));
+    for (const x of [v2, v1, sns, events, iam, lambda]) localOnly(x, host);
+    c = { v2, v1, sns, events, iam, lambda };
     clientCache.set(conn, c);
   }
   return c;
+}
+
+const roleCache = new WeakMap<EmulatorConnection, Promise<string>>();
+/** 関数の共有実行ロール（接続ごとに 1 つ）。 */
+function lambdaRole(conn: EmulatorConnection, c: Clients): Promise<string> {
+  let p = roleCache.get(conn);
+  if (!p) {
+    p = c.iam.send(new CreateRoleCommand({
+      RoleName: `cdkpf-ses-fn-${hexOf(String(Date.now()), 8)}`,
+      AssumeRolePolicyDocument: JSON.stringify({
+        Version: '2012-10-17', Statement: [{ Effect: 'Allow', Principal: { Service: 'lambda.amazonaws.com' }, Action: 'sts:AssumeRole' }],
+      }),
+    })).then((r) => String(r.Role?.Arn));
+    roleCache.set(conn, p);
+  }
+  return p;
 }
 
 /** 前の呼び出しの取りこぼしを含め、エミュレータの SES の資源を全部消す。 */
@@ -716,7 +793,30 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
   }
   const topics: string[] = [];
   const buses: string[] = [];
+  const functions: string[] = [];
   try {
+    for (const f of input.functions) {
+      try {
+        await c.lambda.send(new DeleteFunctionCommand({ FunctionName: f.name })).catch(() => undefined);
+        await c.lambda.send(new CreateFunctionCommand({
+          FunctionName: f.name,
+          Runtime: 'python3.12',
+          Handler: 'index.handler',
+          Role: await lambdaRole(conn, c),
+          Code: { ZipFile: zipOne('index.py', 'def handler(e, c):\n  return 0\n') },
+        }));
+        functions.push(f.name);
+      } catch (e) {
+        return fail(`function ${f.logicalId}`, e);
+      }
+    }
+    for (const [i, p] of input.permissions.entries()) {
+      try {
+        await c.lambda.send(new AddPermissionCommand({ StatementId: `s${i}`, ...p.input } as any));
+      } catch (e) {
+        return fail(`permission ${p.logicalId}`, e);
+      }
+    }
     for (const t of input.topics) {
       try {
         const r = await c.sns.send(new CreateTopicCommand({ Name: t.name, Attributes: t.attributes }));
@@ -768,6 +868,7 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
     await wipe(c).catch(() => undefined);
     for (const arn of topics) await c.sns.send(new DeleteTopicCommand({ TopicArn: arn })).catch(() => undefined);
     for (const n of buses) await c.events.send(new DeleteEventBusCommand({ Name: n })).catch(() => undefined);
+    for (const n of functions) await c.lambda.send(new DeleteFunctionCommand({ FunctionName: n })).catch(() => undefined);
   }
 }
 
