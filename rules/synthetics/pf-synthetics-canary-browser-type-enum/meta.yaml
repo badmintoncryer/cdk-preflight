@@ -1,0 +1,15 @@
+id: pf-synthetics-canary-browser-type-enum
+service: synthetics
+benchRegion: us-east-1
+resourceTypes: [AWS::Synthetics::Canary]
+severity: ERROR
+title: "BrowserConfigs[].BrowserType must be CHROME or FIREFOX"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-synthetics-canary-browserconfig.html
+upstream: pending-engine
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: BrowserConfigs [{BrowserType: chrome}] -> \"Properties validation failed for resource Canary with message: #/BrowserConfigs/0/BrowserType: #: only 1 subschema matches out of 2 #/BrowserConfigs/0/BrowserType: failed validation constraint for keyword [enum]\" (ROLLBACK_COMPLETE, CloudFormation's registry-schema check before the handler); pass BrowserType CHROME -> CREATE_COMPLETE. The bundled engine reports the enum only as W3030 (a warning), so nothing stops the deploy. CreateCanary direct 2026-12-17 with SAFARI answered '1 validation error detected: Value 'SAFARI' at 'browserConfigs.1.member.browserType' failed to satisfy constraint: Member must satisfy enum value set: [FIREFOX, CHROME]'"
+  expect: "#/BrowserConfigs/0/BrowserType: failed validation constraint for keyword [enum]"
+addedOn: 2026-12-17
+variants:
+  - { path: "ProvisionedResourceCleanup", to: "OFF", why: "reviewed 2026-12-17 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-synthetics-canary-browserconfig.html: the rule never reads ProvisionedResourceCleanup and the constraint it measured is checked by CreateCanary (or by the Lambda function it creates) before any cleanup setting matters" }
