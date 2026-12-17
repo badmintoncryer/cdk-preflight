@@ -1,0 +1,20 @@
+id: pf-mediatailor-pc-ads-timeouts-together
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration]
+severity: ERROR
+title: "AdsPersonalizationTimeouts are set in groups: the three live/VOD values together, the two prefetch values together"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (PutPlaybackConfiguration): AdsRequestTimeoutMilliseconds alone -> \"AdsPersonalizationTimeouts.AdsRequestTimeoutMilliseconds and AdsPersonalizationTimeouts.LiveMaximumAdsPersonalizationTimeMilliseconds must both be set or both be unset.\", Live alone -> the same, Vod alone and Ads + Live -> the same with VodMaximum..., PrefetchAdsRequestTimeoutMilliseconds alone -> \"... PrefetchAdsRequestTimeoutMilliseconds and ... PrefetchMaximumAdsPersonalizationTimeMilliseconds must both be set or both be unset.\"; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"AdsPersonalizationTimeouts.AdsRequestTimeoutMilliseconds and AdsPersonalizationTimeouts.VodMaximumAdsPersonalizationTimeMilliseconds must both be set or both be unset. (Service: MediaTailor, Status Code: 400, Request ID: bba36b25-82d8-41a3-ba45-1ab1542eb50b) (SDK Attempt Count: 1)\" (RequestToken: ef69f239-7bba-a1fc-ee4e-1e4c9d0ab319, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.prefetch -> Resource handler returned message: \"AdsPersonalizationTimeouts.PrefetchAdsRequestTimeoutMilliseconds and AdsPersonalizationTimeouts.PrefetchMaximumAdsPersonalizationTimeMilliseconds must both be set or both be unset. (Service: MediaTailor, Status Code: 400, Request ID: b1ea3fed-2964-41cf-b059-781b5ab582eb) (SDK Attempt Count: 1)\" (RequestToken: 9b8d348a-3933-4c09-193a-50ef0d7640fe, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); omission: the fail template is the pass template without VodMaximumAdsPersonalizationTimeMilliseconds and fail.prefetch the pass template without PrefetchMaximumAdsPersonalizationTimeMilliseconds; the api-probes above omit each of the other three; lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "VodMaximumAdsPersonalizationTimeMilliseconds must both be set or both be unset"
+  expect-prefetch: "PrefetchMaximumAdsPersonalizationTimeMilliseconds must both be set or both be unset"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::MediaTailor::PlaybackConfiguration.AdsPersonalizationTimeouts.AdsRequestTimeoutMilliseconds"
+  - "AWS::MediaTailor::PlaybackConfiguration.AdsPersonalizationTimeouts.LiveMaximumAdsPersonalizationTimeMilliseconds"
+  - "AWS::MediaTailor::PlaybackConfiguration.AdsPersonalizationTimeouts.VodMaximumAdsPersonalizationTimeMilliseconds"
+  - "AWS::MediaTailor::PlaybackConfiguration.AdsPersonalizationTimeouts.PrefetchAdsRequestTimeoutMilliseconds"
+  - "AWS::MediaTailor::PlaybackConfiguration.AdsPersonalizationTimeouts.PrefetchMaximumAdsPersonalizationTimeMilliseconds"

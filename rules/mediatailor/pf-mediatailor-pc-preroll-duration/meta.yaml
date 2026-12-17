@@ -1,0 +1,13 @@
+id: pf-mediatailor-pc-preroll-duration
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration]
+severity: ERROR
+title: "LivePreRollConfiguration.MaxDurationSeconds is 1-3600"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (PutPlaybackConfiguration): MaxDurationSeconds 0 and -1 -> \"MaxDurationSeconds must be greater than 0\", 100000 -> \"MaxDurationSeconds must not exceed 3600\", 1 accepted; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"MaxDurationSeconds must not exceed 3600 (Service: MediaTailor, Status Code: 400, Request ID: efc0dc5d-fe65-4f4f-adee-de683643e96a) (SDK Attempt Count: 1)\" (RequestToken: 0e8bc276-2bfa-0efb-3250-d9a7e3727c77, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "MaxDurationSeconds must"
+addedOn: 2026-12-17

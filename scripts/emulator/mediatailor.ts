@@ -679,6 +679,9 @@ export const mediatailor: ApiFamily = {
   resourceTypes: [...Object.keys(KIND_OF), ...Object.keys(STAND_INS)],
   selectRules: (ids) => ids.filter((id) => id.startsWith('pf-mediatailor-')).sort(),
   translationLoss: {},
+  notApplicable: {
+    'pf-mediatailor-channel-playlist-settings-complete': 'the CloudFormation handler fails with InternalFailure (a null Double) when a playlist setting is omitted; CreateChannel accepts the omission (measured 2026-12-17), so no API call can show it',
+  },
   knownGaps: KNOWN_GAPS,
   toApiInput,
   canonical: canonicalJson,

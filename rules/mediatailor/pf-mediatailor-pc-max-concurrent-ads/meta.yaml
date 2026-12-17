@@ -1,0 +1,13 @@
+id: pf-mediatailor-pc-max-concurrent-ads
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration]
+severity: ERROR
+title: "AdsPersonalizationConcurrency.MaxConcurrentAdsRequests is 1-100"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (PutPlaybackConfiguration): MaxConcurrentAdsRequests 0 -> \"MaxConcurrentAdsRequests must be greater than 0\", 100000 -> \"MaxConcurrentAdsRequests must not exceed 100\", 1 accepted; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"MaxConcurrentAdsRequests must be greater than 0 (Service: MediaTailor, Status Code: 400, Request ID: c572f2f7-8853-42a7-8921-2a972b2f96b5) (SDK Attempt Count: 1)\" (RequestToken: 61118c71-2692-33bf-0b85-0100f066da94, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "MaxConcurrentAdsRequests must"
+addedOn: 2026-12-17

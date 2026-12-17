@@ -442,3 +442,9 @@ pf-eks-accessentry-requires-api-auth-mode:
     value: 2
     basis: deploy
     source: "rules/opensearch/pf-opensearch-az-data-count-even/meta.yaml repro.evidence: real API 2026-12-10 us-east-1, CreateDomain with ZoneAwarenessEnabled, no ZoneAwarenessConfig and InstanceCount 3 -> \"You must choose an even number of data nodes for a two Availability Zone deployment\" (with MultiAZWithStandbyEnabled the same omission was created over 3 zones, so the rule leaves standby out)"
+
+"_lib/mediatailor":
+  "Tier":
+    value: "BASIC"
+    basis: deploy
+    source: "rules/mediatailor/pf-mediatailor-channel-audiences-standard/meta.yaml and pf-mediatailor-channel-timeshift-linear/meta.yaml repro.evidence: bench 2026-12-17 us-east-1, a LINEAR channel with Tier omitted is rejected with Audiences (\"The audience only supports the STANDARD channel.\", fail.tier-omitted) and with a TimeShiftConfiguration (\"... can only be provided on STANDARD channels.\", fail.basic), as with Tier BASIC"

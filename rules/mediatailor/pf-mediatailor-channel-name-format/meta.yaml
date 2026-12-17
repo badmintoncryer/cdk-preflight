@@ -1,0 +1,16 @@
+id: pf-mediatailor-channel-name-format
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel]
+severity: ERROR
+title: "ChannelName, ManifestName and SourceGroup use letters, digits, _ and - and are at most 50 characters"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateChannel): ChannelName, ManifestName and SourceGroup with \".\", \"+\", \"=\", \"@\" or \"%\" -> \"The resource name isn't valid. Valid characters: A-Z, a-z, 0-9, and . : + = @ _ % - (hyphen).\" (the characters it lists are rejected too), \":\" the same in ManifestName / SourceGroup and an automatic-tagging error in ChannelName, \"_\" and \"-\" accepted; 51 characters in each -> \"The specified resource name isn't valid. The length cannot exceed 50\", 50 accepted; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"The resource name isn't valid. Valid characters: A-Z, a-z, 0-9, and . : + = @ _ % - (hyphen). (Service: MediaTailor, Status Code: 400, Request ID: 660565ae-5479-4ce6-a04c-b34fe97d139b) (SDK Attempt Count: 1)\" (RequestToken: 761feea9-75ca-4e1a-ecca-107b47ef5cb6, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.length -> Resource handler returned message: \"The specified resource name isn't valid. The length cannot exceed 50 (Service: MediaTailor, Status Code: 400, Request ID: a7c6bdc6-b928-4e90-9ae8-3df5016080ef) (SDK Attempt Count: 1)\" (RequestToken: 4773ffbe-2e30-a79b-7ab2-0f96f2c76d75, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 rejects only a \"/\" in ManifestName and accepts the rest"
+  expect: "The resource name isn't valid"
+  expect-length: "The length cannot exceed 50"
+addedOn: 2026-12-17
+variants:
+  - { path: PlaybackMode, to: "LINEAR", why: "the name check is the same for every resource name of the channel API (\"The resource name isn't valid\"); it names the name, not the playback mode" }

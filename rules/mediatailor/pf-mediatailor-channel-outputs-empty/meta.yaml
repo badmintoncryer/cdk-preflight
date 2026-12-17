@@ -1,0 +1,15 @@
+id: pf-mediatailor-channel-outputs-empty
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel]
+severity: ERROR
+title: "A channel has at least one output"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateChannel): Outputs [] -> \"The channel isn't valid. A channel must have an outputs attribute.\"; the schema has no minItems; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"The channel isn't valid. A channel must have an outputs attribute. (Service: MediaTailor, Status Code: 400, Request ID: 3aa6459d-f275-423a-a559-274fb2d29e55) (SDK Attempt Count: 1)\" (RequestToken: 479f7a94-73a5-bfd5-267a-3cde510af931, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "A channel must have an outputs attribute"
+addedOn: 2026-12-17
+variants:
+  - { path: PlaybackMode, to: "LINEAR", why: "the constraint is on the channel's outputs, which CreateChannel validates the same way for both playback modes (its message names the output setting, not the mode); a LINEAR fail variant would need a FillerSlate to reach it (pf-mediatailor-channel-filler-slate-mode)" }

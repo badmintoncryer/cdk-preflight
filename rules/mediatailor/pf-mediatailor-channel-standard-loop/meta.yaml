@@ -1,0 +1,13 @@
+id: pf-mediatailor-channel-standard-loop
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel, AWS::MediaTailor::SourceLocation, AWS::MediaTailor::VodSource]
+severity: ERROR
+title: "A STANDARD channel cannot use PlaybackMode LOOP"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateChannel): Tier STANDARD with PlaybackMode LOOP -> \"Channels with Tier STANDARD cannot have PlaybackMode LOOP.\"; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"Channels with Tier STANDARD cannot have PlaybackMode LOOP. (Service: MediaTailor, Status Code: 400, Request ID: 7a16f87d-8fe5-4e82-b469-c9bd3e7a5e8a) (SDK Attempt Count: 1)\" (RequestToken: 500a7bc0-4e83-3dfb-4c85-635918c5c456, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "Channels with Tier STANDARD cannot have PlaybackMode LOOP"
+addedOn: 2026-12-17

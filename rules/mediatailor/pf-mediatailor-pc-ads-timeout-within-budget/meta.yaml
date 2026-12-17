@@ -1,0 +1,14 @@
+id: pf-mediatailor-pc-ads-timeout-within-budget
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration]
+severity: ERROR
+title: "An ADS request timeout does not exceed its personalization time budget"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (PutPlaybackConfiguration): AdsRequestTimeoutMilliseconds 5000 with LiveMaximum 4000 -> \"AdsPersonalizationTimeouts.AdsRequestTimeoutMilliseconds must not exceed AdsPersonalizationTimeouts.LiveMaximumAdsPersonalizationTimeMilliseconds.\", Prefetch 5000 / 4999 -> \"... PrefetchAdsRequestTimeoutMilliseconds must not exceed ... PrefetchMaximumAdsPersonalizationTimeMilliseconds.\"; equal values are accepted; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"AdsPersonalizationTimeouts.AdsRequestTimeoutMilliseconds must not exceed AdsPersonalizationTimeouts.LiveMaximumAdsPersonalizationTimeMilliseconds. (Service: MediaTailor, Status Code: 400, Request ID: e491dac6-af4a-4dbe-a6bb-bd1dfb78bc99) (SDK Attempt Count: 1)\" (RequestToken: 1c8ab801-5a3f-8134-7725-f7e8a6d0133f, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.prefetch -> Resource handler returned message: \"AdsPersonalizationTimeouts.PrefetchAdsRequestTimeoutMilliseconds must not exceed AdsPersonalizationTimeouts.PrefetchMaximumAdsPersonalizationTimeMilliseconds. (Service: MediaTailor, Status Code: 400, Request ID: 3f11ddc8-1c57-4066-88c9-ac2cde47825a) (SDK Attempt Count: 1)\" (RequestToken: ad315b9b-c90e-0f8e-decd-4c1217cf3f88, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "AdsRequestTimeoutMilliseconds must not exceed AdsPersonalizationTimeouts.LiveMaximumAdsPersonalizationTimeMilliseconds"
+  expect-prefetch: "PrefetchAdsRequestTimeoutMilliseconds must not exceed AdsPersonalizationTimeouts.PrefetchMaximumAdsPersonalizationTimeMilliseconds"
+addedOn: 2026-12-17

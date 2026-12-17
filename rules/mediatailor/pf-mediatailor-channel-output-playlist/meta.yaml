@@ -1,0 +1,17 @@
+id: pf-mediatailor-channel-output-playlist
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel]
+severity: ERROR
+title: "Each channel output has exactly one of HlsPlaylistSettings and DashPlaylistSettings"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateChannel): an output with neither and with both settings -> \"The channel isn't valid. Every output must have exactly one of the DashPlaylistSettings attribute or the HlsPlaylistSettings attribute.\"; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"The channel isn't valid. Every output must have exactly one of the DashPlaylistSettings attribute or the HlsPlaylistSettings attribute. (Service: MediaTailor, Status Code: 400, Request ID: 2b22cde9-9a0c-4fb7-b3ba-cf08a84280ca) (SDK Attempt Count: 1)\" (RequestToken: 4cd3396a-9a84-bb65-c2ce-8113cc971090, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); omission: the fail template is the pass template without HlsPlaylistSettings; lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "Every output must have exactly one of the DashPlaylistSettings attribute or the HlsPlaylistSettings attribute"
+addedOn: 2026-12-17
+variants:
+  - { path: PlaybackMode, to: "LINEAR", why: "the constraint is on the channel's outputs, which CreateChannel validates the same way for both playback modes (its message names the output setting, not the mode); a LINEAR fail variant would need a FillerSlate to reach it (pf-mediatailor-channel-filler-slate-mode)" }
+omissionFails:
+  - "AWS::MediaTailor::Channel.Outputs.*.HlsPlaylistSettings"

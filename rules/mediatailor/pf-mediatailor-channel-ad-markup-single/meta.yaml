@@ -1,0 +1,15 @@
+id: pf-mediatailor-channel-ad-markup-single
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel]
+severity: ERROR
+title: "An HLS output's AdMarkupType has one entry"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateChannel): AdMarkupType [DATERANGE, DATERANGE] -> \"AdMarkupType list must contain only one of DATERANGE | SCTE35_ENHANCED.\"; [SCTE35_ENHANCED] on a LOOP channel accepted; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"AdMarkupType list must contain only one of DATERANGE | SCTE35_ENHANCED. (Service: MediaTailor, Status Code: 400, Request ID: f4952cb8-4dd6-430d-a311-14e883c076f4) (SDK Attempt Count: 1)\" (RequestToken: 9cbbd6ba-79cf-64e5-eed2-6f10e4b3e423, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "AdMarkupType list must contain only one of DATERANGE | SCTE35_ENHANCED"
+addedOn: 2026-12-17
+variants:
+  - { path: PlaybackMode, to: "LINEAR", why: "the constraint is on the channel's outputs, which CreateChannel validates the same way for both playback modes (its message names the output setting, not the mode); a LINEAR fail variant would need a FillerSlate to reach it (pf-mediatailor-channel-filler-slate-mode)" }

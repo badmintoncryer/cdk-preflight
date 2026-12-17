@@ -1,0 +1,13 @@
+id: pf-mediatailor-pc-ads-timeouts-range
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration]
+severity: ERROR
+title: "AdsPersonalizationTimeouts values are 250 ms to 6000 / 10000 ms"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (PutPlaybackConfiguration): AdsRequestTimeoutMilliseconds 0 / 249 -> \"must be greater than 249\", 6001 and 100000 -> \"must not exceed 6000\"; Live / Vod / PrefetchMaximum...PersonalizationTimeMilliseconds 249 -> \"must be greater than 249\", 10001 -> \"must not exceed 10000\"; PrefetchAdsRequestTimeoutMilliseconds 249 -> \"must be greater than 249\", 100000 -> \"must not exceed 10000\"; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"PrefetchMaximumAdsPersonalizationTimeMilliseconds must not exceed 10000 (Service: MediaTailor, Status Code: 400, Request ID: 5ee39d2e-e237-4b3f-b1ba-01b328eab2e9) (SDK Attempt Count: 1)\" (RequestToken: 9719a985-3d4c-d373-da2e-1bfe4101039f, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "Milliseconds must"
+addedOn: 2026-12-17

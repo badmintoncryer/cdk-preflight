@@ -1,0 +1,16 @@
+id: pf-mediatailor-channel-timeshift-max
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel, AWS::MediaTailor::SourceLocation, AWS::MediaTailor::VodSource]
+severity: ERROR
+title: "TimeShiftConfiguration.MaxTimeDelaySeconds is at most 21600"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "registry schema prose: \"the maximum allowed maximum time delay is 21600 seconds (6 hours)\"; a time-shifted channel needs PlaybackMode LINEAR, a FillerSlate and Tier STANDARD (pf-mediatailor-channel-timeshift-linear), so the fixtures carry a source location and VOD source; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"MaxTimeDelaySeconds must be between 0 and 21600. (Service: MediaTailor, Status Code: 400, Request ID: 6848db2e-2899-4347-bd57-1e5e8310dca9) (SDK Attempt Count: 1)\" (RequestToken: 1c91f233-6ea9-a8e6-4e3e-b3e5e8e00d7b, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 rejects 21601 too (\"MaxTimeDelaySeconds is between 0 and 21600 seconds: 21601\")"
+  expect: "MaxTimeDelaySeconds must be between 0 and 21600"
+addedOn: 2026-12-17
+variants:
+  - { path: PlaybackMode, to: "LOOP", why: "a LOOP channel with any TimeShiftConfiguration is rejected (pf-mediatailor-channel-timeshift-linear, bench 2026-12-17), so the claim cannot fire on a template that deploys" }
+  - { path: Tier, to: "BASIC", why: "a BASIC channel with any TimeShiftConfiguration is rejected (pf-mediatailor-channel-timeshift-linear fail.basic, bench 2026-12-17), so the claim cannot fire on a template that deploys" }
