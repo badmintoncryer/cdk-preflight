@@ -6,6 +6,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-amp",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-api-gateway",
       "version": "^3",
       "type": "build"

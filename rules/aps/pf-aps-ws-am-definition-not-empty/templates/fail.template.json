@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "CdkpfApsWs": {
+      "Type": "AWS::APS::Workspace",
+      "Properties": {
+        "Alias": "cdkpf-ws-am-definition-not-empty",
+        "AlertManagerDefinition": ""
+      }
+    }
+  }
+}
