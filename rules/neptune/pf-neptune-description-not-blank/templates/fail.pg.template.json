@@ -1,0 +1,8 @@
+{
+  "Resources": {
+    "PG": {
+      "Type": "AWS::Neptune::DBParameterGroup",
+      "Properties": { "Family": "neptune1.4", "Description": "", "Parameters": { "neptune_query_timeout": "120000" } }
+    }
+  }
+}

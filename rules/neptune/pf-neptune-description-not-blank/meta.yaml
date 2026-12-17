@@ -1,0 +1,15 @@
+id: pf-neptune-description-not-blank
+service: neptune
+resourceTypes: [AWS::Neptune::DBSubnetGroup, AWS::Neptune::DBClusterParameterGroup, AWS::Neptune::DBParameterGroup]
+severity: ERROR
+title: "Neptune subnet group and parameter group descriptions must not be empty"
+constraintSource: https://docs.aws.amazon.com/neptune/latest/apiref/API_CreateDBSubnetGroup.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (emulator-sweep neptune): CreateDBSubnetGroup DBSubnetGroupDescription '' -> \"InvalidParameterValue: The parameter DBSubnetGroupDescription must be provided and must not be blank.\"; CreateDBClusterParameterGroup / CreateDBParameterGroup Description '' -> \"InvalidParameterValue: The parameter Description must be provided and must not be blank.\"; a single space is accepted by all three (created, then deleted). The engine reports nothing for the empty string.; bench 2026-12-17 us-east-1: fail (DBClusterParameterGroup) -> \"Resource handler returned message: \"The parameter Description must be provided and must not be blank. (Service: Neptune, Status Code: 400, Request ID: 45fd536e-3f46-498c-b7d1-0a8c2f626195) (SDK Attempt Count: 1)\" (RequestToken: c573ae12-fcb5-474c-c256-3c8114452347, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); fail.pg (DBParameterGroup) -> \"Resource handler returned message: \"The parameter Description must be provided and must not be blank. (Service: Neptune, Status Code: 400, Request ID: 4510e386-0fa0-4cc0-938e-c89995ee9b7e) (SDK Attempt Count: 1)\" (RequestToken: eb0c189e-ca3c-6ba4-d050-c5a0f2e3b044, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); fail.sng (DBSubnetGroup) -> \"Resource handler returned message: \"The parameter DBSubnetGroupDescription must be provided and must not be blank. (Service: Neptune, Status Code: 400, Request ID: 97b4bfc3-694d-413e-9643-50e828937876) (SDK Attempt Count: 1)\" (RequestToken: fd69b045-0df8-1745-fc73-777d3ab9c0dd, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "The parameter Description must be provided and must not be blank"
+  expect-pg: "The parameter Description must be provided and must not be blank"
+  expect-sng: "The parameter DBSubnetGroupDescription must be provided and must not be blank"
+benchRegion: us-east-1
+addedOn: 2026-12-17
