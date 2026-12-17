@@ -1,0 +1,19 @@
+id: pf-pipes-target-parameters-required
+service: pipes
+resourceTypes: [AWS::Pipes::Pipe, AWS::SQS::Queue, AWS::Kinesis::Stream, AWS::Batch::JobQueue, AWS::ECS::Cluster, AWS::Redshift::Cluster, AWS::Timestream::Table]
+severity: ERROR
+title: FIFO SQS, Kinesis, Batch, ECS, Redshift and Timestream targets need their TargetParameters block
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-pipes-pipe-pipetargetparameters.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail template (the pass template without TargetParameters: an SQS source into a FIFO queue of the stack) -> ROLLBACK_COMPLETE \"Resource handler returned message: \"{\"ValidationErrorFields\":[{\"Name\":\"TargetParameters.SqsQueueParameters\",\"Message\":\"Missing required target parameter.\"}]} (Service: Pipes, Status Code: 400, Request ID: 981e9b04-1923-4531-a515-ebb175079d71) (SDK Attempt Count: 1)\" (RequestToken: 2034b935-7aea-43f2-4e8f-38e8ad0ae22b, HandlerErrorCode: InvalidRequest)\"; pass template (TargetParameters.SqsQueueParameters.MessageGroupId g) -> CREATE_COMPLETE. The same message for a literal .fifo queue ARN without TargetParameters (same day). Measured the same day via pipes:CreatePipe: Kinesis stream, Batch job queue, ECS cluster, Redshift cluster and Timestream table targets without a block each fail with \"TargetParameters.<Block> Missing required target parameter.\"; a SageMaker pipeline, a standard queue, Lambda and CloudWatch Logs targets were created without one. Found by the emulator sweep (emulator 1.0.1111 rejects the same inputs). omissionFails: the fail template is the pass template minus TargetParameters, and the two branch templates below are the pass template minus SqsQueueParameters and minus MessageGroupId; branch fail templates 2026-12-17 us-east-1 (CDKPF_FAIL_VARIANT), each ROLLBACK_COMPLETE: empty-target-parameters (TargetParameters {}) -> {\"ValidationErrorFields\":[{\"Name\":\"TargetParameters.SqsQueueParameters\",\"Message\":\"Missing required target parameter.\"}]}; fifo-message-group (SqsQueueParameters {}) -> {\"ValidationErrorFields\":[{\"Name\":\"MessageGroupId\",\"Message\":\"MessageGroupId is required for FIFO (first-in-first-out) queues.\"}]}"
+  expect: "Missing required target parameter."
+  expect-empty-target-parameters: "Missing required target parameter."
+  expect-fifo-message-group: "MessageGroupId is required for FIFO (first-in-first-out) queues."
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Pipes::Pipe.TargetParameters"
+  - "AWS::Pipes::Pipe.TargetParameters.SqsQueueParameters"
+  - "AWS::Pipes::Pipe.TargetParameters.SqsQueueParameters.MessageGroupId"

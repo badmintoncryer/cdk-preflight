@@ -1,0 +1,13 @@
+{
+  "Resources": {
+    "S": {
+      "Type": "AWS::MemoryDB::SubnetGroup",
+      "Properties": {
+        "SubnetGroupName": "cdkpf_identifier_s",
+        "SubnetIds": [
+          "subnet-00000000000000000"
+        ]
+      }
+    }
+  }
+}

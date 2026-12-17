@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "U": {
+      "Type": "AWS::MemoryDB::User",
+      "Properties": {
+        "UserName": "cdkpf-userrequired-m",
+        "AccessString": "on ~* &* +@all"
+      }
+    }
+  }
+}

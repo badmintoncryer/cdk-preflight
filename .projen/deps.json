@@ -31,6 +31,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-athena",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-auto-scaling",
       "version": "^3",
       "type": "build"
@@ -211,6 +216,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-memorydb",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-neptune",
       "version": "^3",
       "type": "build"
@@ -227,6 +237,11 @@
     },
     {
       "name": "@aws-sdk/client-opensearchserverless",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-pipes",
       "version": "^3",
       "type": "build"
     },
@@ -322,6 +337,11 @@
     },
     {
       "name": "@aws-sdk/client-wafv2",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-xray",
       "version": "^3",
       "type": "build"
     },

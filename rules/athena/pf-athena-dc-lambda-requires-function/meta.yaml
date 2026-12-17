@@ -1,0 +1,18 @@
+id: pf-athena-dc-lambda-requires-function
+service: athena
+benchRegion: us-east-1
+resourceTypes: [AWS::Athena::DataCatalog]
+severity: ERROR
+title: "A LAMBDA data catalog must name its connector function"
+constraintSource: https://docs.aws.amazon.com/athena/latest/APIReference/API_CreateDataCatalog.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep 2026-12-17 (aws-emulator 1.0.1111): a LAMBDA catalog without Parameters, or with only other keys, is rejected and nothing caught it; api-probe 2026-12-17 us-east-1: CreateDataCatalog LAMBDA without parameters or with {} -> \"InvalidRequestException: Lambda catalog parameters cannot be empty.\", with only catalog-id -> \"InvalidRequestException: Lambda catalogs require that either the metadata-function and record-function parameters or the function parameter be set, but not both.\"; bench 2026-12-17 us-east-1: fail (no Parameters, i.e. the pass template without AWS::Athena::DataCatalog.Parameters) -> \"Resource handler returned message: \"Lambda catalog parameters cannot be empty. (Service: Athena, Status Code: 400, ...)\" (ROLLBACK_COMPLETE); fail.empty-map (Parameters {}, i.e. the pass template without AWS::Athena::DataCatalog.Parameters.function) -> \"Resource handler returned message: \"Lambda catalog parameters cannot be empty. (Service: Athena, Status Code: 400, ...)\" (ROLLBACK_COMPLETE); fail.other-keys -> \"Resource handler returned message: \"Lambda catalogs require that either the metadata-function and record-function parameters or the function parameter be set, but not both. (Service: Athena, Status Code: 400, ...)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "Lambda catalog parameters cannot be empty"
+  expect-empty-map: "Lambda catalog parameters cannot be empty"
+  expect-other-keys: "Lambda catalogs require that either the metadata-function and record-function parameters or the function parameter be set, but not both"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Athena::DataCatalog.Parameters"
+  - "AWS::Athena::DataCatalog.Parameters.function"

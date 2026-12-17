@@ -1,0 +1,13 @@
+id: pf-xray-samplingrule-attribute-value-nonempty
+service: xray
+benchRegion: us-east-1
+resourceTypes: [AWS::XRay::SamplingRule]
+severity: ERROR
+title: "SamplingRule.Attributes values must not be empty"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-xray-samplingrule-samplingrule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (Attributes {k: \"\"}) -> \"1 validation error detected: Value '{k=}' at 'samplingRule.attributes' failed to satisfy constraint: Map value must satisfy constraint: [Member must have length less than or equal to 32, Member must have length greater than or equal to 1] (Service: XRay, Status Code: 400, ...)\" (HandlerErrorCode: GeneralServiceException, ROLLBACK_COMPLETE); pass (Attributes {k: v}) -> CREATE_COMPLETE."
+  expect: "Map value must satisfy constraint: [Member must have length less than or equal to 32, Member must have length greater than or equal to 1]"
+addedOn: 2026-12-17

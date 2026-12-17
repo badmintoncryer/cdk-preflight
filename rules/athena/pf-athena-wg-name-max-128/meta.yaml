@@ -1,0 +1,13 @@
+id: pf-athena-wg-name-max-128
+service: athena
+benchRegion: us-east-1
+resourceTypes: [AWS::Athena::WorkGroup]
+severity: ERROR
+title: "A workgroup name may be at most 128 characters"
+constraintSource: https://docs.aws.amazon.com/athena/latest/APIReference/API_CreateWorkGroup.html
+upstream: pending-engine
+repro:
+  method: real-deploy
+  evidence: "emulator sweep 2026-12-17 (aws-emulator 1.0.1111): a 129-character Name is rejected and nothing caught it (the registry pattern [a-zA-Z0-9._-]{1,128} is unanchored, so the engine is silent); api-probe 2026-12-17 us-east-1: CreateWorkGroup with a 129-character name -> \"InvalidRequestException: 1 validation error detected: Value at 'name' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-zA-Z0-9._-]{1,128}\", 128 characters -> created; bench 2026-12-17 us-east-1: fail (129 characters) -> \"Resource handler returned message: \"Invalid request provided: 1 validation error detected: Value at 'name' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-zA-Z0-9._-]{1,128} (Service: Athena, Status Code: 400, ...)\" (ROLLBACK_COMPLETE); pass (128 characters) -> CREATE_COMPLETE"
+  expect: "Value at 'name' failed to satisfy constraint: Member must satisfy regular expression pattern: [a-zA-Z0-9._-]{1,128}"
+addedOn: 2026-12-17

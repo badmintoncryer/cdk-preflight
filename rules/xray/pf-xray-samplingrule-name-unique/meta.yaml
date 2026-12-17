@@ -1,0 +1,13 @@
+id: pf-xray-samplingrule-name-unique
+service: xray
+benchRegion: us-east-1
+resourceTypes: [AWS::XRay::SamplingRule]
+severity: ERROR
+title: "SamplingRule.RuleName must be unique in the template"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-xray-samplingrule-samplingrule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (RuleA and RuleB both RuleName pfxr-uniq-f) -> \"A resource with the same resourceName but a different internalId already exists: e536d669-... (Service: XRay, Status Code: 400, ...)\" (HandlerErrorCode: AlreadyExists, ROLLBACK_COMPLETE; the other rule was created and rolled back); pass (pfxr-uniq-pa, pfxr-uniq-pb) -> CREATE_COMPLETE."
+  expect: "A resource with the same resourceName but a different internalId already exists"
+addedOn: 2026-12-17

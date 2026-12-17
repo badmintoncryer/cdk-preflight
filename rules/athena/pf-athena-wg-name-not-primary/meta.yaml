@@ -1,0 +1,13 @@
+id: pf-athena-wg-name-not-primary
+service: athena
+benchRegion: us-east-1
+resourceTypes: [AWS::Athena::WorkGroup]
+severity: ERROR
+title: "A workgroup cannot be named 'primary'"
+constraintSource: https://docs.aws.amazon.com/athena/latest/ug/workgroups-create-update-delete.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep 2026-12-17 (aws-emulator 1.0.1111): Name 'primary' is rejected (\"WorkGroup is already created\") and nothing caught it; api-probe 2026-12-17 us-east-1: CreateWorkGroup primary -> \"InvalidRequestException: primary workGroup could not be created\", Primary -> created (case-sensitive); bench 2026-12-17 us-east-1: fail -> \"Validation failed with 1 error(s). Call DescribeEvents to retrieve the full list of issues with resource and property details, resolve each error, then retry the operation. [DescribeEvents: NAME_CONFLICT_VALIDATION R /Resources/R: Resource of type 'AWS::Athena::WorkGroup' with identifier 'primary' already exists.]\" (ROLLBACK_COMPLETE); pass (Name Primary) -> CREATE_COMPLETE"
+  expect: "Resource of type 'AWS::Athena::WorkGroup' with identifier 'primary' already exists"
+addedOn: 2026-12-17

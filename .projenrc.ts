@@ -170,6 +170,14 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-docdb@^3',
     // emulator-sweep の Neptune ファミリー（CreateDBCluster / CreateDBInstance / パラメータ・サブネットグループ・GlobalCluster と読み戻し）。
     '@aws-sdk/client-neptune@^3',
+    // emulator-sweep の Athena ファミリー（CreateWorkGroup / CreateDataCatalog / CreateNamedQuery / CreatePreparedStatement / CreateCapacityReservation と読み戻し）。
+    '@aws-sdk/client-athena@^3',
+    // emulator-sweep の MemoryDB ファミリー（CreateCluster / CreateParameterGroup / CreateSubnetGroup / CreateUser / CreateACL / CreateMultiRegionCluster と読み戻し）。
+    '@aws-sdk/client-memorydb@^3',
+    // emulator-sweep の X-Ray ファミリー（CreateGroup / CreateSamplingRule / PutResourcePolicy / UpdateTraceSegmentDestination / UpdateIndexingRule と読み戻し）。
+    '@aws-sdk/client-xray@^3',
+    // emulator-sweep の EventBridge Pipes ファミリー（CreatePipe / DescribePipe / DeletePipe）。
+    '@aws-sdk/client-pipes@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
