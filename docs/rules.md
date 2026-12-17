@@ -23,6 +23,7 @@
 | `pf-aoss-encryption-policy-kms-arn-region` | AWS::OpenSearchServerless::SecurityPolicy | An encryption policy KmsARN must name the deploy Region | ERROR | none |
 | `pf-aoss-encryption-policy-kms-arn-required` | AWS::OpenSearchServerless::SecurityPolicy | AWSOwnedKey false needs a KmsARN | ERROR | none |
 | `pf-aoss-encryption-policy-resource-type` | AWS::OpenSearchServerless::SecurityPolicy | An encryption policy rule only covers collection/<name> | ERROR | none |
+| `pf-aoss-lifecycle-policy-body-shape` | AWS::OpenSearchServerless::LifecyclePolicy | A retention policy is an object with a non-empty Rules list, and every rule has ResourceType, a Resource list and a retention | ERROR | none |
 | `pf-aoss-lifecycle-resource-type` | AWS::OpenSearchServerless::LifecyclePolicy | A retention policy rule only covers index/<collection>/<index> | ERROR | none |
 | `pf-aoss-lifecycle-retention` | AWS::OpenSearchServerless::LifecyclePolicy | MinIndexRetention is 24h-87600h or 1d-3650d | ERROR | none |
 | `pf-aoss-lifecycle-retention-exclusive` | AWS::OpenSearchServerless::LifecyclePolicy | MinIndexRetention and NoMinIndexRetention are exclusive | ERROR | none |
@@ -33,6 +34,7 @@
 | `pf-aoss-network-policy-source-service-valid` | AWS::OpenSearchServerless::SecurityPolicy | SourceServices names a service principal the docs list | WARN | none |
 | `pf-aoss-network-policy-vpce-id-format` | AWS::OpenSearchServerless::SecurityPolicy | SourceVPCEs holds VPC endpoint ids | ERROR | none |
 | `pf-aoss-policy-document-size` | AWS::OpenSearchServerless::SecurityPolicy<br>AWS::OpenSearchServerless::AccessPolicy<br>AWS::OpenSearchServerless::LifecyclePolicy | A policy document must not exceed 10,240 bytes once minified | ERROR | none |
+| `pf-aoss-policy-json-invalid` | AWS::OpenSearchServerless::SecurityPolicy<br>AWS::OpenSearchServerless::AccessPolicy<br>AWS::OpenSearchServerless::LifecyclePolicy | An OpenSearch Serverless policy document must be valid JSON | ERROR | none |
 | `pf-aoss-security-config-name-required` | AWS::OpenSearchServerless::SecurityConfig | A security config must name itself | ERROR | none |
 | `pf-aoss-security-config-options-type-match` | AWS::OpenSearchServerless::SecurityConfig | A security config must carry the options block its Type names | ERROR | none |
 | `pf-aoss-security-config-saml-metadata-shape` | AWS::OpenSearchServerless::SecurityConfig | SamlOptions.Metadata must be IdP metadata with an SSO endpoint and a certificate | ERROR | none |
@@ -2962,6 +2964,7 @@
 | `pf-redshift-automated-snapshot-retention-ra3` | AWS::Redshift::Cluster | AutomatedSnapshotRetentionPeriod cannot be 0 on RA3/RG node types | ERROR | none |
 | `pf-redshift-automated-snapshot-retention-range` | AWS::Redshift::Cluster | AutomatedSnapshotRetentionPeriod must be at most 35 days | ERROR | none |
 | `pf-redshift-availability-zone-region` | AWS::Redshift::Cluster | AvailabilityZone must belong to the deployment region | ERROR | none |
+| `pf-redshift-cluster-type-enum` | AWS::Redshift::Cluster | ClusterType must be single-node or multi-node | ERROR | none |
 | `pf-redshift-cluster-version-1-0` | AWS::Redshift::Cluster | ClusterVersion accepts only 1.0 | ERROR | none |
 | `pf-redshift-dbname-lowercase` | AWS::Redshift::Cluster | DBName must be lowercase, start with a letter and use only [a-z0-9_+.@-] | ERROR | none |
 | `pf-redshift-defer-maintenance-duration-endtime` | AWS::Redshift::Cluster | DeferMaintenanceDuration and DeferMaintenanceEndTime are mutually exclusive | ERROR | none |
@@ -2975,7 +2978,9 @@
 | `pf-redshift-master-password-charset` | AWS::Redshift::Cluster | MasterUserPassword must be printable ASCII without / @ " ' \ or space | ERROR | none |
 | `pf-redshift-master-password-composition` | AWS::Redshift::Cluster | MasterUserPassword needs an uppercase letter, a lowercase letter and a digit | ERROR | none |
 | `pf-redshift-master-password-length` | AWS::Redshift::Cluster | MasterUserPassword must be at least 8 characters | ERROR | none |
+| `pf-redshift-master-password-required` | AWS::Redshift::Cluster | A new cluster needs MasterUserPassword unless ManageMasterPassword is true | ERROR | none |
 | `pf-redshift-master-password-secret-kms-requires-manage` | AWS::Redshift::Cluster | MasterPasswordSecretKmsKeyId requires ManageMasterPassword true | ERROR | none |
+| `pf-redshift-master-username-format` | AWS::Redshift::Cluster | MasterUsername must be lowercase, start with a letter and use only [a-z0-9_+.@-] | ERROR | none |
 | `pf-redshift-master-username-reserved-public` | AWS::Redshift::Cluster | MasterUsername must not be PUBLIC | ERROR | none |
 | `pf-redshift-multi-az-single-node` | AWS::Redshift::Cluster | Multi-AZ Redshift clusters must be multi-node | ERROR | none |
 | `pf-redshift-multi-node-min-nodes` | AWS::Redshift::Cluster | multi-node clusters need NumberOfNodes of at least 2 | ERROR | none |
