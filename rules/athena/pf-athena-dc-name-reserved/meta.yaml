@@ -1,0 +1,13 @@
+id: pf-athena-dc-name-reserved
+service: athena
+benchRegion: us-east-1
+resourceTypes: [AWS::Athena::DataCatalog]
+severity: ERROR
+title: "The data catalog name AwsDataCatalog is reserved (in any case)"
+constraintSource: https://docs.aws.amazon.com/athena/latest/APIReference/API_CreateDataCatalog.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "emulator sweep 2026-12-17 (aws-emulator 1.0.1111): Name 'AwsDataCatalog' is rejected (\"DataCatalog AwsDataCatalog has already been created.\") and nothing caught it; api-probe 2026-12-17 us-east-1: CreateDataCatalog AwsDataCatalog -> \"InvalidRequestException: DataCatalog name AwsDataCatalog is reserved.\", awsdatacatalog -> \"InvalidRequestException: DataCatalog name awsdatacatalog is reserved.\"; bench 2026-12-17 us-east-1: fail with Name AwsDataCatalog -> \"Resource handler returned message: \"DataCatalog name AwsDataCatalog is reserved. (Service: Athena, Status Code: 400, ...)\" (ROLLBACK_FAILED: the rollback's delete of the reserved name fails too; the stack deletes and the built-in AwsDataCatalog is untouched), fail with Name awsdatacatalog (the committed template) -> \"Resource handler returned message: \"DataCatalog name awsdatacatalog is reserved. (Service: Athena, Status Code: 400, ...)\" (ROLLBACK_FAILED, same); pass -> CREATE_COMPLETE"
+  expect: "DataCatalog name awsdatacatalog is reserved"
+addedOn: 2026-12-17

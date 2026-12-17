@@ -734,7 +734,17 @@ function* gAdds(kind: Kind, base: P): Gen {
 // ---------------------------------------------------------------- known gaps
 
 /** 本物の AWS で測った API と CloudFormation の差（疑いは real-deploy ゲートで確かめてから足す）。 */
-export const KNOWN_GAPS: KnownGap[] = [];
+export const KNOWN_GAPS: KnownGap[] = [
+  {
+    id: 'athena-wg-engine-configuration-bounds',
+    why: 'CreateWorkGroup refuses EngineConfiguration.MaxConcurrentDpus < 2 and DefaultExecutorDpuSize < 1, '
+      + 'but a CloudFormation deploy of the same WorkGroup completes (the handler does not get the API to judge them)',
+    evidence: 'direct CreateWorkGroup us-east-1 2026-12-17: MaxConcurrentDpus 1 -> "Member must have value greater than or equal to 2", '
+      + 'DefaultExecutorDpuSize 0 -> "Member must have value greater than or equal to 1" (SQL and PySpark workgroups); '
+      + 'bench 2026-12-17 us-east-1: PySpark WorkGroup with MaxConcurrentDpus 1, and with DefaultExecutorDpuSize 0 -> CREATE_COMPLETE',
+    matches: (_apiInput, emu) => emu.outcome === 'rejected' && /configuration\.engineConfiguration\./.test(emu.errorMessage ?? ''),
+  },
+];
 
 // ---------------------------------------------------------------- family
 

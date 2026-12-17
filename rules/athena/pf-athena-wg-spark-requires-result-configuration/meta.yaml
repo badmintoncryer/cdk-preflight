@@ -1,0 +1,15 @@
+id: pf-athena-wg-spark-requires-result-configuration
+service: athena
+benchRegion: us-east-1
+resourceTypes: [AWS::Athena::WorkGroup]
+severity: ERROR
+title: "A PySpark workgroup must set a ResultConfiguration"
+constraintSource: https://docs.aws.amazon.com/athena/latest/APIReference/API_WorkGroupConfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "found while triaging the emulator sweep 2026-12-17 (the emulator accepts a PySpark workgroup without ResultConfiguration); api-probe 2026-12-17 us-east-1: CreateWorkGroup PySpark engine version 3 with ExecutionRole and no ResultConfiguration -> \"InvalidRequestException: ResultConfiguration is required.\", and the same with ManagedQueryResultsConfiguration {Enabled: true} -> the same error; bench 2026-12-17 us-east-1: fail (the pass template without AWS::Athena::WorkGroup.WorkGroupConfiguration.ResultConfiguration) -> \"Resource handler returned message: \"Invalid request provided: ResultConfiguration is required. (Service: Athena, Status Code: 400, ...)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "ResultConfiguration is required"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Athena::WorkGroup.WorkGroupConfiguration.ResultConfiguration"
