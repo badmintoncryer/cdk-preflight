@@ -1,0 +1,14 @@
+id: pf-synthetics-canary-retention-min-1-day
+service: synthetics
+benchRegion: us-east-1
+resourceTypes: [AWS::Synthetics::Canary]
+severity: ERROR
+title: "A canary's run retention periods must be at least 1 day"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-synthetics-canary.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: SuccessRetentionPeriod 0 -> \"Resource handler returned message: \"Invalid request provided: 1 validation error detected: Value '0' at 'successRetentionPeriodInDays' failed to satisfy constraint: Member must have value greater than or equal to 1 (Service: Synthetics, Status Code: 400, Request ID: b8113f68-38d0-4093-831b-c233054c3f72) (SDK Attempt Count: 1)\" (RequestToken: 7fadc2b7-1849-93e8-a21e-dcccd0131a90, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); fail.failure FailureRetentionPeriod 0 -> \"Resource handler returned message: \"Invalid request provided: 1 validation error detected: Value '0' at 'failureRetentionPeriodInDays' failed to satisfy constraint: Member must have value greater than or equal to 1 (Service: Synthetics, Status Code: 400, Request ID: 151d5538-c523-4ef2-aeba-af5b12c49699) (SDK Attempt Count: 1)\" (RequestToken: e3f11433-2024-0211-6036-3d8d937cea43, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass both 1 -> CREATE_COMPLETE. The upper end is not judged: CreateCanary direct 2026-12-17 accepted 456 for both, above the documented 455"
+  expect: "at 'successRetentionPeriodInDays' failed to satisfy constraint: Member must have value greater than or equal to 1"
+  expect-failure: "at 'failureRetentionPeriodInDays' failed to satisfy constraint: Member must have value greater than or equal to 1"
+addedOn: 2026-12-17

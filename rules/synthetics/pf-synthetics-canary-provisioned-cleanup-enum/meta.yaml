@@ -1,0 +1,13 @@
+id: pf-synthetics-canary-provisioned-cleanup-enum
+service: synthetics
+benchRegion: us-east-1
+resourceTypes: [AWS::Synthetics::Canary]
+severity: ERROR
+title: "ProvisionedResourceCleanup must be AUTOMATIC or OFF"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-synthetics-canary.html
+upstream: pending-engine
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: ProvisionedResourceCleanup DISABLED -> \"Properties validation failed for resource Canary with message: #/ProvisionedResourceCleanup: #: only 1 subschema matches out of 2 #/ProvisionedResourceCleanup: failed validation constraint for keyword [enum]\" (ROLLBACK_COMPLETE, CloudFormation's registry-schema check before the handler); pass the property omitted -> CREATE_COMPLETE. The bundled engine reports the enum only as W3030 (a warning), so nothing stops the deploy. CreateCanary direct 2026-12-17 with BOGUS answered '1 validation error detected: Value 'BOGUS' at 'provisionedResourceCleanup' failed to satisfy constraint: Member must satisfy enum value set: [AUTOMATIC, OFF]'"
+  expect: "#/ProvisionedResourceCleanup: failed validation constraint for keyword [enum]"
+addedOn: 2026-12-17
