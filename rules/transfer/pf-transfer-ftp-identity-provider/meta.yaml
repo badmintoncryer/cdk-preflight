@@ -14,3 +14,6 @@ repro:
 addedOn: 2026-12-17
 omissionFails:
   - "AWS::Transfer::Server.IdentityProviderType"
+variants:
+  - { path: "EndpointType", to: "PUBLIC", why: "api-probe 2026-12-17 us-east-1: FTP on PUBLIC with SERVICE_MANAGED (written and omitted) -> (InvalidRequestException) FTP and FTPS protocols unsupported for IdentityProviderType SERVICE_MANAGED" }
+  - { path: "EndpointType", to: "VPC_ENDPOINT", why: "api-probe 2026-12-17 us-east-1: FTP on VPC_ENDPOINT with SERVICE_MANAGED omitted -> (InvalidRequestException) FTP and FTPS protocols unsupported for IdentityProviderType SERVICE_MANAGED" }

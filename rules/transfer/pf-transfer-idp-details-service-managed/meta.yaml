@@ -12,3 +12,6 @@ repro:
   expect: "Cannot specify IdentityProviderDetails for IdentityProviderType: SERVICE_MANAGED"
   expect-default-idp: "Cannot specify IdentityProviderDetails for IdentityProviderType: SERVICE_MANAGED"
 addedOn: 2026-12-17
+variants:
+  - { path: "EndpointType", to: "VPC", why: "api-probe 2026-12-17 us-east-1: SERVICE_MANAGED with IdentityProviderDetails on VPC -> (InvalidRequestException) Cannot specify IdentityProviderDetails for IdentityProviderType: SERVICE_MANAGED" }
+  - { path: "EndpointType", to: "VPC_ENDPOINT", why: "api-probe 2026-12-17 us-east-1: SERVICE_MANAGED with IdentityProviderDetails on VPC_ENDPOINT -> (InvalidRequestException) Cannot specify IdentityProviderDetails for IdentityProviderType: SERVICE_MANAGED" }

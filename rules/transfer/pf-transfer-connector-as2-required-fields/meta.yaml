@@ -17,3 +17,19 @@ omissionFails:
   - "AWS::Transfer::Connector.As2Config.Compression"
   - "AWS::Transfer::Connector.As2Config.EncryptionAlgorithm"
   - "AWS::Transfer::Connector.As2Config.SigningAlgorithm"
+variants:
+  - { path: "As2Config.MdnSigningAlgorithm", to: "DEFAULT", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and MdnSigningAlgorithm DEFAULT -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.MdnResponse", to: "SYNC", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and MdnResponse SYNC -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.MdnResponse", to: "ASYNC", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and MdnResponse ASYNC -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.EncryptionAlgorithm", to: "AES128_CBC", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and EncryptionAlgorithm AES128_CBC -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.EncryptionAlgorithm", to: "AES192_CBC", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and EncryptionAlgorithm AES192_CBC -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.EncryptionAlgorithm", to: "NONE", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and EncryptionAlgorithm NONE -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.EncryptionAlgorithm", to: "DES_EDE3_CBC", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and EncryptionAlgorithm DES_EDE3_CBC -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.SigningAlgorithm", to: "SHA384", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and SigningAlgorithm SHA384 -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.SigningAlgorithm", to: "SHA512", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and SigningAlgorithm SHA512 -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.SigningAlgorithm", to: "SHA1", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and SigningAlgorithm SHA1 -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.SigningAlgorithm", to: "NONE", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and SigningAlgorithm NONE -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.MdnSigningAlgorithm", to: "SHA256", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and MdnSigningAlgorithm SHA256 -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.MdnSigningAlgorithm", to: "SHA384", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and MdnSigningAlgorithm SHA384 -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.MdnSigningAlgorithm", to: "SHA512", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and MdnSigningAlgorithm SHA512 -> (InvalidRequestException) Compression is required in As2Config" }
+  - { path: "As2Config.MdnSigningAlgorithm", to: "SHA1", why: "api-probe 2026-12-17 us-east-1: As2Config without Compression and MdnSigningAlgorithm SHA1 -> (InvalidRequestException) Compression is required in As2Config" }

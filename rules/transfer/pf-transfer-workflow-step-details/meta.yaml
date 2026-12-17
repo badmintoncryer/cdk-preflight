@@ -13,3 +13,8 @@ repro:
 addedOn: 2026-12-17
 omissionFails:
   - "AWS::Transfer::Workflow.Steps.*.DeleteStepDetails"
+variants:
+  - { path: "Steps.0.Type", to: "COPY", why: "api-probe 2026-12-17 us-east-1: a COPY step without details -> (InvalidRequestException) Must specify copy step details" }
+  - { path: "Steps.0.Type", to: "CUSTOM", why: "api-probe 2026-12-17 us-east-1: a CUSTOM step without details -> (InvalidRequestException) Must specify custom step details" }
+  - { path: "Steps.0.Type", to: "DECRYPT", why: "api-probe 2026-12-17 us-east-1: a DECRYPT step without details -> (InvalidRequestException) Must specify decrypt step details" }
+  - { path: "Steps.0.Type", to: "TAG", why: "api-probe 2026-12-17 us-east-1: a TAG step without details -> (InvalidRequestException) Must specify tag step details" }

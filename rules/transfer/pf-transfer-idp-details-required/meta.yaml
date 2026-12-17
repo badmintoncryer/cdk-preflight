@@ -13,3 +13,8 @@ repro:
 addedOn: 2026-12-17
 omissionFails:
   - "AWS::Transfer::Server.IdentityProviderDetails"
+variants:
+  - { path: "EndpointType", to: "VPC", why: "api-probe 2026-12-17 us-east-1: AWS_LAMBDA without details on VPC -> (InvalidRequestException) IdentityProviderDetails required for IdentityProviderType: AWS_LAMBDA" }
+  - { path: "EndpointType", to: "VPC_ENDPOINT", why: "api-probe 2026-12-17 us-east-1: AWS_LAMBDA without details on VPC_ENDPOINT -> (InvalidRequestException) IdentityProviderDetails required for IdentityProviderType: AWS_LAMBDA" }
+  - { path: "IdentityProviderType", to: "API_GATEWAY", why: "api-probe 2026-12-17 us-east-1: API_GATEWAY without details -> (InvalidRequestException) IdentityProviderDetails required for IdentityProviderType: API_GATEWAY" }
+  - { path: "IdentityProviderType", to: "AWS_DIRECTORY_SERVICE", why: "api-probe 2026-12-17 us-east-1: AWS_DIRECTORY_SERVICE without details -> (InvalidRequestException) IdentityProviderDetails required for IdentityProviderType: AWS_DIRECTORY_SERVICE" }

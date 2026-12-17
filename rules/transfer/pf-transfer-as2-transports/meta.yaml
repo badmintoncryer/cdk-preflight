@@ -14,3 +14,6 @@ addedOn: 2026-12-17
 omissionFails:
   - "AWS::Transfer::Server.ProtocolDetails"
   - "AWS::Transfer::Server.ProtocolDetails.As2Transports"
+variants:
+  - { path: "EndpointType", to: "PUBLIC", why: "api-probe 2026-12-17 us-east-1: AS2 on PUBLIC without As2Transports -> (InvalidRequestException) As2Transport must be specified to enable AS2 protocol" }
+  - { path: "EndpointType", to: "VPC_ENDPOINT", why: "api-probe 2026-12-17 us-east-1: AS2 on VPC_ENDPOINT without As2Transports -> (InvalidRequestException) As2Transport must be specified to enable AS2 protocol" }

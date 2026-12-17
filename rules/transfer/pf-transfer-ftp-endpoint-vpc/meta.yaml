@@ -14,3 +14,7 @@ repro:
 addedOn: 2026-12-17
 omissionFails:
   - "AWS::Transfer::Server.EndpointType"
+variants:
+  - { path: "IdentityProviderType", to: "SERVICE_MANAGED", why: "api-probe 2026-12-17 us-east-1: FTP on PUBLIC with SERVICE_MANAGED -> (InvalidRequestException) FTP and FTPS protocols unsupported for IdentityProviderType SERVICE_MANAGED: the deploy fails either way" }
+  - { path: "IdentityProviderType", to: "API_GATEWAY", why: "https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html: \"If Protocol includes either FTP or FTPS, then the EndpointType must be VPC\", whatever the identity provider (an API probe with a placeholder API stops at its lookup first)" }
+  - { path: "IdentityProviderType", to: "AWS_DIRECTORY_SERVICE", why: "https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html: \"If Protocol includes either FTP or FTPS, then the EndpointType must be VPC\", whatever the identity provider (an API probe with a placeholder directory stops at its lookup first)" }
