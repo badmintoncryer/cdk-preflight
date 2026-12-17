@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3743-blue" alt="3743 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3768-blue" alt="3768 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -258,7 +258,7 @@ See [docs/rules.md](docs/rules.md) for the generated rule table.
 
 <!-- supported-resources:start -->
 <details>
-<summary><b>461 resource types across 88 services</b> — click to expand</summary>
+<summary><b>462 resource types across 88 services</b> — click to expand</summary>
 
 Resource names are relative to `AWS::<Service>::`; the number in parentheses is how many rules target that type.
 
@@ -269,7 +269,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **ApiGatewayV2** | `Api` (10), `Authorizer` (11), `DomainName` (3), `Integration` (19), `IntegrationResponse` (1), `Model` (2), `Route` (7), `RouteResponse` (2), `Stage` (9), `VpcLink` (1) |
 | **ApplicationAutoScaling** | `ScalableTarget` (23), `ScalingPolicy` (31) |
 | **AppSync** | `Api` (8), `ApiCache` (4), `ApiKey` (2), `ChannelNamespace` (5), `DataSource` (17), `DomainName` (1), `FunctionConfiguration` (25), `GraphQLApi` (19), `GraphQLSchema` (12), `Resolver` (34), `SourceApiAssociation` (3) |
-| **APS** | `AnomalyDetector` (9), `ResourcePolicy` (5), `RuleGroupsNamespace` (10), `Workspace` (12) |
+| **APS** | `AnomalyDetector` (9), `ResourcePolicy` (5), `RuleGroupsNamespace` (10), `Workspace` (13) |
 | **Athena** | `DataCatalog` (6), `WorkGroup` (8) |
 | **AutoScaling** | `AutoScalingGroup` (46), `LifecycleHook` (8), `ScalingPolicy` (42), `ScheduledAction` (13), `WarmPool` (4) |
 | **Backup** | `BackupPlan` (13), `BackupSelection` (6), `BackupVault` (5), `Framework` (3), `LogicallyAirGappedBackupVault` (2), `ReportPlan` (3), `RestoreTestingPlan` (7), `RestoreTestingSelection` (4) |
@@ -282,7 +282,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **CertificateManager** | `Certificate` (4) |
 | **CloudFormation** | `GuardHook` (1), `Stack` (2), `StackSet` (6) |
 | **CloudFront** | `AnycastIpList` (1), `CachePolicy` (7), `ContinuousDeploymentPolicy` (5), `Distribution` (60), `Function` (5), `KeyGroup` (1), `KeyValueStore` (2), `OriginRequestPolicy` (5), `PublicKey` (1), `RealtimeLogConfig` (3), `ResponseHeadersPolicy` (8), `VpcOrigin` (2) |
-| **CloudTrail** | `EventDataStore` (1), `Trail` (20) |
+| **CloudTrail** | `EventDataStore` (1), `Trail` (29) |
 | **CloudWatch** | `Alarm` (34), `Alert` (5), `AnomalyDetector` (10), `CompositeAlarm` (7), `Dashboard` (17), `InsightRule` (11), `LogAlarm` (2), `MetricStream` (9), `Space` (3) |
 | **CodeBuild** | `Project` (38), `ReportGroup` (2), `SourceCredential` (5) |
 | **CodeCommit** | `Repository` (11) |
@@ -314,7 +314,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **IAM** | `Group` (29), `GroupPolicy` (22), `InstanceProfile` (3), `ManagedPolicy` (34), `OIDCProvider` (2), `Policy` (33), `Role` (51), `RolePolicy` (22), `ServiceLinkedRole` (1), `User` (30), `UserPolicy` (22) |
 | **IoT** | `Authorizer` (3), `Certificate` (1), `CertificateProvider` (2), `Command` (1), `DomainConfiguration` (3), `Job` (2), `JobTemplate` (4), `MitigationAction` (2), `Policy` (5), `PolicyPrincipalAttachment` (1), `ProvisioningTemplate` (3), `RoleAlias` (1), `ScheduledAudit` (3), `Thing` (1), `ThingGroup` (2), `TopicRule` (6), `TopicRuleDestination` (2) |
 | **Kinesis** | `Channel` (3), `ResourcePolicy` (5), `Stream` (7), `StreamConsumer` (3) |
-| **KinesisAnalyticsV2** | `Application` (20), `ApplicationCloudWatchLoggingOption` (1), `ApplicationOutput` (1), `ApplicationReferenceDataSource` (1) |
+| **KinesisAnalyticsV2** | `Application` (24), `ApplicationCloudWatchLoggingOption` (1), `ApplicationOutput` (1), `ApplicationReferenceDataSource` (1) |
 | **KinesisFirehose** | `DeliveryStream` (71) |
 | **KMS** | `Alias` (2), `Key` (13), `ReplicaKey` (4) |
 | **Lambda** | `Alias` (9), `CodeSigningConfig` (1), `EventInvokeConfig` (5), `EventSourceMapping` (58), `Function` (61), `LayerVersion` (6), `LayerVersionPermission` (3), `NetworkConnector` (2), `Permission` (18), `Url` (9), `Version` (3), `WebFunctionEndpoint` (2) |
@@ -340,7 +340,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **Scheduler** | `Schedule` (12), `ScheduleGroup` (1) |
 | **SecretsManager** | `ResourcePolicy` (2), `RotationSchedule` (5), `Secret` (5), `SecretTargetAttachment` (1) |
 | **ServiceDiscovery** | `HttpNamespace` (3), `Instance` (20), `PrivateDnsNamespace` (7), `PublicDnsNamespace` (5), `Service` (14) |
-| **SES** | `ConfigurationSetEventDestination` (9), `ContactList` (1), `EmailIdentity` (6), `ReceiptRule` (6), `ReceiptRuleSet` (1), `Template` (1) |
+| **SES** | `ConfigurationSet` (1), `ConfigurationSetEventDestination` (10), `ContactList` (1), `EmailIdentity` (6), `ReceiptRule` (14), `ReceiptRuleSet` (2), `Template` (1) |
 | **SNS** | `Subscription` (15), `Topic` (29), `TopicInlinePolicy` (1), `TopicPolicy` (4) |
 | **SQS** | `Queue` (14), `QueueInlinePolicy` (1), `QueuePolicy` (2) |
 | **SSM** | `Association` (4), `Document` (4), `MaintenanceWindow` (2), `MaintenanceWindowTarget` (1), `MaintenanceWindowTask` (1), `Parameter` (7) |

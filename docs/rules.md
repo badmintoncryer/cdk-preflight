@@ -347,6 +347,7 @@
 | `pf-aps-rp-policy-statement-required` | AWS::APS::ResourcePolicy | A workspace resource policy has a Statement | ERROR | none |
 | `pf-aps-ws-alias-not-empty` | AWS::APS::Workspace | A workspace alias, when present, is not empty | ERROR | none |
 | `pf-aps-ws-am-config-root-key` | AWS::APS::Workspace | An Alertmanager definition nests everything under alertmanager_config | ERROR | none |
+| `pf-aps-ws-am-definition-not-empty` | AWS::APS::Workspace | An Alertmanager definition, when present, has content | ERROR | none |
 | `pf-aps-ws-am-receiver-name-required` | AWS::APS::Workspace | Every Alertmanager receiver carries a non-empty name | ERROR | none |
 | `pf-aps-ws-am-receiver-name-unique` | AWS::APS::Workspace | Alertmanager receiver names are distinct | ERROR | none |
 | `pf-aps-ws-am-receiver-type` | AWS::APS::Workspace | An Alertmanager receiver notifies through sns_configs only | ERROR | none |
@@ -1044,17 +1045,26 @@
 | `pf-cloudtrail-sns-aws-managed-key` | AWS::CloudTrail::Trail<br>AWS::SNS::Topic | CloudTrail cannot publish log file notifications to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
 | `pf-cloudtrail-trail-aes-conditions-max` | AWS::CloudTrail::Trail | A trail holds at most 500 advanced event selector condition values | ERROR | none |
 | `pf-cloudtrail-trail-aes-data-requires-resources-type` | AWS::CloudTrail::Trail | A Data event selector needs a resources.type field | ERROR | none |
+| `pf-cloudtrail-trail-aes-duplicate-selector` | AWS::CloudTrail::Trail | Two advanced event selectors with the same name and the same field selectors are duplicates | ERROR | cfn-schema |
 | `pf-cloudtrail-trail-aes-error-code-value` | AWS::CloudTrail::Trail | VpceAccessDenied is the only errorCode a selector can filter on | ERROR | none |
 | `pf-cloudtrail-trail-aes-event-category-equals-only` | AWS::CloudTrail::Trail | eventCategory, readOnly and resources.type only accept the Equals operator | ERROR | none |
 | `pf-cloudtrail-trail-aes-event-category-required` | AWS::CloudTrail::Trail | Every advanced event selector needs an eventCategory field | ERROR | none |
 | `pf-cloudtrail-trail-aes-event-category-value` | AWS::CloudTrail::Trail | A trail only logs the Management, Data and NetworkActivity event categories | ERROR | none |
+| `pf-cloudtrail-trail-aes-field-category` | AWS::CloudTrail::Trail | Each eventCategory accepts only its own advanced event selector fields | ERROR | none |
 | `pf-cloudtrail-trail-aes-field-unknown` | AWS::CloudTrail::Trail | An advanced field selector only names CloudTrail's defined fields | WARN | none |
 | `pf-cloudtrail-trail-aes-network-requires-event-source` | AWS::CloudTrail::Trail | A NetworkActivity event selector needs an eventSource field | ERROR | none |
+| `pf-cloudtrail-trail-aes-operator-required` | AWS::CloudTrail::Trail | Every advanced field selector needs an operator | ERROR | none |
+| `pf-cloudtrail-trail-aes-readonly-value` | AWS::CloudTrail::Trail | readOnly takes the string true or false | ERROR | none |
 | `pf-cloudtrail-trail-aes-resources-type-single` | AWS::CloudTrail::Trail | An advanced event selector holds at most one resources.type field | ERROR | none |
+| `pf-cloudtrail-trail-aes-single-value` | AWS::CloudTrail::Trail | eventCategory, resources.type and readOnly take exactly one value | ERROR | none |
 | `pf-cloudtrail-trail-cwl-loggroup-region` | AWS::CloudTrail::Trail | The CloudWatch Logs log group must be in the deployment Region | ERROR | none |
 | `pf-cloudtrail-trail-cwl-pair` | AWS::CloudTrail::Trail | CloudWatch Logs delivery needs both the log group ARN and the role ARN | ERROR | none |
 | `pf-cloudtrail-trail-data-resource-type` | AWS::CloudTrail::Trail | A basic event selector only logs three data resource types | ERROR | none |
 | `pf-cloudtrail-trail-data-resources-max` | AWS::CloudTrail::Trail | A trail logs at most 250 data resource values across all event selectors | ERROR | none |
+| `pf-cloudtrail-trail-es-exclude-sources-management` | AWS::CloudTrail::Trail | ExcludeManagementEventSources needs IncludeManagementEvents | ERROR | none |
+| `pf-cloudtrail-trail-es-exclude-sources-value` | AWS::CloudTrail::Trail | ExcludeManagementEventSources accepts only kms.amazonaws.com and rdsdata.amazonaws.com | WARN | none |
+| `pf-cloudtrail-trail-es-management-needs-data` | AWS::CloudTrail::Trail | An event selector that excludes management events needs data resources | ERROR | none |
+| `pf-cloudtrail-trail-insight-type-value` | AWS::CloudTrail::Trail | InsightType is ApiCallRateInsight or ApiErrorRateInsight | ERROR | none |
 | `pf-cloudtrail-trail-kms-key-region` | AWS::CloudTrail::Trail | A trail's KMS key must be in the deployment Region | ERROR | none |
 | `pf-cloudtrail-trail-name-adjacent-separators` | AWS::CloudTrail::Trail | A trail name cannot have adjacent periods, hyphens or underscores | ERROR | none |
 | `pf-cloudtrail-trail-name-not-ip-format` | AWS::CloudTrail::Trail | A trail name must not look like an IP address | ERROR | none |
@@ -2409,6 +2419,7 @@
 | `pf-kinesisanalytics-code-content-type` | AWS::KinesisAnalyticsV2::Application | CodeContentType must match the runtime family | ERROR | none |
 | `pf-kinesisanalytics-custom-artifact-source` | AWS::KinesisAnalyticsV2::Application | Every Studio custom artifact needs an S3 location or a Maven reference | ERROR | none |
 | `pf-kinesisanalytics-encryption-key-type` | AWS::KinesisAnalyticsV2::Application | KeyId presence must match the encryption KeyType | ERROR | none |
+| `pf-kinesisanalytics-glue-catalog-database` | AWS::KinesisAnalyticsV2::Application | A Studio CatalogConfiguration needs a GlueDataCatalogConfiguration with a DatabaseARN | ERROR | none |
 | `pf-kinesisanalytics-glue-database-region` | AWS::KinesisAnalyticsV2::Application | The Studio Glue catalog database must be in the application region | ERROR | none |
 | `pf-kinesisanalytics-log-stream-arn` | AWS::KinesisAnalyticsV2::ApplicationCloudWatchLoggingOption | LogStreamARN must name a log stream, not a log group | ERROR | none |
 | `pf-kinesisanalytics-maven-artifact-type` | AWS::KinesisAnalyticsV2::Application | MavenReference is only valid for DEPENDENCY_JAR artifacts | ERROR | none |
@@ -2416,6 +2427,8 @@
 | `pf-kinesisanalytics-parallelism-configuration-type` | AWS::KinesisAnalyticsV2::Application | ParallelismConfiguration needs ConfigurationType CUSTOM to carry values | ERROR | none |
 | `pf-kinesisanalytics-parallelism-per-kpu` | AWS::KinesisAnalyticsV2::Application | ParallelismPerKPU cannot exceed 8 | ERROR | none |
 | `pf-kinesisanalytics-property-group-duplicate` | AWS::KinesisAnalyticsV2::Application | PropertyGroupId must be unique within an application | ERROR | none |
+| `pf-kinesisanalytics-property-group-members` | AWS::KinesisAnalyticsV2::Application | EnvironmentProperties needs PropertyGroups, each with a PropertyGroupId and a non-empty PropertyMap | ERROR | none |
+| `pf-kinesisanalytics-property-value-length` | AWS::KinesisAnalyticsV2::Application | Property values must be 1 to 2048 characters long | ERROR | cfn-schema |
 | `pf-kinesisanalytics-runtime-deprecated` | AWS::KinesisAnalyticsV2::Application | Deprecated runtime environments can no longer be created | ERROR | none |
 | `pf-kinesisanalytics-service-role-account` | AWS::KinesisAnalyticsV2::Application | ServiceExecutionRole must belong to the deploying account | ERROR | none |
 | `pf-kinesisanalytics-snapshot-runtime` | AWS::KinesisAnalyticsV2::Application | ApplicationSnapshotConfiguration is not applicable to Studio runtimes | ERROR | none |
@@ -2424,6 +2437,7 @@
 | `pf-kinesisanalytics-sql-runtime-unsupported` | AWS::KinesisAnalyticsV2::Application | SQL applications can no longer be created | ERROR | none |
 | `pf-kinesisanalytics-system-rollback-runtime` | AWS::KinesisAnalyticsV2::Application | ApplicationSystemRollbackConfiguration is not applicable to Studio runtimes | ERROR | none |
 | `pf-kinesisanalytics-zeppelin-configuration-runtime` | AWS::KinesisAnalyticsV2::Application | ZeppelinApplicationConfiguration belongs to Studio runtimes only | ERROR | none |
+| `pf-kinesisanalytics-zeppelin-log-level` | AWS::KinesisAnalyticsV2::Application | A Studio MonitoringConfiguration needs a LogLevel | ERROR | none |
 | `pf-kinesisanalytics-zeppelin-note-json` | AWS::KinesisAnalyticsV2::Application | Studio TextContent must be a Zeppelin note JSON | ERROR | none |
 | `pf-kms-alias-name` | AWS::KMS::Alias | AliasName must not start with alias/aws/ (reserved for AWS managed keys) and may not contain a colon (the CloudFormation schema allows it, CreateAlias does not) | ERROR | none |
 | `pf-kms-alias-target` | AWS::KMS::Alias | TargetKeyId must be a key id or key ARN (not an alias) of a key in the same account and region | ERROR | none |
@@ -3417,10 +3431,14 @@
 | `pf-servicediscovery-service-name-duplicate-in-namespace` | AWS::ServiceDiscovery::Service | Two services in one namespace may not share a name | ERROR | none |
 | `pf-servicediscovery-service-namespace-required` | AWS::ServiceDiscovery::Service | A service must name the namespace it belongs to | ERROR | none |
 | `pf-servicediscovery-service-tcp-healthcheck-resourcepath` | AWS::ServiceDiscovery::Service | A TCP health check may not carry a resource path | ERROR | none |
+| `pf-ses-add-header-action-header-name` | AWS::SES::ReceiptRule | An AddHeaderAction's HeaderName takes only letters, digits and dashes, up to 50 characters | ERROR | none |
+| `pf-ses-add-header-action-header-value` | AWS::SES::ReceiptRule | An AddHeaderAction's HeaderValue has no line breaks and at most 2,048 characters | ERROR | none |
 | `pf-ses-bounce-action-smtp-reply-code` | AWS::SES::ReceiptRule | A bounce action's SmtpReplyCode must be a three-digit 4xx or 5xx reply code | ERROR | none |
 | `pf-ses-bounce-action-status-code` | AWS::SES::ReceiptRule | A bounce action's StatusCode must be 4.x.y or 5.x.y with a single-digit subject and detail | ERROR | none |
 | `pf-ses-byodkim-requires-domain-identity` | AWS::SES::EmailIdentity | BYODKIM works only on a domain identity, not an email address | ERROR | none |
 | `pf-ses-byodkim-requires-selector-and-key` | AWS::SES::EmailIdentity | BYODKIM needs both DomainSigningSelector and DomainSigningPrivateKey | ERROR | none |
+| `pf-ses-cloudwatch-destination-dimensions-nonempty` | AWS::SES::ConfigurationSetEventDestination | A CloudWatch event destination needs at least one dimension configuration | ERROR | none |
+| `pf-ses-configuration-set-tracking-redirect-domain` | AWS::SES::ConfigurationSet | A configuration set's TrackingOptions needs a CustomRedirectDomain | ERROR | none |
 | `pf-ses-contact-list-topic-subscription-status-enum` | AWS::SES::ContactList | A contact list topic's DefaultSubscriptionStatus is OPT_IN or OPT_OUT | ERROR | none |
 | `pf-ses-dkim-next-signing-key-length-easy-dkim-only` | AWS::SES::EmailIdentity | NextSigningKeyLength cannot be combined with the BYODKIM selector and key | ERROR | none |
 | `pf-ses-dkim-private-key-base64` | AWS::SES::EmailIdentity | A BYODKIM private key must be bare base64, not a PEM block | ERROR | none |
@@ -3433,13 +3451,20 @@
 | `pf-ses-eventbridge-destination-default-bus-only` | AWS::SES::ConfigurationSetEventDestination | An EventBridge event destination must point at the default event bus | ERROR | none |
 | `pf-ses-firehose-destination-arn-format` | AWS::SES::ConfigurationSetEventDestination | A Firehose event destination needs a deliverystream ARN | ERROR | none |
 | `pf-ses-firehose-destination-stream-region` | AWS::SES::ConfigurationSetEventDestination | A Firehose event destination must stream to the deployment Region | ERROR | none |
+| `pf-ses-lambda-action-invocation-type-enum` | AWS::SES::ReceiptRule | A LambdaAction's InvocationType is Event or RequestResponse, spelled exactly | ERROR | none |
 | `pf-ses-mail-from-domain-subdomain-of-identity` | AWS::SES::EmailIdentity | A custom MAIL FROM domain must be a subdomain of the identity it belongs to | ERROR | none |
 | `pf-ses-receipt-action-exactly-one` | AWS::SES::ReceiptRule | Each entry of a receipt rule's Actions carries exactly one action | ERROR | none |
 | `pf-ses-receipt-rule-actions-max-10` | AWS::SES::ReceiptRule | A receipt rule holds at most 10 actions | ERROR | none |
 | `pf-ses-receipt-rule-after-exists` | AWS::SES::ReceiptRule | A receipt rule's After must name a rule that the template actually creates | ERROR | none |
 | `pf-ses-receipt-rule-name-charset` | AWS::SES::ReceiptRule | A receipt rule's name takes only letters, digits, underscores, dashes and periods | ERROR | none |
+| `pf-ses-receipt-rule-name-length` | AWS::SES::ReceiptRule | A receipt rule's name is at most 64 characters | ERROR | none |
 | `pf-ses-receipt-rule-set-name-charset` | AWS::SES::ReceiptRuleSet | A receipt rule set's name must start and end with a letter or digit | ERROR | none |
+| `pf-ses-receipt-rule-set-name-length` | AWS::SES::ReceiptRuleSet | A receipt rule set's name is at most 64 characters | ERROR | none |
+| `pf-ses-receipt-rule-tls-policy-enum` | AWS::SES::ReceiptRule | A receipt rule's TlsPolicy is Require or Optional (mixed case, not the configuration set's REQUIRE) | ERROR | none |
+| `pf-ses-sns-action-encoding-enum` | AWS::SES::ReceiptRule | An SNSAction's Encoding is UTF-8 or Base64, spelled exactly | ERROR | none |
+| `pf-ses-sns-action-topic-arn-required` | AWS::SES::ReceiptRule | An SNSAction that sets Encoding needs a TopicArn | ERROR | none |
 | `pf-ses-sns-destination-topic-region` | AWS::SES::ConfigurationSetEventDestination | An SNS event destination must publish to a topic in the deployment Region | ERROR | none |
+| `pf-ses-stop-action-scope-enum` | AWS::SES::ReceiptRule | A StopAction's Scope is RuleSet, spelled exactly | ERROR | none |
 | `pf-ses-template-html-or-text-part` | AWS::SES::Template | An email template needs an HtmlPart or a TextPart | ERROR | none |
 | `pf-sns-aws-managed-key-delivery` | AWS::SNS::Topic<br>AWS::CloudWatch::Alarm<br>AWS::CloudWatch::CompositeAlarm<br>AWS::Events::Rule | CloudWatch alarms and EventBridge cannot publish to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
 | `pf-sns-delivery-policy` | AWS::SNS::Subscription<br>AWS::SNS::Topic | HTTP/S DeliveryPolicy retry values: minDelayTarget >= 1, maxDelayTarget <= 3600 and >= minDelayTarget, numRetries 0..100 and at least the sum of the phase retries, phase counts >= 0, backoffFunction one of arithmetic\|exponential\|geometric\|linear, maxReceivesPerSecond >= 1 (subscription DeliveryPolicy and topic DeliveryPolicy.http) | ERROR | none |
