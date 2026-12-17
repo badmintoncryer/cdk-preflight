@@ -1,0 +1,15 @@
+id: pf-docdbelastic-secret-arn-password
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "With AuthType SECRET_ARN, AdminUserPassword must be a secret ARN"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-docdbelastic-cluster.html#cfn-docdbelastic-cluster-authtype
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateCluster with a nonexistent subnet id as a guard, so a request that passes validation fails on the subnet instead of creating a cluster; the control with valid values answers \"The subnet ID 'subnet-00000000000000000' does not exist\"): AuthType SECRET_ARN with AdminUserPassword pfpassword1234 -> \"Invalid ARN specified for admin secret\"; the same sentence for a well-formed ARN of a secret that does not exist and for an S3 ARN, so the rule claims only a value that is not an ARN; AuthType PLAIN_TEXT with an ARN-shaped password -> subnet check (accepted); bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"Invalid ARN specified for admin secret (Service: DocDbElastic, Status Code: 400, Request ID: adff7842-65af-477b-bbf9-8eb0708d2ec3) (SDK Attempt Count: 1)\" (RequestToken: ddba0079-3752-083d-43ce-6edd29c3dbfb, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass: fail-only (an elastic cluster is billed per hour and takes minutes to create; the pass template is not deployed); lead: found while triaging the emulator sweep 2026-12-17 (AWS Emulator 1.0.1111 accepts SECRET_ARN with a plain password)"
+  expect: "Invalid ARN specified for admin secret"
+addedOn: 2026-12-17
+variants:
+  - { path: "AdminUserPassword", to: "*", why: "api-probe 2026-12-17 us-east-1: with AuthType SECRET_ARN, a plain password, a well-formed ARN of a secret that does not exist and an S3 ARN all get \"Invalid ARN specified for admin secret\"; any string that is not an ARN fails the same way" }

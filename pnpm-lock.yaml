@@ -96,6 +96,9 @@ importers:
       '@aws-sdk/client-docdb':
         specifier: ^3
         version: 3.1192.0
+      '@aws-sdk/client-docdb-elastic':
+        specifier: ^3
+        version: 3.1192.0
       '@aws-sdk/client-dynamodb':
         specifier: ^3
         version: 3.1187.0
@@ -423,6 +426,10 @@ packages:
 
   '@aws-sdk/client-config-service@3.1192.0':
     resolution: {integrity: sha512-9dk7mUJNq2UX1D7BNzlPwZv2RVnwasPkMos1WqfEJQNirzcoVKspbWrKpiCWDDa3vgrDtdn3bv8hW9vJQVvyiw==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-docdb-elastic@3.1192.0':
+    resolution: {integrity: sha512-AkIqU3XQOdfCnpVA/Bi1njvk+jQZP3RrE37mmIavpQiSWk+aX3Fg+ZXdSPadexSFOH3XmBEpdDQItC503iLgBw==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-docdb@3.1192.0':
@@ -3973,6 +3980,17 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/client-config-service@3.1192.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/credential-provider-node': 3.973.1
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-docdb-elastic@3.1192.0':
     dependencies:
       '@aws-sdk/core': 3.982.1
       '@aws-sdk/credential-provider-node': 3.973.1

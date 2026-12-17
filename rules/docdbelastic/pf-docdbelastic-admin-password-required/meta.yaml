@@ -1,0 +1,15 @@
+id: pf-docdbelastic-admin-password-required
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "AdminUserPassword is required by CreateCluster"
+constraintSource: https://docs.aws.amazon.com/documentdb/latest/developerguide/API_elastic_CreateCluster.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "AdminUserPassword is optional in the registry schema and required in CreateCluster (the aws CLI refuses to send the call without it); omission bench 2026-12-17 us-east-1: the fail template is the pass template without AWS::DocDBElastic::Cluster.AdminUserPassword; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"Invalid request provided: required key [AdminUserPassword] not found\" (RequestToken: 4a030b0d-c011-d959-666b-7206f7848983, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass: fail-only (an elastic cluster is billed per hour and takes minutes to create; the pass template is not deployed); lead: emulator sweep 2026-12-17 (AWS Emulator 1.0.1111, docdbelastic family): the emulator answered \"1 validation error detected: Value null at 'adminUserPassword' failed to satisfy constraint: Member must not be null\" while no rule fired"
+  expect: "required key [AdminUserPassword] not found"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::DocDBElastic::Cluster.AdminUserPassword"

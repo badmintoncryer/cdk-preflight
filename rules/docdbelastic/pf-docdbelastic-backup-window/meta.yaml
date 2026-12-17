@@ -1,0 +1,15 @@
+id: pf-docdbelastic-backup-window
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "PreferredBackupWindow must be hh24:mi-hh24:mi and 30 minutes to 8 hours long"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-docdbelastic-cluster.html#cfn-docdbelastic-cluster-preferredbackupwindow
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateCluster with a nonexistent subnet id as a guard, so a request that passes validation fails on the subnet instead of creating a cluster; the control with valid values answers \"The subnet ID 'subnet-00000000000000000' does not exist\"): 03:00-03:29 -> \"Backup window must be at least 30 minutes long.\"; 01:00-23:00 -> \"Backup window must be at most 8 hours long.\"; sun:03:00-sun:04:00 -> \"Invalid backup window time 'sun:03:00' specified. Should be specified as a time hh24:mi (24H Clock UTC). Example: 03:15\"; 25:00-26:00 -> the same with '25:00'; 3:00-4:00 and 23:45-00:15 -> subnet check (accepted), so the rule allows a one-digit hour and wraps midnight; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"Backup window must be at least 30 minutes long. (Service: DocDbElastic, Status Code: 400, Request ID: 29c820ff-33bd-414e-8189-f39e5aae595a) (SDK Attempt Count: 1)\" (RequestToken: 11065e1a-aca0-468a-4b3d-7409a4d350f8, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.max-length -> Resource handler returned message: \"Backup window must be at most 8 hours long. (Service: DocDbElastic, Status Code: 400, Request ID: d17e9b29-bc1a-4c80-b8d5-8e1349f012c5) (SDK Attempt Count: 1)\" (RequestToken: 34f13aaf-3c56-8d6d-7172-e2e68846f520, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.format -> Resource handler returned message: \"Invalid backup window time 'sun:03:00' specified. Should be specified as a time hh24:mi (24H Clock UTC). Example: 03:15 (Service: DocDbElastic, Status Code: 400, Request ID: 178275b4-52f6-40cd-8cd7-fa733ad069d8) (SDK Attempt Count: 1)\" (RequestToken: 4d2e95ca-97c1-812a-44be-0eea2b6bb112, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass: fail-only (an elastic cluster is billed per hour and takes minutes to create; the pass template is not deployed); lead: found while triaging the emulator sweep 2026-12-17 (AWS Emulator 1.0.1111 accepts 29 minutes and more than 8 hours, and rejects 3:00-4:00, which AWS accepts)"
+  expect: "Backup window must be at least 30 minutes long"
+  expect-max-length: "Backup window must be at most 8 hours long"
+  expect-format: "Invalid backup window time 'sun:03:00' specified"
+addedOn: 2026-12-17

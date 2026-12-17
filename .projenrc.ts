@@ -184,6 +184,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-grafana@^3',
     // emulator-sweep の Route 53 Profiles ファミリー（CreateProfile / AssociateProfile / AssociateResourceToProfile と読み戻し）。
     '@aws-sdk/client-route53profiles@^3',
+    // emulator-sweep の DocumentDB Elastic Clusters ファミリー（CreateCluster / GetCluster / DeleteCluster）。
+    '@aws-sdk/client-docdb-elastic@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
