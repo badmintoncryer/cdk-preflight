@@ -17,9 +17,13 @@ _pf_cwlib_absent(name, key) if {
 # a metric stream's AdditionalStatistics. Percentiles stop at 100, which is
 # why the numeric part is spelled out instead of [0-9.]+ (p101 is rejected by
 # the service with "Unsupported statistic p101").
+# The fraction takes up to 10 digits, as the service's own pattern spells it
+# (\.\d{0,10}): p99.999 was accepted on 2026-12-17 (us-east-1) by
+# PutMetricAlarm (ExtendedStatistic and MetricStat.Stat), PutDashboard,
+# PutAnomalyDetector and PutMetricStream; a 2-digit cap here failed it.
 # ponytail: the trimmed-mean interval forms (TM(10%:90%)) are matched loosely;
 # a malformed interval passes the rule and is caught by the service.
-_pf_cwlib_stat_re := `^(SampleCount|Average|Sum|Minimum|Maximum|IQM|[pP](100|[0-9]{1,2}(\.[0-9]{1,2})?)|(TM|TC|TS|WM|tm|tc|ts|wm)((100|[0-9]{1,2}(\.[0-9]{1,2})?)%?|\([0-9.%:]*\))|PR\([0-9.:]*\))$`
+_pf_cwlib_stat_re := `^(SampleCount|Average|Sum|Minimum|Maximum|IQM|[pP](100|[0-9]{1,2}(\.[0-9]{0,10})?)|(TM|TC|TS|WM|tm|tc|ts|wm)((100|[0-9]{1,2}(\.[0-9]{0,10})?)%?|\([0-9.%:]*\))|PR\([0-9.:]*\))$`
 
 _pf_cwlib_stat_ok(s) if regex.match(_pf_cwlib_stat_re, s)
 

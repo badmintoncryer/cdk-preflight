@@ -1,0 +1,12 @@
+id: pf-cloudwatch-dashboard-name-length
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Dashboard]
+severity: ERROR
+title: "DashboardName is at most 255 characters"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutDashboard.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+addedOn: 2026-12-17

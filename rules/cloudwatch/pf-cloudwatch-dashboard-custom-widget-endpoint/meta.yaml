@@ -1,0 +1,12 @@
+id: pf-cloudwatch-dashboard-custom-widget-endpoint
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Dashboard]
+severity: ERROR
+title: "A custom widget names its Lambda endpoint"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/CloudWatch-Dashboard-Body-Structure.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+addedOn: 2026-12-17

@@ -1,0 +1,12 @@
+id: pf-cloudwatch-insight-rule-keys-empty
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::InsightRule]
+severity: ERROR
+title: "Contribution.Keys is not empty"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContributorInsights-RuleSyntax.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+addedOn: 2026-12-17

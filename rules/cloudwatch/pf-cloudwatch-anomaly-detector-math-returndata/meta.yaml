@@ -1,0 +1,12 @@
+id: pf-cloudwatch-anomaly-detector-math-returndata
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::AnomalyDetector]
+severity: ERROR
+title: "A math anomaly detector returns exactly one query"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutAnomalyDetector.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+addedOn: 2026-12-17

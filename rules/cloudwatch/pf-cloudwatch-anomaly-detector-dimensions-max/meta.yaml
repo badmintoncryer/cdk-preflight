@@ -1,0 +1,12 @@
+id: pf-cloudwatch-anomaly-detector-dimensions-max
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::AnomalyDetector]
+severity: ERROR
+title: "A single-metric anomaly detector has at most 30 dimensions"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutAnomalyDetector.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+addedOn: 2026-12-17

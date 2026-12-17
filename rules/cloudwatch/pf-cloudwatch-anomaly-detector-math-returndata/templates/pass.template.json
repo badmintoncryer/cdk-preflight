@@ -1,0 +1,30 @@
+{
+  "Resources": {
+    "Detector": {
+      "Type": "AWS::CloudWatch::AnomalyDetector",
+      "Properties": {
+        "MetricMathAnomalyDetector": {
+          "MetricDataQueries": [
+            {
+              "Id": "m1",
+              "ReturnData": false,
+              "MetricStat": {
+                "Metric": {
+                  "Namespace": "PfProbe",
+                  "MetricName": "m"
+                },
+                "Period": 60,
+                "Stat": "Average"
+              }
+            },
+            {
+              "Id": "e0",
+              "Expression": "m1*2",
+              "ReturnData": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}

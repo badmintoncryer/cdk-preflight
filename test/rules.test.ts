@@ -2384,6 +2384,42 @@ describe('ecs service and cloudwatch dashboard rules', () => {
     expect(ids(diagnoseTemplate(intrinsicBody))).toHaveLength(0);
   });
 
+  test('shapes PutDashboard / PutInsightRule / PutAnomalyDetector / PutMetricStream accepted on 2026-12-17 stay silent', () => {
+    const W = { type: 'metric', x: 0, y: 0, width: 6, height: 6 };
+    const quiet = (t: unknown, id: string) => expect(ids(diagnoseTemplate(t))).not.toContain(id);
+    // an alarm annotation alone (no region) and an insightRule widget with a region were accepted
+    quiet(dashT({ widgets: [{ ...W, properties: { annotations: { alarms: ['arn:aws:cloudwatch:us-east-1:111111111111:alarm:x'] } } }] }), 'pf-cloudwatch-dashboard-metric-widget-source');
+    quiet(dashT({ widgets: [{ ...W, properties: { region: 'us-east-1', insightRule: { maxContributorCount: 10, orderBy: 'Sum', ruleName: 'x' } } }] }), 'pf-cloudwatch-dashboard-metric-widget-source');
+    // an annotation without alarms and no metrics was rejected
+    expect(ids(diagnoseTemplate(dashT({ widgets: [{ ...W, properties: { region: 'us-east-1', annotations: { horizontal: [{ value: 1 }] } } }] })))).toContain('pf-cloudwatch-dashboard-metric-widget-source');
+    // p99.999 was accepted by all four APIs and deployed as an alarm, a dashboard and a metric stream
+    quiet(dashT({ widgets: [{ ...W, properties: { region: 'us-east-1', metrics: [['AWS/EC2', 'CPUUtilization']], stat: 'p99.999' } }] }), 'pf-cloudwatch-dashboard-widget-stat-syntax');
+    // ...but the AnomalyDetector handler checks its own narrower pattern and rolled p99.999 back
+    expect(ids(diagnoseTemplate({ Resources: { D: { Type: 'AWS::CloudWatch::AnomalyDetector', Properties: { SingleMetricAnomalyDetector: { Namespace: 'N', MetricName: 'm', Stat: 'p99.999' } } } } }))).toContain('pf-cloudwatch-anomaly-detector-stat-syntax');
+    quiet({
+      Resources: {
+        S: {
+          Type: 'AWS::CloudWatch::MetricStream',
+          Properties: {
+            FirehoseArn: 'arn:aws:firehose:us-east-1:111111111111:deliverystream/x', RoleArn: 'arn:aws:iam::111111111111:role/x', OutputFormat: 'json',
+            StatisticsConfigurations: [{ IncludeMetrics: [{ Namespace: 'AWS/EC2', MetricName: 'CPUUtilization' }], AdditionalStatistics: ['p99.999'] }],
+          },
+        },
+      },
+    }, 'pf-cloudwatch-metric-stream-additional-statistic');
+    quiet({
+      Resources: {
+        A: {
+          Type: 'AWS::CloudWatch::Alarm',
+          Properties: { ComparisonOperator: 'GreaterThanThreshold', EvaluationPeriods: 1, Threshold: 1, Metrics: [{ Id: 'm1', ReturnData: true, MetricStat: { Metric: { MetricName: 'm', Namespace: 'N' }, Period: 60, Stat: 'p99.999' } }] },
+        },
+      },
+    }, 'pf-cloudwatch-metricstat-stat-syntax');
+    // LogGroupARNs in place of LogGroupNames was accepted
+    const body = { Schema: { Name: 'CloudWatchLogRule', Version: 1 }, LogGroupARNs: ['arn:aws:logs:us-east-1:111111111111:log-group:/pf/lg'], LogFormat: 'JSON', Contribution: { Keys: ['$.ip'], Filters: [] }, AggregateOn: 'Count' };
+    quiet({ Resources: { R: { Type: 'AWS::CloudWatch::InsightRule', Properties: { RuleName: 'r1', RuleState: 'DISABLED', RuleBody: JSON.stringify(body) } } } }, 'pf-cloudwatch-insight-rule-body-unknown-key');
+  });
+
   test('threshold metric id needs a ReturnData true match', () => {
     const alarm = (adReturnData: boolean) => ({
       Resources: {

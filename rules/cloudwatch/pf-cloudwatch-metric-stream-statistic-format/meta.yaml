@@ -1,0 +1,12 @@
+id: pf-cloudwatch-metric-stream-statistic-format
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::MetricStream]
+severity: ERROR
+title: "AdditionalStatistics holds only statistics the output format streams"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricStream.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+addedOn: 2026-12-17

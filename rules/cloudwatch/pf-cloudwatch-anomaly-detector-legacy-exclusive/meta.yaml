@@ -1,0 +1,12 @@
+id: pf-cloudwatch-anomaly-detector-legacy-exclusive
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::AnomalyDetector]
+severity: ERROR
+title: "Top-level metric fields and SingleMetricAnomalyDetector are not combined"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutAnomalyDetector.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "TODO"
+addedOn: 2026-12-17

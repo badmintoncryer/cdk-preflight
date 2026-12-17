@@ -1,0 +1,10 @@
+{
+  "Resources": {
+    "Dashboard": {
+      "Type": "AWS::CloudWatch::Dashboard",
+      "Properties": {
+        "DashboardBody": "{\"widgets\": [{\"type\": \"custom\", \"x\": 0, \"y\": 0, \"width\": 6, \"height\": 6, \"properties\": {\"title\": \"t\"}}]}"
+      }
+    }
+  }
+}
