@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/config/latest/APIReference/API_Cus
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-17 us-east-1: fail (PolicyRuntime guard-1.x.x) -> ROLLBACK_COMPLETE \"1 validation error detected: Value 'guard-1.x.x' at 'configRule.source.customPolicyDetails.policyRuntime' failed to satisfy constraint: Member must satisfy regular expression pattern: guard\\\\-2\\\\.x\\\\.x\""
+  evidence: "bench 2026-12-17 us-east-1: fail (PolicyRuntime guard-1.x.x) -> ROLLBACK_COMPLETE \"1 validation error detected: Value 'guard-1.x.x' at 'configRule.source.customPolicyDetails.policyRuntime' failed to satisfy constraint: Member must satisfy regular expression pattern: guard\\\\-2\\\\.x\\\\.x\"; pass (guard-2.x.x) -> CREATE_COMPLETE"
   expect: "Member must satisfy regular expression pattern: guard"
 addedOn: 2026-12-17

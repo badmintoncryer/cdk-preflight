@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-17 us-east-1: fail (Owner AWS, no SourceIdentifier) -> ROLLBACK_COMPLETE \"A source identifier should be provided. (Service: Config, Status Code: 400)\"; fail.custom-lambda (Owner CUSTOM_LAMBDA, no SourceIdentifier) -> ROLLBACK_COMPLETE \"A source identifier should be provided. (Service: Config, Status Code: 400)\"; the fail template is the pass template without Source.SourceIdentifier"
+  evidence: "bench 2026-12-17 us-east-1: fail (Owner AWS, no SourceIdentifier) -> ROLLBACK_COMPLETE \"A source identifier should be provided. (Service: Config, Status Code: 400)\"; fail.custom-lambda (Owner CUSTOM_LAMBDA, no SourceIdentifier) -> ROLLBACK_COMPLETE \"A source identifier should be provided. (Service: Config, Status Code: 400)\"; the fail template is the pass template without Source.SourceIdentifier; pass (Owner AWS, SourceIdentifier S3_BUCKET_VERSIONING_ENABLED) -> CREATE_COMPLETE"
   expect: "A source identifier should be provided"
   expect-custom-lambda: "A source identifier should be provided"
 addedOn: 2026-12-17

@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-17 us-east-1: fail (AccountIds only) -> ROLLBACK_COMPLETE \"Invalid request provided: Your request does not specify any regions. Select AWS Config-supported regions and try again.\"; direct PutConfigurationAggregator 2026-12-17 with AllAwsRegions false and no AwsRegions -> same message; the fail template is the pass template without AwsRegions"
+  evidence: "bench 2026-12-17 us-east-1: fail (AccountIds only) -> ROLLBACK_COMPLETE \"Invalid request provided: Your request does not specify any regions. Select AWS Config-supported regions and try again.\"; direct PutConfigurationAggregator 2026-12-17 with AllAwsRegions false and no AwsRegions -> same message; the fail template is the pass template without AwsRegions; pass (AwsRegions [us-east-1]) -> CREATE_COMPLETE"
   expect: "Your request does not specify any regions"
 addedOn: 2026-12-17
 omissionFails:

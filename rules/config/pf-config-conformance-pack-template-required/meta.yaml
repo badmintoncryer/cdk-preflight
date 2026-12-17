@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-17 us-east-1: fail (no TemplateBody / TemplateS3Uri / TemplateSSMDocumentDetails) -> ROLLBACK_COMPLETE \"Resource handler returned message: \\\"The validated state is false\\\" (HandlerErrorCode: InternalFailure)\"; direct PutConformancePack 2026-12-17 without a template -> InvalidParameterValueException \"Either the template S3 URI or the template body or template ssm document details needs to be provided.\"; the fail template is the pass template without TemplateBody"
+  evidence: "bench 2026-12-17 us-east-1: fail (no TemplateBody / TemplateS3Uri / TemplateSSMDocumentDetails) -> ROLLBACK_COMPLETE \"Resource handler returned message: \\\"The validated state is false\\\" (HandlerErrorCode: InternalFailure)\"; direct PutConformancePack 2026-12-17 without a template -> InvalidParameterValueException \"Either the template S3 URI or the template body or template ssm document details needs to be provided.\"; the fail template is the pass template without TemplateBody; pass (TemplateBody) -> CREATE_COMPLETE"
   expect: "The validated state is false"
 addedOn: 2026-12-17
 omissionFails:

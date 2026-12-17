@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/config/latest/APIReference/API_Ssm
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-17 us-east-1: fail (ConcurrentExecutionRatePercentage 0, ErrorPercentage 101) -> ROLLBACK_COMPLETE \"1 validation error detected: Value '101' at 'remediationConfigurations.1.member.executionControls.ssmControls.errorPercentage' failed to satisfy constraint: Member must have value less than or equal to 100\"; direct PutRemediationConfigurations 2026-12-17 with ErrorPercentage 101 -> same; pass (100/100 and 1/1, same template as pf-config-remediation-max-attempts-range pass)"
+  evidence: "bench 2026-12-17 us-east-1: fail (ConcurrentExecutionRatePercentage 0, ErrorPercentage 101) -> ROLLBACK_COMPLETE \"1 validation error detected: Value '101' at 'remediationConfigurations.1.member.executionControls.ssmControls.errorPercentage' failed to satisfy constraint: Member must have value less than or equal to 100\"; direct PutRemediationConfigurations 2026-12-17 with ErrorPercentage 101 -> same; pass (100/100 and 1/1, same template as pf-config-remediation-max-attempts-range pass) -> CREATE_COMPLETE (bench 2026-12-17)"
   expect: "Percentage' failed to satisfy constraint"
 addedOn: 2026-12-17

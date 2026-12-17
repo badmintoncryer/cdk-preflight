@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/config/latest/developerguide/confo
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-17 us-east-1: fail (TemplateBody \"Resources: {}\") -> ROLLBACK_COMPLETE \"Invalid request provided: Template passed in the input parameter is invalid\"; direct PutConformancePack 2026-12-17 with \"{\" and \"Parameters: {}\" -> ConformancePackTemplateValidationException \"Template passed in the input parameter is invalid\""
+  evidence: "bench 2026-12-17 us-east-1: fail (TemplateBody \"Resources: {}\") -> ROLLBACK_COMPLETE \"Invalid request provided: Template passed in the input parameter is invalid\"; direct PutConformancePack 2026-12-17 with \"{\" and \"Parameters: {}\" -> ConformancePackTemplateValidationException \"Template passed in the input parameter is invalid\"; pass (one AWS::Config::ConfigRule in the body) -> CREATE_COMPLETE"
   expect: "Template passed in the input parameter is invalid"
 addedOn: 2026-12-17

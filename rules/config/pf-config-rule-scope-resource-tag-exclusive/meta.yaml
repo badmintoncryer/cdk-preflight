@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/config/latest/APIReference/API_Sco
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-17 us-east-1: fail (Scope ComplianceResourceTypes [AWS::S3::Bucket] + TagKey) -> ROLLBACK_COMPLETE \"Scope cannot be applied to both resource and tag (Service: Config, Status Code: 400)\"; direct PutConfigRule 2026-12-17 -> InvalidParameterValueException \"Scope cannot be applied to both resource and tag\""
+  evidence: "bench 2026-12-17 us-east-1: fail (Scope ComplianceResourceTypes [AWS::S3::Bucket] + TagKey) -> ROLLBACK_COMPLETE \"Scope cannot be applied to both resource and tag (Service: Config, Status Code: 400)\"; direct PutConfigRule 2026-12-17 -> InvalidParameterValueException \"Scope cannot be applied to both resource and tag\"; pass (ComplianceResourceTypes only) -> CREATE_COMPLETE"
   expect: "Scope cannot be applied to both resource and tag"
 addedOn: 2026-12-17

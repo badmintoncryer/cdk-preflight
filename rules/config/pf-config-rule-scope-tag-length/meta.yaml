@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/config/latest/APIReference/API_Sco
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-12-17 us-east-1: fail (129-char TagKey) -> ROLLBACK_COMPLETE \"... at 'configRule.scope.tagKey' failed to satisfy constraint: Member must have length less than or equal to 128\"; fail.tag-value (257-char TagValue) -> ROLLBACK_COMPLETE \"... at 'configRule.scope.tagValue' failed to satisfy constraint: Member must have length less than or equal to 256\""
+  evidence: "bench 2026-12-17 us-east-1: fail (129-char TagKey) -> ROLLBACK_COMPLETE \"... at 'configRule.scope.tagKey' failed to satisfy constraint: Member must have length less than or equal to 128\"; fail.tag-value (257-char TagValue) -> ROLLBACK_COMPLETE \"... at 'configRule.scope.tagValue' failed to satisfy constraint: Member must have length less than or equal to 256\"; pass (128-char TagKey, 256-char TagValue) -> CREATE_COMPLETE"
   expect: "Member must have length less than or equal to 128"
   expect-tag-value: "Member must have length less than or equal to 256"
 addedOn: 2026-12-17
