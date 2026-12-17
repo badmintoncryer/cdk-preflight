@@ -1,0 +1,12 @@
+id: pf-cloudwatch-dashboard-name-length
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Dashboard]
+severity: ERROR
+title: "DashboardName is at most 255 characters"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutDashboard.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_FAILED with Resource handler returned message: \"The value for field DashboardName is too long. It must have length less than or equal to 255. (SDK Attempt Count: 1)\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutDashboard with a 256-character name -> InvalidParameterValue with the same text; 255 characters accepted. The failed stack cannot delete the resource either (DELETE_FAILED with the same message); verify-rule retain-deletes it. Bare engine clean on every fail template."
+  expect: "The value for field DashboardName is too long"
+addedOn: 2026-12-17

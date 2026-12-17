@@ -1,0 +1,12 @@
+id: pf-cloudwatch-metric-stream-name
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::MetricStream]
+severity: ERROR
+title: "A metric stream name has no '.', space, '@', ':' or '/'"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricStream.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"Invalid request provided: Invalid Name\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutMetricStream refused a.b, a.b-c_d, 'a b', aa., a@b, a:b, a/b with Invalid Name; accepted a_b, a-b, abc_, A1. Bare engine clean on every fail template."
+  expect: "Invalid Name"
+addedOn: 2026-12-17

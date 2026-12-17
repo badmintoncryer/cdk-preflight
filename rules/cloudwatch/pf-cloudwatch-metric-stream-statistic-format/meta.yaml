@@ -1,0 +1,13 @@
+id: pf-cloudwatch-metric-stream-statistic-format
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::MetricStream]
+severity: ERROR
+title: "AdditionalStatistics holds only statistics the output format streams"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricStream.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"Invalid request provided: Unsupported statistic Average for selected OutputFormat\"; pass -> CREATE_COMPLETE. fail.otel (CDKPF_FAIL_VARIANT) -> ROLLBACK_COMPLETE with Resource handler returned message: \"Invalid request provided: Unsupported statistic tm99 for selected OutputFormat\". api probe 2026-12-17 us-east-1 (PutMetricStream, json / opentelemetry0.7 / opentelemetry1.0): SampleCount, Average, Sum, Minimum, Maximum, P50, P99, p0, p0.0, p100, p100.0 refused for every format; tm99, IQM, TM(10%:90%), PR(:100) refused for both OpenTelemetry formats and accepted for json; p0.5, p99, p99.9, p99.999 accepted for all three. Bare engine clean on every fail template."
+  expect: "Unsupported statistic Average for selected OutputFormat"
+  expect-otel: "Unsupported statistic tm99 for selected OutputFormat"
+addedOn: 2026-12-17

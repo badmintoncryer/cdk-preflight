@@ -1,0 +1,12 @@
+{
+  "Resources": {
+    "Dashboard": {
+      "Type": "AWS::CloudWatch::Dashboard",
+      "Properties": {
+        "DashboardBody": {
+          "Fn::Sub": "{\"widgets\": [{\"type\": \"custom\", \"x\": 0, \"y\": 0, \"width\": 6, \"height\": 6, \"properties\": {\"title\": \"t\", \"endpoint\": \"arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:pf-custom-widget\"}}]}"
+        }
+      }
+    }
+  }
+}

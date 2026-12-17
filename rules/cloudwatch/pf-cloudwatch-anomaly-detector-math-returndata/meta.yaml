@@ -1,0 +1,13 @@
+id: pf-cloudwatch-anomaly-detector-math-returndata
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::AnomalyDetector]
+severity: ERROR
+title: "A math anomaly detector returns exactly one query"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutAnomalyDetector.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"MetricDataQueries requires exactly one element with returnData set to true, but found 2.\"; pass -> CREATE_COMPLETE. fail.none (CDKPF_FAIL_VARIANT) -> ROLLBACK_COMPLETE with Resource handler returned message: \"MetricDataQueries requires exactly one element with returnData set to true, but found 0.\". api probe 2026-12-17 us-east-1: PutAnomalyDetector math detector with 0 and with 2 ReturnData true -> the same message (found 0 / found 2); exactly 1 accepted. Bare engine clean on every fail template."
+  expect: "MetricDataQueries requires exactly one element with returnData set to true, but found 2"
+  expect-none: "MetricDataQueries requires exactly one element with returnData set to true, but found 0"
+addedOn: 2026-12-17

@@ -1,0 +1,12 @@
+id: pf-cloudwatch-metric-stream-additional-statistics-empty
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::MetricStream]
+severity: ERROR
+title: "AdditionalStatistics is not empty"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricStream.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"Invalid request provided: AdditionalStatistics less than 1\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutMetricStream with AdditionalStatistics [] -> the same message. Bare engine clean on every fail template."
+  expect: "AdditionalStatistics less than 1"
+addedOn: 2026-12-17

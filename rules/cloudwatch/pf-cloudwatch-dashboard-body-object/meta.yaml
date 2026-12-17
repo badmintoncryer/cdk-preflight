@@ -1,0 +1,12 @@
+id: pf-cloudwatch-dashboard-body-object
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::Dashboard]
+severity: ERROR
+title: "DashboardBody is a JSON object"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/CloudWatch-Dashboard-Body-Structure.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"The field DashboardBody must be a valid JSON object (SDK Attempt Count: 1)\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutDashboard with body [] and with body null -> InvalidParameterInput with the same text. Bare engine clean on every fail template."
+  expect: "The field DashboardBody must be a valid JSON object"
+addedOn: 2026-12-17

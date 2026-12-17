@@ -1,0 +1,136 @@
+{
+  "Resources": {
+    "Detector": {
+      "Type": "AWS::CloudWatch::AnomalyDetector",
+      "Properties": {
+        "SingleMetricAnomalyDetector": {
+          "Namespace": "PfProbe",
+          "MetricName": "m",
+          "Stat": "Average",
+          "Dimensions": [
+            {
+              "Name": "d0",
+              "Value": "v"
+            },
+            {
+              "Name": "d1",
+              "Value": "v"
+            },
+            {
+              "Name": "d2",
+              "Value": "v"
+            },
+            {
+              "Name": "d3",
+              "Value": "v"
+            },
+            {
+              "Name": "d4",
+              "Value": "v"
+            },
+            {
+              "Name": "d5",
+              "Value": "v"
+            },
+            {
+              "Name": "d6",
+              "Value": "v"
+            },
+            {
+              "Name": "d7",
+              "Value": "v"
+            },
+            {
+              "Name": "d8",
+              "Value": "v"
+            },
+            {
+              "Name": "d9",
+              "Value": "v"
+            },
+            {
+              "Name": "d10",
+              "Value": "v"
+            },
+            {
+              "Name": "d11",
+              "Value": "v"
+            },
+            {
+              "Name": "d12",
+              "Value": "v"
+            },
+            {
+              "Name": "d13",
+              "Value": "v"
+            },
+            {
+              "Name": "d14",
+              "Value": "v"
+            },
+            {
+              "Name": "d15",
+              "Value": "v"
+            },
+            {
+              "Name": "d16",
+              "Value": "v"
+            },
+            {
+              "Name": "d17",
+              "Value": "v"
+            },
+            {
+              "Name": "d18",
+              "Value": "v"
+            },
+            {
+              "Name": "d19",
+              "Value": "v"
+            },
+            {
+              "Name": "d20",
+              "Value": "v"
+            },
+            {
+              "Name": "d21",
+              "Value": "v"
+            },
+            {
+              "Name": "d22",
+              "Value": "v"
+            },
+            {
+              "Name": "d23",
+              "Value": "v"
+            },
+            {
+              "Name": "d24",
+              "Value": "v"
+            },
+            {
+              "Name": "d25",
+              "Value": "v"
+            },
+            {
+              "Name": "d26",
+              "Value": "v"
+            },
+            {
+              "Name": "d27",
+              "Value": "v"
+            },
+            {
+              "Name": "d28",
+              "Value": "v"
+            },
+            {
+              "Name": "d29",
+              "Value": "v"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

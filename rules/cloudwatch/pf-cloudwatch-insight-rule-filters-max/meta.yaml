@@ -1,0 +1,14 @@
+id: pf-cloudwatch-insight-rule-filters-max
+service: cloudwatch
+resourceTypes: [AWS::CloudWatch::InsightRule]
+severity: ERROR
+title: "Contribution.Filters holds at most 4 filters"
+constraintSource: https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContributorInsights-RuleSyntax.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail -> ROLLBACK_COMPLETE with Resource handler returned message: \"RULE_BODY_COMPLEXITY: A RuleBody must have no more than 4 \"Filters\" in the \"Contribution\". (SDK Attempt Count: 1)\"; pass -> CREATE_COMPLETE. api probe 2026-12-17 us-east-1: PutInsightRule with 5 Contribution.Filters -> the same message; 4 accepted. Bare engine clean on every fail template."
+  expect: "RULE_BODY_COMPLEXITY: A RuleBody must have no more than 4"
+addedOn: 2026-12-17
+variants:
+  - { path: "RuleState", to: "ENABLED", why: "PutInsightRule validates RuleName and RuleBody whatever the state: on 2026-12-17 (us-east-1) the ENABLED fail templates of pf-cloudwatch-insight-rule-keys-max, -log-groups, -log-format, -schema, -contribution-filters and -body-unknown-key were rejected by the same INVALID_RULE_NAME / INVALID_RULE_BODY / RULE_BODY_COMPLEXITY validator this rule quotes" }

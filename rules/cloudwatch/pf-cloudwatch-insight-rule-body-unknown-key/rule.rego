@@ -4,8 +4,9 @@ import rego.v1
 
 # ponytail: an allowlist over the documented top-level keys. Fields is kept in
 # the set because the CLF form documents it there; only keys outside the set
-# fire.
-_pf_cwirk_keys := {"Schema", "LogGroupNames", "LogFormat", "Contribution", "AggregateOn", "Fields"}
+# fire. LogGroupARNs (in place of LogGroupNames) was accepted by PutInsightRule
+# on 2026-12-17 (us-east-1).
+_pf_cwirk_keys := {"Schema", "LogGroupNames", "LogGroupARNs", "LogFormat", "Contribution", "AggregateOn", "Fields"}
 
 violation contains make_diag_full("pf-cloudwatch-insight-rule-body-unknown-key", "ERROR", name,
 	"Properties.RuleBody",
