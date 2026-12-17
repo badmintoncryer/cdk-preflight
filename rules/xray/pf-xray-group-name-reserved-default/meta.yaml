@@ -1,0 +1,13 @@
+id: pf-xray-group-name-reserved-default
+service: xray
+benchRegion: us-east-1
+resourceTypes: [AWS::XRay::Group]
+severity: ERROR
+title: "Group.GroupName Default is reserved in any letter case"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-xray-group.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (GroupName default) -> \"Invalid request provided: CreateGroupRequest(GroupName=default, FilterExpression=service(\"cdkpf-no-such-service\"), Tags=[...]) : 'Default' is a reserved group name (Service: XRay, Status Code: 400, ...)\" (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE); pass (GroupName pfxr-defaultish-p) -> CREATE_COMPLETE. api-probe 2026-12-17 us-east-1: create-group --group-name Default and --group-name default -> both (InvalidRequestException) 'Default' is a reserved group name, so the check ignores letter case."
+  expect: "is a reserved group name"
+addedOn: 2026-12-17

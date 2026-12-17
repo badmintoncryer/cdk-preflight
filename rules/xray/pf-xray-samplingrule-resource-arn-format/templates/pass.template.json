@@ -1,0 +1,22 @@
+{
+  "Resources": {
+    "Rule": {
+      "Type": "AWS::XRay::SamplingRule",
+      "Properties": {
+        "SamplingRule": {
+          "Priority": 9011,
+          "FixedRate": 0.05,
+          "ReservoirSize": 1,
+          "Host": "*",
+          "HTTPMethod": "*",
+          "URLPath": "*",
+          "ServiceName": "*",
+          "ServiceType": "*",
+          "ResourceARN": "arn:aws:lambda:us-east-1:123456789012:function:pfxr-resarn-p",
+          "Version": 1,
+          "RuleName": "pfxr-resarn-p"
+        }
+      }
+    }
+  }
+}

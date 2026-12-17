@@ -1,0 +1,40 @@
+{
+  "Resources": {
+    "RuleA": {
+      "Type": "AWS::XRay::SamplingRule",
+      "Properties": {
+        "SamplingRule": {
+          "Priority": 9013,
+          "FixedRate": 0.05,
+          "ReservoirSize": 1,
+          "Host": "*",
+          "HTTPMethod": "*",
+          "URLPath": "*",
+          "ServiceName": "*",
+          "ServiceType": "*",
+          "ResourceARN": "*",
+          "Version": 1,
+          "RuleName": "pfxr-uniq-pa"
+        }
+      }
+    },
+    "RuleB": {
+      "Type": "AWS::XRay::SamplingRule",
+      "Properties": {
+        "SamplingRule": {
+          "Priority": 9014,
+          "FixedRate": 0.05,
+          "ReservoirSize": 1,
+          "Host": "*",
+          "HTTPMethod": "*",
+          "URLPath": "*",
+          "ServiceName": "*",
+          "ServiceType": "*",
+          "ResourceARN": "*",
+          "Version": 1,
+          "RuleName": "pfxr-uniq-pb"
+        }
+      }
+    }
+  }
+}

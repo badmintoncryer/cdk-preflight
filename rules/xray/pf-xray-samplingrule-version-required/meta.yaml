@@ -1,0 +1,15 @@
+id: pf-xray-samplingrule-version-required
+service: xray
+benchRegion: us-east-1
+resourceTypes: [AWS::XRay::SamplingRule]
+severity: ERROR
+title: "SamplingRule.Version is required by CreateSamplingRule"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-xray-samplingrule-samplingrule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (SamplingRule without Version) -> \"1 validation error detected: Value '0' at 'samplingRule.version' failed to satisfy constraint: Member must have value greater than or equal to 1 (Service: XRay, Status Code: 400, ...)\" (HandlerErrorCode: GeneralServiceException, ROLLBACK_COMPLETE); pass (Version 1) -> CREATE_COMPLETE. The fail template is the pass template without Version, so the omission is measured (omissionFails); the handler sends 0 for the omitted integer."
+  expect: "at 'samplingRule.version' failed to satisfy constraint: Member must have value greater than or equal to 1"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::XRay::SamplingRule.SamplingRule.Version"

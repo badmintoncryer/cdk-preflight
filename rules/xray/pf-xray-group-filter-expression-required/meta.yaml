@@ -1,0 +1,16 @@
+id: pf-xray-group-filter-expression-required
+service: xray
+benchRegion: us-east-1
+resourceTypes: [AWS::XRay::Group]
+severity: ERROR
+title: "Group.FilterExpression is required by CreateGroup"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-xray-group.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (GroupName pfxr-filter-f, FilterExpression omitted) -> \"Invalid request provided: CreateGroupRequest(GroupName=pfxr-filter-f, Tags=[...]) : Filter Expression is empty (Service: XRay, Status Code: 400, ...)\" (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE); fail.empty (FilterExpression \"\") -> \"Invalid request provided: CreateGroupRequest(GroupName=pfxr-filter-e, FilterExpression=, Tags=[...]) : Filter Expression is empty (Service: XRay, Status Code: 400, ...)\" (ROLLBACK_COMPLETE); pass (FilterExpression service(\"cdkpf-no-such-service\")) -> CREATE_COMPLETE. The fail template is the pass template without FilterExpression, so the omission is measured (omissionFails). api-probe 2026-12-17 us-east-1: create-group without --filter-expression and with an empty one -> (InvalidRequestException) Filter Expression is empty. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it the same way)."
+  expect: "Filter Expression is empty"
+  expect-empty: "Filter Expression is empty"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::XRay::Group.FilterExpression"
