@@ -940,7 +940,12 @@ function* gAdds(kind: Kind, base: P): Gen {
   }
   // Flink を Studio に、Studio を Flink に（実行環境と項目の組み合わせ）
   if (kind === 'application' && !isStudio(base)) {
-    yield ['add', setAt(setAt(base, ['RuntimeEnvironment'], 'ZEPPELIN-FLINK-3_0'), ['ApplicationMode'], 'INTERACTIVE')];
+    const studio = setAt(setAt(base, ['RuntimeEnvironment'], 'ZEPPELIN-FLINK-3_0'), ['ApplicationMode'], 'INTERACTIVE');
+    yield ['add', studio];
+    // Studio の項目は Studio にしてから足す（pass テンプレートはどれも Flink）
+    if (getAt(base, ['ApplicationConfiguration']) === undefined) {
+      for (const [at, vals] of ADDS_ZEPPELIN) for (const v of vals) yield ['add', setAt(studio, at, v)];
+    }
   }
 }
 

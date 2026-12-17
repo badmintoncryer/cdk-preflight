@@ -1,0 +1,13 @@
+id: pf-kinesisanalytics-zeppelin-log-level
+service: kinesisanalytics
+resourceTypes: [AWS::KinesisAnalyticsV2::Application]
+benchRegion: us-east-1
+severity: ERROR
+title: "A Studio MonitoringConfiguration needs a LogLevel"
+constraintSource: https://docs.aws.amazon.com/managed-flink/latest/apiv2/API_ZeppelinMonitoringConfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1 (workload-dev): fail template (Studio MonitoringConfiguration {}) -> ROLLBACK_COMPLETE with \"Resource handler returned message: \"1 validation error detected: Value null at 'applicationConfiguration.zeppelinApplicationConfiguration.monitoringConfiguration.logLevel' failed to satisfy constraint: Member must not be null (Service: KinesisAnalyticsV2, Status Code: 400, ...)\"\"; pass template -> CREATE_COMPLETE. The registry schema does not require LogLevel, so the bundled engine is silent. Found by an omission probe of the emulator sweep's Studio template (direct CreateApplication the same day, same message)."
+  expect: "monitoringConfiguration.logLevel' failed to satisfy constraint: Member must not be null"
+addedOn: 2026-12-17
