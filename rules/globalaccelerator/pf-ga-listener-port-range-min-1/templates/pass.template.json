@@ -1,0 +1,26 @@
+{
+  "Resources": {
+    "Acc": {
+      "Type": "AWS::GlobalAccelerator::Accelerator",
+      "Properties": {
+        "Name": "cdkpf-ga-lpm-p",
+        "Enabled": false
+      }
+    },
+    "Lsn": {
+      "Type": "AWS::GlobalAccelerator::Listener",
+      "Properties": {
+        "AcceleratorArn": {
+          "Ref": "Acc"
+        },
+        "Protocol": "TCP",
+        "PortRanges": [
+          {
+            "FromPort": 1,
+            "ToPort": 1
+          }
+        ]
+      }
+    }
+  }
+}

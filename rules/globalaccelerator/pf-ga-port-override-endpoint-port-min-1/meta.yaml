@@ -1,0 +1,13 @@
+id: pf-ga-port-override-endpoint-port-min-1
+service: globalaccelerator
+benchRegion: us-west-2
+resourceTypes: [AWS::GlobalAccelerator::EndpointGroup]
+severity: ERROR
+title: "A port override's EndpointPort must be 1 or above"
+constraintSource: https://docs.aws.amazon.com/global-accelerator/latest/api/API_PortOverride.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-west-2: fail -> Resource handler returned message: \"1 validation error detected: Value '0' at 'portOverrides.1.member.endpointPort' failed to satisfy constraint: Member must have value greater than or equal to 1 (Service: AWSGlobalAccelerator; Status Code: 400; Error Code: InvalidArgumentException; Request ID: 7a626a33-6b95-4b24-9178-de456e329e31; Proxy: null)\" (RequestToken: 964c8707-cf56-6368-6151-9bc048b96dbd, HandlerErrorCode: GeneralServiceException) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. fail PortOverrides ListenerPort 80 -> EndpointPort 0 (the schema minimum 0); pass EndpointPort 1. Found by the emulator sweep (2026-12-17)."
+  expect: "Value '0' at 'portOverrides.1.member.endpointPort' failed to satisfy constraint: Member must have value greater than or equal to 1"
+addedOn: 2026-12-17
