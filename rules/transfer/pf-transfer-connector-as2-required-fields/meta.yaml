@@ -1,0 +1,15 @@
+id: pf-transfer-connector-as2-required-fields
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Connector]
+severity: ERROR
+title: "An AS2 connector needs Compression, EncryptionAlgorithm and SigningAlgorithm"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_As2ConnectorConfig.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (AS2 connector, As2Config without Compression: the pass template without it) -> \"Compression is required in As2Config (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; fail.no-encryption (without EncryptionAlgorithm) -> \"EncryptionAlgorithm is required in As2Config (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; fail.no-signing (without SigningAlgorithm) -> \"SigningAlgorithm is required in As2Config (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (LOCAL and PARTNER profiles of the template, Compression ZLIB, AES256_CBC, SHA256, MDN NONE) -> CREATE_COMPLETE. The three omissions are measured (omissionFails). Found by the emulator sweep (aws-emulator 1.0.1111 rejects each with the same text)."
+  expect: "Compression is required in As2Config"
+  expect-no-encryption: "EncryptionAlgorithm is required in As2Config"
+  expect-no-signing: "SigningAlgorithm is required in As2Config"
+addedOn: 2026-12-17

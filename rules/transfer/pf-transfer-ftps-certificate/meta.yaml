@@ -1,0 +1,13 @@
+id: pf-transfer-ftps-certificate
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Server]
+severity: ERROR
+title: "FTPS needs a Certificate"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "Must provide a Certificate for FTPS protocol"
+addedOn: 2026-12-17

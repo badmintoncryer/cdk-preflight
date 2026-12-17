@@ -1,0 +1,50 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Resources": {
+  "Vpc": {
+   "Type": "AWS::EC2::VPC",
+   "Properties": {
+    "CidrBlock": "10.85.0.0/16",
+    "EnableDnsSupport": true,
+    "EnableDnsHostnames": true
+   }
+  },
+  "SubA": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "VpcId": {
+     "Ref": "Vpc"
+    },
+    "CidrBlock": "10.85.1.0/24",
+    "AvailabilityZone": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    }
+   }
+  },
+  "Server": {
+   "Type": "AWS::Transfer::Server",
+   "Properties": {
+    "Protocols": [
+     "FTP"
+    ],
+    "EndpointType": "VPC",
+    "EndpointDetails": {
+     "VpcId": {
+      "Ref": "Vpc"
+     },
+     "SubnetIds": [
+      {
+       "Ref": "SubA"
+      }
+     ]
+    },
+    "IdentityProviderType": "SERVICE_MANAGED"
+   }
+  }
+ }
+}

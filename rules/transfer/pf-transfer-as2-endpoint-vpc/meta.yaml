@@ -1,0 +1,14 @@
+id: pf-transfer-as2-endpoint-vpc
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Server]
+severity: ERROR
+title: "AS2 needs a VPC endpoint"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "AS2 protocol unsupported for EndpointType PUBLIC"
+  expect-default-endpoint: "AS2 protocol unsupported for EndpointType PUBLIC"
+addedOn: 2026-12-17

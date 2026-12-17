@@ -1,0 +1,14 @@
+id: pf-transfer-ftp-endpoint-vpc
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Server]
+severity: ERROR
+title: "FTP and FTPS need a VPC endpoint"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "FTP and FTPS protocols unsupported for EndpointType PUBLIC"
+  expect-default-endpoint: "FTP and FTPS protocols unsupported for EndpointType PUBLIC"
+addedOn: 2026-12-17

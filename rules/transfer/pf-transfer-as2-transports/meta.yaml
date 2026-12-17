@@ -1,0 +1,13 @@
+id: pf-transfer-as2-transports
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Server]
+severity: ERROR
+title: "AS2 needs ProtocolDetails.As2Transports"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "As2Transport must be specified to enable AS2 protocol"
+addedOn: 2026-12-17

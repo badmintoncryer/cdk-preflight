@@ -1,0 +1,13 @@
+id: pf-transfer-workflow-step-details
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Workflow]
+severity: ERROR
+title: "A workflow step needs the details object of its Type"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_WorkflowStep.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (Type DELETE, no DeleteStepDetails: the pass template without it) -> \"Invalid request provided: Must specify delete step details (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (Type DELETE with DeleteStepDetails) -> CREATE_COMPLETE. The omission is measured (omissionFails). A step carrying DeleteStepDetails and TagStepDetails deployed (CREATE_COMPLETE, the handler drops the extra object) although the API refuses it (api-probe 2026-12-17: \"Expected one and only one StepDetails. Found multiple.\"), so the rule does not judge that case. api-probe 2026-12-17 us-east-1: Type DELETE without details -> \"Must specify delete step details\"; Type COPY with only DeleteStepDetails -> \"Must specify copy step details\". Found by the emulator sweep (aws-emulator 1.0.1111 rejects it as \"Steps[0].DeleteStepDetails must be specified when Type is DELETE\")."
+  expect: "Must specify delete step details"
+addedOn: 2026-12-17

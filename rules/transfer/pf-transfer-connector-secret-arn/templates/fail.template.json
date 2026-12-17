@@ -1,0 +1,20 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Resources": {
+  "Connector": {
+   "Type": "AWS::Transfer::Connector",
+   "Properties": {
+    "Url": "sftp://cdkpf.example.com",
+    "AccessRole": {
+     "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdkpf-transfer-connector"
+    },
+    "SftpConfig": {
+     "UserSecretId": "cdkpf-transfer-sftp",
+     "TrustedHostKeys": [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGbV0Hk5O1m9k0b3c0aGJ3Y2xvdWRwcmVmbGlnaHR0ZXN0a2V5"
+     ]
+    }
+   }
+  }
+ }
+}
