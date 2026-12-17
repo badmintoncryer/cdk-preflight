@@ -1,0 +1,18 @@
+{
+  "Resources": {
+    "CdkpfGfWs": {
+      "Type": "AWS::Grafana::Workspace",
+      "Properties": {
+        "Name": "cdkpf-gf-enum",
+        "AccountAccessType": "CURRENT_ACCOUNT",
+        "AuthenticationProviders": [
+          "saml"
+        ],
+        "PermissionType": "CUSTOMER_MANAGED",
+        "RoleArn": {
+          "Fn::Sub": "arn:aws:iam::${AWS::AccountId}:role/cdkpf-grafana"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+id: pf-docdbelastic-shard-count-min
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "ShardCount and ShardInstanceCount must be at least 1"
+constraintSource: https://docs.aws.amazon.com/documentdb/latest/developerguide/limits.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateCluster with a nonexistent subnet id as a guard, so a request that passes validation fails on the subnet instead of creating a cluster; the control with valid values answers \"The subnet ID 'subnet-00000000000000000' does not exist\"): ShardCount 0 -> \"Invalid Input - '0'. ShardCount should be between 1 and 32.\"; ShardInstanceCount 0 -> \"Invalid Input - '0'. ShardInstanceCount should be between 1 and 16.\"; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"Invalid Input - '0'. ShardCount should be between 1 and 32. (Service: DocDbElastic, Status Code: 400, Request ID: 5abb93a8-78b2-4d9b-97af-9e6735c5b7cc) (SDK Attempt Count: 1)\" (RequestToken: f016fe69-6842-b956-fd31-cc79e6d523ce, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.instance-count -> Resource handler returned message: \"Invalid Input - '0'. ShardInstanceCount should be between 1 and 16. (Service: DocDbElastic, Status Code: 400, Request ID: efb53fef-5931-46f8-9bbf-e8d2493727f9) (SDK Attempt Count: 1)\" (RequestToken: a7f902dd-79cd-a88a-9d98-63ce0243fc87, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass: fail-only (an elastic cluster is billed per hour and takes minutes to create; the pass template is not deployed); lead: emulator sweep 2026-12-17 (AWS Emulator 1.0.1111, docdbelastic family): the emulator rejected ShardCount 0 and -1 while no rule fired (pf-docdbelastic-shard-count-max only reads the upper end)"
+  expect: "Invalid Input - '0'. ShardCount should be between 1 and 32"
+  expect-instance-count: "Invalid Input - '0'. ShardInstanceCount should be between 1 and 16"
+addedOn: 2026-12-17

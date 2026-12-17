@@ -1,0 +1,15 @@
+id: pf-ga-listener-port-range-min-1
+service: globalaccelerator
+benchRegion: us-west-2
+resourceTypes: [AWS::GlobalAccelerator::Listener]
+severity: ERROR
+title: "Listener ports start at 1, not 0"
+constraintSource: https://docs.aws.amazon.com/global-accelerator/latest/api/API_PortRange.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-west-2: fail -> Resource handler returned message: \"1 validation error detected: Value '0' at 'portRanges.1.member.fromPort' failed to satisfy constraint: Member must have value greater than or equal to 1 (Service: AWSGlobalAccelerator; Status Code: 400; Error Code: InvalidArgumentException; Request ID: cf2f3c46-aeb5-4d3a-9a78-f20a39d847d8; Proxy: null)\" (RequestToken: 3300e273-fa7b-113b-d90e-dc43459c2f3e, HandlerErrorCode: GeneralServiceException) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. fail listener PortRanges FromPort 0 / ToPort 1 (the schema minimum 0); pass FromPort 1 / ToPort 1 (the API minimum). Found by the emulator sweep (2026-12-17)."
+  expect: "Value '0' at 'portRanges.1.member.fromPort' failed to satisfy constraint: Member must have value greater than or equal to 1"
+addedOn: 2026-12-17
+variants:
+  - { path: "Protocol", to: "UDP", why: "measured 2026-12-17 us-west-2: a direct CreateListener with Protocol UDP and PortRanges 0-1 answers the same InvalidArgumentException (1 validation error detected: Value '0' at 'portRanges.1.member.fromPort' failed to satisfy constraint: Member must have value greater than or equal to 1)" }

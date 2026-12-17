@@ -116,6 +116,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-docdb-elastic",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-docdb",
       "version": "^3",
       "type": "build"
@@ -171,7 +176,17 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-global-accelerator",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-glue",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-grafana",
       "version": "^3",
       "type": "build"
     },
@@ -262,6 +277,11 @@
     },
     {
       "name": "@aws-sdk/client-route-53",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-route53profiles",
       "version": "^3",
       "type": "build"
     },

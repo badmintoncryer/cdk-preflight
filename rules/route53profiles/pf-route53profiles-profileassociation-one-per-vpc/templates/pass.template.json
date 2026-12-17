@@ -120,7 +120,7 @@
         "ResourceId": {
           "Ref": "Vpc"
         },
-        "Priority": 1
+        "Priority": 101
       },
       "DependsOn": "AssocOne"
     }

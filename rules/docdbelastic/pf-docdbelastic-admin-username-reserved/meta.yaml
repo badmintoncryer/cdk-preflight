@@ -1,0 +1,13 @@
+id: pf-docdbelastic-admin-username-reserved
+service: docdbelastic
+benchRegion: us-east-1
+resourceTypes: [AWS::DocDBElastic::Cluster]
+severity: ERROR
+title: "AdminUserName must not be a reserved engine user name"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-docdbelastic-cluster.html#cfn-docdbelastic-cluster-adminusername
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateCluster with a nonexistent subnet id as a guard, so a request that passes validation fails on the subnet instead of creating a cluster; the control with valid values answers \"The subnet ID 'subnet-00000000000000000' does not exist\"): admin, Admin, serviceadmin, SERVICEADMIN, rdsadmin and rdsrepladmin -> \"AdminUsername '<name>' cannot be used as it is a reserved word used by the engine.\"; root and mongo -> subnet check (accepted). The rule names only the measured words; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"AdminUsername 'admin' cannot be used as it is a reserved word used by the engine. (Service: DocDbElastic, Status Code: 400, Request ID: 87a696ba-f3ea-41d4-a94a-aab701914914) (SDK Attempt Count: 1)\" (RequestToken: 8cc1e0f5-7c98-d4d1-9761-5ba6f1511b1b, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass: fail-only (an elastic cluster is billed per hour and takes minutes to create; the pass template is not deployed); lead: found while triaging the emulator sweep 2026-12-17 (AWS Emulator 1.0.1111 accepts admin and serviceadmin, so it is no suspect there)"
+  expect: "AdminUsername 'admin' cannot be used as it is a reserved word used by the engine"
+addedOn: 2026-12-17

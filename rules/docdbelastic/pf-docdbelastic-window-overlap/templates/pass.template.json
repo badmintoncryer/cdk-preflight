@@ -1,0 +1,17 @@
+{
+  "Resources": {
+    "C": {
+      "Type": "AWS::DocDBElastic::Cluster",
+      "Properties": {
+        "AdminUserName": "pfadmin",
+        "AdminUserPassword": "pfpassword1234",
+        "AuthType": "PLAIN_TEXT",
+        "ShardCapacity": 2,
+        "ShardCount": 1,
+        "ClusterName": "cdkpf-dbe-ovl-pass",
+        "PreferredBackupWindow": "05:00-05:30",
+        "PreferredMaintenanceWindow": "sun:05:30-sun:06:00"
+      }
+    }
+  }
+}

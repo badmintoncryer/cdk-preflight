@@ -1,0 +1,13 @@
+id: pf-ga-port-override-listener-port-unique
+service: globalaccelerator
+benchRegion: us-west-2
+resourceTypes: [AWS::GlobalAccelerator::EndpointGroup]
+severity: ERROR
+title: "An endpoint group overrides each listener port at most once"
+constraintSource: https://docs.aws.amazon.com/global-accelerator/latest/api/API_CreateEndpointGroup.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-west-2: fail -> Resource handler returned message: \"Duplicate listener port in PortOverride(listenerPort=80, endpointPort=91) (Service: AWSGlobalAccelerator; Status Code: 400; Error Code: InvalidArgumentException; Request ID: 015a3810-15ab-4899-bdfc-a98ed392c237; Proxy: null)\" (RequestToken: d1d4077e-15ad-8a63-85b8-5dc1dccdb033, HandlerErrorCode: GeneralServiceException) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. fail listener 80-81 with PortOverrides 80 -> 90 and 80 -> 91; pass 80 -> 90 and 81 -> 91. Found by the emulator sweep (2026-12-17)."
+  expect: "Duplicate listener port in PortOverride"
+addedOn: 2026-12-17
