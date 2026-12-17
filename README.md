@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3728-blue" alt="3728 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3743-blue" alt="3743 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -278,12 +278,12 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **Bedrock** | `ApplicationInferenceProfile` (2), `AutomatedReasoningPolicy` (3), `Blueprint` (3), `DataAutomationProject` (8), `DataSource` (12), `Flow` (14), `Guardrail` (19), `IntelligentPromptRouter` (5), `KnowledgeBase` (18), `Prompt` (5) |
 | **BedrockAgentCore** | `ApiKeyCredentialProvider` (1), `BrowserCustom` (2), `BrowserProfile` (1), `CapacityProvider` (8), `CodeInterpreterCustom` (2), `ConfigurationBundle` (3), `Dataset` (2), `Evaluator` (4), `Gateway` (16), `GatewayRateLimit` (5), `GatewayRule` (5), `GatewayTarget` (12), `Harness` (3), `HarnessEndpoint` (2), `Memory` (14), `OAuth2CredentialProvider` (5), `OnlineEvaluationConfig` (3), `PaymentCredentialProvider` (1), `PaymentManager` (1), `Policy` (3), `ResourcePolicy` (1), `Runtime` (16), `RuntimeEndpoint` (1) |
 | **Budgets** | `Budget` (1) |
-| **Cassandra** | `Keyspace` (2), `Table` (21), `Type` (12) |
+| **Cassandra** | `Keyspace` (3), `Table` (21), `Type` (12) |
 | **CertificateManager** | `Certificate` (4) |
 | **CloudFormation** | `GuardHook` (1), `Stack` (2), `StackSet` (6) |
 | **CloudFront** | `AnycastIpList` (1), `CachePolicy` (7), `ContinuousDeploymentPolicy` (5), `Distribution` (60), `Function` (5), `KeyGroup` (1), `KeyValueStore` (2), `OriginRequestPolicy` (5), `PublicKey` (1), `RealtimeLogConfig` (3), `ResponseHeadersPolicy` (8), `VpcOrigin` (2) |
 | **CloudTrail** | `EventDataStore` (1), `Trail` (20) |
-| **CloudWatch** | `Alarm` (34), `Alert` (5), `AnomalyDetector` (6), `CompositeAlarm` (7), `Dashboard` (14), `InsightRule` (7), `LogAlarm` (2), `MetricStream` (6), `Space` (3) |
+| **CloudWatch** | `Alarm` (34), `Alert` (5), `AnomalyDetector` (10), `CompositeAlarm` (7), `Dashboard` (17), `InsightRule` (11), `LogAlarm` (2), `MetricStream` (9), `Space` (3) |
 | **CodeBuild** | `Project` (38), `ReportGroup` (2), `SourceCredential` (5) |
 | **CodeCommit** | `Repository` (11) |
 | **CodeDeploy** | `Application` (8), `DeploymentConfig` (18), `DeploymentGroup` (29) |

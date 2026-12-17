@@ -910,6 +910,7 @@
 | `pf-cassandra-frozen-on-scalar` | AWS::Cassandra::Table<br>AWS::Cassandra::Type | frozen<> wraps only a collection, tuple or UDT | ERROR | none |
 | `pf-cassandra-key-column-nonfrozen-collection` | AWS::Cassandra::Table | A partition key or clustering column of collection or UDT type is frozen | ERROR | none |
 | `pf-cassandra-keyspace-multiregion-partition` | AWS::Cassandra::Keyspace | A multi-Region keyspace RegionList has no China Regions | ERROR | none |
+| `pf-cassandra-keyspace-name-reserved` | AWS::Cassandra::Keyspace | KeyspaceName is not one of the system keyspaces every account has (system, system_schema, system_schema_mcs, system_multiregion_info, any case) | ERROR | none |
 | `pf-cassandra-keyspace-regionlist-includes-current` | AWS::Cassandra::Keyspace | A MULTI_REGION keyspace has a RegionList that includes the deployment Region | ERROR | none |
 | `pf-cassandra-multiregion-table-cmk` | AWS::Cassandra::Table | A table in a multi-Region keyspace does not use CUSTOMER_MANAGED_KMS_KEY | ERROR | none |
 | `pf-cassandra-replica-read-capacity-requires-provisioned` | AWS::Cassandra::Table | ReplicaSpecifications read capacity settings are only used on a PROVISIONED table | ERROR | none |
@@ -1088,8 +1089,12 @@
 | `pf-cloudwatch-alert-telemetry-interval` | AWS::CloudWatch::Alert | A telemetry alert's IntervalSeconds is one of 30, 60, 120, 300, 600, 900, 1800 or 3600 | ERROR | none |
 | `pf-cloudwatch-alert-threshold-field` | AWS::CloudWatch::Alert | A FIELD_VALUE alert condition needs ThresholdField | ERROR | none |
 | `pf-cloudwatch-alert-threshold-mode` | AWS::CloudWatch::Alert | A telemetry alert condition with thresholds needs ThresholdMode | ERROR | none |
+| `pf-cloudwatch-anomaly-detector-dimensions-max` | AWS::CloudWatch::AnomalyDetector | A single-metric anomaly detector has at most 30 dimensions | ERROR | none |
 | `pf-cloudwatch-anomaly-detector-excluded-range-order` | AWS::CloudWatch::AnomalyDetector | An excluded time range must start before it ends | ERROR | none |
+| `pf-cloudwatch-anomaly-detector-excluded-ranges-max` | AWS::CloudWatch::AnomalyDetector | An anomaly detector excludes at most 10 time ranges | ERROR | none |
 | `pf-cloudwatch-anomaly-detector-exclusive` | AWS::CloudWatch::AnomalyDetector | SingleMetricAnomalyDetector and MetricMathAnomalyDetector are mutually exclusive | ERROR | none |
+| `pf-cloudwatch-anomaly-detector-legacy-exclusive` | AWS::CloudWatch::AnomalyDetector | Top-level metric fields and SingleMetricAnomalyDetector are not combined | ERROR | none |
+| `pf-cloudwatch-anomaly-detector-math-returndata` | AWS::CloudWatch::AnomalyDetector | A math anomaly detector returns exactly one query | ERROR | none |
 | `pf-cloudwatch-anomaly-detector-math-single-query` | AWS::CloudWatch::AnomalyDetector | A math detector needs more than one metric data query | ERROR | none |
 | `pf-cloudwatch-anomaly-detector-math-toplevel` | AWS::CloudWatch::AnomalyDetector | MetricMathAnomalyDetector cannot be combined with the top-level metric properties | ERROR | none |
 | `pf-cloudwatch-anomaly-detector-namespace-colon` | AWS::CloudWatch::AnomalyDetector | A metric namespace must not start with a colon | ERROR | none |
@@ -1102,8 +1107,11 @@
 | `pf-cloudwatch-composite-suppressor-wait-period` | AWS::CloudWatch::CompositeAlarm | ActionsSuppressor requires ActionsSuppressorWaitPeriod | ERROR | none |
 | `pf-cloudwatch-dashboard-alarm-widget-alarms` | AWS::CloudWatch::Dashboard | An alarm widget requires properties.alarms | ERROR | none |
 | `pf-cloudwatch-dashboard-body-json` | AWS::CloudWatch::Dashboard | DashboardBody must be valid JSON | ERROR | none |
+| `pf-cloudwatch-dashboard-body-object` | AWS::CloudWatch::Dashboard | DashboardBody is a JSON object | ERROR | none |
+| `pf-cloudwatch-dashboard-custom-widget-endpoint` | AWS::CloudWatch::Dashboard | A custom widget names its Lambda endpoint | ERROR | none |
 | `pf-cloudwatch-dashboard-metric-widget-source` | AWS::CloudWatch::Dashboard | A metric widget needs a region and a data source | ERROR | none |
 | `pf-cloudwatch-dashboard-name` | AWS::CloudWatch::Dashboard | Dashboard names allow only alphanumerics, dash and underscore | ERROR | none |
+| `pf-cloudwatch-dashboard-name-length` | AWS::CloudWatch::Dashboard | DashboardName is at most 255 characters | ERROR | none |
 | `pf-cloudwatch-dashboard-text-widget-markdown` | AWS::CloudWatch::Dashboard | A text widget requires properties.markdown | ERROR | none |
 | `pf-cloudwatch-dashboard-widget-fields` | AWS::CloudWatch::Dashboard | Every dashboard widget requires type and properties | ERROR | none |
 | `pf-cloudwatch-dashboard-widget-height-max` | AWS::CloudWatch::Dashboard | Widget height tops out at 1000 | ERROR | none |
@@ -1117,11 +1125,15 @@
 | `pf-cloudwatch-datapoints-evaluation` | AWS::CloudWatch::Alarm | DatapointsToAlarm must not exceed EvaluationPeriods | ERROR | none |
 | `pf-cloudwatch-extended-statistic` | AWS::CloudWatch::Alarm | A percentile statistic cannot exceed p100 | ERROR | none |
 | `pf-cloudwatch-insight-rule-body-json` | AWS::CloudWatch::InsightRule | RuleBody must be valid JSON | ERROR | none |
+| `pf-cloudwatch-insight-rule-body-required` | AWS::CloudWatch::InsightRule | The rule body has LogGroupNames, LogFormat, Contribution and AggregateOn | ERROR | none |
 | `pf-cloudwatch-insight-rule-body-unknown-key` | AWS::CloudWatch::InsightRule | The rule body top level takes only the documented keys | ERROR | none |
 | `pf-cloudwatch-insight-rule-contribution-filters` | AWS::CloudWatch::InsightRule | Contribution requires a Filters key | ERROR | none |
+| `pf-cloudwatch-insight-rule-filters-max` | AWS::CloudWatch::InsightRule | Contribution.Filters holds at most 4 filters | ERROR | none |
+| `pf-cloudwatch-insight-rule-keys-empty` | AWS::CloudWatch::InsightRule | Contribution.Keys is not empty | ERROR | none |
 | `pf-cloudwatch-insight-rule-keys-max` | AWS::CloudWatch::InsightRule | Contribution.Keys holds at most 4 keys | ERROR | none |
 | `pf-cloudwatch-insight-rule-log-format` | AWS::CloudWatch::InsightRule | LogFormat must be JSON or CLF | ERROR | none |
 | `pf-cloudwatch-insight-rule-log-groups` | AWS::CloudWatch::InsightRule | The rule body needs at least one log group | ERROR | none |
+| `pf-cloudwatch-insight-rule-name` | AWS::CloudWatch::InsightRule | RuleName matches the Contributor Insights name pattern | ERROR | none |
 | `pf-cloudwatch-insight-rule-schema` | AWS::CloudWatch::InsightRule | The rule body Schema must be CloudWatchLogRule version 1 | ERROR | none |
 | `pf-cloudwatch-logalarm-action-log-line-role` | AWS::CloudWatch::LogAlarm | A log alarm with ActionLogLineCount above 0 needs ActionLogLineRoleArn | ERROR | none |
 | `pf-cloudwatch-logalarm-tags-propagation-include-exclude-exclusive` | AWS::CloudWatch::LogAlarm | A log alarm's AlarmTagsPropagation takes IncludedTagKeys or ExcludedTagKeys, not both | ERROR | none |
@@ -1129,11 +1141,14 @@
 | `pf-cloudwatch-metric-query-exclusive` | AWS::CloudWatch::Alarm | Expression and MetricStat are mutually exclusive per query | ERROR | none |
 | `pf-cloudwatch-metric-query-returndata` | AWS::CloudWatch::Alarm | One metric query must return data, or two for an anomaly alarm | ERROR | none |
 | `pf-cloudwatch-metric-stream-additional-statistic` | AWS::CloudWatch::MetricStream | AdditionalStatistics must be CloudWatch statistics | ERROR | none |
+| `pf-cloudwatch-metric-stream-additional-statistics-empty` | AWS::CloudWatch::MetricStream | AdditionalStatistics is not empty | ERROR | none |
 | `pf-cloudwatch-metric-stream-filters-exclusive` | AWS::CloudWatch::MetricStream | IncludeFilters and ExcludeFilters are mutually exclusive | ERROR | none |
 | `pf-cloudwatch-metric-stream-firehose-account` | AWS::CloudWatch::MetricStream | FirehoseArn must be in the stack's own account | ERROR | none |
 | `pf-cloudwatch-metric-stream-firehose-region` | AWS::CloudWatch::MetricStream | FirehoseArn must be in the stack's own region and partition | ERROR | none |
 | `pf-cloudwatch-metric-stream-include-metrics` | AWS::CloudWatch::MetricStream | A statistics configuration needs at least one IncludeMetrics entry | ERROR | none |
+| `pf-cloudwatch-metric-stream-name` | AWS::CloudWatch::MetricStream | A metric stream name has no '.', space, '@', ':' or '/' | ERROR | none |
 | `pf-cloudwatch-metric-stream-role-account` | AWS::CloudWatch::MetricStream | RoleArn must be in the stack's own account | ERROR | none |
+| `pf-cloudwatch-metric-stream-statistic-format` | AWS::CloudWatch::MetricStream | AdditionalStatistics holds only statistics the output format streams | ERROR | none |
 | `pf-cloudwatch-metricstat-stat-syntax` | AWS::CloudWatch::Alarm | MetricStat.Stat must be a CloudWatch statistic | ERROR | none |
 | `pf-cloudwatch-space-aws-owned-no-key` | AWS::CloudWatch::Space | An AWS_OWNED space takes no KmsKeyArn | ERROR | none |
 | `pf-cloudwatch-space-cmk-key-required` | AWS::CloudWatch::Space | A CUSTOMER_MANAGED space needs KmsKeyArn | ERROR | none |
