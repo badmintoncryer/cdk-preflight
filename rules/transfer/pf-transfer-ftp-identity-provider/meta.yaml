@@ -8,7 +8,9 @@ constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_C
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-17 us-east-1: fail (Protocols FTP, EndpointType VPC in a VPC and subnet of the template, IdentityProviderType SERVICE_MANAGED) -> \"FTP and FTPS protocols unsupported for IdentityProviderType SERVICE_MANAGED (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; fail.default-idp (the same with IdentityProviderType omitted) -> the same message (ROLLBACK_COMPLETE); pass (IdentityProviderType AWS_LAMBDA with IdentityProviderDetails.Function, a function that does not exist: CreateServer does not look it up) -> CREATE_COMPLETE. The pass template without IdentityProviderType is refused as well (fail.default-idp, and IdentityProviderDetails on a service-managed server is refused too), so the omission is measured (omissionFails). api-probe 2026-12-17 us-east-1: create-server FTP VPC with IdentityProviderType omitted -> (InvalidRequestException) the same message. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it with the same text)."
   expect: "FTP and FTPS protocols unsupported for IdentityProviderType SERVICE_MANAGED"
   expect-default-idp: "FTP and FTPS protocols unsupported for IdentityProviderType SERVICE_MANAGED"
 addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Server.IdentityProviderType"

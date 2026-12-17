@@ -13,3 +13,7 @@ repro:
   expect-no-encryption: "EncryptionAlgorithm is required in As2Config"
   expect-no-signing: "SigningAlgorithm is required in As2Config"
 addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Connector.As2Config.Compression"
+  - "AWS::Transfer::Connector.As2Config.EncryptionAlgorithm"
+  - "AWS::Transfer::Connector.As2Config.SigningAlgorithm"

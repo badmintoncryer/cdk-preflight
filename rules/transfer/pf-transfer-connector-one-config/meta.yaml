@@ -12,3 +12,5 @@ repro:
   expect: "One of As2Config or SftpConfig must be specified"
   expect-both: "Only one of As2Config or SftpConfig must be specified"
 addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Connector.SftpConfig"

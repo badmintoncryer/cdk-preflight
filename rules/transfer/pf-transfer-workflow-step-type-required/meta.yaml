@@ -12,3 +12,6 @@ repro:
   expect: "Unrecognized workflow step type"
   expect-on-exception: "Unrecognized workflow step type"
 addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Workflow.OnExceptionSteps.*.Type"
+  - "AWS::Transfer::Workflow.Steps.*.Type"

@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_C
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-17 us-east-1: fail (SFTP PUBLIC, IdentityProviderType SERVICE_MANAGED, IdentityProviderDetails.Function) -> \"Cannot specify IdentityProviderDetails for IdentityProviderType: SERVICE_MANAGED (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; fail.default-idp (the same with IdentityProviderType omitted) -> the same message (ROLLBACK_COMPLETE); pass (SERVICE_MANAGED without IdentityProviderDetails) -> CREATE_COMPLETE. api-probe 2026-12-17 us-east-1: the same request -> (InvalidRequestException) the same message. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it as \"IdentityProviderDetails cannot be specified when IdentityProviderType is SERVICE_MANAGED\")."
   expect: "Cannot specify IdentityProviderDetails for IdentityProviderType: SERVICE_MANAGED"
   expect-default-idp: "Cannot specify IdentityProviderDetails for IdentityProviderType: SERVICE_MANAGED"
 addedOn: 2026-12-17

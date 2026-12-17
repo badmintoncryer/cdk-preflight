@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-17 us-east-1: fail (CUSTOM step, CustomStepDetails without Target: the pass template without it) -> \"Invalid request provided: Invalid function provided (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (Target arn:aws:lambda:us-east-1:<account>:function:cdkpf-transfer-scan, a function that does not exist: CreateWorkflow does not look it up) -> CREATE_COMPLETE. The omission is measured (omissionFails). api-probe 2026-12-17 us-east-1: the same step -> (InvalidRequestException) Invalid function provided. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it as \"Invalid function provided\")."
   expect: "Invalid function provided"
 addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Workflow.Steps.*.CustomStepDetails.Target"
