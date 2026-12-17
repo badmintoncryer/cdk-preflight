@@ -1,0 +1,13 @@
+id: pf-ses-lambda-action-invocation-type-enum
+service: ses
+benchRegion: us-east-1
+resourceTypes: [AWS::SES::ReceiptRule]
+severity: ERROR
+title: "A LambdaAction's InvocationType is Event or RequestResponse, spelled exactly"
+constraintSource: https://docs.aws.amazon.com/ses/latest/APIReference/API_LambdaAction.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail template (LambdaAction.InvocationType \"EVENT\" on a function of the same stack with an ses.amazonaws.com invoke permission) -> ROLLBACK_COMPLETE with Resource handler returned message: \"1 validation error detected: Value at 'rule.actions.1.member.lambdaAction.invocationType' failed to satisfy constraint: Member must satisfy enum value set: [RequestResponse, Event] (Service: Ses, Status Code: 400)\" (HandlerErrorCode: InvalidRequest); pass template (\"Event\") -> CREATE_COMPLETE. api 2026-12-17 us-east-1: event is rejected with the same sentence before the function is looked up (a nonexistent function answers \"Could not invoke Lambda function\" only for Event / RequestResponse)."
+  expect: "Value at 'rule.actions.1.member.lambdaAction.invocationType' failed to satisfy constraint: Member must satisfy enum value set: [RequestResponse, Event]"
+addedOn: 2026-12-17

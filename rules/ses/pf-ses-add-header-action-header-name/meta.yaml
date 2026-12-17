@@ -1,0 +1,13 @@
+id: pf-ses-add-header-action-header-name
+service: ses
+benchRegion: us-east-1
+resourceTypes: [AWS::SES::ReceiptRule]
+severity: ERROR
+title: "An AddHeaderAction's HeaderName takes only letters, digits and dashes, up to 50 characters"
+constraintSource: https://docs.aws.amazon.com/ses/latest/APIReference/API_AddHeaderAction.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail template (HeaderName \"X_PF_Scan\") -> ROLLBACK_COMPLETE with Resource handler returned message: \"Invalid header name: X_PF_Scan (Service: Ses, Status Code: 400)\" (HandlerErrorCode: InvalidRequest); pass template (HeaderName \"X-PF-Scan-1\") -> CREATE_COMPLETE. api 2026-12-17 us-east-1 (CreateReceiptRule in a throwaway rule set, deleted in-session): every one of _ . : / + ~ ! # $ % & ' * ^ | ` \" @ = ? ; , [ { \\ space, tab, a non-ASCII letter, the empty string and 51 characters is rejected with \"Invalid header name: <value>\"; 50 characters, a leading or trailing dash, a leading digit, Received, From and DKIM-Signature are accepted, so the allowed set is ASCII letters, digits and dashes, 1 to 50 characters. The emulator (1.0.1111) rejects the same values with the same sentence."
+  expect: "Invalid header name: X_PF_Scan"
+addedOn: 2026-12-17

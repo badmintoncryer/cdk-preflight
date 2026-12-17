@@ -256,6 +256,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-ses",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-sesv2",
       "version": "^3",
       "type": "build"
