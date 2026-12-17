@@ -24,9 +24,9 @@
  * bench のプローブ（Custom::CdkpfProbe と、その ServiceToken が指す Lambda 関数と、その関数だけが使う実行ロール）は外す:
  * CloudTrail のテンプレートではバケットを削除時に空にするだけで、作成時の検証には関わらない。
  *
- * 作る順: 参照（Ref / GetAtt / Sub）と DependsOn に従い、その中で CloudTrail のリソースを「作れるようになったらすぐ」作る。
- * CloudFormation は依存の無いリソースを並べて作るので、DependsOn の無いトレイルはバケットポリシーより先に作られ得る
- * （pf-cloudtrail-trail-s3-bucket-policy-missing の fail はそれで落ちた）。この順はその競争の負け側を再現する。
+ * 作る順: 参照（Ref / GetAtt / Sub）と DependsOn に従い、作れるものの中では前提リソースを先に作る。DependsOn の無い
+ * トレイルも実機ではバケットポリシーの後と同じ結果になった（DependsOn を外した pass テンプレートが CREATE_COMPLETE、
+ * us-east-1 2026-12-17）ので、並列作成の競争は再現しない。
  *
  * 名前: 前提リソースの名前は呼び出しごとの乱数名。エミュレータは削除したイベントデータストアの名前をふさいだままにする
  * （1.0.1111 で実測）ので、イベントデータストア・チャネル・ダッシュボードの書かれた名前は英数字だけ乱数に替えて送る
@@ -596,29 +596,17 @@ export function toApiInput(template: any): CloudTrailApiInput {
 }
 
 /**
- * 依存の順。作れるものの中では CloudTrail のリソースを先に作る（CloudFormation は依存の無いものを並べて作るので、
- * DependsOn の無いトレイルはバケットポリシーより先に作られ得る。その負け側を再現する）。
+ * 依存の順。作れるものの中では前提リソースを先に、CloudTrail のリソースを後に作る。CloudFormation は依存の無いものを
+ * 並べて作るが、DependsOn の無いトレイルもバケットポリシーの後で作られたのと同じ結果になる（pass テンプレートから
+ * DependsOn を外したスタックは CREATE_COMPLETE、us-east-1 2026-12-17）。
  */
 function topoSort(calls: ResourceCall[]): ResourceCall[] {
   const byId = new Map(calls.map((c) => [c.logicalId, c]));
   const out: ResourceCall[] = [];
   const done = new Set<string>();
-  const pending = [...calls].sort((a, b) => a.logicalId.localeCompare(b.logicalId));
-  /** まだ作っていない CloudTrail リソースが（推移的に）必要とするもの。 */
-  const neededByCloudTrail = (): Set<string> => {
-    const need = new Set<string>();
-    const walk = (id: string) => {
-      for (const d of byId.get(id)?.deps ?? []) if (!need.has(d) && byId.has(d)) { need.add(d); walk(d); }
-    };
-    for (const c of pending) if (isCloudTrail(c.kind)) walk(c.logicalId);
-    return need;
-  };
+  const pending = [...calls].sort((a, b) => Number(isCloudTrail(a.kind)) - Number(isCloudTrail(b.kind)) || a.logicalId.localeCompare(b.logicalId));
   while (pending.length) {
-    const ready = (c: ResourceCall) => c.deps.every((d) => done.has(d) || !byId.has(d));
-    const need = neededByCloudTrail();
-    let i = pending.findIndex((c) => ready(c) && isCloudTrail(c.kind));
-    if (i < 0) i = pending.findIndex((c) => ready(c) && need.has(c.logicalId));
-    if (i < 0) i = pending.findIndex(ready);
+    const i = pending.findIndex((c) => c.deps.every((d) => done.has(d) || !byId.has(d)));
     if (i < 0) throw new MapperError(`circular references among ${pending.map((c) => c.logicalId).join(', ')}`);
     const [c] = pending.splice(i, 1);
     out.push(c);
@@ -1221,11 +1209,8 @@ const ADDS: Readonly<Partial<Record<Kind, [Path, unknown[]][]>>> = {
     [['IncludeGlobalServiceEvents'], [true, false]],
     [['IsOrganizationTrail'], [true]],
     [['EnableLogFileValidation'], [true, false]],
-    [['KMSKeyId'], [
-      `arn:aws:kms:${REGION}:${EMULATOR_ACCOUNT}:key/11111111-2222-3333-4444-555555555555`, 'alias/aws/cloudtrail', 'alias/nope',
-      '11111111-2222-3333-4444-555555555555', `arn:aws:kms:us-west-2:${EMULATOR_ACCOUNT}:key/11111111-2222-3333-4444-555555555555`, 'x', '',
-    ]],
-    [['SnsTopicName'], ['cdkpf-no-such-topic', `arn:aws:sns:${REGION}:${EMULATOR_ACCOUNT}:cdkpf-no-such-topic`, '']],
+    // 別リージョンのキーだけ（テンプレートの外の、在るか無いかはアカウントの状態で、preflight には見えない）
+    [['KMSKeyId'], [`arn:aws:kms:us-west-2:${EMULATOR_ACCOUNT}:key/11111111-2222-3333-4444-555555555555`]],
     [['CloudWatchLogsLogGroupArn'], [`arn:aws:logs:${REGION}:${EMULATOR_ACCOUNT}:log-group:cdkpf-no-such:*`]],
     [['CloudWatchLogsRoleArn'], [`arn:aws:iam::${EMULATOR_ACCOUNT}:role/cdkpf-no-such`]],
     [['Tags'], [[{ Key: 'k', Value: 'v' }], [{ Key: 'aws:k', Value: 'v' }], [{ Key: 'k', Value: 'v' }, { Key: 'k', Value: 'w' }], [{ Key: '', Value: 'v' }]]],

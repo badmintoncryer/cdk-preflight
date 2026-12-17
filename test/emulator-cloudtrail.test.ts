@@ -97,7 +97,7 @@ describe('emulator-sweep CloudTrail mapper', () => {
     expect(() => toApiInput({ Resources: { T: { Type: `${NS}Trail`, Properties: { S3BucketName: 'b', IsLogging: false }, Condition: 'C' } } })).toThrow(MapperError);
   });
 
-  test('references become tokens; a trail is created as soon as its references allow (the CloudFormation race)', () => {
+  test('references become tokens; prerequisites are created before the trail even without DependsOn', () => {
     const tpl = {
       Resources: {
         Bucket: { Type: 'AWS::S3::Bucket' },
@@ -107,10 +107,10 @@ describe('emulator-sweep CloudTrail mapper', () => {
       },
     };
     const { calls } = toApiInput(tpl);
-    // DependsOn が無ければトレイルはバケットポリシーより先
-    expect(calls.map((c) => c.logicalId)).toEqual(['Bucket', 'Key', 'Trail', 'BucketPolicy']);
-    expect(calls[2].steps[0].input).toEqual({ Name: nameToken('Trail'), S3BucketName: nameToken('Bucket'), KmsKeyId: arnToken('Key') });
-    expect(JSON.parse(String(calls[3].steps[0].input.Policy)).Statement[0].Resource).toBe(`arn:aws:s3:::${nameToken('Bucket')}/AWSLogs/000000000000/*`);
+    // DependsOn が無くても前提リソースが先（実機の CloudFormation もそう振る舞った）
+    expect(calls.map((c) => c.logicalId)).toEqual(['Bucket', 'BucketPolicy', 'Key', 'Trail']);
+    expect(calls[3].steps[0].input).toEqual({ Name: nameToken('Trail'), S3BucketName: nameToken('Bucket'), KmsKeyId: arnToken('Key') });
+    expect(JSON.parse(String(calls[1].steps[0].input.Policy)).Statement[0].Resource).toBe(`arn:aws:s3:::${nameToken('Bucket')}/AWSLogs/000000000000/*`);
     const dep = toApiInput({ ...tpl, Resources: { ...tpl.Resources, Trail: { ...tpl.Resources.Trail, DependsOn: 'BucketPolicy' } } });
     expect(dep.calls.map((c) => c.logicalId)).toEqual(['Bucket', 'BucketPolicy', 'Key', 'Trail']);
     expect(replaceTokens({ a: nameToken('B'), b: `x/${keyIdToken('K')}` }, { name: { B: 'bb' }, arn: {}, keyid: { K: 'kk' } })).toEqual({ a: 'bb', b: 'x/kk' });
