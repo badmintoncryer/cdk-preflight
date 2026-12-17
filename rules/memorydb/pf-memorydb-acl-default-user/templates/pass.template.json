@@ -1,0 +1,28 @@
+{
+  "Resources": {
+    "U": {
+      "Type": "AWS::MemoryDB::User",
+      "Properties": {
+        "UserName": "cdkpf-acldefaultuser",
+        "AccessString": "on ~* &* +@all",
+        "AuthenticationMode": {
+          "Type": "password",
+          "Passwords": [
+            "cdkpfBenchPwxxxx"
+          ]
+        }
+      }
+    },
+    "A": {
+      "Type": "AWS::MemoryDB::ACL",
+      "Properties": {
+        "ACLName": "cdkpf-acldefaultuser",
+        "UserNames": [
+          {
+            "Ref": "U"
+          }
+        ]
+      }
+    }
+  }
+}

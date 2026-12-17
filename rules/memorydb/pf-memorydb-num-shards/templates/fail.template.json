@@ -1,0 +1,14 @@
+{
+  "Resources": {
+    "C": {
+      "Type": "AWS::MemoryDB::Cluster",
+      "Properties": {
+        "ClusterName": "cdkpf-numshards",
+        "NodeType": "db.t4g.small",
+        "ACLName": "open-access",
+        "NumShards": 0,
+        "NumReplicasPerShard": 0
+      }
+    }
+  }
+}

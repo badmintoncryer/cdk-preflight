@@ -216,6 +216,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-memorydb",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-neptune",
       "version": "^3",
       "type": "build"

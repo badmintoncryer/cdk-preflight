@@ -172,6 +172,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-neptune@^3',
     // emulator-sweep の Athena ファミリー（CreateWorkGroup / CreateDataCatalog / CreateNamedQuery / CreatePreparedStatement / CreateCapacityReservation と読み戻し）。
     '@aws-sdk/client-athena@^3',
+    // emulator-sweep の MemoryDB ファミリー（CreateCluster / CreateParameterGroup / CreateSubnetGroup / CreateUser / CreateACL / CreateMultiRegionCluster と読み戻し）。
+    '@aws-sdk/client-memorydb@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

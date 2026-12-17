@@ -1,0 +1,13 @@
+{
+  "Resources": {
+    "A": {
+      "Type": "AWS::MemoryDB::ACL",
+      "Properties": {
+        "ACLName": "cdkpf-acldefaultuser",
+        "UserNames": [
+          "default"
+        ]
+      }
+    }
+  }
+}

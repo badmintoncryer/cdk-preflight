@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "P": {
+      "Type": "AWS::MemoryDB::ParameterGroup",
+      "Properties": {
+        "ParameterGroupName": "cdkpf-identifier--p",
+        "Family": "memorydb_redis7"
+      }
+    }
+  }
+}
