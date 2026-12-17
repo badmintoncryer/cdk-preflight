@@ -4914,3 +4914,44 @@ describe('Global Accelerator emulator sweep 2026-12-17', () => {
     silent({ Parameters: { P: { Type: 'String' } }, Resources: { Acc: acc, A: lsn('TCP'), B: lsn({ Ref: 'P' }) } }, id);
   });
 });
+
+describe('route53profiles: emulator sweep 2026-12-17', () => {
+  const R = 'us-east-1';
+  const ids = (ds: Diagnostic[]) => ds.filter((d) => d.source === 'CUSTOM').map((d) => d.ruleId);
+  const fires = (tpl: unknown, id: string) => expect(ids(diagnoseTemplate(tpl, R))).toContain(id);
+  const silent = (tpl: unknown, id: string) => expect(ids(diagnoseTemplate(tpl, R))).not.toContain(id);
+  const NS = 'AWS::Route53Profiles::';
+  const ra = (p: Record<string, unknown>) => ({
+    Resources: { X: { Type: `${NS}ProfileResourceAssociation`, Properties: { ProfileId: 'rp-0123456789abcdef', Name: 'r', ResourceArn: 'arn:aws:route53resolver:us-east-1:123456789012:firewall-rule-group/rslvr-frg-0123456789abcdef', ...p } } },
+  });
+
+  test('a literal Resolver query logging config ARN is a supported resource type', () => {
+    silent(ra({ ResourceArn: 'arn:aws:route53resolver:us-east-1:123456789012:resolver-query-log-config/rqlc-0123456789abcdef' }), 'pf-route53profiles-profileresourceassociation-resourcearn-type');
+    fires(ra({ ResourceArn: 'arn:aws:sns:us-east-1:123456789012:x' }), 'pf-route53profiles-profileresourceassociation-resourcearn-type');
+  });
+
+  test('ResourceProperties must parse as a JSON object, not only start with a brace', () => {
+    fires(ra({ ResourceProperties: '{"priority": 101' }), 'pf-route53profiles-profileresourceassociation-resourceproperties-json');
+    fires(ra({ ResourceProperties: '[]' }), 'pf-route53profiles-profileresourceassociation-resourceproperties-json');
+    silent(ra({ ResourceProperties: ' {"priority": 101}' }), 'pf-route53profiles-profileresourceassociation-resourceproperties-json');
+  });
+
+  test('the association name rule covers ProfileAssociation too and leaves references alone', () => {
+    const pa = (name: unknown) => ({ Resources: { X: { Type: `${NS}ProfileAssociation`, Properties: { ProfileId: 'rp-0123456789abcdef', ResourceId: 'vpc-0123456789abcdef0', Name: name } } } });
+    fires(pa('a.b'), 'pf-route53profiles-association-name-format');
+    fires(pa('123'), 'pf-route53profiles-association-name-format');
+    silent(pa("a b's-c_1"), 'pf-route53profiles-association-name-format');
+    silent(pa({ Ref: 'AWS::StackName' }), 'pf-route53profiles-association-name-format');
+  });
+
+  test('priority uniqueness is per VPC', () => {
+    const two = (vpcB: string) => ({
+      Resources: {
+        A: { Type: `${NS}ProfileAssociation`, Properties: { ProfileId: 'rp-a', ResourceId: 'vpc-0123456789abcdef0', Name: 'a', Priority: 101 } },
+        B: { Type: `${NS}ProfileAssociation`, Properties: { ProfileId: 'rp-b', ResourceId: vpcB, Name: 'b', Priority: 101 } },
+      },
+    });
+    fires(two('vpc-0123456789abcdef0'), 'pf-route53profiles-profileassociation-priority-unique');
+    silent(two('vpc-0123456789abcdef1'), 'pf-route53profiles-profileassociation-priority-unique');
+  });
+});

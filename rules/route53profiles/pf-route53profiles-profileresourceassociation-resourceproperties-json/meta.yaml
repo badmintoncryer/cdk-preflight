@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-10 us-east-1: fail template -> [RSLVR-05021] The resource properties in your request aren't valid: \"priority=101\". (ROLLBACK_COMPLETE)"
+  evidence: "bench 2026-09-10 us-east-1: fail template -> [RSLVR-05021] The resource properties in your request aren't valid: \"priority=101\". (ROLLBACK_COMPLETE); direct AssociateResourceToProfile us-east-1 2026-12-17 (DNS Firewall rule group): '{\"priority\": 101' (unterminated) and '[]' -> [RSLVR-05021] The resource properties in your request aren't valid, so the rule reads the string as JSON instead of looking only at its first character"
   expect: "RSLVR-05021] The resource properties in your request aren't valid"
 addedOn: 2026-09-10

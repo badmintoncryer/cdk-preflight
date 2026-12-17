@@ -1,0 +1,13 @@
+id: pf-route53profiles-profileassociation-priority-unique
+service: route53profiles
+benchRegion: us-east-1
+resourceTypes: [AWS::Route53Profiles::ProfileAssociation]
+severity: ERROR
+title: "Route 53 Profile associations of one VPC need different priorities"
+constraintSource: https://docs.aws.amazon.com/Route53/latest/APIReference/API_route53profiles_AssociateProfile.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: two associations of one VPC both at Priority 101, the second DependsOn the first -> \"[RSLVR-05305] This priority is the same with another association: rpassoc-60cbf5a499784dc9 . Try again with another priority number.\" (ROLLBACK_COMPLETE); pass at 101 and 102 -> CREATE_COMPLETE. Direct AssociateProfile us-east-1 2026-12-17: a second Profile at Priority 100 after a first association without Priority (which gets 100) -> the same RSLVR-05305; at 9900 -> accepted."
+  expect: "RSLVR-05305] This priority is the same with another association"
+addedOn: 2026-12-17
