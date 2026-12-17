@@ -135,6 +135,9 @@ importers:
       '@aws-sdk/client-kinesis':
         specifier: ^3
         version: 3.1188.0
+      '@aws-sdk/client-kinesis-analytics-v2':
+        specifier: ^3
+        version: 3.1192.0
       '@aws-sdk/client-kms':
         specifier: ^3
         version: 3.1188.0
@@ -446,6 +449,10 @@ packages:
 
   '@aws-sdk/client-keyspaces@3.1192.0':
     resolution: {integrity: sha512-gpIn0YwdSLrJ67SxRhv+enatUpwQEg2sVmryjQ7e22i3pQiYmX+UDU4fEh04yGXe4ArI5FxtmReaYtonmx2TvQ==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-kinesis-analytics-v2@3.1192.0':
+    resolution: {integrity: sha512-hXB3eZP7yJNJCSDNI/B3Ti4/Y2KjNDPqRdZdwpLAb3/L05tZzYbD8895pP/8lyP0gx+Fo9SEbut/i3d3BfLVYA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-kinesis@3.1188.0':
@@ -4050,6 +4057,17 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/client-keyspaces@3.1192.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/credential-provider-node': 3.973.1
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-kinesis-analytics-v2@3.1192.0':
     dependencies:
       '@aws-sdk/core': 3.982.1
       '@aws-sdk/credential-provider-node': 3.973.1
