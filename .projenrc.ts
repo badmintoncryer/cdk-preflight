@@ -178,6 +178,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-xray@^3',
     // emulator-sweep の EventBridge Pipes ファミリー（CreatePipe / DescribePipe / DeletePipe）。
     '@aws-sdk/client-pipes@^3',
+    // emulator-sweep の DocumentDB Elastic Clusters ファミリー（CreateCluster / GetCluster / DeleteCluster）。
+    '@aws-sdk/client-docdb-elastic@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
