@@ -84,6 +84,7 @@
     "@aws-sdk/client-elasticache": "^3",
     "@aws-sdk/client-eventbridge": "^3",
     "@aws-sdk/client-firehose": "^3",
+    "@aws-sdk/client-global-accelerator": "^3",
     "@aws-sdk/client-glue": "^3",
     "@aws-sdk/client-iam": "^3",
     "@aws-sdk/client-iot": "^3",

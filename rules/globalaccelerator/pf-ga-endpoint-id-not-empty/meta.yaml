@@ -1,0 +1,13 @@
+id: pf-ga-endpoint-id-not-empty
+service: globalaccelerator
+benchRegion: us-west-2
+resourceTypes: [AWS::GlobalAccelerator::EndpointGroup]
+severity: ERROR
+title: "An endpoint configuration needs a non-empty EndpointId"
+constraintSource: https://docs.aws.amazon.com/global-accelerator/latest/api/API_EndpointConfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-west-2: fail -> Resource handler returned message: \"EndpointConfiguration endpointId must not be null or empty. (Service: AWSGlobalAccelerator; Status Code: 400; Error Code: InvalidArgumentException; Request ID: 9604bcde-4aef-42ef-836f-f81e44b09887; Proxy: null)\" (RequestToken: 3b86b86c-5a54-b791-22f3-7273afd64992, HandlerErrorCode: GeneralServiceException) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. fail EndpointConfigurations [{EndpointId: \"\"}]; pass the same endpoint group without EndpointConfigurations. Found by the emulator sweep (2026-12-17)."
+  expect: "EndpointConfiguration endpointId must not be null or empty"
+addedOn: 2026-12-17

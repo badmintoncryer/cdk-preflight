@@ -4895,3 +4895,22 @@ describe('variant review 2026-12-06: values the API accepts that the rules used 
     fires(dn({}), 'pf-apigw-mutual-tls-security-policy');
   });
 });
+
+describe('Global Accelerator emulator sweep 2026-12-17', () => {
+  const ids = (ds: Diagnostic[]) => ds.map((d) => d.ruleId);
+  const fires = (tpl: unknown, id: string) => expect(ids(diagnoseTemplate(tpl))).toContain(id);
+  const silent = (tpl: unknown, id: string) => expect(ids(diagnoseTemplate(tpl))).not.toContain(id);
+  const acc = { Type: 'AWS::GlobalAccelerator::Accelerator', Properties: { Name: 'a', Enabled: false } };
+  const lsn = (protocol: unknown, from = 80, to = 80) => ({
+    Type: 'AWS::GlobalAccelerator::Listener',
+    Properties: { AcceleratorArn: { Ref: 'Acc' }, Protocol: protocol, PortRanges: [{ FromPort: from, ToPort: to }] },
+  });
+
+  test('a TCP and a UDP listener may share a port; two of one protocol may not', () => {
+    const id = 'pf-ga-listener-port-ranges-unique-per-accelerator';
+    silent({ Resources: { Acc: acc, A: lsn('TCP'), B: lsn('UDP') } }, id);
+    fires({ Resources: { Acc: acc, A: lsn('UDP'), B: lsn('UDP', 79, 80) } }, id);
+    // 参照で決まる Protocol は比べない
+    silent({ Parameters: { P: { Type: 'String' } }, Resources: { Acc: acc, A: lsn('TCP'), B: lsn({ Ref: 'P' }) } }, id);
+  });
+});

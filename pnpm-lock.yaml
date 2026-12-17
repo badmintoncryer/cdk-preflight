@@ -126,6 +126,9 @@ importers:
       '@aws-sdk/client-firehose':
         specifier: ^3
         version: 3.1188.0
+      '@aws-sdk/client-global-accelerator':
+        specifier: ^3
+        version: 3.1192.0
       '@aws-sdk/client-glue':
         specifier: ^3
         version: 3.1187.0
@@ -465,6 +468,10 @@ packages:
 
   '@aws-sdk/client-firehose@3.1188.0':
     resolution: {integrity: sha512-19UgMLB2/5WnuojV318O/7GpDR8N66Vy5+NMuk38le0omqv3ms3ZEbhPP5qpSvj+ZK+WWBYu40N0H1B4Ty0U6A==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-global-accelerator@3.1192.0':
+    resolution: {integrity: sha512-573/ZP3xJ8nDjJeybxMhHnHX0GU12yYY0gc1h+1UVgjX3Kh0jFqUb34g3Hs1ws+tjXm1MXUgvHH0XeUfnUdsKw==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-glue@3.1187.0':
@@ -4101,6 +4108,17 @@ snapshots:
       '@aws-sdk/credential-provider-node': 3.972.102
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-global-accelerator@3.1192.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/credential-provider-node': 3.973.1
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
       '@smithy/fetch-http-handler': 5.8.1
       '@smithy/node-http-handler': 4.14.2
       '@smithy/types': 4.21.0

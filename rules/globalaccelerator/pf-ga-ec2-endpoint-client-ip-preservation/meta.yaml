@@ -1,0 +1,13 @@
+id: pf-ga-ec2-endpoint-client-ip-preservation
+service: globalaccelerator
+benchRegion: us-west-2
+resourceTypes: [AWS::GlobalAccelerator::EndpointGroup]
+severity: ERROR
+title: "EC2 instance endpoints cannot turn off client IP preservation"
+constraintSource: https://docs.aws.amazon.com/global-accelerator/latest/dg/preserve-client-ip-address.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-west-2: fail -> Resource handler returned message: \"Client IP Preservation cannot be set to false for EC2 instances (Service: AWSGlobalAccelerator; Status Code: 400; Error Code: InvalidArgumentException; Request ID: 3eb38858-5d10-4c2f-bc5e-eff74080b194; Proxy: null)\" (RequestToken: c3baea10-e130-2c93-8c2d-fd3a41d39381, HandlerErrorCode: GeneralServiceException) (ROLLBACK_COMPLETE); fail EndpointId i-0123456789abcdef0 (an instance id that does not exist) with ClientIPPreservationEnabled false: the service rejects the setting before it looks the instance up (a direct CreateEndpointGroup with the same input gave the same message). pass (ClientIPPreservationEnabled true) not deployed: it needs a running EC2 instance (run with --fail-only). Found by the emulator sweep (2026-12-17)."
+  expect: "Client IP Preservation cannot be set to false for EC2 instances"
+addedOn: 2026-12-17
