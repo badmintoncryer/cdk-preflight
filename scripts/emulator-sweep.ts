@@ -126,7 +126,11 @@ import { codepipeline } from './emulator/codepipeline';
 import { codedeploy } from './emulator/codedeploy';
 import { iotFamily } from './emulator/iot';
 import { elasticbeanstalk } from './emulator/elasticbeanstalk';
-const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction, ec2SecurityGroup, firehoseDeliveryStream, apigatewayv2Api, iamRole, ecsTaskDefinition, elbv2, apigatewayRestApi, appsync, batch, autoscaling, cloudfront, rds, codebuild, eks, opensearchDomain, vpclattice, glue, elasticache, efs, ec2Family, msk, networkfirewall, servicediscovery, route53resolver, verifiedpermissions, applicationautoscaling, backup, bedrock, wafv2, mediaconvert, bedrockagentcore, codepipeline, codedeploy, iotFamily, elasticbeanstalk];
+import { cloudwatchMisc } from './emulator/cloudwatch-misc';
+import { aoss } from './emulator/aoss';
+import { redshift } from './emulator/redshift';
+import { cassandra } from './emulator/cassandra';
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction, ec2SecurityGroup, firehoseDeliveryStream, apigatewayv2Api, iamRole, ecsTaskDefinition, elbv2, apigatewayRestApi, appsync, batch, autoscaling, cloudfront, rds, codebuild, eks, opensearchDomain, vpclattice, glue, elasticache, efs, ec2Family, msk, networkfirewall, servicediscovery, route53resolver, verifiedpermissions, applicationautoscaling, backup, bedrock, wafv2, mediaconvert, bedrockagentcore, codepipeline, codedeploy, iotFamily, elasticbeanstalk, cloudwatchMisc, aoss, redshift, cassandra];
 /** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
 let ACTIVE: ApiFamily[] = FAMILIES;
 

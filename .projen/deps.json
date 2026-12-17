@@ -166,6 +166,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-keyspaces",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-kinesis",
       "version": "^3",
       "type": "build"
@@ -191,7 +196,22 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-opensearchserverless",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-rds",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-redshift-serverless",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-redshift",
       "version": "^3",
       "type": "build"
     },

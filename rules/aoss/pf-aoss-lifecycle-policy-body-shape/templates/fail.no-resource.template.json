@@ -1,0 +1,12 @@
+{
+  "Resources": {
+    "L": {
+      "Type": "AWS::OpenSearchServerless::LifecyclePolicy",
+      "Properties": {
+        "Name": "lc-shape",
+        "Type": "retention",
+        "Policy": "{\"Rules\":[{\"ResourceType\":\"index\",\"MinIndexRetention\":\"20d\"}]}"
+      }
+    }
+  }
+}

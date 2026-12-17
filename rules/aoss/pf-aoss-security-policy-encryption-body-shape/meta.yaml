@@ -8,6 +8,11 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide
 upstream: none
 repro:
   method: real-deploy
-  evidence: "api 2026-09-25 us-east-1 CreateSecurityPolicy, one variable each off an ACCEPTED control: the same body wrapped in an array -> \"Policy json is invalid, error: [$: array found, object expected]\"; the object body plus AllowFromPublic -> \"[$.AllowFromPublic: is not defined in the schema and the schema does not allow additional properties]\" (phase B). bench 2026-09-25 us-east-1: fail (both arms in one template) -> ROLLBACK_COMPLETE; pass -> CREATE_COMPLETE."
+  evidence: "api 2026-09-25 us-east-1 CreateSecurityPolicy, one variable each off an ACCEPTED control: the same body wrapped in an array -> \"Policy json is invalid, error: [$: array found, object expected]\"; the object body plus AllowFromPublic -> \"[$.AllowFromPublic: is not defined in the schema and the schema does not allow additional properties]\" (phase B). bench 2026-09-25 us-east-1: fail (both arms in one template) -> ROLLBACK_COMPLETE; pass -> CREATE_COMPLETE. bench 2026-12-16 us-east-1 (branch templates, each the pass template with P1 changed; all ROLLBACK_COMPLETE, HandlerErrorCode InvalidRequest): fail.no-rules ({AWSOwnedKey: true} only) -> \"Policy json is invalid, error: [$.Rules: is missing but it is required, $: should have a minimum of 2 properties]\"; fail.no-resource-type -> \"[$.Rules[0].ResourceType: is missing but it is required]\"; fail.no-resource -> \"[$.Rules[0].Resource: is missing but it is required]\"; fail.empty-resource (Resource []) -> \"[$.Rules[0].Resource: there must be a minimum of 1 items in the array]\"; fail.resource-string -> \"[$.Rules[0].Resource: string found, array expected]\". api 2026-12-16 us-east-1: Rules [] on an encryption policy is ACCEPTED, so it is not judged. Lead: emulator sweep 2026-12-16 (AWS Emulator 1.0.1111, aoss family): an encryption rule without ResourceType went unflagged by the pack."
   expect: "Policy json is invalid, error"
+  expect-no-rules: "[$.Rules: is missing but it is required"
+  expect-no-resource-type: "[$.Rules[0].ResourceType: is missing but it is required]"
+  expect-no-resource: "[$.Rules[0].Resource: is missing but it is required]"
+  expect-empty-resource: "[$.Rules[0].Resource: there must be a minimum of 1 items in the array]"
+  expect-resource-string: "[$.Rules[0].Resource: string found, array expected]"
 addedOn: 2026-09-25

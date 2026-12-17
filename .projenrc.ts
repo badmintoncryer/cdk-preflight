@@ -147,6 +147,13 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-iot@^3',
     // emulator-sweep の Elastic Beanstalk ファミリー（CreateApplication / CreateApplicationVersion / CreateConfigurationTemplate / CreateEnvironment と読み戻し）。
     '@aws-sdk/client-elastic-beanstalk@^3',
+    // emulator-sweep の OpenSearch Serverless ファミリー（CreateSecurityPolicy / CreateAccessPolicy / CreateLifecyclePolicy / CreateCollection ほかと読み戻し）。
+    '@aws-sdk/client-opensearchserverless@^3',
+    // emulator-sweep の Redshift ファミリー（CreateCluster / CreateClusterParameterGroup / CreateScheduledAction ほか、Serverless の CreateNamespace / CreateWorkgroup と読み戻し）。
+    '@aws-sdk/client-redshift@^3',
+    '@aws-sdk/client-redshift-serverless@^3',
+    // emulator-sweep の Amazon Keyspaces ファミリー（CreateKeyspace / CreateType / CreateTable と読み戻し）。
+    '@aws-sdk/client-keyspaces@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
