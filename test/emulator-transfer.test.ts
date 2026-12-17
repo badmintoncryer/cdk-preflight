@@ -65,6 +65,7 @@ describe('emulator-sweep Transfer Family mapper', () => {
       { X: { Type: 'AWS::Transfer::Server', Properties: { ProtocolDetails: { SftpPorts: [{ SftpPort: 'x' }] } } } },
       { X: { Type: 'AWS::Transfer::Server', Condition: 'C', Properties: {} } },
       { X: { Type: 'AWS::Transfer::Server', Properties: { LoggingRole: '{{resolve:ssm:/x}}' } } },
+      { X: { Type: 'AWS::Transfer::Server', Properties: { Certificate: '{{resolve:secretsmanager:x}}' } } },
       { X: { Type: 'AWS::Transfer::Connector', Properties: { AccessRole: 'r', EgressType: 'SERVICE_MANAGED' } } },
       { X: { Type: 'AWS::Transfer::Connector', Properties: { AccessRole: 'r', Status: 'ACTIVE' } } },
       { X: { Type: 'AWS::Transfer::Certificate', Properties: { Usage: 'TLS', Certificate: 'c', ActiveDate: 'tomorrow' } } },
@@ -75,6 +76,11 @@ describe('emulator-sweep Transfer Family mapper', () => {
       {},
     ];
     for (const b of bad) expect(() => toApiInput(t(b))).toThrow(MapperError);
+  });
+
+  test('the bench ACM certificate becomes a stand-in ARN', () => {
+    const { calls } = toApiInput(t({ X: { Type: 'AWS::Transfer::Server', Properties: { Protocols: ['FTPS'], Certificate: '{{resolve:ssm:/cdkpf/fixtures/acm/wildcard-appnao-com}}' } } }));
+    expect(calls[0].input.Certificate).toMatch(/^arn:aws:acm:us-east-1:000000000000:certificate\//);
   });
 
   test('selects only Transfer rules', () => {

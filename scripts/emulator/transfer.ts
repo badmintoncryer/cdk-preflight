@@ -22,7 +22,7 @@
  * 前提リソース: エミュレータの Transfer は CloudWatch Logs のロググループ（StructuredLogDestinations）だけを引く（実測
  * 2026-12-17: ロール・Lambda・ワークフロー ID・シークレット・VPC・サブネットは存在を確かめない）。そこでテンプレートの
  * AWS::Logs::LogGroup だけをエミュレータに作り、IAM ロール・VPC・サブネット・セキュリティグループ・EIP・VPC エンドポイント・
- * Lambda 関数・バケット・シークレットは形だけ正しい代役の値にする。
+ * Lambda 関数・バケット・シークレット・ベンチの ACM 証明書（{{resolve:ssm:/cdkpf/fixtures/acm/...}}）は形だけ正しい代役の値にする。
  * Ref / GetAtt: Server と User の Ref は Arn、Workflow / Profile / Certificate / Connector / Agreement は ID（レジストリスキーマの
  * primaryIdentifier）。GetAtt は ID と Arn。作るまで値の分からないものはトークンにして、呼び出しの直前に差し替える。
  * テンプレートの自アカウント（123456789012、sweep の preflight が注入する）はエミュレータの 000000000000 に読み替える。
@@ -111,6 +111,8 @@ const PSEUDO: Record<string, string> = {
 
 type Resources = Record<string, any>;
 
+export const ACM_STAND_IN = `arn:aws:acm:${REGION}:${EMULATOR_ACCOUNT}:certificate/12345678-1234-1234-1234-123456789012`;
+
 /** ロググループ名（書かれていなければ論理 ID から作る。CloudFormation の生成名の代わり）。 */
 export function logGroupName(id: string, res: Resources): string {
   const n = res[id]?.Properties?.LogGroupName;
@@ -166,6 +168,8 @@ function attValue(id: string, attr: string, res: Resources, where: string): unkn
 /** 値の中の組み込み関数を解決する（擬似パラメータ、代役、作るリソースのトークン）。 */
 export function resolveValue(v: unknown, res: Resources, where: string): unknown {
   if (typeof v === 'string') {
+    // ベンチの ACM 証明書（bench/fixtures.sh）は形だけ正しい ARN に（エミュレータの Transfer は証明書を引かない。実測 2026-12-17）
+    if (/^\{\{resolve:ssm:\/cdkpf\/fixtures\/acm\/[\w-]+\}\}$/.test(v)) return ACM_STAND_IN;
     if (v.includes('{{resolve:')) throw new MapperError(`${where}: dynamic reference is not mapped`);
     return localize(v);
   }
