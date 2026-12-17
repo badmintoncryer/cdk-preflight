@@ -565,7 +565,21 @@ function* gAdds(base: P): Gen {
 // ---------------------------------------------------------------- known gaps
 
 /** 本物の AWS で測った API と CloudFormation の差（疑いは real-deploy ゲートで確かめてから足す）。 */
-export const KNOWN_GAPS: KnownGap[] = [];
+export const KNOWN_GAPS: KnownGap[] = [
+  {
+    id: 'nac-missing-list',
+    why: 'the API wants both networkAccessControl.prefixListIds and vpceIds, but the CloudFormation handler sends [] for a list the template leaves out',
+    evidence: '2026-12-17 us-east-1 (workload-dev): stacks with NetworkAccessControl {} and with NetworkAccessControl {PrefixListIds: [<a customer-managed prefix list>]} both reached CREATE_COMPLETE; DescribeWorkspace showed {prefixListIds: [], vpceIds: []} and {prefixListIds: [pl-...], vpceIds: []}. Stacks, workspaces and the prefix list deleted at once.',
+    matches(apiInput, emu) {
+      const calls = (apiInput as GrafanaApiInput)?.calls ?? [];
+      const partial = calls.some((c) => {
+        const n = c.create.networkAccessControl as Record<string, unknown> | undefined;
+        return n !== undefined && (n.prefixListIds === undefined || n.vpceIds === undefined);
+      });
+      return partial && emu.outcome === 'rejected' && /networkAccessControl\.(prefixListIds|vpceIds)/.test(emu.errorMessage ?? '');
+    },
+  },
+];
 
 // ---------------------------------------------------------------- family
 

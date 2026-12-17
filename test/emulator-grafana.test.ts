@@ -92,3 +92,14 @@ describe('emulator-sweep Grafana mapper', () => {
     expect(ms.some(([k, t]) => k === 'string' && t.Resources.Ws.Properties.Name === 'a'.repeat(256))).toBe(true);
   });
 });
+
+describe('emulator-sweep Grafana known gaps', () => {
+  test('a NetworkAccessControl missing a list is a known gap when the emulator asks for it', () => {
+    const gap = grafana.knownGaps.find((g) => g.id === 'nac-missing-list')!;
+    const input = toApiInput({ Resources: { Ws: { Type: TYPE, Properties: { ...BASE, NetworkAccessControl: { PrefixListIds: [] } } } } });
+    const rejected = { outcome: 'rejected' as const, errorMessage: "Value null at 'networkAccessControl.vpceIds' failed to satisfy constraint" };
+    expect(gap.matches(input, rejected)).toBe(true);
+    const full = toApiInput({ Resources: { Ws: { Type: TYPE, Properties: { ...BASE, NetworkAccessControl: { PrefixListIds: [], VpceIds: [] } } } } });
+    expect(gap.matches(full, rejected)).toBe(false);
+  });
+});
