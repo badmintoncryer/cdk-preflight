@@ -1,0 +1,13 @@
+id: pf-cassandra-keyspace-name-reserved
+service: cassandra
+benchRegion: us-east-1
+resourceTypes: [AWS::Cassandra::Keyspace]
+severity: ERROR
+title: "KeyspaceName is not one of the system keyspaces every account has (system, system_schema, system_schema_mcs, system_multiregion_info, any case)"
+constraintSource: https://docs.aws.amazon.com/keyspaces/latest/devguide/working-with-keyspaces.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 CreateKeyspace: SYSTEM -> ValidationException SYSTEM keyspace is not user-modifiable; system -> system keyspace is not user-modifiable; System_Schema -> System_Schema keyspace is not user-modifiable; system_multiregion_info -> system_multiregion_info keyspace is not user-modifiable.; system_auth, system_traces, system_x and systemx were accepted (deleted right after). ListKeyspaces shows system, system_schema, system_schema_mcs and system_multiregion_info in the account.; bench 2026-12-17 us-east-1: fail template (KeyspaceName System_Schema) -> ROLLBACK_FAILED with Resource handler returned message: \"System_Schema keyspace is not user-modifiable\" (HandlerErrorCode: InvalidRequest); pass template (system_auth) -> CREATE_COMPLETE."
+  expect: "keyspace is not user-modifiable"
+addedOn: 2026-12-17
