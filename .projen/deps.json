@@ -111,6 +111,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-docdb",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-dynamodb",
       "version": "^3",
       "type": "build"
@@ -202,6 +207,11 @@
     },
     {
       "name": "@aws-sdk/client-mediaconvert",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-neptune",
       "version": "^3",
       "type": "build"
     },

@@ -90,6 +90,9 @@ importers:
       '@aws-sdk/client-config-service':
         specifier: ^3
         version: 3.1192.0
+      '@aws-sdk/client-docdb':
+        specifier: ^3
+        version: 3.1192.0
       '@aws-sdk/client-dynamodb':
         specifier: ^3
         version: 3.1187.0
@@ -147,6 +150,9 @@ importers:
       '@aws-sdk/client-mediaconvert':
         specifier: ^3
         version: 3.1189.0
+      '@aws-sdk/client-neptune':
+        specifier: ^3
+        version: 3.1192.0
       '@aws-sdk/client-network-firewall':
         specifier: ^3
         version: 3.1189.0
@@ -397,6 +403,10 @@ packages:
     resolution: {integrity: sha512-9dk7mUJNq2UX1D7BNzlPwZv2RVnwasPkMos1WqfEJQNirzcoVKspbWrKpiCWDDa3vgrDtdn3bv8hW9vJQVvyiw==}
     engines: {node: '>=20.0.0'}
 
+  '@aws-sdk/client-docdb@3.1192.0':
+    resolution: {integrity: sha512-0An14ITQg7dg4x4pyzjSYnPLwtj8HSjWEZ/KmBK6EtzhYVIA4xGlKuMFqkhtvPVLDzJw99sAqo6mPEydaO7sCQ==}
+    engines: {node: '>=20.0.0'}
+
   '@aws-sdk/client-dynamodb@3.1187.0':
     resolution: {integrity: sha512-ysvQfjOUxeeM/4dsSViyUNXpTGkWVCoPDqIgBa82LGztfwqvweQkNiBPNjT2PeCs0F3LS9yffNB8L3By2OLrBQ==}
     engines: {node: '>=20.0.0'}
@@ -479,6 +489,10 @@ packages:
 
   '@aws-sdk/client-mediaconvert@3.1189.0':
     resolution: {integrity: sha512-oKKlIp7i24ETBQ3Y69Z/P+cwxcsebrUU5VzfVeAd5UQqg76sF1RGkYUmw29GvqTEkbvEqeRcVhKbdhTc++0kiA==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-neptune@3.1192.0':
+    resolution: {integrity: sha512-/RVkb/8Caz2gAjlAS3VM8JO3nI5TyXOVvm1d1EUCWuE61EPOTI6688gOEplrGhHATVh/rptonqW0nPgvelTJPQ==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-network-firewall@3.1189.0':
@@ -739,6 +753,10 @@ packages:
 
   '@aws-sdk/middleware-sdk-rds@3.972.76':
     resolution: {integrity: sha512-40hWux8Niu9zgmHhj5t9q7cYaOPDhQq5Dbmvcz2qTLsqvCv9ckIP33Iu0Kt03tiGxVULf1hYCSQ64Y+CQbap6A==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/middleware-sdk-rds@3.972.78':
+    resolution: {integrity: sha512-LnXDD+4xoTmjqyCcK6gJcwL0X5rL/DR75plfbXGdDgMIRVPcRxK3KzvSU8ewjxd5hJU3a9Hcy3Q7vWNEXydbBg==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/middleware-sdk-route53@3.972.30':
@@ -3912,6 +3930,18 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
+  '@aws-sdk/client-docdb@3.1192.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/credential-provider-node': 3.973.1
+      '@aws-sdk/middleware-sdk-rds': 3.972.78
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
   '@aws-sdk/client-dynamodb@3.1187.0':
     dependencies:
       '@aws-sdk/core': 3.981.3
@@ -4142,6 +4172,18 @@ snapshots:
       '@aws-sdk/credential-provider-node': 3.972.102
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-neptune@3.1192.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/credential-provider-node': 3.973.1
+      '@aws-sdk/middleware-sdk-rds': 3.972.78
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
       '@smithy/fetch-http-handler': 5.8.1
       '@smithy/node-http-handler': 4.14.2
       '@smithy/types': 4.21.0
@@ -4833,6 +4875,15 @@ snapshots:
       '@aws-sdk/core': 3.981.4
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.42.0
+      '@smithy/signature-v4': 5.7.6
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/middleware-sdk-rds@3.972.78':
+    dependencies:
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
       '@smithy/signature-v4': 5.7.6
       '@smithy/types': 4.21.0
       tslib: 2.9.1
