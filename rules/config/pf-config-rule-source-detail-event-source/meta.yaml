@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-17 us-east-1: fail (EventSource aws.s3) -> ROLLBACK_COMPLETE \"1 validation error detected: Value 'aws.s3' at 'configRule.source.sourceDetails.1.member.eventSource' failed to satisfy constraint: Member must satisfy enum value set: [aws.config]\"; pass (aws.config, same template as pf-config-rule-custom-policy-runtime pass)"
   expect: "Member must satisfy enum value set: [aws.config]"
 addedOn: 2026-12-17
+variants:
+  - { path: "Source.SourceDetails.0.EventSource", to: "*", why: "reviewed 2026-12-17 against the API model (SourceDetail.EventSource enum [aws.config]) and the measured rejection 'Member must satisfy enum value set: [aws.config]': any other value is rejected as the measured 'aws.s3' is" }
