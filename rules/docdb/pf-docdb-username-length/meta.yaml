@@ -1,0 +1,13 @@
+id: pf-docdb-username-length
+service: docdb
+resourceTypes: [AWS::DocDB::DBCluster]
+severity: ERROR
+title: "MasterUsername must be at most 63 characters"
+constraintSource: https://docs.aws.amazon.com/documentdb/latest/developerguide/API_CreateDBCluster.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1: CreateDBCluster MasterUsername of 64 characters -> \"InvalidParameterValue: Invalid master user name\"; 63 characters accepted (created and deleted at once) (emulator-sweep suspect, #503). CloudFormation stops the template earlier, in its own property validation (maxLength 63), which the bundled engine does not have; bench 2026-12-17 us-east-1: fail -> Validation failed with 1 error(s). Call DescribeEvents to retrieve the full list of issues with resource and property details, resolve each error, then retry the operation. [DescribeEvents: PROPERTY_VALIDATION C /Resources/C/Properties/MasterUsername: #/MasterUsername: expected maxLength: 63, actual: 64] (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "#/MasterUsername: expected maxLength: 63, actual: 64"
+addedOn: 2026-12-17

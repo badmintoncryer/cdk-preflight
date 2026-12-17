@@ -1,0 +1,13 @@
+id: pf-docdb-subnet-group-name-first-letter
+service: docdb
+resourceTypes: [AWS::DocDB::DBSubnetGroup]
+severity: ERROR
+title: "DBSubnetGroupName must start with a letter"
+constraintSource: https://docs.aws.amazon.com/documentdb/latest/developerguide/API_CreateDBSubnetGroup.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1: CreateDBSubnetGroup DBSubnetGroupName 1a -> \"InvalidParameterValue: Invalid subnet group name:  1a\"; the registry schema pattern is unanchored, so the engine is silent (emulator-sweep suspect, #503); bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"Invalid subnet group name:  1cdkpf-docdb-sng (Service: Rds, Status Code: 400, Request ID: 299bb99c-2375-4ca7-8e14-d739f4ee6708) (SDK Attempt Count: 1)\" (RequestToken: ede3c166-fd1d-431d-bd91-f82de3cfec9f, HandlerErrorCode: InvalidRequest) (ROLLBACK_FAILED); pass -> CREATE_COMPLETE"
+  expect: "Invalid subnet group name"
+addedOn: 2026-12-17
