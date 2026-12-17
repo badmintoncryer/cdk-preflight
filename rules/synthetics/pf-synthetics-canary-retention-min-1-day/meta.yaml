@@ -12,3 +12,5 @@ repro:
   expect: "at 'successRetentionPeriodInDays' failed to satisfy constraint: Member must have value greater than or equal to 1"
   expect-failure: "at 'failureRetentionPeriodInDays' failed to satisfy constraint: Member must have value greater than or equal to 1"
 addedOn: 2026-12-17
+variants:
+  - { path: "ProvisionedResourceCleanup", to: "OFF", why: "reviewed 2026-12-17 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-synthetics-canary.html: the rule never reads ProvisionedResourceCleanup and the constraint it measured is checked by CreateCanary (or by the Lambda function it creates) before any cleanup setting matters" }
