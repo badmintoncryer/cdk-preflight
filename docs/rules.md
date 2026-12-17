@@ -1429,23 +1429,38 @@
 | `pf-cognito-web-authn-relying-party-format` | AWS::Cognito::UserPool | WebAuthnRelyingPartyID is a bare domain name | ERROR | none |
 | `pf-cognito-write-attributes-immutable` | AWS::Cognito::UserPoolClient | Verified-status attributes cannot be written by a client | ERROR | none |
 | `pf-config-aggregator-account-source-regions-exclusive` | AWS::Config::ConfigurationAggregator | An account aggregation source takes AllAwsRegions or AwsRegions, not both | ERROR | none |
+| `pf-config-aggregator-account-sources-nonempty` | AWS::Config::ConfigurationAggregator | An empty AccountAggregationSources list is no aggregation source | ERROR | none |
 | `pf-config-aggregator-source-exactly-one` | AWS::Config::ConfigurationAggregator | An aggregator takes account sources or an organization source, not both | ERROR | none |
+| `pf-config-aggregator-source-regions-required` | AWS::Config::ConfigurationAggregator | An account aggregation source needs AwsRegions or AllAwsRegions: true | ERROR | none |
+| `pf-config-conformance-pack-name-format` | AWS::Config::ConformancePack | ConformancePackName is letters, digits and hyphens, starting with a letter | ERROR | none |
+| `pf-config-conformance-pack-template-body-no-resources` | AWS::Config::ConformancePack | A conformance pack TemplateBody must declare at least one resource | ERROR | none |
 | `pf-config-conformance-pack-template-body-resource-types` | AWS::Config::ConformancePack | A conformance pack template holds only Config rules and remediations | ERROR | none |
+| `pf-config-conformance-pack-template-required` | AWS::Config::ConformancePack | A conformance pack needs TemplateBody, TemplateS3Uri or TemplateSSMDocumentDetails | ERROR | none |
+| `pf-config-delivery-channel-name-length` | AWS::Config::DeliveryChannel | A delivery channel name is at most 256 characters | ERROR | none |
 | `pf-config-recorder-all-supported-with-resource-types` | AWS::Config::ConfigurationRecorder | RecordingGroup cannot list ResourceTypes while AllSupported is true | ERROR | none |
 | `pf-config-recorder-exclusion-requires-strategy` | AWS::Config::ConfigurationRecorder | ExclusionByResourceTypes needs the EXCLUSION_BY_RESOURCE_TYPES recording strategy | ERROR | none |
 | `pf-config-recorder-exclusion-strategy-with-resource-types` | AWS::Config::ConfigurationRecorder | The EXCLUSION_BY_RESOURCE_TYPES strategy cannot also list ResourceTypes | ERROR | none |
 | `pf-config-recorder-include-global-requires-all-supported` | AWS::Config::ConfigurationRecorder | IncludeGlobalResourceTypes needs AllSupported to be true | ERROR | none |
+| `pf-config-recorder-name-length` | AWS::Config::ConfigurationRecorder | A configuration recorder name is at most 256 characters | ERROR | none |
 | `pf-config-recorder-recording-mode-daily-resource-types` | AWS::Config::ConfigurationRecorder | Three Config-owned resource types cannot be recorded daily | ERROR | none |
 | `pf-config-recorder-strategy-all-supported-requires-all-supported` | AWS::Config::ConfigurationRecorder | The ALL_SUPPORTED_RESOURCE_TYPES strategy needs AllSupported to be true | ERROR | none |
 | `pf-config-recorder-strategy-inclusion-requires-resource-types` | AWS::Config::ConfigurationRecorder | The INCLUSION_BY_RESOURCE_TYPES strategy needs ResourceTypes | ERROR | none |
 | `pf-config-remediation-automatic-requires-attempts-and-retry` | AWS::Config::RemediationConfiguration | Automatic remediation needs MaximumAutomaticAttempts and RetryAttemptSeconds | ERROR | none |
+| `pf-config-remediation-max-attempts-range` | AWS::Config::RemediationConfiguration | MaximumAutomaticAttempts is 1 to 25 | ERROR | none |
 | `pf-config-remediation-resource-value-allowed` | AWS::Config::RemediationConfiguration | ResourceValue.Value only takes RESOURCE_ID | ERROR | none |
+| `pf-config-remediation-retry-seconds-range` | AWS::Config::RemediationConfiguration | RetryAttemptSeconds is 1 to 2678000 | ERROR | none |
+| `pf-config-remediation-ssm-controls-percentage-range` | AWS::Config::RemediationConfiguration | SsmControls percentages are 1 to 100 | ERROR | none |
 | `pf-config-rule-custom-lambda-requires-source-details` | AWS::Config::ConfigRule | A custom Config rule needs Source.SourceDetails | ERROR | none |
 | `pf-config-rule-custom-policy-message-type` | AWS::Config::ConfigRule | A CUSTOM_POLICY rule takes only the two change-notification message types | ERROR | none |
 | `pf-config-rule-custom-policy-requires-details` | AWS::Config::ConfigRule | A CUSTOM_POLICY rule needs Source.CustomPolicyDetails | ERROR | none |
+| `pf-config-rule-custom-policy-runtime` | AWS::Config::ConfigRule | CustomPolicyDetails.PolicyRuntime must be guard-2.x.x | ERROR | none |
 | `pf-config-rule-scope-resource-id-requires-single-type` | AWS::Config::ConfigRule | Scope.ComplianceResourceId needs exactly one ComplianceResourceTypes entry | ERROR | none |
+| `pf-config-rule-scope-resource-tag-exclusive` | AWS::Config::ConfigRule | A rule Scope selects by ComplianceResourceTypes or by TagKey, not both | ERROR | none |
+| `pf-config-rule-scope-tag-length` | AWS::Config::ConfigRule | Scope.TagKey is at most 128 characters and Scope.TagValue at most 256 | ERROR | none |
 | `pf-config-rule-scope-tag-value-requires-tag-key` | AWS::Config::ConfigRule | Scope.TagValue is only read together with Scope.TagKey | ERROR | none |
+| `pf-config-rule-source-detail-event-source` | AWS::Config::ConfigRule | SourceDetails EventSource must be aws.config | ERROR | none |
 | `pf-config-rule-source-detail-frequency-requires-scheduled` | AWS::Config::ConfigRule | A SourceDetail's MaximumExecutionFrequency only applies to ScheduledNotification | ERROR | none |
+| `pf-config-rule-source-identifier-required` | AWS::Config::ConfigRule | An AWS or CUSTOM_LAMBDA rule source needs SourceIdentifier | ERROR | none |
 | `pf-ds-msad-password-no-admin` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD Admin password cannot include the word admin | ERROR | none |
 | `pf-ds-msad-password-required` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD needs a Password even though CloudFormation marks it optional | ERROR | none |
 | `pf-ds-msad-shortname-max-15` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD ShortName (NetBIOS name) is at most 15 characters | ERROR | none |
@@ -1465,16 +1480,24 @@
 | `pf-docdb-maintenance-window-duration` | AWS::DocDB::DBCluster | The maintenance window must be at least 30 minutes | ERROR | none |
 | `pf-docdb-maintenance-window-format` | AWS::DocDB::DBCluster | PreferredMaintenanceWindow must be ddd:hh24:mi-ddd:hh24:mi | ERROR | none |
 | `pf-docdb-manage-master-password-exclusive` | AWS::DocDB::DBCluster | ManageMasterUserPassword and MasterUserPassword are mutually exclusive | ERROR | none |
+| `pf-docdb-master-password-chars` | AWS::DocDB::DBCluster | MasterUserPassword must not contain '/', '@', double quotes or spaces | ERROR | none |
 | `pf-docdb-master-password-length` | AWS::DocDB::DBCluster | MasterUserPassword must be at least 8 characters | ERROR | none |
+| `pf-docdb-master-password-max-length` | AWS::DocDB::DBCluster | MasterUserPassword must be at most 99 characters | ERROR | none |
 | `pf-docdb-master-user-secret-kms-requires-manage` | AWS::DocDB::DBCluster | MasterUserSecretKmsKeyId requires ManageMasterUserPassword | ERROR | none |
 | `pf-docdb-restore-copy-on-write-time` | AWS::DocDB::DBCluster | RestoreToTime cannot be specified for a copy-on-write restore | ERROR | none |
 | `pf-docdb-restore-time-exclusive` | AWS::DocDB::DBCluster | RestoreToTime and UseLatestRestorableTime are mutually exclusive | ERROR | none |
+| `pf-docdb-restore-time-required` | AWS::DocDB::DBCluster | A point-in-time restore needs RestoreToTime or UseLatestRestorableTime | ERROR | none |
+| `pf-docdb-serverless-capacity-range` | AWS::DocDB::DBCluster | Serverless v2 capacity must be between 0 and 256 | ERROR | none |
 | `pf-docdb-serverless-half-step` | AWS::DocDB::DBCluster | Serverless capacity must be a multiple of 0.5 DCU | ERROR | none |
 | `pf-docdb-serverless-min-le-max` | AWS::DocDB::DBCluster | Serverless MinCapacity must not exceed MaxCapacity | ERROR | none |
 | `pf-docdb-storage-type-engine-version` | AWS::DocDB::DBCluster | StorageType iopt1 requires engine version 5.0 or later | ERROR | none |
+| `pf-docdb-subnet-group-name-first-letter` | AWS::DocDB::DBSubnetGroup | DBSubnetGroupName must start with a letter | ERROR | none |
 | `pf-docdb-subnet-group-name-not-default` | AWS::DocDB::DBSubnetGroup | DBSubnetGroupName: default is reserved | ERROR | none |
 | `pf-docdb-subnet-group-two-az` | AWS::DocDB::DBSubnetGroup<br>AWS::EC2::Subnet | A DB subnet group must cover at least two Availability Zones | ERROR | none |
+| `pf-docdb-username-chars` | AWS::DocDB::DBCluster | MasterUsername allows only letters, digits and underscores | ERROR | none |
 | `pf-docdb-username-first-char-letter` | AWS::DocDB::DBCluster | MasterUsername must start with a letter | ERROR | none |
+| `pf-docdb-username-length` | AWS::DocDB::DBCluster | MasterUsername must be at most 63 characters | ERROR | none |
+| `pf-docdb-username-reserved` | AWS::DocDB::DBCluster | MasterUsername must not be a reserved word | ERROR | none |
 | `pf-docdbelastic-admin-password-charset` | AWS::DocDBElastic::Cluster | AdminUserPassword must not contain a forward slash, double quote or at sign | ERROR | none |
 | `pf-docdbelastic-admin-password-length` | AWS::DocDBElastic::Cluster | AdminUserPassword must be 8-99 characters | ERROR | none |
 | `pf-docdbelastic-admin-username-first-char` | AWS::DocDBElastic::Cluster | AdminUserName must start with a letter | ERROR | none |
@@ -2766,6 +2789,9 @@
 | `pf-neptune-backup-window-format` | AWS::Neptune::DBCluster | PreferredBackupWindow must be hh24:mi-hh24:mi (UTC) | ERROR | none |
 | `pf-neptune-cpg-family-engine-version` | AWS::Neptune::DBCluster<br>AWS::Neptune::DBClusterParameterGroup | The cluster parameter group family must match the cluster engine version | ERROR | none |
 | `pf-neptune-db-serverless-needs-scaling-config` | AWS::Neptune::DBInstance<br>AWS::Neptune::DBCluster | A db.serverless instance needs a cluster with ServerlessScalingConfiguration | ERROR | none |
+| `pf-neptune-description-not-blank` | AWS::Neptune::DBSubnetGroup<br>AWS::Neptune::DBClusterParameterGroup<br>AWS::Neptune::DBParameterGroup | Neptune subnet group and parameter group descriptions must not be empty | ERROR | none |
+| `pf-neptune-description-printable` | AWS::Neptune::DBSubnetGroup<br>AWS::Neptune::DBClusterParameterGroup<br>AWS::Neptune::DBParameterGroup | Neptune subnet group and parameter group descriptions must be printable ASCII | ERROR | none |
+| `pf-neptune-globalcluster-engine-enum` | AWS::Neptune::GlobalCluster | A Neptune global cluster's Engine must be neptune (lower case) | ERROR | pending-engine |
 | `pf-neptune-globalcluster-source-exclusive` | AWS::Neptune::GlobalCluster | SourceDBClusterIdentifier excludes Engine, EngineVersion and StorageEncrypted | ERROR | none |
 | `pf-neptune-instance-az-region` | AWS::Neptune::DBInstance | The instance AvailabilityZone must be in the deployment region | ERROR | none |
 | `pf-neptune-kms-requires-storage-encrypted` | AWS::Neptune::DBCluster | KmsKeyId requires StorageEncrypted: true | ERROR | none |
@@ -3550,6 +3576,7 @@
 | `pf-sfn-logging-name-ascii` | AWS::StepFunctions::StateMachine | With CloudWatch Logs logging enabled (Level other than OFF) the StateMachineName may only contain 0-9, A-Z, a-z, . - and _ (non-ASCII names are accepted only without logging) | ERROR | none |
 | `pf-sfn-name-charset` | AWS::StepFunctions::StateMachine<br>AWS::StepFunctions::Activity | StateMachineName and Activity Name may not contain whitespace, brackets (< > { } [ ]), wildcards (? *), the special characters " # % \ ^ \| ~ ` $ & , ; : / or control characters (non-ASCII letters are accepted) | ERROR | none |
 | `pf-synthetics-canary-active-tracing-runtime` | AWS::Synthetics::Canary | ActiveTracing is not available on the Python runtimes | ERROR | none |
+| `pf-synthetics-canary-browser-type-enum` | AWS::Synthetics::Canary | BrowserConfigs[].BrowserType must be CHROME or FIREFOX | ERROR | pending-engine |
 | `pf-synthetics-canary-code-handler-blueprint-exclusive` | AWS::Synthetics::Canary | Code.Handler cannot be combined with Code.BlueprintTypes | ERROR | none |
 | `pf-synthetics-canary-code-s3-key-required` | AWS::Synthetics::Canary | Code.S3Bucket requires Code.S3Key | ERROR | none |
 | `pf-synthetics-canary-code-script-s3-exclusive` | AWS::Synthetics::Canary | Code.Script cannot be combined with Code.S3Bucket/S3Key | ERROR | none |
@@ -3558,7 +3585,11 @@
 | `pf-synthetics-canary-env-var-reserved-key` | AWS::Synthetics::Canary | A canary's environment variables cannot use Lambda's reserved names | ERROR | none |
 | `pf-synthetics-canary-env-vars-max-4kb` | AWS::Synthetics::Canary | A canary's environment variables cannot exceed 4 KB in total | ERROR | none |
 | `pf-synthetics-canary-execution-role-account` | AWS::Synthetics::Canary | A canary's execution role must live in the deploy account | ERROR | none |
+| `pf-synthetics-canary-memory-max-3008` | AWS::Synthetics::Canary | A canary's RunConfig.MemoryInMB cannot exceed 3008 | ERROR | none |
+| `pf-synthetics-canary-provisioned-cleanup-enum` | AWS::Synthetics::Canary | ProvisionedResourceCleanup must be AUTOMATIC or OFF | ERROR | pending-engine |
 | `pf-synthetics-canary-replica-location-not-self` | AWS::Synthetics::Canary | A canary replica cannot name the canary's own Region | ERROR | none |
+| `pf-synthetics-canary-replicate-tags-need-tags` | AWS::Synthetics::Canary | ResourcesToReplicateTags needs the canary's own Tags | ERROR | none |
+| `pf-synthetics-canary-retention-min-1-day` | AWS::Synthetics::Canary | A canary's run retention periods must be at least 1 day | ERROR | none |
 | `pf-synthetics-canary-runtime-deprecated` | AWS::Synthetics::Canary | A canary cannot be created on a deprecated runtime | ERROR | none |
 | `pf-synthetics-canary-s3-encryption-kms-key-required` | AWS::Synthetics::Canary | S3Encryption mode SSE_KMS requires KmsKeyArn | ERROR | none |
 | `pf-synthetics-canary-s3-encryption-mode-enum` | AWS::Synthetics::Canary | S3Encryption mode must be SSE_S3 or SSE_KMS | ERROR | pending-engine |

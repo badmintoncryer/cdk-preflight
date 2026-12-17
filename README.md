@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3768-blue" alt="3768 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3799-blue" alt="3799 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -258,7 +258,7 @@ See [docs/rules.md](docs/rules.md) for the generated rule table.
 
 <!-- supported-resources:start -->
 <details>
-<summary><b>462 resource types across 88 services</b> — click to expand</summary>
+<summary><b>464 resource types across 88 services</b> — click to expand</summary>
 
 Resource names are relative to `AWS::<Service>::`; the number in parentheses is how many rules target that type.
 
@@ -290,10 +290,10 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **CodePipeline** | `CustomActionType` (4), `Pipeline` (30), `Webhook` (3) |
 | **CodeStarNotifications** | `NotificationRule` (1) |
 | **Cognito** | `IdentityPool` (3), `IdentityPoolRoleAttachment` (7), `LogDeliveryConfiguration` (3), `ManagedLoginBranding` (2), `UserPool` (59), `UserPoolClient` (24), `UserPoolDomain` (7), `UserPoolGroup` (1), `UserPoolIdentityProvider` (11), `UserPoolResourceServer` (5), `UserPoolRiskConfigurationAttachment` (6), `UserPoolUICustomizationAttachment` (2) |
-| **Config** | `ConfigRule` (6), `ConfigurationAggregator` (2), `ConfigurationRecorder` (7), `ConformancePack` (1), `RemediationConfiguration` (2) |
+| **Config** | `ConfigRule` (11), `ConfigurationAggregator` (4), `ConfigurationRecorder` (8), `ConformancePack` (4), `DeliveryChannel` (1), `RemediationConfiguration` (5) |
 | **DirectoryService** | `MicrosoftAD` (10) |
 | **DMS** | `EventSubscription` (1) |
-| **DocDB** | `DBCluster` (14), `DBInstance` (1), `DBSubnetGroup` (2), `EventSubscription` (1) |
+| **DocDB** | `DBCluster` (21), `DBInstance` (1), `DBSubnetGroup` (3), `EventSubscription` (1) |
 | **DocDBElastic** | `Cluster` (7) |
 | **DynamoDB** | `GlobalTable` (25), `Table` (37) |
 | **EC2** | `ClientVpnAuthorizationRule` (1), `ClientVpnEndpoint` (6), `CustomerGateway` (1), `DHCPOptions` (3), `EIPAssociation` (1), `FlowLog` (4), `Instance` (10), `InstanceEventWindow` (2), `KeyPair` (1), `LaunchTemplate` (12), `NatGateway` (2), `NetworkAclEntry` (2), `NetworkInterface` (2), `PlacementGroup` (4), `PrefixList` (4), `Route` (1), `SecondaryNetwork` (1), `SecurityGroup` (14), `SecurityGroupEgress` (8), `SecurityGroupIngress` (8), `Subnet` (17), `SubnetCidrReservation` (1), `TrafficMirrorTarget` (1), `TransitGateway` (2), `TransitGatewayRoute` (1), `Volume` (6), `VPC` (3), `VPCCidrBlock` (1), `VPCEndpoint` (4), `VPCGatewayAttachment` (1), `VPNConnection` (5) |
@@ -323,7 +323,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **MediaTailor** | `Function` (4) |
 | **MemoryDB** | `Cluster` (8), `User` (1) |
 | **MSK** | `BatchScramSecret` (2), `Cluster` (31), `ClusterPolicy` (1), `Configuration` (4), `Replicator` (10), `ServerlessCluster` (4) |
-| **Neptune** | `DBCluster` (11), `DBClusterParameterGroup` (1), `DBInstance` (3), `DBSubnetGroup` (1), `GlobalCluster` (1) |
+| **Neptune** | `DBCluster` (11), `DBClusterParameterGroup` (3), `DBInstance` (3), `DBParameterGroup` (2), `DBSubnetGroup` (3), `GlobalCluster` (2) |
 | **NeptuneGraph** | `Graph` (2), `PrivateGraphEndpoint` (1) |
 | **NetworkFirewall** | `ContainerAssociation` (1), `FirewallPolicy` (20), `RuleGroup` (37), `TLSInspectionConfiguration` (7) |
 | **OpenSearchServerless** | `AccessPolicy` (8), `Collection` (2), `CollectionGroup` (3), `LifecyclePolicy` (6), `SecurityConfig` (5), `SecurityPolicy` (15) |
@@ -345,7 +345,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **SQS** | `Queue` (14), `QueueInlinePolicy` (1), `QueuePolicy` (2) |
 | **SSM** | `Association` (4), `Document` (4), `MaintenanceWindow` (2), `MaintenanceWindowTarget` (1), `MaintenanceWindowTask` (1), `Parameter` (7) |
 | **StepFunctions** | `Activity` (4), `StateMachine` (29) |
-| **Synthetics** | `Canary` (16) |
+| **Synthetics** | `Canary` (21) |
 | **Transcribe** | `Vocabulary` (2) |
 | **Transfer** | `Server` (2) |
 | **VerifiedPermissions** | `IdentitySource` (3), `Policy` (31), `PolicyStore` (27), `PolicyStoreAlias` (1), `PolicyTemplate` (34) |
