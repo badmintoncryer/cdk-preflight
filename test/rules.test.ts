@@ -4076,6 +4076,8 @@ describe('kinesis / managed flink rules', () => {
     fires(app({ ApplicationConfiguration: { ZeppelinApplicationConfiguration: {} } }), 'pf-kinesisanalytics-zeppelin-configuration-runtime');
     fires(app({ RuntimeEnvironment: 'ZEPPELIN-FLINK-3_0', ApplicationMode: 'INTERACTIVE', ApplicationConfiguration: { ZeppelinApplicationConfiguration: {}, ApplicationSnapshotConfiguration: { SnapshotsEnabled: true } } }), 'pf-kinesisanalytics-snapshot-runtime');
     silent(app({ ApplicationConfiguration: { ApplicationSnapshotConfiguration: { SnapshotsEnabled: true } } }), 'pf-kinesisanalytics-snapshot-runtime');
+    // SnapshotsEnabled false deploys on a Studio runtime (measured 2026-12-17)
+    silent(app({ RuntimeEnvironment: 'ZEPPELIN-FLINK-3_0', ApplicationMode: 'INTERACTIVE', ApplicationConfiguration: { ApplicationSnapshotConfiguration: { SnapshotsEnabled: false } } }), 'pf-kinesisanalytics-snapshot-runtime');
     fires(app({ RuntimeEnvironment: 'ZEPPELIN-FLINK-3_0', ApplicationMode: 'INTERACTIVE', ApplicationConfiguration: { ZeppelinApplicationConfiguration: {}, ApplicationSystemRollbackConfiguration: { RollbackEnabled: true } } }), 'pf-kinesisanalytics-system-rollback-runtime');
   });
 
@@ -4109,12 +4111,29 @@ describe('kinesis / managed flink rules', () => {
     const glue = (region: string) => studio({ CatalogConfiguration: { GlueDataCatalogConfiguration: { DatabaseARN: `arn:aws:glue:${region}:123456789012:database/cdkpf` } } });
     fires(glue('eu-west-1'), 'pf-kinesisanalytics-glue-database-region');
     silent(glue(R), 'pf-kinesisanalytics-glue-database-region');
+    fires(studio({ CatalogConfiguration: { GlueDataCatalogConfiguration: {} } }), 'pf-kinesisanalytics-glue-catalog-database');
+    fires(studio({ CatalogConfiguration: {} }), 'pf-kinesisanalytics-glue-catalog-database');
+    silent(glue(R), 'pf-kinesisanalytics-glue-catalog-database');
+    silent(studio({ CatalogConfiguration: { 'Fn::If': ['C', { GlueDataCatalogConfiguration: { DatabaseARN: 'x' } }, { Ref: 'AWS::NoValue' }] } }), 'pf-kinesisanalytics-glue-catalog-database');
+    fires(studio({ MonitoringConfiguration: {} }), 'pf-kinesisanalytics-zeppelin-log-level');
+    silent(studio({ MonitoringConfiguration: { LogLevel: 'INFO' } }), 'pf-kinesisanalytics-zeppelin-log-level');
   });
 
   test('property groups, log streams, the service role account and SQL-only resources', () => {
     const groups = (gs: Obj[]) => app({ ApplicationConfiguration: { EnvironmentProperties: { PropertyGroups: gs } } });
     fires(groups([{ PropertyGroupId: 'a', PropertyMap: { k: '1' } }, { PropertyGroupId: 'a', PropertyMap: { k: '2' } }]), 'pf-kinesisanalytics-property-group-duplicate');
     silent(groups([{ PropertyGroupId: 'a', PropertyMap: { k: '1' } }, { PropertyGroupId: 'b', PropertyMap: { k: '2' } }]), 'pf-kinesisanalytics-property-group-duplicate');
+    fires(groups([{ PropertyGroupId: 'a' }]), 'pf-kinesisanalytics-property-group-members');
+    fires(groups([{ PropertyGroupId: 'a', PropertyMap: {} }]), 'pf-kinesisanalytics-property-group-members');
+    fires(groups([{ PropertyMap: { k: '1' } }]), 'pf-kinesisanalytics-property-group-members');
+    silent(groups([{ PropertyGroupId: 'a', PropertyMap: { k: '1' } }]), 'pf-kinesisanalytics-property-group-members');
+    fires(app({ ApplicationConfiguration: { EnvironmentProperties: {} } }), 'pf-kinesisanalytics-property-group-members');
+    silent(groups([]), 'pf-kinesisanalytics-property-group-members');
+    silent(groups([{ PropertyGroupId: 'a', PropertyMap: { Ref: 'Map' } }]), 'pf-kinesisanalytics-property-group-members');
+    fires(groups([{ PropertyGroupId: 'a', PropertyMap: { k: '' } }]), 'pf-kinesisanalytics-property-value-length');
+    fires(groups([{ PropertyGroupId: 'a', PropertyMap: { k: 'a'.repeat(2049) } }]), 'pf-kinesisanalytics-property-value-length');
+    silent(groups([{ PropertyGroupId: 'a', PropertyMap: { k: 'a'.repeat(2048), j: '1' } }]), 'pf-kinesisanalytics-property-value-length');
+    silent(groups([{ PropertyGroupId: 'a', PropertyMap: { k: { Ref: 'P' } } }]), 'pf-kinesisanalytics-property-value-length');
     const log = (arn: string) => app({}, { Log: { Type: 'AWS::KinesisAnalyticsV2::ApplicationCloudWatchLoggingOption', Properties: { ApplicationName: { Ref: 'App' }, CloudWatchLoggingOption: { LogStreamARN: arn } } } });
     fires(log(`arn:aws:logs:${R}:123456789012:log-group:cdkpf`), 'pf-kinesisanalytics-log-stream-arn');
     silent(log(`arn:aws:logs:${R}:123456789012:log-group:cdkpf:log-stream:s`), 'pf-kinesisanalytics-log-stream-arn');
