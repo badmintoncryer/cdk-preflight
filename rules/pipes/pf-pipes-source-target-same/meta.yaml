@@ -1,0 +1,13 @@
+id: pf-pipes-source-target-same
+service: pipes
+resourceTypes: [AWS::Pipes::Pipe]
+severity: ERROR
+title: A pipe's Source and Target must be different resources
+constraintSource: https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail template (one SQS queue of the stack as both Source and Target, Fn::GetAtt Arn) -> ROLLBACK_COMPLETE \"Resource handler returned message: \"{\"ValidationErrorFields\":[{\"Name\":\"Source\",\"Message\":\"Creating a pipe with the same source and target resource is not permitted.\"},{\"Name\":\"Target\",\"Message\":\"Creating a pipe with the same source and target resource is not permitted.\"}]} (Service: Pipes, Status Code: 400, Request ID: b38ece79-b5b7-4093-9062-3ca16fa8b6fc) (SDK Attempt Count: 1)\" (RequestToken: f6d8c0bc-41b3-9056-1aad-7dba79421d9e, HandlerErrorCode: InvalidRequest)\"; pass template (two queues) -> CREATE_COMPLETE. Found the same day by a pipes:CreatePipe probe with one literal queue ARN on both ends (same message). Emulator 1.0.1111 accepts it (the pipe becomes RUNNING)."
+  expect: "Creating a pipe with the same source and target resource is not permitted."
+addedOn: 2026-12-17

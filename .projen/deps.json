@@ -241,6 +241,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-pipes",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-rds",
       "version": "^3",
       "type": "build"

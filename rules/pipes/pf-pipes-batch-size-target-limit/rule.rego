@@ -6,14 +6,12 @@ import rego.v1
 # source batch size is capped by what the target can take in one call.
 # Measured 2026-09-07, pipes:CreatePipe, us-east-1: sqs, sns and an event bus
 # accept 10 and refuse 11; Step Functions takes more, so it is not listed.
-_pf_pipebs_max := {"sqs": 10, "sns": 10, "events": 10}
-
-_pf_pipebs_target(name) := parts[2] if {
-	arn := resolve(name, "Properties.Target")
-	is_string(arn)
-	parts := split(arn, ":")
-	count(parts) > 2
-}
+# Measured 2026-12-17, pipes:CreatePipe, us-east-1: a Kinesis stream and a
+# Firehose stream refuse 501 ("max supported batch size 500"); Lambda and a
+# CloudWatch Logs group took 10000, so they are not listed either. The target
+# is read from a literal ARN or from the type of the resource it references
+# (rules/_lib/pipes.rego).
+_pf_pipebs_max := {"sqs": 10, "sns": 10, "events": 10, "kinesis": 500, "firehose": 500}
 
 violation contains make_diag_full("pf-pipes-batch-size-target-limit", "ERROR", name,
 	sprintf("Properties.SourceParameters.%s.BatchSize", [block]),
@@ -21,7 +19,7 @@ violation contains make_diag_full("pf-pipes-batch-size-target-limit", "ERROR", n
 	sprintf("Lower BatchSize to %v or less", [max]),
 	"https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes-batching-concurrency.html") if {
 	some name in resources_of_type("AWS::Pipes::Pipe")
-	svc := _pf_pipebs_target(name)
+	svc := _pf_pipeslib_service(name, "Target")
 	max := _pf_pipebs_max[svc]
 	sp := input.resources[name].properties.SourceParameters
 	is_object(sp)
