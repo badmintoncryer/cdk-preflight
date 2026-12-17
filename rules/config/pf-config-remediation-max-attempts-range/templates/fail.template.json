@@ -1,0 +1,27 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "RemLow": {
+      "Type": "AWS::Config::RemediationConfiguration",
+      "Properties": {
+        "ConfigRuleName": "cdkpf-no-such-rule-a",
+        "TargetType": "SSM_DOCUMENT",
+        "TargetId": "AWS-PublishSNSNotification",
+        "Automatic": true,
+        "MaximumAutomaticAttempts": 0,
+        "RetryAttemptSeconds": 60
+      }
+    },
+    "RemHigh": {
+      "Type": "AWS::Config::RemediationConfiguration",
+      "Properties": {
+        "ConfigRuleName": "cdkpf-no-such-rule-b",
+        "TargetType": "SSM_DOCUMENT",
+        "TargetId": "AWS-PublishSNSNotification",
+        "Automatic": true,
+        "MaximumAutomaticAttempts": 26,
+        "RetryAttemptSeconds": 60
+      }
+    }
+  }
+}

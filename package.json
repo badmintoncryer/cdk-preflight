@@ -71,6 +71,7 @@
     "@aws-sdk/client-codedeploy": "^3",
     "@aws-sdk/client-codepipeline": "^3",
     "@aws-sdk/client-cognito-identity-provider": "^3",
+    "@aws-sdk/client-config-service": "^3",
     "@aws-sdk/client-dynamodb": "^3",
     "@aws-sdk/client-ecr": "^3",
     "@aws-sdk/client-ecs": "^3",
