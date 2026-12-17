@@ -1,0 +1,13 @@
+id: pf-config-remediation-retry-seconds-range
+service: config
+benchRegion: us-east-1
+resourceTypes: [AWS::Config::RemediationConfiguration]
+severity: ERROR
+title: "RetryAttemptSeconds is 1 to 2678000"
+constraintSource: https://docs.aws.amazon.com/config/latest/APIReference/API_RemediationConfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (RetryAttemptSeconds 0 and 2678001) -> ROLLBACK_COMPLETE \"1 validation error detected: Value '0' at 'remediationConfigurations.1.member.retryAttemptSeconds' failed to satisfy constraint: Member must have value greater than or equal to 1\"; direct PutRemediationConfigurations 2026-12-17 with 2678001 -> \"Member must have value less than or equal to 2678000\"; pass (25 / 2678000 and 1 / 1, same template as pf-config-remediation-max-attempts-range pass) -> CREATE_COMPLETE (bench 2026-12-17)"
+  expect: "retryAttemptSeconds' failed to satisfy constraint"
+addedOn: 2026-12-17

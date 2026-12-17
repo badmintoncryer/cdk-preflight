@@ -1,0 +1,13 @@
+id: pf-docdb-master-password-chars
+service: docdb
+resourceTypes: [AWS::DocDB::DBCluster]
+severity: ERROR
+title: "MasterUserPassword must not contain '/', '@', double quotes or spaces"
+constraintSource: https://docs.aws.amazon.com/documentdb/latest/developerguide/API_CreateDBCluster.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1: CreateDBCluster MasterUserPassword bench@pass1 -> \"InvalidParameterValue: The parameter MasterUserPassword is not a valid password. Only printable ASCII characters besides '/', '@', '\"', ' ' may be used.\" (emulator-sweep suspect, #503); bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"The parameter MasterUserPassword is not a valid password. Only printable ASCII characters besides '/', '@', '\"', ' ' may be used. (Service: Rds, Status Code: 400, Request ID: 73a3a47b-43db-4644-91cb-ab978c3d9046) (SDK Attempt Count: 1)\" (RequestToken: 9a24a771-4a9b-9247-016a-f41546a04274, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "Only printable ASCII characters besides"
+addedOn: 2026-12-17

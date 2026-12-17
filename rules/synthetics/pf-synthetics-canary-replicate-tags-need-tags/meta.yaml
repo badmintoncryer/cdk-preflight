@@ -1,0 +1,17 @@
+id: pf-synthetics-canary-replicate-tags-need-tags
+service: synthetics
+benchRegion: us-east-1
+resourceTypes: [AWS::Synthetics::Canary]
+severity: ERROR
+title: "ResourcesToReplicateTags needs the canary's own Tags"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-synthetics-canary.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: ResourcesToReplicateTags [lambda-function] with no Tags -> \"Resource handler returned message: \"Invalid request provided: Tags must be present when ResourcesToReplicateTags is specified. (Service: Synthetics, Status Code: 400, Request ID: 20868fdd-d798-45c6-bbe5-94e0e8469a29) (SDK Attempt Count: 1)\" (RequestToken: 14219cbd-f62d-aa27-f02c-09a00226ebd8, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass the same list with Tags [{Key: team, Value: cdkpf}] -> CREATE_COMPLETE (the fail template is that pass template without Tags, so the omission of AWS::Synthetics::Canary.Tags is measured here). Found by the emulator sweep (emulator 1.0.1111 rejects it as 'ResourcesToReplicateTags requires at least one tag in Tags'); CreateCanary direct 2026-12-17 answered 'Tags must be present when ResourcesToReplicateTags is specified.'"
+  expect: "Tags must be present when ResourcesToReplicateTags is specified"
+addedOn: 2026-12-17
+variants:
+  - { path: "ProvisionedResourceCleanup", to: "OFF", why: "reviewed 2026-12-17 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-synthetics-canary.html: the rule never reads ProvisionedResourceCleanup and the constraint it measured is checked by CreateCanary (or by the Lambda function it creates) before any cleanup setting matters" }
+omissionFails:
+  - "AWS::Synthetics::Canary.Tags"

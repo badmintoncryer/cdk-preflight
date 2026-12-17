@@ -106,6 +106,16 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-config-service",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-docdb",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-dynamodb",
       "version": "^3",
       "type": "build"
@@ -201,6 +211,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-neptune",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-network-firewall",
       "version": "^3",
       "type": "build"
@@ -287,6 +302,11 @@
     },
     {
       "name": "@aws-sdk/client-ssm",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-synthetics",
       "version": "^3",
       "type": "build"
     },

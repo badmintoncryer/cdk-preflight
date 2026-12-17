@@ -1,0 +1,13 @@
+id: pf-config-conformance-pack-name-format
+service: config
+benchRegion: us-east-1
+resourceTypes: [AWS::Config::ConformancePack]
+severity: ERROR
+title: "ConformancePackName is letters, digits and hyphens, starting with a letter"
+constraintSource: https://docs.aws.amazon.com/config/latest/APIReference/API_PutConformancePack.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (ConformancePackName cdkpf_pack) -> ROLLBACK_COMPLETE \"1 validation error detected: Value '[cdkpf_pack]' at 'conformancePackNames' failed to satisfy constraint: Member must satisfy constraint: [... Member must satisfy regular expression pattern: [a-zA-Z][-a-zA-Z0-9]*]\" (the handler's DescribeConformancePacks); direct PutConformancePack a-b_c 2026-12-17 -> ValidationException \"Member must satisfy regular expression pattern: [a-zA-Z][-a-zA-Z0-9]*\"; the registry schema pattern is unanchored, so the engine passes the name; pass (cdkpf-pack-Name-1) -> CREATE_COMPLETE"
+  expect: "Member must satisfy regular expression pattern: [a-zA-Z][-a-zA-Z0-9]*"
+addedOn: 2026-12-17

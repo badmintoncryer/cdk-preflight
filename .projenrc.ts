@@ -162,6 +162,14 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-amp@^3',
     // emulator-sweep の SES ファミリー（受信ルール系の SES v1 API。v2 は上の client-sesv2）。
     '@aws-sdk/client-ses@^3',
+    // emulator-sweep の AWS Config ファミリー（PutConfigRule / PutConfigurationRecorder / PutDeliveryChannel / PutConformancePack / PutConfigurationAggregator / PutRemediationConfigurations と読み戻し）。
+    '@aws-sdk/client-config-service@^3',
+    // emulator-sweep の CloudWatch Synthetics ファミリー（CreateCanary / CreateGroup / AssociateResource と読み戻し）。
+    '@aws-sdk/client-synthetics@^3',
+    // emulator-sweep の DocumentDB ファミリー（CreateDBCluster / CreateDBInstance / パラメータ・サブネットグループ・イベント購読と読み戻し）。
+    '@aws-sdk/client-docdb@^3',
+    // emulator-sweep の Neptune ファミリー（CreateDBCluster / CreateDBInstance / パラメータ・サブネットグループ・GlobalCluster と読み戻し）。
+    '@aws-sdk/client-neptune@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

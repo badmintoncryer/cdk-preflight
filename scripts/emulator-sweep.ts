@@ -134,7 +134,11 @@ import { cloudtrail } from './emulator/cloudtrail';
 import { kinesisanalytics } from './emulator/kinesisanalytics';
 import { aps } from './emulator/aps';
 import { ses } from './emulator/ses';
-const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction, ec2SecurityGroup, firehoseDeliveryStream, apigatewayv2Api, iamRole, ecsTaskDefinition, elbv2, apigatewayRestApi, appsync, batch, autoscaling, cloudfront, rds, codebuild, eks, opensearchDomain, vpclattice, glue, elasticache, efs, ec2Family, msk, networkfirewall, servicediscovery, route53resolver, verifiedpermissions, applicationautoscaling, backup, bedrock, wafv2, mediaconvert, bedrockagentcore, codepipeline, codedeploy, iotFamily, elasticbeanstalk, cloudwatchMisc, aoss, redshift, cassandra, cloudtrail, kinesisanalytics, aps, ses];
+import { config } from './emulator/config';
+import { synthetics } from './emulator/synthetics';
+import { docdb } from './emulator/docdb';
+import { neptune } from './emulator/neptune';
+const FAMILIES: ApiFamily[] = [s3Lifecycle, s3Replication, s3Notification, s3Website, cloudwatchAlarm, dynamodbTable, route53HealthCheck, cognitoUserPool, sqsQueue, eventsRule, route53RecordSet, cognitoUserPoolClient, snsTopic, logs, ssmParameter, ssmDocument, kmsKey, sfnStateMachine, ecrRepository, secretsmanagerSecret, kinesisStream, lambdaFunction, ec2SecurityGroup, firehoseDeliveryStream, apigatewayv2Api, iamRole, ecsTaskDefinition, elbv2, apigatewayRestApi, appsync, batch, autoscaling, cloudfront, rds, codebuild, eks, opensearchDomain, vpclattice, glue, elasticache, efs, ec2Family, msk, networkfirewall, servicediscovery, route53resolver, verifiedpermissions, applicationautoscaling, backup, bedrock, wafv2, mediaconvert, bedrockagentcore, codepipeline, codedeploy, iotFamily, elasticbeanstalk, cloudwatchMisc, aoss, redshift, cassandra, cloudtrail, kinesisanalytics, aps, ses, config, synthetics, docdb, neptune];
 /** この実行で回すファミリー（--family <name>[,<name>] で絞る。既定は全部）。 */
 let ACTIVE: ApiFamily[] = FAMILIES;
 

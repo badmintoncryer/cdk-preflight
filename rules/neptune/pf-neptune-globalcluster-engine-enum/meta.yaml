@@ -1,0 +1,15 @@
+id: pf-neptune-globalcluster-engine-enum
+service: neptune
+resourceTypes: [AWS::Neptune::GlobalCluster]
+severity: ERROR
+title: "A Neptune global cluster's Engine must be neptune (lower case)"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-neptune-globalcluster.html
+upstream: pending-engine
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (emulator-sweep neptune): CreateGlobalCluster Engine 'Neptune' -> \"InvalidParameterValue: Invalid DB engine\". The registry schema's enum is [neptune]; the bundled engine (1.17.1) reports 'Neptune' and 'aurora' only as W3030/WARN -> upstream: pending-engine.; bench 2026-12-17 us-east-1: fail -> \"Validation failed with 1 error(s). Call DescribeEvents to retrieve the full list of issues with resource and property details, resolve each error, then retry the operation. [DescribeEvents: PROPERTY_VALIDATION G /Resources/G/Properties/Engine: Neptune is not a valid enum value. Supported values: [neptune]]\" (ROLLBACK_COMPLETE): CloudFormation's raw-schema validation stops the stack before the handler, naming no property in the stack event; the rule names the property at synth"
+  expect: "Neptune is not a valid enum value. Supported values"
+benchRegion: us-east-1
+addedOn: 2026-12-17
+variants:
+  - { path: "Engine", to: "*", why: "reviewed 2026-12-17 against the registry schema aws-neptune-globalcluster.json (Engine enum [neptune]) and the bench run of the same day: CloudFormation's raw-schema validation rejects any value outside the enum with 'is not a valid enum value. Supported values: [neptune]', as it did for the measured 'Neptune'" }

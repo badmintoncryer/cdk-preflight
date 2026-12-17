@@ -1,0 +1,12 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Pack": {
+      "Type": "AWS::Config::ConformancePack",
+      "Properties": {
+        "ConformancePackName": "cdkpf_pack",
+        "TemplateBody": "Resources:\n  R:\n    Type: AWS::Config::ConfigRule\n    Properties:\n      Source:\n        Owner: AWS\n        SourceIdentifier: S3_BUCKET_VERSIONING_ENABLED\n"
+      }
+    }
+  }
+}
