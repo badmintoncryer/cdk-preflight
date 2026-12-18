@@ -201,6 +201,13 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-codecommit@^3',
     // emulator-sweep の Budgets ファミリー（CreateBudget / CreateBudgetAction と読み戻し）。
     '@aws-sdk/client-budgets@^3',
+    // emulator-sweep の Transcribe ファミリー（CreateVocabulary / CreateVocabularyFilter / CreateMedicalVocabulary / CreateCallAnalyticsCategory と読み戻し）。
+    '@aws-sdk/client-transcribe@^3',
+    // emulator-sweep の DMS ファミリー（CreateEndpoint / CreateReplicationSubnetGroup と読み戻し）。
+    '@aws-sdk/client-database-migration-service@^3',
+    // emulator-sweep の Billing Conductor ファミリー（管理アカウントにするため CreateOrganization を先に呼ぶ）。
+    '@aws-sdk/client-billingconductor@^3',
+    '@aws-sdk/client-organizations@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

@@ -136,6 +136,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-database-migration-service",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-directory-service",
       "version": "^3",
       "type": "build"
@@ -387,6 +392,11 @@
     },
     {
       "name": "@aws-sdk/client-synthetics",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-transcribe",
       "version": "^3",
       "type": "build"
     },
