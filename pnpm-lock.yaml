@@ -84,12 +84,18 @@ importers:
       '@aws-sdk/client-codebuild':
         specifier: ^3
         version: 3.1188.0
+      '@aws-sdk/client-codecommit':
+        specifier: ^3
+        version: 3.1193.0
       '@aws-sdk/client-codedeploy':
         specifier: ^3
         version: 3.1191.0
       '@aws-sdk/client-codepipeline':
         specifier: ^3
         version: 3.1191.0
+      '@aws-sdk/client-codestar-notifications':
+        specifier: ^3
+        version: 3.1193.0
       '@aws-sdk/client-cognito-identity-provider':
         specifier: ^3
         version: 3.1187.0
@@ -437,12 +443,20 @@ packages:
     resolution: {integrity: sha512-z+renUZY1rOsCa7yr+tz6+UPM0EYZZA3VQhOq01S6QgOgPrhrY7nnTjA/UK1Nq6vzhw0IOv4FkreyKGxkPSD+Q==}
     engines: {node: '>=20.0.0'}
 
+  '@aws-sdk/client-codecommit@3.1193.0':
+    resolution: {integrity: sha512-9/ERnvE79QohTLnt1GThk5PfqvHpGW7kF2NJbe5FTNENWFDkXY5eagg+DpQbMUHurs5+AH/WAADScuz8eFXddw==}
+    engines: {node: '>=20.0.0'}
+
   '@aws-sdk/client-codedeploy@3.1191.0':
     resolution: {integrity: sha512-M6/E7ZrPJ5yyR/AX3QnZjK/a0YEk3xlYDOgLZ+9mbqaW3en39WDI7IQ4GnwgNIq5iPexp5Uze4FBOjKtDLvQiA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-codepipeline@3.1191.0':
     resolution: {integrity: sha512-yU1uwrO0z74irQhmqmGvSEXF58+EBgfG7OaYtKkpSdXkIa5dwanAMqVORtjE2Nd+OkWXF4Uck4lJkzA5KBmlSA==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-codestar-notifications@3.1193.0':
+    resolution: {integrity: sha512-+6YmOWobmLNogeeN3Wah41moIx3qPbQtsnn8cyfv7MAr1P2yMLqBe642bmcSMFgHWxFGQMy/B5hcdrEoIq18DQ==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-cognito-identity-provider@3.1187.0':
@@ -4050,6 +4064,17 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
+  '@aws-sdk/client-codecommit@3.1193.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/credential-provider-node': 3.973.2
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
   '@aws-sdk/client-codedeploy@3.1191.0':
     dependencies:
       '@aws-sdk/core': 3.982.0
@@ -4067,6 +4092,17 @@ snapshots:
       '@aws-sdk/credential-provider-node': 3.973.0
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-codestar-notifications@3.1193.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/credential-provider-node': 3.973.2
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
       '@smithy/fetch-http-handler': 5.8.1
       '@smithy/node-http-handler': 4.14.2
       '@smithy/types': 4.21.0

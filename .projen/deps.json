@@ -101,12 +101,22 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-codecommit",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-codedeploy",
       "version": "^3",
       "type": "build"
     },
     {
       "name": "@aws-sdk/client-codepipeline",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-codestar-notifications",
       "version": "^3",
       "type": "build"
     },
