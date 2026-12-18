@@ -196,6 +196,14 @@ export function mapBudgetData(v: unknown, where: string): Record<string, unknown
 /** SNS の Address: トピックの Ref は代役 ARN、それ以外の組み込み関数は MapperError。 */
 function address(v: unknown, where: string, topics: ReadonlySet<string>): string {
   if (isObj(v) && Object.keys(v).length === 1 && typeof v.Ref === 'string' && topics.has(v.Ref)) return topicArn(v.Ref);
+  // Fn::Sub の擬似パラメータだけの文字列（エミュレータのアカウントとリージョンで埋める）
+  if (isObj(v) && Object.keys(v).length === 1 && typeof v['Fn::Sub'] === 'string') {
+    const pseudo: Record<string, string> = { 'AWS::Region': 'us-east-1', 'AWS::AccountId': ACCOUNT, 'AWS::Partition': 'aws' };
+    return v['Fn::Sub'].replace(/\$\{([^}]+)\}/g, (_m: string, k: string) => {
+      if (!(k in pseudo)) throw new MapperError(`${where}: Fn::Sub of \${${k}} is not supported`);
+      return pseudo[k];
+    });
+  }
   return str(v, where);
 }
 
