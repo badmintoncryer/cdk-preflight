@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"MANAGED_NOTIFICATION subscriber type is only supported on [SPEND_LIMIT, ADVANCE_PAY] budgets. (Service: Budgets, Status Code: 400, Request ID: e15415da-1072-4cbc-98dd-c1c51024da93) (SDK Attempt Count: 1)\" (RequestToken: a414565c-dc24-fb89-6264-b5c4b8670333, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the subscriber type exists for SPEND_LIMIT and ADVANCE_PAY budgets). Lead: emulator sweep 2026-12-18 (aws-emulator 1.0.1111, budgets family): the emulator rejected the mutant while no rule fired"
   expect: "MANAGED_NOTIFICATION subscriber type is only supported on [SPEND_LIMIT, ADVANCE_PAY] budgets"
 addedOn: 2026-12-18
+variants:
+  - { path: "Budget.BudgetType", to: "*", why: "api-probe and bench 2026-12-18 us-east-1 on COST: \"MANAGED_NOTIFICATION subscriber type is only supported on [SPEND_LIMIT, ADVANCE_PAY] budgets\"; the service names the only two budget types that take it" }
