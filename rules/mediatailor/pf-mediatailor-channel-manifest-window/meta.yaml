@@ -1,0 +1,16 @@
+id: pf-mediatailor-channel-manifest-window
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel]
+severity: ERROR
+title: "Channel playlist windows are 30-3600 seconds and DASH timing values 2-60 seconds"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateChannel, never started, deleted after each call): HLS ManifestWindowSeconds 29 / 3601 and DASH 29 -> \"manifestWindowSeconds must be between 30 and 3600.\", DASH MinBufferTimeSeconds 1 / 61 -> \"minBufferTimeSeconds must be between 2 and 60.\", MinUpdatePeriodSeconds 1 / 61 and SuggestedPresentationDelaySeconds 1 / 61 -> the same for their names; 30 / 3600 and 2 / 60 accepted; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"manifestWindowSeconds must be between 30 and 3600. (Service: MediaTailor, Status Code: 400, Request ID: a0f8dacf-b3b2-4408-8064-070b8707b526) (SDK Attempt Count: 1)\" (RequestToken: 1621ed2b-6a49-9062-1980-34719f220626, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.dash-timing -> Resource handler returned message: \"suggestedPresentationDelaySeconds must be between 2 and 60. (Service: MediaTailor, Status Code: 400, Request ID: f2cd1a2c-d5e9-4efd-a253-5442610e6936) (SDK Attempt Count: 3)\" (RequestToken: b91b1d36-9a55-4929-850b-d1bfee78e392, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "manifestWindowSeconds must be between 30 and 3600"
+  expect-dash-timing: "must be between 2 and 60"
+addedOn: 2026-12-17
+variants:
+  - { path: PlaybackMode, to: "LINEAR", why: "the constraint is on the channel's outputs, which CreateChannel validates the same way for both playback modes (its message names the output setting, not the mode); a LINEAR fail variant would need a FillerSlate to reach it (pf-mediatailor-channel-filler-slate-mode)" }

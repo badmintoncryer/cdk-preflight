@@ -1,0 +1,16 @@
+id: pf-mediatailor-channel-output-unique
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel]
+severity: ERROR
+title: "Channel outputs have distinct ManifestName and SourceGroup values"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateChannel): two outputs named i -> \"The channel has outputs with duplicate manifest names.\", two outputs with SourceGroup h -> \"The channel has outputs with duplicate source groups.\"; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"The channel has outputs with duplicate manifest names. (Service: MediaTailor, Status Code: 400, Request ID: 63176828-ad76-4b1a-836e-dcce1459277f) (SDK Attempt Count: 1)\" (RequestToken: b98b9749-d066-0dd3-1742-e9bfc0327e2b, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.source-group -> Resource handler returned message: \"The channel has outputs with duplicate source groups. (Service: MediaTailor, Status Code: 400, Request ID: c4c3603d-3b60-4d78-a339-c8777f4e9be3) (SDK Attempt Count: 1)\" (RequestToken: d319517b-9545-1131-5019-9ad449f7e0de, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 rejects duplicate manifest names and accepts duplicate source groups"
+  expect: "The channel has outputs with duplicate manifest names"
+  expect-source-group: "The channel has outputs with duplicate source groups"
+addedOn: 2026-12-17
+variants:
+  - { path: PlaybackMode, to: "LINEAR", why: "the constraint is on the channel's outputs, which CreateChannel validates the same way for both playback modes (its message names the output setting, not the mode); a LINEAR fail variant would need a FillerSlate to reach it (pf-mediatailor-channel-filler-slate-mode)" }

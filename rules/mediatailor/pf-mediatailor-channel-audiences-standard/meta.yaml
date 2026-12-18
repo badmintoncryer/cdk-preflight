@@ -1,0 +1,18 @@
+id: pf-mediatailor-channel-audiences-standard
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel, AWS::MediaTailor::SourceLocation, AWS::MediaTailor::VodSource]
+severity: ERROR
+title: "Channel Audiences need Tier STANDARD"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateChannel): Audiences [a] with Tier omitted on a LOOP channel -> \"The audience only supports the STANDARD channel.\"; Audiences [] accepted; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"The audience only supports the STANDARD channel. (Service: MediaTailor, Status Code: 400, Request ID: cd2568d0-2142-4ca5-a5f1-00f8917810b3) (SDK Attempt Count: 1)\" (RequestToken: 8002f423-68c9-b504-2850-726c74a2a74f, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.tier-omitted -> Resource handler returned message: \"The audience only supports the STANDARD channel. (Service: MediaTailor, Status Code: 400, Request ID: 7cd6afe6-c4ab-45a0-a176-1a2eca864410) (SDK Attempt Count: 1)\" (RequestToken: f925fbb6-389d-2375-15de-5d9105f3be77, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); omission: fail.tier-omitted is the pass template without Tier; lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "The audience only supports the STANDARD channel"
+  expect-tier-omitted: "The audience only supports the STANDARD channel"
+addedOn: 2026-12-17
+variants:
+  - { path: PlaybackMode, to: "LOOP", why: "measured: api-probe 2026-12-17 CreateChannel LOOP with Audiences and Tier omitted -> \"The audience only supports the STANDARD channel.\"" }
+omissionFails:
+  - "AWS::MediaTailor::Channel.Tier"

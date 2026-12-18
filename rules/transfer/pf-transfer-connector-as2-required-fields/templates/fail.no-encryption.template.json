@@ -1,0 +1,46 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Resources": {
+  "Local": {
+   "Type": "AWS::Transfer::Profile",
+   "Properties": {
+    "As2Id": "cdkpf-local",
+    "ProfileType": "LOCAL"
+   }
+  },
+  "Partner": {
+   "Type": "AWS::Transfer::Profile",
+   "Properties": {
+    "As2Id": "cdkpf-partner",
+    "ProfileType": "PARTNER"
+   }
+  },
+  "Connector": {
+   "Type": "AWS::Transfer::Connector",
+   "Properties": {
+    "Url": "https://cdkpf.example.com/as2",
+    "AccessRole": {
+     "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdkpf-transfer-connector"
+    },
+    "As2Config": {
+     "LocalProfileId": {
+      "Fn::GetAtt": [
+       "Local",
+       "ProfileId"
+      ]
+     },
+     "PartnerProfileId": {
+      "Fn::GetAtt": [
+       "Partner",
+       "ProfileId"
+      ]
+     },
+     "Compression": "ZLIB",
+     "SigningAlgorithm": "SHA256",
+     "MdnSigningAlgorithm": "NONE",
+     "MdnResponse": "NONE"
+    }
+   }
+  }
+ }
+}

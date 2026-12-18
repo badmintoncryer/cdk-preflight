@@ -1,0 +1,18 @@
+id: pf-mediatailor-channel-timeshift-linear
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel, AWS::MediaTailor::SourceLocation, AWS::MediaTailor::VodSource]
+severity: ERROR
+title: "TimeShiftConfiguration is only for LINEAR channels of Tier STANDARD"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateChannel): LOOP with TimeShiftConfiguration -> \"The channel isn't valid. A TimeShiftConfiguration can only be provided on LINEAR channels.\"; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"The channel isn't valid. A TimeShiftConfiguration can only be provided on LINEAR channels. (Service: MediaTailor, Status Code: 400, Request ID: a60f4115-0306-4c0b-98cc-21a17543968b) (SDK Attempt Count: 1)\" (RequestToken: e94bb071-afd8-99e6-c006-af854808ea04, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.basic -> Resource handler returned message: \"The channel isn't valid. A TimeShiftConfiguration can only be provided on STANDARD channels. (Service: MediaTailor, Status Code: 400, Request ID: 9de44563-bf16-4494-ab47-4dee20f20ddf) (SDK Attempt Count: 1)\" (RequestToken: cded9547-43b4-70a9-c6d4-05b0424adfae, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); omission: fail.basic is the pass template without Tier; lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "A TimeShiftConfiguration can only be provided on LINEAR channels"
+  expect-basic: "A TimeShiftConfiguration can only be provided on STANDARD channels"
+addedOn: 2026-12-17
+variants:
+  - { path: PlaybackMode, to: "LINEAR", why: "measured: fail.basic is the LINEAR variant (Tier omitted), rejected with \"A TimeShiftConfiguration can only be provided on STANDARD channels\" (bench 2026-12-17)" }
+omissionFails:
+  - "AWS::MediaTailor::Channel.Tier"

@@ -1,0 +1,15 @@
+id: pf-transfer-connector-secret-arn
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Connector]
+severity: ERROR
+title: "SftpConfig.UserSecretId must be a secret ARN"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_SftpConnectorConfig.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (SftpConfig.UserSecretId cdkpf-transfer-sftp, a secret name) -> \"1 validation error detected: Value at 'sftpConfig.userSecretId' failed to satisfy constraint: Member must satisfy regular expression pattern: arn:[\\w-]+:secretsmanager:[\\w-]+:[0-9]{12}:secret:[0-9a-zA-Z-\\/_+=.@!]+ (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: GeneralServiceException, ROLLBACK_COMPLETE)\"; pass (a secret ARN of a secret that does not exist: CreateConnector does not look it up) -> CREATE_COMPLETE. The registry schema describes the property as \"ARN or name of the secret\". api-probe 2026-12-17 us-east-1: the same name -> (ValidationException) the same pattern. Found while triaging the emulator sweep: aws-emulator 1.0.1111 accepts the name (emulator disagreement)."
+  expect: "Member must satisfy regular expression pattern"
+addedOn: 2026-12-17
+variants:
+  - { path: "SftpConfig.UserSecretId", to: "*", why: "the API pattern for userSecretId is arn:[\\w-]+:secretsmanager:[\\w-]+:[0-9]{12}:secret:... (quoted in repro.evidence), so no value that does not start with arn: can match it" }

@@ -1,0 +1,13 @@
+id: pf-mediatailor-pc-function-mapping-key
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration, AWS::MediaTailor::Function]
+severity: WARN
+title: "FunctionMapping keys are MediaTailor lifecycle events"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (PutPlaybackConfiguration): FunctionMapping key NOPE -> \"FunctionMapping event name 'NOPE' is not supported. Valid event names are: PRE_SESSION_INITIALIZATION, PRE_ADS_REQUEST, POST_ADS_RESPONSE, PRE_MANIFEST_INSERTION, POST_ORIGIN_RESPONSE.\"; WARN because the lifecycle events are a list AWS can grow; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"FunctionMapping event name 'PRE_ADS_REQUESTS' is not supported. Valid event names are: PRE_SESSION_INITIALIZATION, PRE_ADS_REQUEST, POST_ADS_RESPONSE, PRE_MANIFEST_INSERTION, POST_ORIGIN_RESPONSE. (Service: MediaTailor, Status Code: 400, Request ID: b38475e9-ede7-4107-bf94-c5eeaa3d0fa3) (SDK Attempt Count: 1)\" (RequestToken: 8b432a6f-b06c-6dfa-a735-5144120ff670, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 rejects the key too (\"FunctionMapping keys are the lifecycle hooks ...\")"
+  expect: "FunctionMapping event name 'PRE_ADS_REQUESTS' is not supported"
+addedOn: 2026-12-17

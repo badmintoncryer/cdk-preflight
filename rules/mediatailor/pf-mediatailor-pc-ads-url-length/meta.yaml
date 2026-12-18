@@ -1,0 +1,13 @@
+id: pf-mediatailor-pc-ads-url-length
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration]
+severity: ERROR
+title: "AdDecisionServerUrl is at most 25,000 characters"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (PutPlaybackConfiguration): 25,001 characters -> \"AdDecisionServerUrl length cannot exceed 25000.\", 25,000 accepted; bench 2026-12-17 us-east-1: fail -> 1 validation error detected: Value 'AdDecisionServerUrl length cannot exceed 25000. length: 25001, valueToMaxLength: https://example.com...<25195 chars total>' at 'statusMessage' failed to satisfy constraint: Member must have length less than or equal to 2048 (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 rejects 25,001 characters too (\"AdDecisionServerUrl is at most 25000 characters\")"
+  expect: "AdDecisionServerUrl length cannot exceed 25000"
+addedOn: 2026-12-17

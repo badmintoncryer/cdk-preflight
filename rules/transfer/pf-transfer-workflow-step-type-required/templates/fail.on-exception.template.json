@@ -1,0 +1,27 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Resources": {
+  "Workflow": {
+   "Type": "AWS::Transfer::Workflow",
+   "Properties": {
+    "Steps": [
+     {
+      "Type": "DELETE",
+      "DeleteStepDetails": {
+       "Name": "remove-upload",
+       "SourceFileLocation": "${original.file}"
+      }
+     }
+    ],
+    "OnExceptionSteps": [
+     {
+      "DeleteStepDetails": {
+       "Name": "remove-upload",
+       "SourceFileLocation": "${original.file}"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

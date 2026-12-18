@@ -1,0 +1,13 @@
+id: pf-mediatailor-pc-beaconing-events-disabled
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration]
+severity: ERROR
+title: "Client-side beaconing with ReportingMode DISABLED cannot set AdditionalEventTypes"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (PutPlaybackConfiguration): ReportingMode DISABLED with AdditionalEventTypes [MUTE] -> \"AdditionalEventTypes cannot be set when ReportingMode is DISABLED\"; DISABLED with [] is accepted; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"AdditionalEventTypes cannot be set when ReportingMode is DISABLED (Service: MediaTailor, Status Code: 400, Request ID: d1dec11d-e85f-4981-87ab-92757f45e0a2) (SDK Attempt Count: 1)\" (RequestToken: 97de12c9-cf2f-2ea7-b217-3360db8b3caf, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "AdditionalEventTypes cannot be set when ReportingMode is DISABLED"
+addedOn: 2026-12-17

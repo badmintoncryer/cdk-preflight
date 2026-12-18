@@ -1,0 +1,42 @@
+{
+  "Resources": {
+    "X": {
+      "Type": "AWS::MediaTailor::PlaybackConfiguration",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "AdDecisionServerUrl": "https://example.com/ads",
+        "VideoContentSourceUrl": "example.com/v"
+      }
+    }
+  }
+}

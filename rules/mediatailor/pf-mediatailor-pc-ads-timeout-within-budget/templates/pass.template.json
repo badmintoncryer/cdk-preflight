@@ -1,0 +1,49 @@
+{
+  "Resources": {
+    "X": {
+      "Type": "AWS::MediaTailor::PlaybackConfiguration",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "AdDecisionServerUrl": "https://example.com/ads",
+        "VideoContentSourceUrl": "https://example.com/v",
+        "AdsPersonalizationTimeouts": {
+          "AdsRequestTimeoutMilliseconds": 5000,
+          "LiveMaximumAdsPersonalizationTimeMilliseconds": 5000,
+          "VodMaximumAdsPersonalizationTimeMilliseconds": 5000,
+          "PrefetchAdsRequestTimeoutMilliseconds": 5000,
+          "PrefetchMaximumAdsPersonalizationTimeMilliseconds": 5000
+        }
+      }
+    }
+  }
+}

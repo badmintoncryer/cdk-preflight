@@ -1,0 +1,20 @@
+id: pf-transfer-ftp-endpoint-vpc
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Server]
+severity: ERROR
+title: "FTP and FTPS need a VPC endpoint"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (Protocols FTP, EndpointType PUBLIC, IdentityProviderType AWS_LAMBDA) -> \"FTP and FTPS protocols unsupported for EndpointType PUBLIC (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; fail.default-endpoint (the same with EndpointType omitted) -> the same message (ROLLBACK_COMPLETE); pass (EndpointType VPC with a VPC and subnet of the template, AWS_LAMBDA) -> CREATE_COMPLETE. The pass template without EndpointType keeps its EndpointDetails, which a PUBLIC server refuses as well, so the omission is measured (omissionFails). api-probe 2026-12-17 us-east-1: FTP PUBLIC and FTPS PUBLIC (with a certificate) -> (InvalidRequestException) the same message. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it as \"EndpointType must be VPC when Protocols includes FTP\")."
+  expect: "FTP and FTPS protocols unsupported for EndpointType PUBLIC"
+  expect-default-endpoint: "FTP and FTPS protocols unsupported for EndpointType PUBLIC"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Server.EndpointType"
+variants:
+  - { path: "IdentityProviderType", to: "SERVICE_MANAGED", why: "api-probe 2026-12-17 us-east-1: FTP on PUBLIC with SERVICE_MANAGED -> (InvalidRequestException) FTP and FTPS protocols unsupported for IdentityProviderType SERVICE_MANAGED: the deploy fails either way" }
+  - { path: "IdentityProviderType", to: "API_GATEWAY", why: "https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html: \"If Protocol includes either FTP or FTPS, then the EndpointType must be VPC\", whatever the identity provider (an API probe with a placeholder API stops at its lookup first)" }
+  - { path: "IdentityProviderType", to: "AWS_DIRECTORY_SERVICE", why: "https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html: \"If Protocol includes either FTP or FTPS, then the EndpointType must be VPC\", whatever the identity provider (an API probe with a placeholder directory stops at its lookup first)" }
