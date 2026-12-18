@@ -1,0 +1,14 @@
+id: pf-acm-dvo-zone-or-domain
+service: acm
+benchRegion: us-east-1
+resourceTypes: [AWS::CertificateManager::Certificate]
+severity: ERROR
+title: "Every DomainValidationOptions entry has exactly one of HostedZoneId and ValidationDomain"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-certificatemanager-certificate-domainvalidationoption.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "Value null at 'domainValidationOptions.1.member.validationDomain' failed to satisfy constraint: Member must not be null"
+  expect-both: "You can only have value for validationDomain or HostedZoneId but not both."
+addedOn: 2026-12-18

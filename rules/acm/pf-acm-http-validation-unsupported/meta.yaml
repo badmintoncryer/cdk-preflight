@@ -1,0 +1,13 @@
+id: pf-acm-http-validation-unsupported
+service: acm
+benchRegion: us-east-1
+resourceTypes: [AWS::CertificateManager::Certificate]
+severity: ERROR
+title: "A CloudFormation certificate cannot use ValidationMethod HTTP"
+constraintSource: https://docs.aws.amazon.com/acm/latest/userguide/http-validation.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "HTTP validation may be used through other services such as Amazon CloudFront"
+addedOn: 2026-12-18

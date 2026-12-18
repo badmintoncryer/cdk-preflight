@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "C": {
+      "Type": "AWS::CertificateManager::Certificate",
+      "Properties": {
+        "DomainName": "pf-acm-http.appnao.com",
+        "ValidationMethod": "HTTP"
+      }
+    }
+  }
+}

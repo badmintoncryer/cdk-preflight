@@ -1,0 +1,18 @@
+{
+  "Resources": {
+    "C": {
+      "Type": "AWS::CertificateManager::Certificate",
+      "Properties": {
+        "DomainName": "pf-acm-dzd.appnao.com",
+        "ValidationMethod": "DNS",
+        "DomainValidationOptions": [
+          {
+            "DomainName": "pf-acm-dzd.appnao.com",
+            "HostedZoneId": "Z00000000000000000000",
+            "ValidationDomain": "appnao.com"
+          }
+        ]
+      }
+    }
+  }
+}
