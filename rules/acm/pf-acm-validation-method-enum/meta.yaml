@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/acm/latest/APIReference/API_Reques
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-18 us-east-1: fail template (ValidationMethod dns) -> ROLLBACK_COMPLETE with \"1 validation error detected: Value of the input at 'validationMethod' failed to satisfy constraint: Member must satisfy enum value set: [HTTP, DNS, EMAIL]\" (HandlerErrorCode InvalidRequest). api 2026-12-18 us-east-1: RequestCertificate with ValidationMethod dns, Email and NONE is rejected with the same sentence and nothing is created, so the enum is case-sensitive. The registry schema has no enum for ValidationMethod and the bundled engine says nothing. Verified fail-only: the pass template (DNS without a HostedZoneId) would sit in CREATE_IN_PROGRESS until the domain is validated, the same reason as pf-acm-domain-name-cn-64-octets. Lead: emulator sweep 2026-12-18 (AWS Emulator 1.0.1111, acm family) rejected dns / Email / NONE / empty while no rule fired."
   expect: "Member must satisfy enum value set: [HTTP, DNS, EMAIL]"
 addedOn: 2026-12-18

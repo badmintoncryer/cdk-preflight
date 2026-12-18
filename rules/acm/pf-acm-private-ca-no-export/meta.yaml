@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/acm/latest/userguide/acm-exportabl
 upstream: none
 repro:
   method: real-deploy
-  evidence: "PENDING"
+  evidence: "bench 2026-12-18 us-east-1: fail template (CertificateAuthorityArn of a private CA, CertificateExport DISABLED) -> ROLLBACK_COMPLETE with \"One or more of the options specified in the request are not supported for PRIVATE certificate types.\" (HandlerErrorCode InvalidRequest). api 2026-12-18 us-east-1: RequestCertificate with Options.Export ENABLED and with DISABLED is rejected with the same sentence, for a CA ARN in this account and in 123456789012 alike, while Options.CertificateTransparencyLoggingPreference DISABLED with the same CA ARN returned a CertificateArn (deleted at once), which is why the pass template keeps it. Verified fail-only: no private CA is created for the bench (billed). Lead: emulator sweep 2026-12-18 (AWS Emulator 1.0.1111, acm family); the emulator also rejects CertificateTransparencyLoggingPreference on a private certificate, which AWS accepts."
   expect: "One or more of the options specified in the request are not supported for PRIVATE certificate types."
 addedOn: 2026-12-18
