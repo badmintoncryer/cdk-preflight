@@ -11,3 +11,5 @@ repro:
   evidence: "api-probe 2026-12-18 us-east-1 (CreateNotificationRule): Tags aws:x and AWS:x -> ValidationException \"One or more of the following tag keys is reserved: [aws:x]. Tag keys cannot begin with the characters \\\"aws:\\\".\"; bench 2026-12-18 us-east-1: fail (Tags {aws:x: v}) -> aws: prefixed tag key names are not allowed for external use. (ROLLBACK_COMPLETE); pass (Tags {awsx: v}) -> CREATE_COMPLETE; lead: AWS Emulator 1.0.1111 rejects the fail input too (emulator-sweep 2026-12-18)"
   expect: "aws: prefixed tag key names are not allowed for external use"
 addedOn: 2026-12-18
+variants:
+  - { path: DetailType, to: FULL, why: "DetailType only chooses how much of the event the notification carries; none of the measured rejections (all with BASIC, 2026-12-18) names it, the checks are on the resource, event types, targets, name and tags, and FULL itself deployed (enum-values pass template); FULL was not measured against this violation" }

@@ -13,3 +13,5 @@ repro:
   expect-not-arn: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
   expect-chatbot-sns: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
 addedOn: 2026-12-18
+variants:
+  - { path: DetailType, to: FULL, why: "DetailType only chooses how much of the event the notification carries; none of the measured rejections (all with BASIC, 2026-12-18) names it, the checks are on the resource, event types, targets, name and tags, and FULL itself deployed (enum-values pass template); FULL was not measured against this violation" }
