@@ -71,6 +71,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-budgets",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-cloudfront",
       "version": "^3",
       "type": "build"

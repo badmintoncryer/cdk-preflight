@@ -1,0 +1,13 @@
+id: pf-budgets-daily-no-forecast
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "A DAILY budget supports only ACTUAL notifications"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_Notification.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"Unable to create budget - DAILY budget only supports notification type as ACTUAL (Service: Budgets, Status Code: 400, Request ID: 5570b9ca-bfaf-4a0a-a74b-04c04af1c6e2) (SDK Attempt Count: 1)\" (RequestToken: 5b947f6d-bc0d-c604-b067-a13a57b3fb77, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18"
+  expect: "DAILY budget only supports notification type as ACTUAL"
+addedOn: 2026-12-18

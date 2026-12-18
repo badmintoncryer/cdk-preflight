@@ -1,0 +1,13 @@
+id: pf-budgets-historical-options-forecast
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "HistoricalOptions is only allowed with AutoAdjustType HISTORICAL"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_AutoAdjustData.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"Unable to create/update budget - historical options cannot be set for forecast auto adjust type (Service: Budgets, Status Code: 400, Request ID: 448bff84-7f19-4b07-8787-d578e0379271) (SDK Attempt Count: 1)\" (RequestToken: 10a0c897-4e99-c9f9-67f9-d88dc3048ee4, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message. Lead: emulator sweep 2026-12-18 (aws-emulator 1.0.1111, budgets family): the emulator rejected the mutant while no rule fired"
+  expect: "historical options cannot be set for forecast auto adjust type"
+addedOn: 2026-12-18

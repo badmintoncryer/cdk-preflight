@@ -1,0 +1,13 @@
+id: pf-budgets-subscribers-not-empty
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "A budget notification needs at least one subscriber"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_NotificationWithSubscribers.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"1 validation error detected: Value at 'notificationsWithSubscribers.1.member.subscribers' failed to satisfy constraint: Member must have length greater than or equal to 1 (Service: Budgets, Status Code: 400, Request ID: b6aba73b-93bf-4454-9eae-1c12848d7713) (SDK Attempt Count: 1)\" (RequestToken: 4539aa77-a973-cf2b-ec7c-7f61090d30f1, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. the AWS CLI refuses an empty list before sending (its own min check), so the service answer is the one through CloudFormation; the registry schema has no minItems on Subscribers. Lead: emulator sweep 2026-12-18 (aws-emulator 1.0.1111, budgets family): the emulator rejected the mutant while no rule fired"
+  expect: "subscribers' failed to satisfy constraint: Member must have length greater than or equal to 1"
+addedOn: 2026-12-18

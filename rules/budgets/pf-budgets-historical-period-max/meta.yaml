@@ -1,0 +1,13 @@
+id: pf-budgets-historical-period-max
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "BudgetAdjustmentPeriod is at most 60 days, 12 months, 4 quarters or 1 year"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_HistoricalOptions.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"For a timeUnit of MONTHLY, an adjustmentPeriod of 13 is above the maximum value of 12. (Service: Budgets, Status Code: 400, Request ID: b65afb00-82eb-410c-9880-347bcef7a50a) (SDK Attempt Count: 1)\" (RequestToken: 9da7495b-3378-14f2-05e0-73dc2287b487, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18"
+  expect: "is above the maximum value of 12"
+addedOn: 2026-12-18
