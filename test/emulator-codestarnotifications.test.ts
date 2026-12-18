@@ -75,7 +75,7 @@ describe('emulator-sweep CodeStar Notifications mapper', () => {
     expect(() => toApiInput(r({ Resource: { 'Fn::ImportValue': 'x' } }))).toThrow(MapperError);
     expect(() => toApiInput(r({ Name: { Ref: 'P' } }))).toThrow(MapperError);
     expect(() => toApiInput(r({ Resource: { 'Fn::GetAtt': ['Q', 'Arn'] } }))).toThrow(MapperError);
-    expect(() => toApiInput({ Resources: { ...r({}).Resources, Q: { Type: 'AWS::SQS::Queue' } } })).toThrow(MapperError);
+    expect(() => toApiInput({ Resources: { ...r({}).Resources, Q: { Type: 'AWS::Lambda::Function' } } })).toThrow(MapperError);
     expect(() => toApiInput(t({ Q: { Type: 'AWS::SNS::Topic' } }))).toThrow(MapperError);
   });
 
