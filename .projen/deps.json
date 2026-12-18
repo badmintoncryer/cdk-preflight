@@ -311,6 +311,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-schemas",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-secrets-manager",
       "version": "^3",
       "type": "build"
