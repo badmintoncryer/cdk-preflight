@@ -1,0 +1,13 @@
+id: pf-neptunegraph-provisioned-memory-step
+service: neptunegraph
+resourceTypes: [AWS::NeptuneGraph::Graph]
+severity: ERROR
+title: "ProvisionedMemory must be a Neptune Analytics m-NCU step"
+constraintSource: https://docs.aws.amazon.com/neptune-analytics/latest/apiref/API_CreateGraph.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-18 us-east-1: CreateGraph with provisionedMemory 17 / 24 / 100 / 1000 -> \"ValidationException: <n> is not a valid provisioned memory value.\" (emulator 1.0.1111 accepts all four); bench 2026-12-18 us-east-1 (--fail-only): fail -> \"Resource handler returned message: \\\"24 is not a valid provisioned memory value. (Service: NeptuneGraph, Status Code: 400, Request ID: 3170c99d-66b4-4041-bc2c-98b0334af211) (SDK Attempt Count: 1)\\\" (RequestToken: ee80963a-7ed4-e540-27c3-0f27ba54a44f, HandlerErrorCode: InvalidRequest)\" (ROLLBACK_COMPLETE); pass not deployed (graphs are billed per hour): it is the ProvisionedMemory 16 / ReplicaCount 0 graph that pf-neptunegraph-graph-name-lowercase deployed CREATE_COMPLETE on 2026-09-22"
+  expect: "24 is not a valid provisioned memory value"
+benchRegion: us-east-1
+addedOn: 2026-12-18

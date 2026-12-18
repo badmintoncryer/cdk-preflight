@@ -1,0 +1,14 @@
+{
+  "Resources": {
+    "G": {
+      "Type": "AWS::NeptuneGraph::Graph",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Delete",
+      "Properties": {
+        "ProvisionedMemory": 24,
+        "ReplicaCount": 0,
+        "DeletionProtection": false
+      }
+    }
+  }
+}
