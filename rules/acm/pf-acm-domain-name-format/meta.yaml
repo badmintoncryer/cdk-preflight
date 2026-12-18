@@ -13,3 +13,5 @@ repro:
   expect-san: "Value of the input at 'subjectAlternativeNames' failed to satisfy constraint"
   expect-san-length: "Member must have length less than or equal to 253"
 addedOn: 2026-12-18
+variants:
+  - { path: "DomainName", to: "*", why: "api 2026-12-18 us-east-1: DomainName with a space, an underscore, *.*. or a single label is rejected with the same pattern sentence as the trailing dot; the rule fires only on strings outside the API model's own pattern" }
