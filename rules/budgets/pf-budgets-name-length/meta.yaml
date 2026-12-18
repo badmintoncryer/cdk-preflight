@@ -1,0 +1,13 @@
+id: pf-budgets-name-length
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "BudgetName can have at most 100 characters"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_Budget.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"1 validation error detected: Value at 'budget.budgetName' failed to satisfy constraint: Member must have length less than or equal to 100 (Service: Budgets, Status Code: 400, Request ID: 943a78dc-9f11-4883-a6f6-5d5e17164d61) (SDK Attempt Count: 1)\" (RequestToken: f4f957ca-0965-f266-2735-e54cf10bf09a, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18"
+  expect: "Member must have length less than or equal to 100"
+addedOn: 2026-12-18

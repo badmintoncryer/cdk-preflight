@@ -1,0 +1,13 @@
+id: pf-budgets-historical-period-min
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "BudgetAdjustmentPeriod must be at least 1"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_HistoricalOptions.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"1 validation error detected: Value at 'budget.autoAdjustData.historicalOptions.budgetAdjustmentPeriod' failed to satisfy constraint: Member must have value greater than or equal to 1 (Service: Budgets, Status Code: 400, Request ID: 1aaef523-cb3a-41ef-abb2-fa271b59367e) (SDK Attempt Count: 1)\" (RequestToken: 49535dc4-3670-1563-c1ed-285650d7f347, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. the AWS CLI refuses 0 before sending (its own min check), so the service answer is the one through CloudFormation. Lead: emulator sweep 2026-12-18 (aws-emulator 1.0.1111, budgets family): the emulator rejected the mutant while no rule fired"
+  expect: "Member must have value greater than or equal to 1"
+addedOn: 2026-12-18

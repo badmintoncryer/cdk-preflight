@@ -1,0 +1,13 @@
+id: pf-budgets-utilization-limit-100
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "A utilization or coverage budget must have a BudgetLimit of 100"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_Budget.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"Unable to create/update budget - budget limit for SAVINGS_PLANS_UTILIZATION budget must be 100 (Service: Budgets, Status Code: 400, Request ID: ddca4fde-c7b3-4bac-9dd4-040c6cb36b9e) (SDK Attempt Count: 1)\" (RequestToken: c209a9f5-6dc1-b148-a110-cd3fae2e03ef, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18"
+  expect: "budget must be 100"
+addedOn: 2026-12-18

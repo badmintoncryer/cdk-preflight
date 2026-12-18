@@ -1,0 +1,13 @@
+id: pf-budgets-auto-adjust-budget-type
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "Only COST and USAGE budgets can auto-adjust"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_AutoAdjustData.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"Budget type SAVINGS_PLANS_UTILIZATION does not support Auto-Adjusting Budgets (Service: Budgets, Status Code: 400, Request ID: 7ed43498-2886-4569-8efc-09990838b256) (SDK Attempt Count: 1)\" (RequestToken: 8a0792bb-e61d-5ace-97bc-a62cd6849088, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18"
+  expect: "does not support Auto-Adjusting Budgets"
+addedOn: 2026-12-18

@@ -1,0 +1,15 @@
+id: pf-eventschemas-description-length
+service: eventschemas
+resourceTypes: [AWS::EventSchemas::Registry, AWS::EventSchemas::Schema, AWS::EventSchemas::Discoverer]
+severity: ERROR
+title: A registry, schema or discoverer description is at most 256 characters
+constraintSource: https://docs.aws.amazon.com/eventbridge/latest/schema-reference/
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: a registry Description of 257 characters -> ROLLBACK_COMPLETE \"Malformed request.\" (256 deploys: pass template). Fail templates per type, 2026-12-18 us-east-1, each ROLLBACK_COMPLETE: schema (Schema Description of 257 characters) -> Malformed request.; discoverer (Discoverer Description of 257 characters, on an event bus of its own) -> Malformed request."
+  expect: "Malformed request."
+  expect-schema: "Malformed request."
+  expect-discoverer: "Malformed request."
+addedOn: 2026-12-18

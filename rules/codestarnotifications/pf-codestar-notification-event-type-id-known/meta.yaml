@@ -1,0 +1,15 @@
+id: pf-codestar-notification-event-type-id-known
+service: codestarnotifications
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeStarNotifications::NotificationRule]
+severity: WARN
+title: "A notification rule's event type IDs are ones CodeStar Notifications lists"
+constraintSource: https://docs.aws.amazon.com/codestar-notifications/latest/APIReference/API_CreateNotificationRule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-18 us-east-1 (CreateNotificationRule): codedeploy-application-deployment-bogus, codedeploy-bogus -> ValidationException \"The notification rule cannot be created or modified because the following notification event type ID is not valid: codedeploy-application-deployment-bogus.\"; ListEventTypes listed 38 ids that day; bench 2026-12-18 us-east-1: fail (codebuild-project-build-state-bogus) -> Resource handler returned message: \"Invalid request provided: AWS::CodeStarNotifications::NotificationRule\" (RequestToken: 080d0a27-b255-b374-87dd-c0daedcc5c9a, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (codebuild-project-build-state-succeeded) -> CREATE_COMPLETE; WARN because the list is a snapshot AWS can extend; lead: AWS Emulator 1.0.1111 rejects the fail input too (emulator-sweep 2026-12-18)"
+  expect: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
+addedOn: 2026-12-18
+variants:
+  - { path: DetailType, to: FULL, why: "DetailType only chooses how much of the event the notification carries; none of the measured rejections (all with BASIC, 2026-12-18) names it, the checks are on the resource, event types, targets, name and tags, and FULL itself deployed (enum-values pass template); FULL was not measured against this violation" }

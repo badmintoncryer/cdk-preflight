@@ -1,0 +1,17 @@
+id: pf-codestar-notification-target-address-type
+service: codestarnotifications
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeStarNotifications::NotificationRule, AWS::SNS::Topic, AWS::SQS::Queue, AWS::Lambda::Function, AWS::S3::Bucket, AWS::Events::EventBus, AWS::Logs::LogGroup, AWS::Kinesis::Stream, AWS::IAM::Role]
+severity: ERROR
+title: "A notification rule target's TargetAddress is an ARN of the TargetType's kind"
+constraintSource: https://docs.aws.amazon.com/codestar-notifications/latest/APIReference/API_Target.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-18 us-east-1 (CreateNotificationRule): TargetType SNS with an SQS queue ARN or a Chatbot channel ARN, and AWSChatbotSlack with an SNS topic ARN -> ValidationException \"The target address is not a resource for the target type. The value for a target address must be the ARN for a resource of the target type.\"; SNS with not-an-arn -> \"The target cannot be added or modified for the notification rule because the target ARN is not valid.\"; bench 2026-12-18 us-east-1: fail (SNS, GetAtt of an SQS queue) -> Resource handler returned message: \"Invalid request provided: AWS::CodeStarNotifications::NotificationRule\" (RequestToken: ee092e94-c04c-8bfe-af6c-a3ed31d89c14, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); fail.chatbot-sns (AWSChatbotSlack, Ref of an SNS topic) -> Resource handler returned message: \"Invalid request provided: AWS::CodeStarNotifications::NotificationRule\" (RequestToken: 33d150e0-0a01-b830-945b-43446a8e2bc4, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); fail.not-arn (SNS, not-an-arn) -> Resource handler returned message: \"Invalid request provided: AWS::CodeStarNotifications::NotificationRule\" (RequestToken: 19a8319c-04d2-1a0d-3ca3-2a9de62ea4b8, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (SNS, Ref of the topic) -> CREATE_COMPLETE; lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check, emulator-sweep 2026-12-18)"
+  expect: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
+  expect-not-arn: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
+  expect-chatbot-sns: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
+addedOn: 2026-12-18
+variants:
+  - { path: DetailType, to: FULL, why: "DetailType only chooses how much of the event the notification carries; none of the measured rejections (all with BASIC, 2026-12-18) names it, the checks are on the resource, event types, targets, name and tags, and FULL itself deployed (enum-values pass template); FULL was not measured against this violation" }

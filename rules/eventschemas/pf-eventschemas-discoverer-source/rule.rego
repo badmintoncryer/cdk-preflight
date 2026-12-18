@@ -39,3 +39,17 @@ violation contains make_diag_full("pf-eventschemas-discoverer-source", "ERROR", 
 	r != ""
 	r != region
 }
+
+# SourceArn must be an ARN. Measured 2026-12-18, us-east-1: SourceArn 'default'
+# (a bus name, not its ARN) gives "Malformed request." (the API model takes 20
+# to 1600 characters).
+violation contains make_diag_full("pf-eventschemas-discoverer-source", "ERROR", name,
+	"Properties.SourceArn",
+	sprintf("SourceArn '%s' is not an ARN; CreateDiscoverer fails (with 'default': \"Malformed request.\")", [s]),
+	"Give the event bus ARN (Fn::GetAtt <bus>.Arn), not its name",
+	_pf_schdisc_url) if {
+	some name in resources_of_type("AWS::EventSchemas::Discoverer")
+	s := _pf_lit(name, "Properties.SourceArn")
+	is_string(s)
+	not startswith(s, "arn:")
+}

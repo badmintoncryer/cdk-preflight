@@ -1,0 +1,15 @@
+id: pf-budgets-time-unit-supported
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "TimeUnit must be DAILY, MONTHLY, QUARTERLY, ANNUALLY or CUSTOM (WEEKLY is in the API model but refused)"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_Budget.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"Budget time unit [WEEKLY] is not valid. Currently, we support [DAILY, MONTHLY, QUARTERLY, ANNUALLY]. (Service: Budgets, Status Code: 400, Request ID: b6e9708c-aa13-4bcd-b50c-d4d604472256) (SDK Attempt Count: 1)\" (RequestToken: ab70a749-aec2-27f7-5e3d-87680e783f05, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18"
+  expect: "Budget time unit [WEEKLY] is not valid"
+addedOn: 2026-12-18
+variants:
+  - { path: "Budget.TimeUnit", to: "*", why: "bench 2026-12-18 us-east-1: WEEKLY rejected (\"Currently, we support [DAILY, MONTHLY, QUARTERLY, ANNUALLY]\"); api-probe 2026-12-18: monthly rejected by the enum [WEEKLY, ANNUALLY, MONTHLY, CUSTOM, QUARTERLY, DAILY], CUSTOM with a TimePeriod accepted; every string outside the five allowed values is refused by one of the two checks" }

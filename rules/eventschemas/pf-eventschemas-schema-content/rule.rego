@@ -55,3 +55,20 @@ violation contains make_diag_full("pf-eventschemas-schema-content", "ERROR", nam
 	obj := _pf_schcontent_openapi(name)
 	object.get(obj, "$schema", "__pf_absent") != "__pf_absent"
 }
+
+# Measured 2026-12-18, us-east-1: an OpenApi3 schema whose Content is the JSON
+# array [] gives "Content is not valid OpenAPI 3.0: expected object, but got
+# array". Only OpenApi3 is judged: JSONSchemaDraft4 was not measured.
+violation contains make_diag_full("pf-eventschemas-schema-content", "ERROR", name,
+	"Properties.Content",
+	sprintf("Type is OpenApi3 but Content is a JSON %s, not an object; CreateSchema fails with \"Content is not valid OpenAPI 3.0: expected object\" (measured with an array)", [k]),
+	"Make Content a JSON object (an OpenAPI 3.0 document)",
+	_pf_schcontent_url) if {
+	some name in resources_of_type("AWS::EventSchemas::Schema")
+	resolve(name, "Properties.Type") == "OpenApi3"
+	raw := _pf_schcontent_raw(name)
+	json.is_valid(raw)
+	v := json.unmarshal(raw)
+	not is_object(v)
+	k := type_name(v)
+}

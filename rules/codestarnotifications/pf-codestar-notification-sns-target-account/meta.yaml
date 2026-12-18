@@ -1,0 +1,15 @@
+id: pf-codestar-notification-sns-target-account
+service: codestarnotifications
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeStarNotifications::NotificationRule]
+severity: ERROR
+title: "A notification rule's SNS target is in the account the rule deploys to"
+constraintSource: https://docs.aws.amazon.com/codestar-notifications/latest/APIReference/API_Target.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-18 us-east-1 (CreateNotificationRule): SNS target arn:aws:sns:us-east-1:111122223333:t -> ValidationException \"The SNS topic cannot be added to the notification rule. The target SNS topic account ID and the user account ID do not match. SNS topics can only be added if they are in the same AWS account as the notification rule.\" (a topic in another Region of the same account, and one that does not exist, were accepted); bench 2026-12-18 us-east-1: fail (TargetAddress arn:aws:sns:us-east-1:111122223333:cdkpf-csn) -> Resource handler returned message: \"Invalid request provided: AWS::CodeStarNotifications::NotificationRule\" (RequestToken: 120bef82-d0b6-a2f7-2767-c51dc5270154, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (Ref of a topic in the stack) -> CREATE_COMPLETE; the rule reads data.cdk_preflight.deploy_account and is silent when the stack account is not concrete; lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check, emulator-sweep 2026-12-18)"
+  expect: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
+addedOn: 2026-12-18
+variants:
+  - { path: DetailType, to: FULL, why: "DetailType only chooses how much of the event the notification carries; none of the measured rejections (all with BASIC, 2026-12-18) names it, the checks are on the resource, event types, targets, name and tags, and FULL itself deployed (enum-values pass template); FULL was not measured against this violation" }

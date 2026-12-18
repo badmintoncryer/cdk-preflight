@@ -71,6 +71,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-budgets",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-cloudfront",
       "version": "^3",
       "type": "build"
@@ -96,12 +101,22 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-codecommit",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-codedeploy",
       "version": "^3",
       "type": "build"
     },
     {
       "name": "@aws-sdk/client-codepipeline",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-codestar-notifications",
       "version": "^3",
       "type": "build"
     },
@@ -246,6 +261,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-neptune-graph",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-neptune",
       "version": "^3",
       "type": "build"
@@ -307,6 +327,11 @@
     },
     {
       "name": "@aws-sdk/client-s3vectors",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-schemas",
       "version": "^3",
       "type": "build"
     },

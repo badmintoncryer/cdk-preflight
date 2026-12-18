@@ -1,0 +1,15 @@
+id: pf-codestar-notification-tags-max
+service: codestarnotifications
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeStarNotifications::NotificationRule]
+severity: ERROR
+title: "A notification rule carries at most 50 tags"
+constraintSource: https://docs.aws.amazon.com/codestar-notifications/latest/APIReference/API_CreateNotificationRule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-18 us-east-1 (CreateNotificationRule): 51 tags -> ValidationException \"Cannot add a tag to the following resource: ... The maximum number of tags for an AWS resource has been reached. Remove unneeded tags from the resource and then try again.\"; bench 2026-12-18 us-east-1: fail (51 tags) -> Resource handler returned message: \"Invalid request provided: AWS::CodeStarNotifications::NotificationRule\" (RequestToken: 61e7960a-c986-5ee5-34dc-8c13c0a7215c, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (50 tags; the CloudFormation system tags do not count against the 50) -> CREATE_COMPLETE; lead: AWS Emulator 1.0.1111 rejects the fail input too, with another message (LimitExceededException \"A notification rule holds at most 50 tags\", emulator-sweep 2026-12-18)"
+  expect: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
+addedOn: 2026-12-18
+variants:
+  - { path: DetailType, to: FULL, why: "DetailType only chooses how much of the event the notification carries; none of the measured rejections (all with BASIC, 2026-12-18) names it, the checks are on the resource, event types, targets, name and tags, and FULL itself deployed (enum-values pass template); FULL was not measured against this violation" }

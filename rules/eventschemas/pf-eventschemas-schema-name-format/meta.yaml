@@ -1,0 +1,14 @@
+id: pf-eventschemas-schema-name-format
+service: eventschemas
+resourceTypes: [AWS::EventSchemas::Schema]
+severity: ERROR
+title: A schema name uses only letters, digits, _ . - @ and is at most 385 characters
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-eventschemas-schema.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: SchemaName 'cdkpf bench es' -> ROLLBACK_COMPLETE \"Parameter SchemaName doesn't match pattern ^[a-zA-Z0-9_\\\\.\\\\-\\\\@]+$\". Branch fail template 2026-12-18 us-east-1 (CDKPF_FAIL_VARIANT=length), ROLLBACK_COMPLETE: length (SchemaName of 386 characters) -> Parameter SchemaName length can not exceed 385 characters; 385 characters deploys (pass template)."
+  expect: "Parameter SchemaName doesn't match pattern"
+  expect-length: "Parameter SchemaName length can not exceed 385 characters"
+addedOn: 2026-12-18

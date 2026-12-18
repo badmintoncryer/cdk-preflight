@@ -1,0 +1,13 @@
+id: pf-budgets-notification-duplicate
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "Two notifications of a budget cannot have the same type, operator, threshold and threshold type"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_Notification.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"Unable to create notification: { notificationType: ACTUAL, comparisionOperator: GREATER_THAN, threshold: 80.0 } for budget: cdkpf-05e92de0-fa88-11f1-9c2c-0affc70df5c5 - the notification already exists. (Service: Budgets, Status Code: 400, Request ID: e1340628-7d49-4b3e-a8dd-26ae9dc76f09) (SDK Attempt Count: 1)\" (RequestToken: 83a1f260-4d50-2696-20d3-b083041ada1f, HandlerErrorCode: AlreadyExists) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18 Caution: the rolled-back fail stack leaves its budget behind (CreateBudget creates the budget and the first notification before the duplicate fails; found and deleted by hand on 2026-12-18), so a bench run of this rule must be followed by deleting the cdkpf-<stack id> budget"
+  expect: "the notification already exists"
+addedOn: 2026-12-18
