@@ -1,0 +1,23 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Resources": {
+  "Bus": {
+   "Type": "AWS::Events::EventBus",
+   "Properties": {
+    "Name": "cdkpf-bench-es-bus"
+   }
+  },
+  "D": {
+   "Type": "AWS::EventSchemas::Discoverer",
+   "Properties": {
+    "SourceArn": {
+     "Fn::GetAtt": [
+      "Bus",
+      "Arn"
+     ]
+    },
+    "Description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+   }
+  }
+ }
+}

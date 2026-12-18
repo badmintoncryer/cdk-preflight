@@ -1,0 +1,13 @@
+id: pf-eventschemas-schema-type
+service: eventschemas
+resourceTypes: [AWS::EventSchemas::Schema]
+severity: ERROR
+title: A schema Type is OpenApi3 or JSONSchemaDraft4, spelled exactly
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-eventschemas-schema.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: Type OPENAPI3 -> ROLLBACK_COMPLETE \"Invalid schema type: OPENAPI3. Schema type must be one of: [OpenApi3 JSONSchemaDraft4].\" A JSONSchemaDraft4 schema deploys (pass template)."
+  expect: "Schema type must be one of: [OpenApi3 JSONSchemaDraft4]"
+addedOn: 2026-12-18

@@ -1,0 +1,14 @@
+id: pf-eventschemas-registry-name-format
+service: eventschemas
+resourceTypes: [AWS::EventSchemas::Registry]
+severity: ERROR
+title: A registry name is at most 64 characters and has no whitespace
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-eventschemas-registry.html
+upstream: none
+benchRegion: us-east-1
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: RegistryName of 65 characters -> ROLLBACK_COMPLETE \"Parameter RegistryName length can not exceed 64 characters\" (64 deploys: pass template); also measured by schemas:CreateRegistry the same day. Branch fail template 2026-12-18 us-east-1 (CDKPF_FAIL_VARIANT=chars), ROLLBACK_COMPLETE: chars (RegistryName 'cdkpf bench es') -> Unsupported operation."
+  expect: "Parameter RegistryName length can not exceed 64 characters"
+  expect-chars: "Unsupported operation."
+addedOn: 2026-12-18
