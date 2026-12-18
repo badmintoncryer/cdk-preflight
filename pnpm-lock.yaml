@@ -66,6 +66,9 @@ importers:
       '@aws-sdk/client-bedrock-data-automation':
         specifier: ^3
         version: 3.1189.0
+      '@aws-sdk/client-budgets':
+        specifier: ^3
+        version: 3.1193.0
       '@aws-sdk/client-cloudfront':
         specifier: ^3
         version: 3.1188.0
@@ -398,6 +401,10 @@ packages:
 
   '@aws-sdk/client-bedrock@3.1189.0':
     resolution: {integrity: sha512-CUIof+9UwtAJtc4WXTgyJx531Cby2k1ETLHZrkkY0T/bqaujNU2zuk/XI7UDjHzBlRTr0UWdwB6jiVuBFwfc1Q==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-budgets@3.1193.0':
+    resolution: {integrity: sha512-8hOJSeWFEpynxN4De3SmYljdSftD6dfCshKHxoZml/mfaIfvMrujsj2c4RQBeb9TUcXDLC5h8q9EbKOgvPphdA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-cloudformation@3.1187.0':
@@ -3946,6 +3953,17 @@ snapshots:
       '@aws-sdk/token-providers': 3.1189.0
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-budgets@3.1193.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/credential-provider-node': 3.973.2
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
       '@smithy/fetch-http-handler': 5.8.1
       '@smithy/node-http-handler': 4.14.2
       '@smithy/types': 4.21.0
