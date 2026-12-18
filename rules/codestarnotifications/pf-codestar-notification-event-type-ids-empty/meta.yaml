@@ -1,0 +1,13 @@
+id: pf-codestar-notification-event-type-ids-empty
+service: codestarnotifications
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeStarNotifications::NotificationRule]
+severity: ERROR
+title: "A notification rule lists at least one event type"
+constraintSource: https://docs.aws.amazon.com/codestar-notifications/latest/APIReference/API_CreateNotificationRule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-18 us-east-1 (CreateNotificationRule): EventTypeIds [] -> ValidationException \"Cannot create or modify the notification rule because at least one eventTypeId is required.\"; bench 2026-12-18 us-east-1: fail (EventTypeIds []) -> Resource handler returned message: \"Invalid request provided: AWS::CodeStarNotifications::NotificationRule\" (RequestToken: 6615d12d-9562-48f3-1ea1-994e64d9d686, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (one event type) -> CREATE_COMPLETE; lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check, emulator-sweep 2026-12-18)"
+  expect: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
+addedOn: 2026-12-18

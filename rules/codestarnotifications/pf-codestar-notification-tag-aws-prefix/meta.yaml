@@ -1,0 +1,13 @@
+id: pf-codestar-notification-tag-aws-prefix
+service: codestarnotifications
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeStarNotifications::NotificationRule]
+severity: ERROR
+title: "A notification rule's tag keys do not start with aws:"
+constraintSource: https://docs.aws.amazon.com/codestar-notifications/latest/APIReference/API_CreateNotificationRule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-18 us-east-1 (CreateNotificationRule): Tags aws:x and AWS:x -> ValidationException \"One or more of the following tag keys is reserved: [aws:x]. Tag keys cannot begin with the characters \\\"aws:\\\".\"; bench 2026-12-18 us-east-1: fail (Tags {aws:x: v}) -> aws: prefixed tag key names are not allowed for external use. (ROLLBACK_COMPLETE); pass (Tags {awsx: v}) -> CREATE_COMPLETE; lead: AWS Emulator 1.0.1111 rejects the fail input too (emulator-sweep 2026-12-18)"
+  expect: "aws: prefixed tag key names are not allowed for external use"
+addedOn: 2026-12-18

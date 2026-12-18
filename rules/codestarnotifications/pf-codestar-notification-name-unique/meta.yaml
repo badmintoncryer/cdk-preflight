@@ -1,0 +1,13 @@
+id: pf-codestar-notification-name-unique
+service: codestarnotifications
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeStarNotifications::NotificationRule]
+severity: ERROR
+title: "Notification rules in one template have different names"
+constraintSource: https://docs.aws.amazon.com/codestar-notifications/latest/APIReference/API_CreateNotificationRule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-18 us-east-1 (CreateNotificationRule): a second rule with the same Name (another resource, or the same resource with another event) -> ResourceAlreadyExistsException; the same resource, events and target under another name was accepted; bench 2026-12-18 us-east-1: fail (two rules named cdkpf-csn-dupname-f) -> Resource handler returned message: \"The notification rule was not created because another notification rule already exists with the same name. Notification rule names must be unique within an AWS account. This helps prevent exceeding the maximum allowed number of notification rules. (Service: CodestarNotifications, Status Code: 409, Request ID: 2f6e7726-cf85-4f11-8792-729e04d5523e) (SDK Attempt Count: 1)\" (RequestToken: 99ed7a5e-ddef-7ef2-0a43-3d948b89892f, HandlerErrorCode: AlreadyExists) (ROLLBACK_COMPLETE); pass (two rules with different names on the same project) -> CREATE_COMPLETE; lead: AWS Emulator 1.0.1111 rejects the fail input too (emulator-sweep 2026-12-18)"
+  expect: "another notification rule already exists with the same name"
+addedOn: 2026-12-18

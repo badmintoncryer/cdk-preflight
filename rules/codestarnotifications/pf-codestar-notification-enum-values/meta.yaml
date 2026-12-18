@@ -1,0 +1,14 @@
+id: pf-codestar-notification-enum-values
+service: codestarnotifications
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeStarNotifications::NotificationRule]
+severity: ERROR
+title: "A notification rule's DetailType and Status are upper-case enum values"
+constraintSource: https://docs.aws.amazon.com/codestar-notifications/latest/APIReference/API_CreateNotificationRule.html
+upstream: pending-engine
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail (DetailType basic) -> Validation failed with 1 error(s). Call DescribeEvents to retrieve the full list of issues with resource and property details, resolve each error, then retry the operation. [DescribeEvents: PROPERTY_VALIDATION Notify /Resources/Notify/Properties/DetailType: basic is not a valid enum value. Supported values: [BASIC, FULL]] (ROLLBACK_COMPLETE); fail.status (Status enabled) -> [DescribeEvents: PROPERTY_VALIDATION Notify /Resources/Notify/Properties/Status: enabled is not a valid enum value. Supported values: [ENABLED, DISABLED]] (ROLLBACK_COMPLETE); pass (FULL, DISABLED) -> CREATE_COMPLETE; the bundled engine reports neither as an error (W3030 only, emulator-sweep 2026-12-18 found it silent); api-probe: CreateNotificationRule also rejects them (\"Member must satisfy enum value set: [BASIC, FULL]\"); lead: AWS Emulator 1.0.1111 rejects the fail input too (emulator-sweep 2026-12-18)"
+  expect: "basic is not a valid enum value"
+  expect-status: "enabled is not a valid enum value"
+addedOn: 2026-12-18

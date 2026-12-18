@@ -1,0 +1,13 @@
+id: pf-codestar-notification-resource-account
+service: codestarnotifications
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeStarNotifications::NotificationRule]
+severity: ERROR
+title: "A notification rule's Resource is in the account the rule deploys to"
+constraintSource: https://docs.aws.amazon.com/codestar-notifications/latest/APIReference/API_CreateNotificationRule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-18 us-east-1 (CreateNotificationRule): Resource arn:aws:codedeploy:us-east-1:111122223333:application:x -> ValidationException \"The notification rule cannot be added to the resource. The account ID for the resource and the user account ID do not match. Notification rules can only be added to resources in the same AWS account.\" (the Region check, \"The AWS Region for the resource and the notification rule do not match\", answers only when the account matches, so a literal fixture cannot reach it); bench 2026-12-18 us-east-1: fail (Resource arn:aws:codebuild:us-east-1:111122223333:project/cdkpf-csn) -> Resource handler returned message: \"Invalid request provided: AWS::CodeStarNotifications::NotificationRule\" (RequestToken: 4c1e21b5-5644-1323-c799-4071b54524f0, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (GetAtt of a project in the stack) -> CREATE_COMPLETE; the rule reads data.cdk_preflight.deploy_account and is silent when the stack account is not concrete; lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check, emulator-sweep 2026-12-18)"
+  expect: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
+addedOn: 2026-12-18

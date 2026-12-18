@@ -1,0 +1,15 @@
+id: pf-codestar-notification-tag-format
+service: codestarnotifications
+benchRegion: us-east-1
+resourceTypes: [AWS::CodeStarNotifications::NotificationRule]
+severity: ERROR
+title: "A notification rule's tag keys are at most 128 and values at most 256 characters from the allowed set"
+constraintSource: https://docs.aws.amazon.com/codestar-notifications/latest/APIReference/API_CreateNotificationRule.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-18 us-east-1 (CreateNotificationRule): a 257-character value, a 129-character key, a key k* and a value v# -> ValidationException \"1 validation error detected: ... at 'tags' failed to satisfy constraint: Map value must satisfy constraint: [Member must have length less than or equal to 256, Member must have length greater than or equal to 0, Member must satisfy regular expression pattern: ^([\\p{L}\\p{Z}\\p{N}_.:/=+\\-@]*)$]\" (Map keys ... 128 for keys); bench 2026-12-18 us-east-1: fail (a 257-character value) -> Resource handler returned message: \"Invalid request provided: AWS::CodeStarNotifications::NotificationRule\" (RequestToken: b87fc1e9-e328-7bad-e2a1-98c5fd5e112f, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); fail.key-length (a 129-character key) -> Resource handler returned message: \"Invalid request provided: AWS::CodeStarNotifications::NotificationRule\" (RequestToken: a218b4f7-6c00-9e01-0a13-c66fff1dafec, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); fail.charset (value v#) -> Resource handler returned message: \"Invalid request provided: AWS::CodeStarNotifications::NotificationRule\" (RequestToken: 2c9efb10-6aef-16a6-9941-4ea53445d6fe, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (a 128-character key with a 256-character value, and k_.:/=+-@ 1 = v_.:/=+-@ 1) -> CREATE_COMPLETE; lead: AWS Emulator 1.0.1111 rejects the long value and the value charset but accepts the 129-character key and a key k* (emulator-sweep 2026-12-18)"
+  expect: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
+  expect-charset: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
+  expect-key-length: "Invalid request provided: AWS::CodeStarNotifications::NotificationRule"
+addedOn: 2026-12-18

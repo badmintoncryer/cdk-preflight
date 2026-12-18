@@ -15,6 +15,7 @@
  *   AWS::CodeDeploy::Application   -> CreateApplication（ApplicationName と ComputePlatform だけ）
  *   AWS::CodePipeline::Pipeline    -> CreatePipeline（S3 ソースと手動承認の 2 ステージの最小の代役。共有ロールと
  *                                     アーティファクトのバケットを接続ごとに 1 度作る）
+ *   AWS::SQS::Queue                -> CreateQueue（名前だけ。SNS の宛先に間違えて書かれるキュー）
  *   AWS::SNS::Topic                -> CreateTopic（TopicName と FifoTopic だけ。暗号化やポリシーは CreateNotificationRule が
  *                                     見ない: 実機でも alias/aws/sns のトピックが作成時に受理される）
  * 代役はルールの判定に関わる性質（種類・名前・FIFO か）だけを写し、それ以外のプロパティは読まない。
@@ -53,6 +54,8 @@ import { CreateRoleCommand, GetRoleCommand, IAMClient } from '@aws-sdk/client-ia
 import { CreateBucketCommand, HeadBucketCommand, S3Client } from '@aws-sdk/client-s3';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { CreateTopicCommand, DeleteTopicCommand, SNSClient } from '@aws-sdk/client-sns';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { CreateQueueCommand, DeleteQueueCommand, SQSClient } from '@aws-sdk/client-sqs';
 import {
   ApiFamily, canonicalJson, clientConfig, clone, EmulatorConnection, EmulatorOutcome, KnownGap,
   localOnly, MapperError, Mutant, serviceError, subsetMismatches,
@@ -66,13 +69,14 @@ export const EMULATOR_ACCOUNT = '000000000000';
 const TEMPLATE_ACCOUNT = '123456789012';
 
 /** 代役を作るリソースタイプ。 */
-export type StandIn = 'codebuild' | 'codecommit' | 'codedeploy' | 'codepipeline' | 'topic' | 'slack' | 'teams';
+export type StandIn = 'codebuild' | 'codecommit' | 'codedeploy' | 'codepipeline' | 'topic' | 'queue' | 'slack' | 'teams';
 export const STAND_IN: Readonly<Record<string, StandIn>> = {
   'AWS::CodeBuild::Project': 'codebuild',
   'AWS::CodeCommit::Repository': 'codecommit',
   'AWS::CodeDeploy::Application': 'codedeploy',
   'AWS::CodePipeline::Pipeline': 'codepipeline',
   'AWS::SNS::Topic': 'topic',
+  'AWS::SQS::Queue': 'queue',
   'AWS::Chatbot::SlackChannelConfiguration': 'slack',
   'AWS::Chatbot::MicrosoftTeamsChannelConfiguration': 'teams',
 };
@@ -135,7 +139,7 @@ export function refString(v: unknown, where: string, rs: Record<string, any>): s
   if (k === 'Fn::GetAtt') {
     const [id, att] = Array.isArray(x) ? x : typeof x === 'string' ? x.split('.') : [];
     const s = standIn(String(id));
-    const ok = (att === 'Arn' && s !== 'codedeploy' && s !== 'codepipeline') || (att === 'TopicArn' && s === 'topic');
+    const ok = (att === 'Arn' && s !== 'codedeploy' && s !== 'codepipeline' && s !== 'topic') || (att === 'TopicArn' && s === 'topic');
     if (!ok) throw new MapperError(`${where}: Fn::GetAtt ${id}.${att} is not supported`);
     return `{{arn:${id}}}`;
   }
@@ -208,7 +212,7 @@ export function mapRule(p: Record<string, any>, where: string, rs: Record<string
 function standInSpec(id: string, res: Record<string, any>): StandInSpec {
   const kind = STAND_IN[res.Type];
   const p = isObj(res.Properties) ? res.Properties : {};
-  const nameKey = { codebuild: 'Name', codecommit: 'RepositoryName', codedeploy: 'ApplicationName', codepipeline: 'Name', topic: 'TopicName', slack: 'ConfigurationName', teams: 'ConfigurationName' }[kind];
+  const nameKey = { codebuild: 'Name', codecommit: 'RepositoryName', codedeploy: 'ApplicationName', codepipeline: 'Name', topic: 'TopicName', queue: 'QueueName', slack: 'ConfigurationName', teams: 'ConfigurationName' }[kind];
   const name = typeof p[nameKey] === 'string' ? p[nameKey] : undefined;
   const fifo = kind === 'topic' && (p.FifoTopic === true || p.FifoTopic === 'true') ? true : undefined;
   const computePlatform = kind === 'codedeploy' && typeof p.ComputePlatform === 'string' ? p.ComputePlatform : undefined;
@@ -250,6 +254,7 @@ interface Clients {
   readonly cd: CodeDeployClient;
   readonly cp: CodePipelineClient;
   readonly sns: SNSClient;
+  readonly sqs: SQSClient;
   readonly iam: IAMClient;
   readonly s3: S3Client;
   shared?: Promise<void>;
@@ -266,10 +271,11 @@ function cs(conn: EmulatorConnection): Clients {
       cd: new CodeDeployClient(clientConfig(conn)),
       cp: new CodePipelineClient(clientConfig(conn)),
       sns: new SNSClient(clientConfig(conn)),
+      sqs: new SQSClient(clientConfig(conn)),
       iam: new IAMClient(clientConfig(conn)),
       s3: new S3Client({ ...clientConfig(conn), forcePathStyle: true }),
     };
-    for (const cl of [c.csn, c.cb, c.cc, c.cd, c.cp, c.sns, c.iam, c.s3]) localOnly(cl as any, host);
+    for (const cl of [c.csn, c.cb, c.cc, c.cd, c.cp, c.sns, c.sqs, c.iam, c.s3]) localOnly(cl as any, host);
     clients.set(conn, c);
   }
   return c;
@@ -340,6 +346,12 @@ async function createStandIn(c: Clients, s: StandInSpec, cleanup: (() => Promise
       const arn = r.TopicArn ?? arnOf('sns', topicName);
       cleanup.push(() => c.sns.send(new DeleteTopicCommand({ TopicArn: arn })));
       return { ref: arn, arn };
+    }
+    case 'queue': {
+      const r = await c.sqs.send(new CreateQueueCommand({ QueueName: name }));
+      const url = r.QueueUrl ?? '';
+      cleanup.push(() => c.sqs.send(new DeleteQueueCommand({ QueueUrl: url })));
+      return { ref: url, arn: arnOf('sqs', name) };
     }
     default: {
       const arn = `arn:aws:chatbot::${EMULATOR_ACCOUNT}:chat-configuration/${s.kind === 'slack' ? 'slack-channel' : 'microsoft-teams-channel'}/${name}`;
