@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3936-blue" alt="3936 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3960-blue" alt="3960 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -258,7 +258,7 @@ See [docs/rules.md](docs/rules.md) for the generated rule table.
 
 <!-- supported-resources:start -->
 <details>
-<summary><b>475 resource types across 90 services</b> — click to expand</summary>
+<summary><b>480 resource types across 90 services</b> — click to expand</summary>
 
 Resource names are relative to `AWS::<Service>::`; the number in parentheses is how many rules target that type.
 
@@ -280,7 +280,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **BedrockAgentCore** | `ApiKeyCredentialProvider` (1), `BrowserCustom` (2), `BrowserProfile` (1), `CapacityProvider` (8), `CodeInterpreterCustom` (2), `ConfigurationBundle` (3), `Dataset` (2), `Evaluator` (4), `Gateway` (16), `GatewayRateLimit` (5), `GatewayRule` (5), `GatewayTarget` (12), `Harness` (3), `HarnessEndpoint` (2), `Memory` (14), `OAuth2CredentialProvider` (5), `OnlineEvaluationConfig` (3), `PaymentCredentialProvider` (1), `PaymentManager` (1), `Policy` (3), `ResourcePolicy` (1), `Runtime` (16), `RuntimeEndpoint` (1) |
 | **Budgets** | `Budget` (30) |
 | **Cassandra** | `Keyspace` (3), `Table` (21), `Type` (12) |
-| **CertificateManager** | `Certificate` (4) |
+| **CertificateManager** | `Certificate` (10) |
 | **CloudFormation** | `GuardHook` (1), `Stack` (2), `StackSet` (6) |
 | **CloudFront** | `AnycastIpList` (1), `CachePolicy` (7), `ContinuousDeploymentPolicy` (5), `Distribution` (60), `Function` (5), `KeyGroup` (1), `KeyValueStore` (2), `OriginRequestPolicy` (5), `PublicKey` (1), `RealtimeLogConfig` (3), `ResponseHeadersPolicy` (8), `VpcOrigin` (2) |
 | **CloudTrail** | `EventDataStore` (1), `Trail` (29) |
@@ -293,11 +293,11 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **Cognito** | `IdentityPool` (3), `IdentityPoolRoleAttachment` (7), `LogDeliveryConfiguration` (3), `ManagedLoginBranding` (2), `UserPool` (59), `UserPoolClient` (24), `UserPoolDomain` (7), `UserPoolGroup` (1), `UserPoolIdentityProvider` (11), `UserPoolResourceServer` (5), `UserPoolRiskConfigurationAttachment` (6), `UserPoolUICustomizationAttachment` (2) |
 | **Config** | `ConfigRule` (11), `ConfigurationAggregator` (4), `ConfigurationRecorder` (8), `ConformancePack` (4), `DeliveryChannel` (1), `RemediationConfiguration` (5) |
 | **DirectoryService** | `MicrosoftAD` (12) |
-| **DMS** | `EventSubscription` (1) |
+| **DMS** | `Endpoint` (6), `EventSubscription` (1), `ReplicationSubnetGroup` (2) |
 | **DocDB** | `DBCluster` (21), `DBInstance` (1), `DBSubnetGroup` (3), `EventSubscription` (1) |
 | **DocDBElastic** | `Cluster` (18) |
 | **DynamoDB** | `GlobalTable` (25), `Table` (38) |
-| **EC2** | `ClientVpnAuthorizationRule` (1), `ClientVpnEndpoint` (6), `CustomerGateway` (1), `DHCPOptions` (3), `EIPAssociation` (1), `FlowLog` (4), `Instance` (10), `InstanceEventWindow` (2), `KeyPair` (1), `LaunchTemplate` (12), `NatGateway` (2), `NetworkAclEntry` (2), `NetworkInterface` (2), `PlacementGroup` (4), `PrefixList` (4), `Route` (1), `SecondaryNetwork` (1), `SecurityGroup` (14), `SecurityGroupEgress` (8), `SecurityGroupIngress` (8), `Subnet` (17), `SubnetCidrReservation` (1), `TrafficMirrorTarget` (1), `TransitGateway` (2), `TransitGatewayRoute` (1), `Volume` (6), `VPC` (3), `VPCCidrBlock` (1), `VPCEndpoint` (4), `VPCGatewayAttachment` (1), `VPNConnection` (5) |
+| **EC2** | `ClientVpnAuthorizationRule` (1), `ClientVpnEndpoint` (6), `CustomerGateway` (1), `DHCPOptions` (3), `EIPAssociation` (1), `FlowLog` (4), `Instance` (10), `InstanceEventWindow` (2), `KeyPair` (1), `LaunchTemplate` (12), `NatGateway` (2), `NetworkAclEntry` (2), `NetworkInterface` (2), `PlacementGroup` (4), `PrefixList` (4), `Route` (1), `SecondaryNetwork` (1), `SecurityGroup` (14), `SecurityGroupEgress` (8), `SecurityGroupIngress` (8), `Subnet` (18), `SubnetCidrReservation` (1), `TrafficMirrorTarget` (1), `TransitGateway` (2), `TransitGatewayRoute` (1), `Volume` (6), `VPC` (3), `VPCCidrBlock` (1), `VPCEndpoint` (4), `VPCGatewayAttachment` (1), `VPNConnection` (5) |
 | **ECR** | `PullThroughCacheRule` (3), `RegistryScanningConfiguration` (1), `ReplicationConfiguration` (1), `Repository` (10), `RepositoryCreationTemplate` (11), `SigningConfiguration` (1) |
 | **ECS** | `CapacityProvider` (3), `Cluster` (6), `Service` (39), `TaskDefinition` (76), `TaskSet` (2) |
 | **EFS** | `AccessPoint` (1), `FileSystem` (8), `MountTarget` (4) |
@@ -348,7 +348,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **StepFunctions** | `Activity` (4), `StateMachine` (30) |
 | **Synthetics** | `Canary` (21) |
 | **Timestream** | `Table` (1) |
-| **Transcribe** | `Vocabulary` (2) |
+| **Transcribe** | `CallAnalyticsCategory` (4), `MedicalVocabulary` (3), `Vocabulary` (5), `VocabularyFilter` (3) |
 | **Transfer** | `Connector` (3), `Server` (12), `Workflow` (4) |
 | **VerifiedPermissions** | `IdentitySource` (3), `Policy` (31), `PolicyStore` (27), `PolicyStoreAlias` (1), `PolicyTemplate` (34) |
 | **VpcLattice** | `AccessLogSubscription` (3), `AuthPolicy` (3), `DomainVerification` (1), `Listener` (13), `ResourceConfiguration` (30), `ResourceGateway` (6), `ResourcePolicy` (1), `Rule` (8), `Service` (2), `ServiceNetwork` (1), `ServiceNetworkResourceAssociation` (3), `ServiceNetworkServiceAssociation` (3), `ServiceNetworkVpcAssociation` (8), `TargetGroup` (16) |

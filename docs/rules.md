@@ -4,10 +4,16 @@
 
 | Rule | Resource types | Constraint | Severity | Upstream status |
 |---|---|---|---|---|
+| `pf-acm-ca-arn-format` | AWS::CertificateManager::Certificate | A certificate's CertificateAuthorityArn is an AWS Private CA ARN | ERROR | none |
 | `pf-acm-domain-name-cn-64-octets` | AWS::CertificateManager::Certificate | A certificate's DomainName must be at most 64 characters | ERROR | none |
+| `pf-acm-domain-name-format` | AWS::CertificateManager::Certificate | A certificate's DomainName and SubjectAlternativeNames are host names ACM accepts (no trailing dot, one leading wildcard, SANs up to 253 characters) | ERROR | none |
 | `pf-acm-domain-validation-option-known-domain` | AWS::CertificateManager::Certificate | Every DomainValidationOptions entry must name the certificate's own DomainName or a SubjectAlternativeName | ERROR | none |
+| `pf-acm-dvo-zone-or-domain` | AWS::CertificateManager::Certificate | Every DomainValidationOptions entry has exactly one of HostedZoneId and ValidationDomain | ERROR | none |
+| `pf-acm-http-validation-unsupported` | AWS::CertificateManager::Certificate | A CloudFormation certificate cannot use ValidationMethod HTTP | ERROR | none |
+| `pf-acm-private-ca-no-export` | AWS::CertificateManager::Certificate | A certificate issued by a private CA cannot set CertificateExport | ERROR | none |
 | `pf-acm-public-key-algorithm` | AWS::CertificateManager::Certificate | A public ACM certificate takes only RSA_2048, EC_prime256v1 or EC_secp384r1 | ERROR | none |
 | `pf-acm-validation-domain-superdomain` | AWS::CertificateManager::Certificate | An email-validated certificate's ValidationDomain must be a superdomain of the domain it validates | ERROR | none |
+| `pf-acm-validation-method-enum` | AWS::CertificateManager::Certificate | A certificate's ValidationMethod is DNS, EMAIL or HTTP, in upper case | ERROR | none |
 | `pf-aoss-access-policy-index-resource-segments` | AWS::OpenSearchServerless::AccessPolicy | An index resource is index/<collection>/<index> | ERROR | none |
 | `pf-aoss-access-policy-permission-resource-type` | AWS::OpenSearchServerless::AccessPolicy | A data access permission belongs to its rule ResourceType | ERROR | none |
 | `pf-aoss-access-policy-permission-unknown` | AWS::OpenSearchServerless::AccessPolicy | A data access permission must be a known aoss action | ERROR | none |
@@ -1521,7 +1527,15 @@
 | `pf-ds-msad-subnets-exactly-two` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD takes exactly two subnets | ERROR | none |
 | `pf-ds-msad-vpc-default-tenancy` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD needs a VPC with default instance tenancy | ERROR | none |
 | `pf-ds-msad-vpc-reserved-cidr` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD cannot be created in a VPC that uses 198.18.0.0/15 | ERROR | none |
+| `pf-dms-endpoint-engine-direction` | AWS::DMS::Endpoint | The engine must be supported in the endpoint's direction (source or target) | WARN | none |
+| `pf-dms-endpoint-engine-name` | AWS::DMS::Endpoint | EngineName must be an engine DMS knows | WARN | none |
+| `pf-dms-endpoint-identifier-format` | AWS::DMS::Endpoint | EndpointIdentifier must begin with a letter and hold only letters, digits and single hyphens, at most 255 characters | ERROR | none |
+| `pf-dms-endpoint-ssl-certificate-required` | AWS::DMS::Endpoint | SslMode verify-ca and verify-full need CertificateArn | ERROR | none |
+| `pf-dms-endpoint-ssl-mode-enum` | AWS::DMS::Endpoint | SslMode must be none, require, verify-ca or verify-full | ERROR | none |
+| `pf-dms-endpoint-type-enum` | AWS::DMS::Endpoint | EndpointType must be source or target, in lower case | ERROR | none |
 | `pf-dms-event-subscription-aws-managed-key` | AWS::DMS::EventSubscription<br>AWS::SNS::Topic | DMS cannot publish events to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
+| `pf-dms-subnet-group-az-coverage` | AWS::DMS::ReplicationSubnetGroup<br>AWS::EC2::Subnet | A DMS replication subnet group needs subnets in at least two Availability Zones | ERROR | none |
+| `pf-dms-subnet-group-identifier` | AWS::DMS::ReplicationSubnetGroup | ReplicationSubnetGroupIdentifier must start with a letter, hold only letters, digits, periods, underscores and hyphens, and not be default | ERROR | none |
 | `pf-docdb-backup-maintenance-overlap` | AWS::DocDB::DBCluster | The backup window and the maintenance window must not overlap | ERROR | none |
 | `pf-docdb-backup-window-duration` | AWS::DocDB::DBCluster | The backup window must be at least 30 minutes | ERROR | none |
 | `pf-docdb-backup-window-format` | AWS::DocDB::DBCluster | PreferredBackupWindow must be hh24:mi-hh24:mi | ERROR | none |
@@ -3711,6 +3725,16 @@
 | `pf-synthetics-canary-timeout-within-schedule` | AWS::Synthetics::Canary | A canary's run timeout cannot exceed its own run frequency | ERROR | none |
 | `pf-tags-aws-prefix` | * | Tag keys may not use the reserved aws: prefix | ERROR | none |
 | `pf-tags-count-max` | * | A resource may carry at most 50 tags | ERROR | none |
+| `pf-transcribe-category-real-time-rules` | AWS::Transcribe::CallAnalyticsCategory | A REAL_TIME Call Analytics category takes only TranscriptFilter rules, without time ranges or Negate | ERROR | none |
+| `pf-transcribe-category-time-range-bounds` | AWS::Transcribe::CallAnalyticsCategory | A Call Analytics time range's start/end pair needs both ends, with the start below the end | ERROR | none |
+| `pf-transcribe-category-time-range-single` | AWS::Transcribe::CallAnalyticsCategory | A Call Analytics filter takes one time range: one of AbsoluteTimeRange / RelativeTimeRange, holding one of the start-end pair, First or Last | ERROR | none |
+| `pf-transcribe-medical-vocabulary-file-required` | AWS::Transcribe::MedicalVocabulary | A Transcribe medical vocabulary needs VocabularyFileUri | ERROR | none |
+| `pf-transcribe-medical-vocabulary-language` | AWS::Transcribe::MedicalVocabulary | A Transcribe medical vocabulary takes LanguageCode en-US only | ERROR | none |
+| `pf-transcribe-name-duplicate` | AWS::Transcribe::Vocabulary<br>AWS::Transcribe::VocabularyFilter<br>AWS::Transcribe::MedicalVocabulary<br>AWS::Transcribe::CallAnalyticsCategory | Two Transcribe vocabularies, vocabulary filters, medical vocabularies or Call Analytics categories in one template cannot share a name | ERROR | none |
+| `pf-transcribe-vocabulary-filter-words-file-exclusive` | AWS::Transcribe::VocabularyFilter | A Transcribe vocabulary filter takes Words or VocabularyFilterFileUri, not both | ERROR | none |
+| `pf-transcribe-vocabulary-filter-words-or-file` | AWS::Transcribe::VocabularyFilter | A Transcribe vocabulary filter needs Words or VocabularyFilterFileUri | ERROR | none |
+| `pf-transcribe-vocabulary-phrase-space` | AWS::Transcribe::Vocabulary | A Transcribe vocabulary phrase cannot contain a space | ERROR | none |
+| `pf-transcribe-vocabulary-phrases-empty` | AWS::Transcribe::Vocabulary | A Transcribe vocabulary's Phrases list cannot be empty | ERROR | none |
 | `pf-transcribe-vocabulary-phrases-file-exclusive` | AWS::Transcribe::Vocabulary | A Transcribe vocabulary takes Phrases or VocabularyFileUri, not both | ERROR | none |
 | `pf-transcribe-vocabulary-phrases-or-file` | AWS::Transcribe::Vocabulary | A Transcribe vocabulary needs Phrases or VocabularyFileUri | ERROR | none |
 | `pf-transfer-as2-domain-s3` | AWS::Transfer::Server | AS2 needs Domain S3 | ERROR | none |
