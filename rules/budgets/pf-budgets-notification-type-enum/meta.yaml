@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIRefe
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"1 validation error detected: Value at 'notificationsWithSubscribers.1.member.notification.notificationType' failed to satisfy constraint: Member must satisfy enum value set: [ACTUAL, FORECASTED] (Service: Budgets, Status Code: 400, Request ID: e1d37549-6682-481c-8f36-a0253e25789e) (SDK Attempt Count: 1)\" (RequestToken: 93cd39e1-bc0f-c882-fc69-ac2f9ec0591f, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18"
   expect: "notification.notificationType' failed to satisfy constraint: Member must satisfy enum value set: [ACTUAL, FORECASTED]"
 addedOn: 2026-12-18

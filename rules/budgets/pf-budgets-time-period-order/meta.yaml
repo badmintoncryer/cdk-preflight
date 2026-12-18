@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIRefe
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"Unable to create/update budget - end time has to be after start time. (Service: Budgets, Status Code: 400, Request ID: d6b1174e-1921-44f5-8c78-3b4f172bd623) (SDK Attempt Count: 1)\" (RequestToken: c3fb2162-0859-a100-df8e-8539f357a7ea, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18"
   expect: "end time has to be after start time"
 addedOn: 2026-12-18

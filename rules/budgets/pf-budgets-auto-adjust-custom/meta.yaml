@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIRefe
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"Unable to create or update custom time unit budget. Auto-adjusting budget parameter is not supported. Remove the parameter from your request, and resubmit. (Service: Budgets, Status Code: 400, Request ID: 6d730ac1-c3a1-4aed-a92a-954d183290d8) (SDK Attempt Count: 1)\" (RequestToken: 5b51b72e-68bf-5148-b2c5-3d61e34e10f7, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18"
   expect: "Auto-adjusting budget parameter is not supported"
 addedOn: 2026-12-18

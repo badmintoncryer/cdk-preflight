@@ -703,7 +703,18 @@ function withProps(template: any, id: string, props: P): any {
 
 // ---------------------------------------------------------------- family
 
-export const KNOWN_GAPS: KnownGap[] = [];
+const LIMIT_KEYS = ['BudgetLimit', 'PlannedBudgetLimits', 'AutoAdjustData'];
+
+export const KNOWN_GAPS: KnownGap[] = [{
+  id: 'limit-and-auto-adjust-tolerated',
+  why: 'CreateBudget refuses a budget with more than one of BudgetLimit, PlannedBudgetLimits and AutoAdjustData, but the CloudFormation handler deploys it',
+  evidence: 'api-probe 2026-12-18 us-east-1: BudgetLimit 100 USD with AutoAdjustData HISTORICAL -> InvalidParameterException "Unable to create/update budget - please provide only one of the followings: Budget Limit/ Planned Budget Limit/ Auto Adjust Data"; bench 2026-12-18 us-east-1 (bench/verify-rule.sh of the dropped candidate pf-budgets-limit-exclusive): BudgetLimit 1000 USD with AutoAdjustData FORECAST through CloudFormation -> CREATE_COMPLETE',
+  matches: (apiInput, emu) => {
+    const plan = apiInput as any;
+    const two = (plan?.budgets ?? []).some((b: any) => LIMIT_KEYS.filter((k) => b?.input?.Budget?.[k] !== undefined).length > 1);
+    return two && /only one of the followings/.test(emu.errorMessage ?? '');
+  },
+}];
 
 export const budgets: ApiFamily = {
   name: 'budgets',

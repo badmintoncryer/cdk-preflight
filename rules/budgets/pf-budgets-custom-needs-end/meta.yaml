@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIRefe
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"Unable to create or update budget. An end date is required for custom budget time periods. Add an end date and resubmit. (Service: Budgets, Status Code: 400, Request ID: 81feaf6f-d60a-4451-b355-1031b9091b38) (SDK Attempt Count: 1)\" (RequestToken: 5d8dd437-b24e-66e5-6bfd-e6e0343b131b, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18"
   expect: "An end date is required for custom budget time periods"
 addedOn: 2026-12-18
 omissionFails:

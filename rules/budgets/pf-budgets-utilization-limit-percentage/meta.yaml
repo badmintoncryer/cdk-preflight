@@ -8,6 +8,6 @@ constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIRefe
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"Unable to create/update budget - USD is not in SAVINGS_PLANS_UTILIZATION budgetLimit supported unit set: [ PERCENTAGE ] (Service: Budgets, Status Code: 400, Request ID: 928de420-244b-47b7-9f78-5db19526a551) (SDK Attempt Count: 1)\" (RequestToken: f897cff3-e167-50a8-995c-09745420d511, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18"
   expect: "budgetLimit supported unit set: [ PERCENTAGE ]"
 addedOn: 2026-12-18

@@ -8,7 +8,7 @@ constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIRefe
 upstream: none
 repro:
   method: real-deploy
-  evidence: "TODO"
+  evidence: "bench 2026-12-18 us-east-1: fail -> Resource handler returned message: \"Unable to create/update budget - please provide one of the followings: Budget Limit/ Planned Budget Limit/ Auto Adjust Data (Service: Budgets, Status Code: 400, Request ID: a6daee07-7269-466f-a195-8f57293f90cd) (SDK Attempt Count: 1)\" (RequestToken: ba07be56-e3a5-f372-c7b9-bf07242688da, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateBudget with the same input -> the same service message (the registry schema of AWS::Budgets::Budget has no enum, pattern or cross-field check for it). Lead: probing aws-emulator 1.0.1111 (budgets family) side by side with the real API on 2026-12-18"
   expect: "please provide one of the followings: Budget Limit/ Planned Budget Limit/ Auto Adjust Data"
 addedOn: 2026-12-18
 omissionFails:
