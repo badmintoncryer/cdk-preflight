@@ -654,7 +654,11 @@ function minimal(kind: Kind, serverId: string | undefined): Record<string, any> 
       };
     case 'agreement':
       return {
-        CAs2Server: { Type: TYPE_OF('server'), Properties: { Protocols: ['AS2'], EndpointType: 'VPC', EndpointDetails: { VpcId: 'vpc-0123456789abcdef0', SubnetIds: ['subnet-0123456789abcdef0'] } } },
+        CAs2Server: {
+          Type: TYPE_OF('server'),
+          // AWS は As2Transports の無い AS2 サーバーを拒む（エミュレータは受理する。実測 2026-12-17）
+          Properties: { Protocols: ['AS2'], EndpointType: 'VPC', EndpointDetails: { VpcId: 'vpc-0123456789abcdef0', SubnetIds: ['subnet-0123456789abcdef0'] }, ProtocolDetails: { As2Transports: ['HTTP'] } },
+        },
         CLocal: { Type: TYPE_OF('profile'), Properties: { As2Id: 'cdkpf-local', ProfileType: 'LOCAL' } },
         CPartner: { Type: TYPE_OF('profile'), Properties: { As2Id: 'cdkpf-partner', ProfileType: 'PARTNER' } },
         CAgreement: {

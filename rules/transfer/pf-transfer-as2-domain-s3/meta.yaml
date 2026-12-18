@@ -11,3 +11,6 @@ repro:
   evidence: "bench 2026-12-17 us-east-1: fail (AS2, Domain EFS, EndpointType VPC with a VPC and subnet of the template, As2Transports [HTTP]) -> \"AS2 protocol unsupported for Domain EFS (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (Domain S3) -> CREATE_COMPLETE. api-probe 2026-12-17 us-east-1: the same request -> (InvalidRequestException) the same message. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it as \"Domain must be S3 when Protocols includes AS2\")."
   expect: "AS2 protocol unsupported for Domain EFS"
 addedOn: 2026-12-17
+variants:
+  - { path: "EndpointType", to: "PUBLIC", why: "api-probe 2026-12-17 us-east-1: AS2 with Domain EFS on PUBLIC -> (InvalidRequestException) AS2 protocol unsupported for Domain EFS" }
+  - { path: "EndpointType", to: "VPC_ENDPOINT", why: "api-probe 2026-12-17 us-east-1: AS2 with Domain EFS on VPC_ENDPOINT -> (InvalidRequestException) AS2 protocol unsupported for Domain EFS" }
