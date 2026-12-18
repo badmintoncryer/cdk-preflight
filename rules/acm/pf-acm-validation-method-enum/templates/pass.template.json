@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "C": {
+      "Type": "AWS::CertificateManager::Certificate",
+      "Properties": {
+        "DomainName": "pf-acm-vm.example.com",
+        "ValidationMethod": "DNS"
+      }
+    }
+  }
+}

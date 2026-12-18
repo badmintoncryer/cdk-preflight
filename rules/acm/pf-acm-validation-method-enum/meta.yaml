@@ -1,0 +1,13 @@
+id: pf-acm-validation-method-enum
+service: acm
+benchRegion: us-east-1
+resourceTypes: [AWS::CertificateManager::Certificate]
+severity: ERROR
+title: "A certificate's ValidationMethod is DNS, EMAIL or HTTP, in upper case"
+constraintSource: https://docs.aws.amazon.com/acm/latest/APIReference/API_RequestCertificate.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "Member must satisfy enum value set: [HTTP, DNS, EMAIL]"
+addedOn: 2026-12-18

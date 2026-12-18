@@ -1,0 +1,13 @@
+id: pf-acm-private-ca-no-export
+service: acm
+benchRegion: us-east-1
+resourceTypes: [AWS::CertificateManager::Certificate]
+severity: ERROR
+title: "A certificate issued by a private CA cannot set CertificateExport"
+constraintSource: https://docs.aws.amazon.com/acm/latest/userguide/acm-exportable-certificates.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "PENDING"
+  expect: "One or more of the options specified in the request are not supported for PRIVATE certificate types."
+addedOn: 2026-12-18
