@@ -694,7 +694,7 @@ function* gServerMatrix(base: Props): Gen {
   const cert = 'arn:aws:acm:us-east-1:123456789012:certificate/12345678-1234-1234-1234-123456789012';
   const keep = Object.fromEntries(Object.entries(base).filter(([k]) => !['Protocols', 'EndpointType', 'EndpointDetails', 'IdentityProviderType', 'IdentityProviderDetails', 'Certificate', 'ProtocolDetails'].includes(k)));
   for (const protos of PROTOCOL_SETS) {
-    for (const [ep, epv] of Object.entries(ENDPOINTS)) {
+    for (const epv of Object.values(ENDPOINTS)) {
       for (const [idp, idpv] of Object.entries(IDP)) {
         for (const withCert of [false, true]) {
           yield ['server-matrix', { ...clone(keep), Protocols: protos, ...clone(epv), IdentityProviderType: idp, ...clone(idpv), ...(withCert ? { Certificate: cert } : {}) }];
@@ -999,7 +999,7 @@ function* gAgreement(base: Props): Gen {
 function* gAgreementServer(t: any, serverId: string): Iterable<Mutant> {
   for (const v of [{ Protocols: ['SFTP'] }, { Protocols: ['AS2'], EndpointType: 'PUBLIC', EndpointDetails: undefined }, { Protocols: ['SFTP', 'AS2'] }]) {
     const n = clone(t);
-    const p = { ...propsAt(n, serverId), ...clone(v) };
+    const p: Props = { ...propsAt(n, serverId), ...clone(v) };
     for (const k of Object.keys(p)) if (p[k] === undefined) delete p[k];
     yield ['agreement-server', withProps(n, serverId, p)];
   }
