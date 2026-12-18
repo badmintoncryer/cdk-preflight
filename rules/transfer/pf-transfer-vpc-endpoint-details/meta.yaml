@@ -1,0 +1,15 @@
+id: pf-transfer-vpc-endpoint-details
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Server]
+severity: ERROR
+title: "A VPC server needs EndpointDetails"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (SFTP, EndpointType VPC, no EndpointDetails) -> \"EndpointDetails required for VPC (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (EndpointDetails with a VPC and subnet of the template) -> CREATE_COMPLETE. The pass template without EndpointDetails is the fail template plus an unused VPC and subnet, so the omission is measured (omissionFails). api-probe 2026-12-17 us-east-1: create-server --endpoint-type VPC without details -> (InvalidRequestException) the same message. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it with the same text)."
+  expect: "EndpointDetails required for VPC"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Server.EndpointDetails"

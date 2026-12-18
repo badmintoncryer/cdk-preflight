@@ -1,0 +1,13 @@
+id: pf-transfer-as2-domain-s3
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Server]
+severity: ERROR
+title: "AS2 needs Domain S3"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (AS2, Domain EFS, EndpointType VPC with a VPC and subnet of the template, As2Transports [HTTP]) -> \"AS2 protocol unsupported for Domain EFS (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (Domain S3) -> CREATE_COMPLETE. api-probe 2026-12-17 us-east-1: the same request -> (InvalidRequestException) the same message. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it as \"Domain must be S3 when Protocols includes AS2\")."
+  expect: "AS2 protocol unsupported for Domain EFS"
+addedOn: 2026-12-17
