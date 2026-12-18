@@ -17,7 +17,7 @@
  *   - CertificateWallet は CloudFormation では base64 の文字列、API ではバイナリ（Uint8Array に戻して送る）。
  *   - 識別子（EndpointIdentifier / ReplicationSubnetGroupIdentifier / CertificateIdentifier / SubscriptionName）が書かれて
  *     いなければ CloudFormation と同じく名前を作る。書かれていればそのまま送る（呼ぶたびに消すので重ならない。書式と長さの
- *     検査を残すため変えない）。
+ *     検査を残すため変えない）。EndpointIdentifier と ReplicationSubnetGroupIdentifier の空文字は、CloudFormation が書かれていないのと同じに扱うので名前を作る。
  *   - AWS::IAM::Role（dms-vpc-role）と AWS::SNS::TopicPolicy は作らない（項目名だけ確かめる）。エミュレータは dms-vpc-role を
  *     見ず、CreateEventSubscription は未実装。
  * スキーマに無い項目、Ref / Fn::GetAtt / Fn::Select+Fn::GetAZs 以外の組み込み関数、Condition、ほかのリソースタイプは MapperError。
@@ -189,7 +189,8 @@ export function mapEndpoint(props: unknown, logicalId: string, resources: Resour
     else if (k === 'EndpointIdentifier' || k === 'EndpointType' || k === 'EngineName') input[k] = str(v, at, {});
     else input[k] = str(v, at, resources);
   }
-  if (input.EndpointIdentifier === undefined) input.EndpointIdentifier = generatedName(logicalId);
+  // 空文字は書かれていないのと同じ（bench 2026-12-18 us-east-1: EndpointIdentifier "" のスタックは CREATE_COMPLETE）
+  if (input.EndpointIdentifier === undefined || input.EndpointIdentifier === '') input.EndpointIdentifier = generatedName(logicalId);
   return { logicalId, input };
 }
 
@@ -203,7 +204,11 @@ export function mapSubnetGroup(props: unknown, logicalId: string, resources: Res
     else if (k === 'Tags') input.Tags = tags(v, at);
     else input[k] = str(v, at, {});
   }
-  if (input.ReplicationSubnetGroupIdentifier === undefined) input.ReplicationSubnetGroupIdentifier = generatedName(logicalId);
+  // 空文字は書かれていないのと同じに扱われる: CloudFormation は名前を作って送る（bench 2026-12-18 us-east-1: "" のスタックは
+  // 識別子の検査を通り、dms-vpc-role の検査で落ちた。API に "" を送ると must not be blank で拒否される）
+  if (input.ReplicationSubnetGroupIdentifier === undefined || input.ReplicationSubnetGroupIdentifier === '') {
+    input.ReplicationSubnetGroupIdentifier = generatedName(logicalId);
+  }
   return { logicalId, input };
 }
 

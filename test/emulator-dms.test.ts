@@ -17,10 +17,12 @@ describe('emulator-sweep DMS mapper', () => {
       input: { ...BASE, EndpointIdentifier: 'src', Tags: [{ Key: 'k', Value: 'v' }] },
     });
     expect(mapEndpoint(BASE, 'E').input.EndpointIdentifier).toBe(generatedName('E'));
+    expect(mapEndpoint({ ...BASE, EndpointIdentifier: '' }, 'E').input.EndpointIdentifier).toBe(generatedName('E'));
     expect(fillNames(mapEndpoint(BASE, 'Endpoint').input, 'EndpointIdentifier', 'Endpoint', 'abcd').EndpointIdentifier).toBe('cdkpf-endpoint-abcd');
     expect(mapSubnetGroup({ ReplicationSubnetGroupDescription: 'd', SubnetIds: ['subnet-1'] }, 'G').input).toEqual({
       ReplicationSubnetGroupDescription: 'd', SubnetIds: ['subnet-1'], ReplicationSubnetGroupIdentifier: generatedName('G'),
     });
+    expect(mapSubnetGroup({ ReplicationSubnetGroupIdentifier: '', SubnetIds: ['subnet-1'] }, 'G').input.ReplicationSubnetGroupIdentifier).toBe(generatedName('G'));
     expect(mapCertificate({ CertificatePem: 'pem' }, 'C').input).toEqual({ CertificatePem: 'pem', CertificateIdentifier: generatedName('C') });
     expect(mapEventSubscription({ SnsTopicArn: 'arn:aws:sns:us-east-1:1:t', Enabled: 'true', EventCategories: ['failure'] }, 'S').input).toEqual({
       SnsTopicArn: 'arn:aws:sns:us-east-1:1:t', Enabled: true, EventCategories: ['failure'], SubscriptionName: generatedName('S'),
