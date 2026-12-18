@@ -342,7 +342,9 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
           mismatches.push(...subsetMismatches(canonicalJson(view(x)), canonicalJson(got), at));
         } else if (x.kind === 'policy') {
           const got = await c.schemas.send(new GetResourcePolicyCommand({ RegistryName: i.RegistryName }));
-          const doc = typeof got.Policy === 'string' ? got.Policy : JSON.stringify(got.Policy ?? null);
+          // SDK は Policy を String オブジェクト（LazyJsonString）で返す。素の文字列にしてから読む
+          const raw: unknown = got.Policy;
+          const doc = typeof raw === 'string' || raw instanceof String ? String(raw) : JSON.stringify(raw ?? null);
           if (JSON.stringify(canonicalJson(JSON.parse(i.Policy))) !== JSON.stringify(canonicalJson(JSON.parse(doc)))) mismatches.push(`${at}Policy: returned document differs`);
         } else if (x.kind === 'discoverer') {
           const got = await c.schemas.send(new DescribeDiscovererCommand({ DiscovererId: created?.DiscovererId }));
