@@ -188,6 +188,10 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-docdb-elastic@^3',
     // emulator-sweep の Transfer Family ファミリー（CreateServer / CreateUser / CreateWorkflow / CreateProfile / ImportCertificate / CreateConnector / CreateAgreement と読み戻し）。
     '@aws-sdk/client-transfer@^3',
+    // emulator-sweep の MediaTailor ファミリー（PutPlaybackConfiguration / ConfigureLogsForPlaybackConfiguration / CreateChannel と読み戻し）。
+    '@aws-sdk/client-mediatailor@^3',
+    // emulator-sweep の Directory Service ファミリー（CreateMicrosoftAD / CreateDirectory / CreateAlias / EnableSso と読み戻し）。
+    '@aws-sdk/client-directory-service@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは

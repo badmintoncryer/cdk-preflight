@@ -1,0 +1,17 @@
+id: pf-mediatailor-pc-avail-suppression-value
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration]
+severity: ERROR
+title: "A MediaTailor playback configuration's AvailSuppression.Value is hh:mm:ss"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (PutPlaybackConfiguration, deleted after each call): Value \"45\", \"00:45\", \"1:2\", \"00:00:00:00\", \"-1:00:00\", \"12:00:00.5\", \"00-00-00\", \"a:b:c\" and \"00:00:00 \" -> \"availSuppressionConfig format is incorrect. Format must be in the form of hh:mm:ss.\" (also with Mode OFF); \"0:0:0\", \"99:99:99\", \"00:60:00\" and \"\" are accepted, so the rule checks only the shape; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"availSuppressionConfig format is incorrect. Format must be in the form of hh:mm:ss. (Service: MediaTailor, Status Code: 400, Request ID: 72639efe-76bc-4ff5-a0ec-a2a2cf62ea75) (SDK Attempt Count: 1)\" (RequestToken: 687ce303-cdb7-34bd-13fa-742ec250faf7, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "availSuppressionConfig format is incorrect"
+addedOn: 2026-12-17
+variants:
+  - { path: AvailSuppression.Mode, to: "OFF", why: "measured: api-probe 2026-12-17 Mode OFF with Value 45 -> \"availSuppressionConfig format is incorrect. Format must be in the form of hh:mm:ss.\"" }
+  - { path: AvailSuppression.Mode, to: "AFTER_LIVE_EDGE", why: "measured: api-probe 2026-12-17 Mode AFTER_LIVE_EDGE with Value 00:45 -> the same message (and Mode omitted too)" }
+  - { path: AvailSuppression.Value, to: "*", why: "measured: api-probe 2026-12-17, nine malformed values rejected, while 0:0:0, 99:99:99, 00:60:00 and the empty string (which the rule skips) are accepted" }

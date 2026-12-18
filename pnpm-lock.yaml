@@ -162,6 +162,9 @@ importers:
       '@aws-sdk/client-mediaconvert':
         specifier: ^3
         version: 3.1189.0
+      '@aws-sdk/client-mediatailor':
+        specifier: ^3
+        version: 3.1193.0
       '@aws-sdk/client-memorydb':
         specifier: ^3
         version: 3.1192.0
@@ -532,6 +535,10 @@ packages:
 
   '@aws-sdk/client-mediaconvert@3.1189.0':
     resolution: {integrity: sha512-oKKlIp7i24ETBQ3Y69Z/P+cwxcsebrUU5VzfVeAd5UQqg76sF1RGkYUmw29GvqTEkbvEqeRcVhKbdhTc++0kiA==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-mediatailor@3.1193.0':
+    resolution: {integrity: sha512-KgodrGF/FyWdkB6Strpfb6fu65XwYv1+5RCrkUwxkS+3Sh/IAF53x2GTynwfzcVOnUlXR4gg05Hr27+HWIH3AQ==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-memorydb@3.1192.0':
@@ -4323,6 +4330,17 @@ snapshots:
       '@aws-sdk/credential-provider-node': 3.972.102
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.42.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-mediatailor@3.1193.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/credential-provider-node': 3.973.2
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
       '@smithy/fetch-http-handler': 5.8.1
       '@smithy/node-http-handler': 4.14.2
       '@smithy/types': 4.21.0

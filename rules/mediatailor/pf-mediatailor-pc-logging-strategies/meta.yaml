@@ -1,0 +1,13 @@
+id: pf-mediatailor-pc-logging-strategies
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration]
+severity: WARN
+title: "LogConfiguration.EnabledLoggingStrategies lists LEGACY_CLOUDWATCH or VENDED_LOGS"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (ConfigureLogsForPlaybackConfiguration after PutPlaybackConfiguration): EnabledLoggingStrategies [FOO] -> \"You are using an invalid value for EnabledLoggingStrategies ...\", [VENDED_LOGS] accepted; WARN because logging strategies are a set AWS can grow; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"You are using an invalid value for EnabledLoggingStrategies More information on valid values can be found here: https://docs.aws.amazon.com/mediatailor/latest/apireference/API_Operations.html (Service: MediaTailor, Status Code: 400, Request ID: 71b01e76-190e-4900-b95a-612609691ac1) (SDK Attempt Count: 1)\" (RequestToken: 8d62b3dc-7848-49d7-50da-a76e53e89cd7, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: found by the emulator sweep 2026-12-17 (AWS Emulator 1.0.1111 answers \"Value 'PF_OTHER_VALUE' at 'enabledLoggingStrategies.1.member' failed to satisfy constraint: Member must satisfy enum value set: [VENDED_LOGS, LEGACY_CLOUDWATCH]\")"
+  expect: "You are using an invalid value for EnabledLoggingStrategies"
+addedOn: 2026-12-17

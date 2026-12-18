@@ -1,0 +1,42 @@
+{
+  "Resources": {
+    "X": {
+      "Type": "AWS::MediaTailor::Channel",
+      "Properties": {
+        "ChannelName": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "PlaybackMode": "LOOP",
+        "Outputs": []
+      }
+    }
+  }
+}

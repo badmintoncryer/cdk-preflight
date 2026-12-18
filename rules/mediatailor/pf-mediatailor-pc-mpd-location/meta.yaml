@@ -1,0 +1,15 @@
+id: pf-mediatailor-pc-mpd-location
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration]
+severity: ERROR
+title: "DashConfiguration.MpdLocation is EMT_DEFAULT or DISABLED"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (PutPlaybackConfiguration): MpdLocation FOO and disabled -> \"MpdLocation has an invalid value. Accepted values are: ['EMT_DEFAULT', 'DISABLED']\"; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"MpdLocation has an invalid value. Accepted values are: ['EMT_DEFAULT', 'DISABLED'] (Service: MediaTailor, Status Code: 400, Request ID: df4f12cc-2a47-46eb-8072-c694a8000c84) (SDK Attempt Count: 1)\" (RequestToken: b2516962-dd47-2322-3b92-c11d3f54468b, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "MpdLocation has an invalid value. Accepted values are: ['EMT_DEFAULT', 'DISABLED']"
+addedOn: 2026-12-17
+variants:
+  - { path: DashConfiguration.MpdLocation, to: "*", why: "PutPlaybackConfiguration names the accepted set itself: \"Accepted values are: ['EMT_DEFAULT', 'DISABLED']\" (api-probe 2026-12-17: FOO and disabled rejected)" }

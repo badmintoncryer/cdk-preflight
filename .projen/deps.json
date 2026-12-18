@@ -231,6 +231,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-mediatailor",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-memorydb",
       "version": "^3",
       "type": "build"
