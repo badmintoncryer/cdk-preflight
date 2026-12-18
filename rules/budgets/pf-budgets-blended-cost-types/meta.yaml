@@ -1,0 +1,13 @@
+id: pf-budgets-blended-cost-types
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "With UseBlended true, IncludeDiscount and UseAmortized must not be true on a COST budget"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_CostTypes.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "includeDiscount and useAmortized should be false if useBlended is true for cost budget"
+addedOn: 2026-12-18

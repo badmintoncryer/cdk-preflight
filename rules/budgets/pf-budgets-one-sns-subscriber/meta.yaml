@@ -1,0 +1,13 @@
+id: pf-budgets-one-sns-subscriber
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "A budget notification can have only one SNS subscriber"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_NotificationWithSubscribers.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "one notification can only have 1 subscribers with type of SNS"
+addedOn: 2026-12-18

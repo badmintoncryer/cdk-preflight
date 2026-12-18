@@ -1,0 +1,13 @@
+id: pf-budgets-auto-adjust-budget-type
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "Only COST and USAGE budgets can auto-adjust"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_AutoAdjustData.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "does not support Auto-Adjusting Budgets"
+addedOn: 2026-12-18

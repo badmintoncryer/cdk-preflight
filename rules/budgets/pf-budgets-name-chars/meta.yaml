@@ -1,0 +1,13 @@
+id: pf-budgets-name-chars
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "BudgetName cannot contain a colon or a backslash"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_Budget.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "at 'budget.budgetName' failed to satisfy constraint: Member must satisfy regular expression pattern"
+addedOn: 2026-12-18

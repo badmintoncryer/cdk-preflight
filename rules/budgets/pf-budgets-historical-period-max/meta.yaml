@@ -1,0 +1,13 @@
+id: pf-budgets-historical-period-max
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "BudgetAdjustmentPeriod is at most 60 days, 12 months, 4 quarters or 1 year"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_HistoricalOptions.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "is above the maximum value of 12"
+addedOn: 2026-12-18

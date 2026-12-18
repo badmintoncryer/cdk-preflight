@@ -1,0 +1,13 @@
+id: pf-budgets-threshold-type-enum
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "ThresholdType must be PERCENTAGE, ABSOLUTE_VALUE or FORECASTED_BREACH_IN_DAYS"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_Notification.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "notification.thresholdType' failed to satisfy constraint: Member must satisfy enum value set"
+addedOn: 2026-12-18

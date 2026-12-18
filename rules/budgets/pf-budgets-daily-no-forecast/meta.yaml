@@ -1,0 +1,13 @@
+id: pf-budgets-daily-no-forecast
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "A DAILY budget supports only ACTUAL notifications"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_Notification.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "DAILY budget only supports notification type as ACTUAL"
+addedOn: 2026-12-18

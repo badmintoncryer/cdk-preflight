@@ -1,0 +1,15 @@
+id: pf-budgets-limit-required
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "A COST or USAGE budget needs BudgetLimit, PlannedBudgetLimits or AutoAdjustData"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_Budget.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "please provide one of the followings: Budget Limit/ Planned Budget Limit/ Auto Adjust Data"
+addedOn: 2026-12-18
+omissionFails:
+  - "AWS::Budgets::Budget.Budget.BudgetLimit"

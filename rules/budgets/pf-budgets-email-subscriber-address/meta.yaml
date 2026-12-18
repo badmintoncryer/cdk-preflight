@@ -1,0 +1,13 @@
+id: pf-budgets-email-subscriber-address
+service: budgets
+benchRegion: us-east-1
+resourceTypes: [AWS::Budgets::Budget]
+severity: ERROR
+title: "An EMAIL subscriber Address must be an email address"
+constraintSource: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_budgets_Subscriber.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "TODO"
+  expect: "EMAIL address is invalid"
+addedOn: 2026-12-18
