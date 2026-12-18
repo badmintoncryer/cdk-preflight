@@ -100,6 +100,7 @@
     "@aws-sdk/client-mediatailor": "^3",
     "@aws-sdk/client-memorydb": "^3",
     "@aws-sdk/client-neptune": "^3",
+    "@aws-sdk/client-neptune-graph": "^3",
     "@aws-sdk/client-network-firewall": "^3",
     "@aws-sdk/client-opensearch": "^3",
     "@aws-sdk/client-opensearchserverless": "^3",

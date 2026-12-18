@@ -194,6 +194,13 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-directory-service@^3',
     // emulator-sweep の EventBridge Schemas ファミリー（CreateRegistry / CreateSchema / CreateDiscoverer / PutResourcePolicy と読み戻し）。
     '@aws-sdk/client-schemas@^3',
+    // emulator-sweep の Neptune Analytics ファミリー（CreateGraph / CreatePrivateGraphEndpoint と読み戻し）。
+    '@aws-sdk/client-neptune-graph@^3',
+    // emulator-sweep の CodeStar Notifications ファミリー（CreateNotificationRule と読み戻し。対象の CodeCommit リポジトリもエミュレータに作る）。
+    '@aws-sdk/client-codestar-notifications@^3',
+    '@aws-sdk/client-codecommit@^3',
+    // emulator-sweep の Budgets ファミリー（CreateBudget / CreateBudgetAction と読み戻し）。
+    '@aws-sdk/client-budgets@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
