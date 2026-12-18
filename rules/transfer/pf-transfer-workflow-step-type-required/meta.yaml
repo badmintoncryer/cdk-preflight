@@ -1,0 +1,17 @@
+id: pf-transfer-workflow-step-type-required
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Workflow]
+severity: ERROR
+title: "Every workflow step needs a Type"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_WorkflowStep.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (Steps[0] with DeleteStepDetails and no Type) -> \"Invalid request provided: Unrecognized workflow step type (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; fail.on-exception (the pass template without OnExceptionSteps[0].Type) -> \"Invalid request provided: Unrecognized workflow step type (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (Type DELETE in Steps and OnExceptionSteps) -> CREATE_COMPLETE. The omission of Type is measured (omissionFails). api-probe 2026-12-17 us-east-1: create-workflow with a step without Type, in Steps and in OnExceptionSteps -> (InvalidRequestException) Unrecognized workflow step type. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it with \"Steps[0].Type must be specified\")."
+  expect: "Unrecognized workflow step type"
+  expect-on-exception: "Unrecognized workflow step type"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Workflow.OnExceptionSteps.*.Type"
+  - "AWS::Transfer::Workflow.Steps.*.Type"

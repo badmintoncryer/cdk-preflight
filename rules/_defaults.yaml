@@ -437,6 +437,16 @@ pf-eks-accessentry-requires-api-auth-mode:
     basis: docs
     source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-eks-cluster-accessconfig.html: \"If you create a cluster by using the EKS API, AWS SDKs, or AWS CloudFormation, the default is CONFIG_MAP.\""
 
+"_lib/transfer":
+  "IdentityProviderType":
+    value: "SERVICE_MANAGED"
+    basis: docs
+    source: "https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html: IdentityProviderType \"The default value is SERVICE_MANAGED, which allows you to store and access user credentials within the AWS Transfer Family service.\""
+  "EndpointType":
+    value: "PUBLIC"
+    basis: deploy
+    source: "rules/transfer/pf-transfer-ftp-endpoint-vpc/meta.yaml repro.evidence: bench 2026-12-17 us-east-1, an FTP server with EndpointType omitted -> \"FTP and FTPS protocols unsupported for EndpointType PUBLIC\""
+
 "pf-opensearch-az-data-count-even":
   "ZoneAwarenessConfig.AvailabilityZoneCount":
     value: 2

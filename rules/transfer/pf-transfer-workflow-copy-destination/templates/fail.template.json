@@ -1,0 +1,19 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Resources": {
+  "Workflow": {
+   "Type": "AWS::Transfer::Workflow",
+   "Properties": {
+    "Steps": [
+     {
+      "Type": "COPY",
+      "CopyStepDetails": {
+       "Name": "archive",
+       "SourceFileLocation": "${original.file}"
+      }
+     }
+    ]
+   }
+  }
+ }
+}
