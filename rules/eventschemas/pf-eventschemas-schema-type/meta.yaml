@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-18 us-east-1: Type OPENAPI3 -> ROLLBACK_COMPLETE \"Invalid schema type: OPENAPI3. Schema type must be one of: [OpenApi3 JSONSchemaDraft4].\" A JSONSchemaDraft4 schema deploys (pass template)."
   expect: "Schema type must be one of: [OpenApi3 JSONSchemaDraft4]"
 addedOn: 2026-12-18
+variants:
+  - { path: "Type", to: "*", why: "reviewed 2026-12-18 against the API model (botocore schemas 2019-12-02, shape Type: enum [OpenApi3, JSONSchemaDraft4]) and the measured message, which lists the two values: any other value is rejected the same way as the measured 'OPENAPI3'" }

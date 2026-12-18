@@ -7,8 +7,10 @@ import rego.v1
 # CloudFormation's validation sees the service's own checks. Measured
 # 2026-12-18, us-east-1, AWS::EventSchemas::Registry: a 65-character name gives
 # "Parameter RegistryName length can not exceed 64 characters" (64 deploys) and
-# a name with a space gives "Unsupported operation.". Only whitespace is judged
-# for the characters: other characters were not measured.
+# a name with a space gives "Unsupported operation."; schemas:CreateRegistry
+# the same day answers "Unsupported operation." for '@', ':', '#', '+' and
+# non-ASCII letters too. Letters, digits, '.', '-' and '_' are accepted (the
+# bench names use them). An empty string is left alone (not measured).
 _pf_schregfmt_url := "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-eventschemas-registry.html"
 
 _pf_schregfmt_name(name) := n if {
@@ -28,10 +30,11 @@ violation contains make_diag_full("pf-eventschemas-registry-name-format", "ERROR
 
 violation contains make_diag_full("pf-eventschemas-registry-name-format", "ERROR", name,
 	"Properties.RegistryName",
-	sprintf("RegistryName '%s' contains whitespace; CreateRegistry fails with \"Unsupported operation.\"", [n]),
+	sprintf("RegistryName '%s' has characters outside letters, digits, '.', '-' and '_'; CreateRegistry fails with \"Unsupported operation.\"", [n]),
 	"Use letters, digits, '.', '-' and '_' in the registry name",
 	_pf_schregfmt_url) if {
 	some name in resources_of_type("AWS::EventSchemas::Registry")
 	n := _pf_schregfmt_name(name)
-	regex.match(`\s`, n)
+	n != ""
+	not regex.match(`^[A-Za-z0-9._-]+$`, n)
 }
