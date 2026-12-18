@@ -1,0 +1,14 @@
+id: pf-transcribe-category-time-range-bounds
+service: transcribe
+benchRegion: us-east-1
+resourceTypes: [AWS::Transcribe::CallAnalyticsCategory]
+severity: ERROR
+title: "A Call Analytics time range's start/end pair needs both ends, with the start below the end"
+constraintSource: https://docs.aws.amazon.com/transcribe/latest/APIReference/API_AbsoluteTimeRange.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1 (account workload-dev, bench/verify-rule.sh): fail, AbsoluteTimeRange StartTime 1000 EndTime 1000 -> The time range you specified is invalid. Change the time range and try your request again. (Service: Transcribe; Operation: CreateCallAnalyticsCategory; Status Code: 400) (ROLLBACK_COMPLETE, HandlerErrorCode InvalidRequest); fail.incomplete, AbsoluteTimeRange StartTime 1000 alone -> The time range you specified is invalid (ROLLBACK_COMPLETE); pass, StartTime 999 EndTime 1000 -> CREATE_COMPLETE. api 2026-12-18 us-east-1: StartTime 1000 / EndTime 999, RelativeTimeRange 50/50 and 51/50 and EndPercentage 10 alone answer the same; RelativeTimeRange 49/50 is accepted. Lead: emulator sweep 2026-12-18 (AWS Emulator 1.0.1111, transcribe family) rejected a pair with one end (\"EndTime is required when ... StartTime is specified\") while no rule fired; it accepts an equal pair (an emulator gap). api 2026-12-18 us-east-1 also: StartTime 0 / EndTime 0 (NonTalkTimeFilter), an equal pair on InterruptionFilter, RelativeTimeRange 51/50 on TranscriptFilter and EndTime 1000 alone on TranscriptFilter answer the same sentence."
+  expect: "The time range you specified is invalid"
+  expect-incomplete: "The time range you specified is invalid"
+addedOn: 2026-12-18

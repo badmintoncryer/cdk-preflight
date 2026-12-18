@@ -1,0 +1,16 @@
+{
+  "Resources": {
+    "R": {
+      "Type": "AWS::Transcribe::Vocabulary",
+      "Properties": {
+        "VocabularyName": {
+          "Fn::Sub": "${AWS::StackName}-x"
+        },
+        "LanguageCode": "en-US",
+        "Phrases": [
+          "hello world"
+        ]
+      }
+    }
+  }
+}

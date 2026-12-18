@@ -1,0 +1,16 @@
+{
+  "Resources": {
+    "R": {
+      "Type": "AWS::Transcribe::MedicalVocabulary",
+      "Properties": {
+        "VocabularyName": {
+          "Fn::Sub": "${AWS::StackName}-x"
+        },
+        "LanguageCode": "en-US",
+        "VocabularyFileUri": {
+          "Fn::Sub": "s3://cdkpf-fixtures-${AWS::AccountId}/transcribe-vocabulary.txt"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+id: pf-transcribe-vocabulary-phrase-space
+service: transcribe
+benchRegion: us-east-1
+resourceTypes: [AWS::Transcribe::Vocabulary]
+severity: ERROR
+title: "A Transcribe vocabulary phrase cannot contain a space"
+constraintSource: https://docs.aws.amazon.com/transcribe/latest/dg/custom-vocabulary-create-list.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1 (account workload-dev, bench/verify-rule.sh): fail, Phrases [hello world] -> Custom vocabulary <stack>-x failed to build. VocabularyState=FAILED. (ROLLBACK_COMPLETE, HandlerErrorCode NotStabilized); pass, Phrases [hello-world] -> CREATE_COMPLETE. api 2026-12-18 us-east-1: CreateVocabulary accepts the phrase and GetVocabulary then shows FAILED with FailureReason \"Validation error: Your custom vocabulary file contains one or more unsupported characters (\" \") on line 1\". Found by real-AWS triage of the emulator sweep 2026-12-18: AWS Emulator 1.0.1111 builds such a vocabulary to READY (an emulator gap)."
+  expect: "failed to build. VocabularyState=FAILED"
+addedOn: 2026-12-18

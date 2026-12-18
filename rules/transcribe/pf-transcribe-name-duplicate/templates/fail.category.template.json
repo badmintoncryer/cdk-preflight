@@ -1,0 +1,35 @@
+{
+  "Resources": {
+    "A": {
+      "Type": "AWS::Transcribe::CallAnalyticsCategory",
+      "Properties": {
+        "CategoryName": {
+          "Fn::Sub": "${AWS::StackName}-x"
+        },
+        "Rules": [
+          {
+            "NonTalkTimeFilter": {
+              "Threshold": 10000
+            }
+          }
+        ]
+      }
+    },
+    "B": {
+      "Type": "AWS::Transcribe::CallAnalyticsCategory",
+      "Properties": {
+        "CategoryName": {
+          "Fn::Sub": "${AWS::StackName}-x"
+        },
+        "Rules": [
+          {
+            "NonTalkTimeFilter": {
+              "Threshold": 10000
+            }
+          }
+        ]
+      },
+      "DependsOn": "A"
+    }
+  }
+}
