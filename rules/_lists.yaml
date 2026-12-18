@@ -480,3 +480,7 @@ lists:
     kind: allow
     growth: grows
     refresh: test/list-refresh.test.ts
+  - file: codestarnotifications/pf-codestar-notification-event-type-id-known/rule.rego
+    name: _pf_csnev_known
+    kind: allow
+    growth: grows
