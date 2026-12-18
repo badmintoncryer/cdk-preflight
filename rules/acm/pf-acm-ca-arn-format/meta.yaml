@@ -1,0 +1,13 @@
+id: pf-acm-ca-arn-format
+service: acm
+benchRegion: us-east-1
+resourceTypes: [AWS::CertificateManager::Certificate]
+severity: ERROR
+title: "A certificate's CertificateAuthorityArn is an AWS Private CA ARN"
+constraintSource: https://docs.aws.amazon.com/acm/latest/APIReference/API_RequestCertificate.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail template (CertificateAuthorityArn an ACM certificate ARN) -> ROLLBACK_COMPLETE with \"1 validation error detected: Value of the input at 'certificateAuthorityArn' failed to satisfy constraint: Member must satisfy regular expression pattern: arn:[\\w+=/,.@-]+:acm-pca:[\\w+=/,.@-]*:[0-9]+:[\\w+=,.@-]+(/[\\w+=,.@-]+)*\" (HandlerErrorCode InvalidRequest). api 2026-12-18 us-east-1: not-an-arn-xxxxxxxxxxxxxxxxxx is rejected with the same sentence; an acm-pca ARN of a CA that does not exist passes this check (RequestCertificate returned an ARN, deleted at once), so the rule judges the shape only. Verified fail-only: the pass template needs a real private CA, which the bench does not create (billed). Lead: emulator sweep 2026-12-18 (AWS Emulator 1.0.1111, acm family)."
+  expect: "Value of the input at 'certificateAuthorityArn' failed to satisfy constraint: Member must satisfy regular expression pattern"
+addedOn: 2026-12-18

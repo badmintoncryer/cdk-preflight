@@ -1,0 +1,16 @@
+id: pf-dms-subnet-group-identifier
+service: dms
+benchRegion: us-east-1
+resourceTypes: [AWS::DMS::ReplicationSubnetGroup]
+severity: ERROR
+title: "ReplicationSubnetGroupIdentifier must start with a letter, hold only letters, digits, periods, underscores and hyphens, and not be default"
+constraintSource: https://docs.aws.amazon.com/dms/latest/APIReference/API_CreateReplicationSubnetGroup.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail (default) -> Resource handler returned message: \"Subnet group name default is reserved. Please specify another name. (Service: DatabaseMigration, Status Code: 400, Request ID: aaa05903-2800-4709-90ed-4b79002e9a27) (SDK Attempt Count: 1)\" (RequestToken: c76f4ba7-82a9-f344-6fc0-18dad4154156, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); fail.chars (cdkpf dms subnets) -> Resource handler returned message: \"Invalid subnet group name:  cdkpf dms subnets (Service: DatabaseMigration, Status Code: 400, Request ID: a7e81511-e494-4cae-a42f-4bf88201a78e) (SDK Attempt Count: 1)\" (RequestToken: a6c58b9a-c0e5-e257-2688-58b1a1f50cc3, HandlerErrorCode: InvalidRequest) (ROLLBACK_FAILED: the handler cannot delete the never-created group, verify-rule.sh retains it); fail.first (1-cdkpf-dms) -> Resource handler returned message: \"The provided subnet group name is invalid (Service: DatabaseMigration, Status Code: 400, Request ID: c3bcba33-f437-4417-afb3-612d8e3edc60) (SDK Attempt Count: 1)\" (RequestToken: 183121c3-2b16-c5a8-8cb0-693f062dd7a6, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); fail.length (cdkpf-dms. and 246 a, 256 characters) -> Resource handler returned message: \"Invalid subnet group name:  cdkpf-dms.<246 a> (Service: DatabaseMigration, Status Code: 400, Request ID: ef34c63c-918d-49a8-8171-104676bc216b) (SDK Attempt Count: 1)\" (RequestToken: c4e441ad-5cff-63e6-1da5-b9c311f1ec4f, HandlerErrorCode: InvalidRequest) (ROLLBACK_FAILED, retained as for fail.chars); pass (cdkpf-dms. and 245 a, 255 characters, with dms-vpc-role in the stack) -> CREATE_COMPLETE (an earlier run the same day with cdkpf-dms.subnet_group deployed too). api-probe 2026-12-18 us-east-1, answered before the dms-vpc-role check: Default, DEFAULT, a.b_c-d, abc-, a--b, a and 255 characters pass the name check; a/b and 256 characters -> Invalid subnet group name; 1abc, -abc, .abc, _abc and 9 -> The provided subnet group name is invalid"
+  expect: "Subnet group name default is reserved"
+  expect-chars: "Invalid subnet group name"
+  expect-length: "Invalid subnet group name"
+  expect-first: "The provided subnet group name is invalid"
+addedOn: 2026-12-18

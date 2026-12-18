@@ -1,0 +1,17 @@
+{
+  "Resources": {
+    "C": {
+      "Type": "AWS::CertificateManager::Certificate",
+      "Properties": {
+        "DomainName": "pf-acm-valdom-dns.appnao.com",
+        "ValidationMethod": "DNS",
+        "DomainValidationOptions": [
+          {
+            "DomainName": "pf-acm-valdom-dns.appnao.com",
+            "ValidationDomain": "pricoach.com"
+          }
+        ]
+      }
+    }
+  }
+}

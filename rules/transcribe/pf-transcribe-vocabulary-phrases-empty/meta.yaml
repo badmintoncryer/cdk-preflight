@@ -1,0 +1,13 @@
+id: pf-transcribe-vocabulary-phrases-empty
+service: transcribe
+benchRegion: us-east-1
+resourceTypes: [AWS::Transcribe::Vocabulary]
+severity: ERROR
+title: "A Transcribe vocabulary's Phrases list cannot be empty"
+constraintSource: https://docs.aws.amazon.com/transcribe/latest/APIReference/API_CreateVocabulary.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1 (account workload-dev, bench/verify-rule.sh): fail, Phrases [] -> 1 validation error detected: Value at 'phrases' failed to satisfy constraint: Member must have length greater than or equal to 1 (Service: Transcribe; Operation: CreateVocabulary; Status Code: 400) (ROLLBACK_COMPLETE, HandlerErrorCode InvalidRequest); pass, Phrases [cdkpf] -> CREATE_COMPLETE. api 2026-12-18 us-east-1: Phrases [] with VocabularyFileUri answers the same. Lead: emulator sweep 2026-12-18 (AWS Emulator 1.0.1111, transcribe family) rejected Phrases [] alone (\"Either Phrases or VocabularyFileUri field should be provided\") while no rule fired; it accepts Phrases [] with a file (an emulator gap)."
+  expect: "Value at 'phrases' failed to satisfy constraint: Member must have length greater than or equal to 1"
+addedOn: 2026-12-18

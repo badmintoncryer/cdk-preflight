@@ -1,0 +1,16 @@
+id: pf-transcribe-name-duplicate
+service: transcribe
+benchRegion: us-east-1
+resourceTypes: [AWS::Transcribe::Vocabulary, AWS::Transcribe::VocabularyFilter, AWS::Transcribe::MedicalVocabulary, AWS::Transcribe::CallAnalyticsCategory]
+severity: ERROR
+title: "Two Transcribe vocabularies, vocabulary filters, medical vocabularies or Call Analytics categories in one template cannot share a name"
+constraintSource: https://docs.aws.amazon.com/transcribe/latest/APIReference/API_CreateVocabulary.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1 (account workload-dev, bench/verify-rule.sh): fail, two Vocabulary resources with VocabularyName Fn::Sub ${AWS::StackName}-x, B DependsOn A -> Resource handler returned message: \"Resource \\\"<stack>-x\\\" already exists\" (HandlerErrorCode: AlreadyExists) (ROLLBACK_COMPLETE); fail.filter (two VocabularyFilter), fail.medical (two MedicalVocabulary) and fail.category (two CallAnalyticsCategory), each with DependsOn -> the same AlreadyExists answer (ROLLBACK_COMPLETE); pass, two vocabularies named ${AWS::StackName}-x and ${AWS::StackName}-y -> CREATE_COMPLETE. Without DependsOn the two creates race and CloudFormation reports the clash itself (\"arn:aws:transcribe:...:vocabulary/<name> already exists in stack ...\" for vocabulary, filter and category; for the medical pair \"... created successfully, but it is managed by stack ...\"), also ROLLBACK_COMPLETE (bench 2026-12-18), so the fail templates carry DependsOn to keep the answer stable. Lead: emulator sweep 2026-12-18 (AWS Emulator 1.0.1111, transcribe family) rejected the second resource of each vocabulary type (ConflictException \"The requested vocabulary name already exists\") while no rule fired."
+  expect: "HandlerErrorCode: AlreadyExists"
+  expect-filter: "HandlerErrorCode: AlreadyExists"
+  expect-medical: "HandlerErrorCode: AlreadyExists"
+  expect-category: "HandlerErrorCode: AlreadyExists"
+addedOn: 2026-12-18

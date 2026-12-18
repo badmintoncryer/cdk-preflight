@@ -1,0 +1,15 @@
+id: pf-transcribe-vocabulary-filter-words-or-file
+service: transcribe
+benchRegion: us-east-1
+resourceTypes: [AWS::Transcribe::VocabularyFilter]
+severity: ERROR
+title: "A Transcribe vocabulary filter needs Words or VocabularyFilterFileUri"
+constraintSource: https://docs.aws.amazon.com/transcribe/latest/APIReference/API_CreateVocabularyFilter.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1 (account workload-dev, bench/verify-rule.sh): fail, neither Words nor VocabularyFilterFileUri -> You need to provide either the Words field or the VocabularyFilterFileUri field. Provide one of the fields and try your request again. (Service: Transcribe; Operation: CreateVocabularyFilter; Status Code: 400) (ROLLBACK_COMPLETE, HandlerErrorCode InvalidRequest); pass, Words [cdkpf] -> CREATE_COMPLETE; a filter with only VocabularyFilterFileUri (the fixture file) also reached CREATE_COMPLETE. omission: the fail template is this omission (the pass template minus Words). Lead: emulator sweep 2026-12-18 (AWS Emulator 1.0.1111, transcribe family) rejected it with the same sentence while no rule fired."
+  expect: "You need to provide either the Words field or the VocabularyFilterFileUri field"
+addedOn: 2026-12-18
+omissionFails:
+  - "AWS::Transcribe::VocabularyFilter.Words"

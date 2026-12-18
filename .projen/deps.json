@@ -71,6 +71,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-billingconductor",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-budgets",
       "version": "^3",
       "type": "build"
@@ -127,6 +132,11 @@
     },
     {
       "name": "@aws-sdk/client-config-service",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-database-migration-service",
       "version": "^3",
       "type": "build"
     },
@@ -286,6 +296,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-organizations",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-pipes",
       "version": "^3",
       "type": "build"
@@ -377,6 +392,11 @@
     },
     {
       "name": "@aws-sdk/client-synthetics",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-transcribe",
       "version": "^3",
       "type": "build"
     },

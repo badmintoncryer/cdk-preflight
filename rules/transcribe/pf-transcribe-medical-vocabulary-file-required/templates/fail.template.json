@@ -1,0 +1,13 @@
+{
+  "Resources": {
+    "R": {
+      "Type": "AWS::Transcribe::MedicalVocabulary",
+      "Properties": {
+        "VocabularyName": {
+          "Fn::Sub": "${AWS::StackName}-x"
+        },
+        "LanguageCode": "en-US"
+      }
+    }
+  }
+}

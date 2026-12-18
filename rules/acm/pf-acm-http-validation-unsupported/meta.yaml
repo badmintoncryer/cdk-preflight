@@ -1,0 +1,13 @@
+id: pf-acm-http-validation-unsupported
+service: acm
+benchRegion: us-east-1
+resourceTypes: [AWS::CertificateManager::Certificate]
+severity: ERROR
+title: "A CloudFormation certificate cannot use ValidationMethod HTTP"
+constraintSource: https://docs.aws.amazon.com/acm/latest/userguide/http-validation.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail template (ValidationMethod HTTP) -> ROLLBACK_COMPLETE with \"HTTP validation may be used through other services such as Amazon CloudFront\" (HandlerErrorCode InvalidRequest). api 2026-12-18 us-east-1: RequestCertificate with ValidationMethod HTTP is rejected with the same sentence for a plain name, a wildcard and with a DomainValidationOptions entry, and nothing is created. Verified fail-only for the same reason as pf-acm-domain-name-cn-64-octets. Lead: real-AWS triage of the emulator sweep 2026-12-18; AWS Emulator 1.0.1111 accepts HTTP."
+  expect: "HTTP validation may be used through other services such as Amazon CloudFront"
+addedOn: 2026-12-18

@@ -1,0 +1,23 @@
+{
+  "Resources": {
+    "R": {
+      "Type": "AWS::Transcribe::CallAnalyticsCategory",
+      "Properties": {
+        "CategoryName": {
+          "Fn::Sub": "${AWS::StackName}-x"
+        },
+        "Rules": [
+          {
+            "NonTalkTimeFilter": {
+              "Threshold": 10000,
+              "AbsoluteTimeRange": {
+                "StartTime": 999,
+                "EndTime": 1000
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

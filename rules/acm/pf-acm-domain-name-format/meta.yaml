@@ -1,0 +1,17 @@
+id: pf-acm-domain-name-format
+service: acm
+benchRegion: us-east-1
+resourceTypes: [AWS::CertificateManager::Certificate]
+severity: ERROR
+title: "A certificate's DomainName and SubjectAlternativeNames are host names ACM accepts (no trailing dot, one leading wildcard, SANs up to 253 characters)"
+constraintSource: https://docs.aws.amazon.com/acm/latest/APIReference/API_RequestCertificate.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail template (DomainName pf-acm-fmt.appnao.com. with the trailing dot of a Route 53 zone name) -> ROLLBACK_COMPLETE with \"1 validation error detected: Value of the input at 'domainName' failed to satisfy constraint: Member must satisfy regular expression pattern: (\\*\\.)?(((?!-)[A-Za-z0-9-]{0,62}[A-Za-z0-9])\\.)+((?!-)[A-Za-z0-9-]{1,62}[A-Za-z0-9])\"; fail.san (SubjectAlternativeNames [*.*.pf-acm-fmt.appnao.com]) -> ROLLBACK_COMPLETE with \"1 validation error detected: Value of the input at 'subjectAlternativeNames' failed to satisfy constraint: Member must satisfy constraint: [Member must have length less than or equal to 253, Member must have length greater than or equal to 1, Member must satisfy regular expression pattern: (\\*\\.)?(((?!-)[A-Za-z0-9-]{0,62}[A-Za-z0-9])\\.)+((?!-)[A-Za-z0-9-]{1,62}[A-Za-z0-9]), Member must not be null]\"; fail.san-length (a 254-character SAN whose labels all match the pattern) -> ROLLBACK_COMPLETE with the same SAN sentence, which lists every constraint, so the boundary is pinned by the API instead: api 2026-12-18 us-east-1 RequestCertificate with the 253-character SAN of the pass template's shape returned a CertificateArn (deleted at once) and the 254-character one was rejected. api 2026-12-18 us-east-1: DomainName with a space, an underscore, *.*. or a single label and SANs with a space, an underscore, a single label or a trailing dot are rejected with the same sentences and nothing is created. Verified fail-only for the same reason as pf-acm-domain-name-cn-64-octets. Lead: emulator sweep 2026-12-18 (AWS Emulator 1.0.1111, acm family) rejected an empty and a 254-character SAN while no rule fired; the emulator accepts every malformed DomainName and SAN pattern AWS rejects."
+  expect: "Value of the input at 'domainName' failed to satisfy constraint: Member must satisfy regular expression pattern"
+  expect-san: "Value of the input at 'subjectAlternativeNames' failed to satisfy constraint"
+  expect-san-length: "Member must have length less than or equal to 253"
+addedOn: 2026-12-18
+variants:
+  - { path: "DomainName", to: "*", why: "api 2026-12-18 us-east-1: DomainName with a space, an underscore, *.*. or a single label is rejected with the same pattern sentence as the trailing dot; the rule fires only on strings outside the API model's own pattern" }

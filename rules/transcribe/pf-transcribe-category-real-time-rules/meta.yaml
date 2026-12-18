@@ -1,0 +1,15 @@
+id: pf-transcribe-category-real-time-rules
+service: transcribe
+benchRegion: us-east-1
+resourceTypes: [AWS::Transcribe::CallAnalyticsCategory]
+severity: ERROR
+title: "A REAL_TIME Call Analytics category takes only TranscriptFilter rules, without time ranges or Negate"
+constraintSource: https://docs.aws.amazon.com/transcribe/latest/dg/tca-categories-stream.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1 (account workload-dev, bench/verify-rule.sh): fail, InputType REAL_TIME with a NonTalkTimeFilter rule -> The category rule you specified is not supported. Change the category rule and try your request again. (Service: Transcribe; Operation: CreateCallAnalyticsCategory; Status Code: 400) (ROLLBACK_COMPLETE, HandlerErrorCode InvalidRequest); fail.time-range, a REAL_TIME TranscriptFilter with AbsoluteTimeRange First 1000 -> The category rule you specified is not supported (ROLLBACK_COMPLETE); fail.negate, a REAL_TIME TranscriptFilter with Negate true -> The category rule you specified is not supported (ROLLBACK_COMPLETE); pass, a REAL_TIME TranscriptFilter with ParticipantRole AGENT and Negate false -> CREATE_COMPLETE. api 2026-12-18 us-east-1: REAL_TIME with InterruptionFilter, SentimentFilter, or a TranscriptFilter with RelativeTimeRange First 10 answers the same sentence. Found by real-AWS triage of the emulator sweep 2026-12-18: AWS Emulator 1.0.1111 accepts all of these (an emulator gap)."
+  expect: "The category rule you specified is not supported"
+  expect-time-range: "The category rule you specified is not supported"
+  expect-negate: "The category rule you specified is not supported"
+addedOn: 2026-12-18

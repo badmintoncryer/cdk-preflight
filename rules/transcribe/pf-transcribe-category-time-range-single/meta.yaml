@@ -1,0 +1,14 @@
+id: pf-transcribe-category-time-range-single
+service: transcribe
+benchRegion: us-east-1
+resourceTypes: [AWS::Transcribe::CallAnalyticsCategory]
+severity: ERROR
+title: "A Call Analytics filter takes one time range: one of AbsoluteTimeRange / RelativeTimeRange, holding one of the start-end pair, First or Last"
+constraintSource: https://docs.aws.amazon.com/transcribe/latest/APIReference/API_AbsoluteTimeRange.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1 (account workload-dev, bench/verify-rule.sh): fail, a NonTalkTimeFilter with AbsoluteTimeRange First 1000 and RelativeTimeRange First 10 -> You cannot have multiple time ranges in your request. Specify only one time range and try your request again. (Service: Transcribe; Operation: CreateCallAnalyticsCategory; Status Code: 400) (ROLLBACK_COMPLETE, HandlerErrorCode InvalidRequest); fail.forms, AbsoluteTimeRange First 1000 and Last 1000 -> You cannot have multiple time ranges in your request (ROLLBACK_COMPLETE); pass, AbsoluteTimeRange First 1000 -> CREATE_COMPLETE. api 2026-12-18 us-east-1: StartTime 0 / EndTime 1000 with First 1000 answers the same; so do an empty AbsoluteTimeRange and an empty RelativeTimeRange, which the rule does not claim (not deployed). Found by real-AWS triage of the emulator sweep 2026-12-18: AWS Emulator 1.0.1111 accepts these shapes (an emulator gap). api 2026-12-18 us-east-1 also: an InterruptionFilter with both range kinds answers the same sentence."
+  expect: "You cannot have multiple time ranges in your request"
+  expect-forms: "You cannot have multiple time ranges in your request"
+addedOn: 2026-12-18

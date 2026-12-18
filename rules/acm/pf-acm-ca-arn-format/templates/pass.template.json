@@ -1,0 +1,11 @@
+{
+  "Resources": {
+    "C": {
+      "Type": "AWS::CertificateManager::Certificate",
+      "Properties": {
+        "DomainName": "pf-acm-ca.example.com",
+        "CertificateAuthorityArn": "arn:aws:acm-pca:us-east-1:123456789012:certificate-authority/11111111-1111-1111-1111-111111111111"
+      }
+    }
+  }
+}

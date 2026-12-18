@@ -1,0 +1,15 @@
+id: pf-acm-dvo-zone-or-domain
+service: acm
+benchRegion: us-east-1
+resourceTypes: [AWS::CertificateManager::Certificate]
+severity: ERROR
+title: "Every DomainValidationOptions entry has exactly one of HostedZoneId and ValidationDomain"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-certificatemanager-certificate-domainvalidationoption.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail template (an entry with DomainName only, DNS validation) -> ROLLBACK_COMPLETE with \"1 validation error detected: Value null at 'domainValidationOptions.1.member.validationDomain' failed to satisfy constraint: Member must not be null\" (HandlerErrorCode InvalidRequest; the same sentence the first run of pf-acm-domain-validation-option-known-domain hit on 2026-09-24); fail.both (HostedZoneId and ValidationDomain in one entry) -> ROLLBACK_COMPLETE with \"You can only have value for validationDomain or HostedZoneId but not both.\", the handler's own check. The fail template is the pass template without HostedZoneId, so AWS::CertificateManager::Certificate.DomainValidationOptions.*.HostedZoneId is declared in omissionFails on this run. Verified fail-only: the pass template's HostedZoneId is a placeholder, and a real one would leave a certificate in validation, the same reason as pf-acm-domain-name-cn-64-octets. Lead: emulator sweep 2026-12-18 (AWS Emulator 1.0.1111, acm family) rejected the null ValidationDomain while no rule fired."
+  expect: "Value null at 'domainValidationOptions.1.member.validationDomain' failed to satisfy constraint: Member must not be null"
+  expect-both: "You can only have value for validationDomain or HostedZoneId but not both."
+addedOn: 2026-12-18
+omissionFails: [AWS::CertificateManager::Certificate.DomainValidationOptions.*.HostedZoneId]
