@@ -116,6 +116,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-directory-service",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-docdb-elastic",
       "version": "^3",
       "type": "build"
