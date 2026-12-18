@@ -1,0 +1,29 @@
+{
+  "Resources": {
+    "A": {
+      "Type": "AWS::Transcribe::MedicalVocabulary",
+      "Properties": {
+        "VocabularyName": {
+          "Fn::Sub": "${AWS::StackName}-x"
+        },
+        "LanguageCode": "en-US",
+        "VocabularyFileUri": {
+          "Fn::Sub": "s3://cdkpf-fixtures-${AWS::AccountId}/transcribe-vocabulary.txt"
+        }
+      }
+    },
+    "B": {
+      "Type": "AWS::Transcribe::MedicalVocabulary",
+      "Properties": {
+        "VocabularyName": {
+          "Fn::Sub": "${AWS::StackName}-x"
+        },
+        "LanguageCode": "en-US",
+        "VocabularyFileUri": {
+          "Fn::Sub": "s3://cdkpf-fixtures-${AWS::AccountId}/transcribe-vocabulary.txt"
+        }
+      },
+      "DependsOn": "A"
+    }
+  }
+}

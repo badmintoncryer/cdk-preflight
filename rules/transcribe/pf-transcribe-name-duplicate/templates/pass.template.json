@@ -1,0 +1,28 @@
+{
+  "Resources": {
+    "A": {
+      "Type": "AWS::Transcribe::Vocabulary",
+      "Properties": {
+        "VocabularyName": {
+          "Fn::Sub": "${AWS::StackName}-x"
+        },
+        "LanguageCode": "en-US",
+        "Phrases": [
+          "cdkpf"
+        ]
+      }
+    },
+    "B": {
+      "Type": "AWS::Transcribe::Vocabulary",
+      "Properties": {
+        "VocabularyName": {
+          "Fn::Sub": "${AWS::StackName}-y"
+        },
+        "LanguageCode": "en-US",
+        "Phrases": [
+          "cdkpf"
+        ]
+      }
+    }
+  }
+}
