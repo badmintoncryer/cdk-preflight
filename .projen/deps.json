@@ -71,6 +71,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-billingconductor",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-budgets",
       "version": "^3",
       "type": "build"
@@ -282,6 +287,11 @@
     },
     {
       "name": "@aws-sdk/client-opensearchserverless",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-organizations",
       "version": "^3",
       "type": "build"
     },
