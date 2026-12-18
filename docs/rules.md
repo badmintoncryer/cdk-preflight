@@ -895,7 +895,36 @@
 | `pf-agentcore-runtime-name` | AWS::BedrockAgentCore::Runtime | AgentCore Runtime names must match [a-zA-Z][a-zA-Z0-9_]{0,47} (no hyphens) | ERROR | pending-engine |
 | `pf-agentcore-runtime-session-storage-single` | AWS::BedrockAgentCore::Runtime | An AgentCore Runtime allows at most one SessionStorage filesystem configuration | ERROR | none |
 | `pf-agentcore-vpc-network-mode-config` | AWS::BedrockAgentCore::Runtime<br>AWS::BedrockAgentCore::BrowserCustom<br>AWS::BedrockAgentCore::CodeInterpreterCustom<br>AWS::BedrockAgentCore::Harness | NetworkMode VPC requires the VPC config block, and PUBLIC forbids it (Runtime, Browser, Code Interpreter, Harness) | ERROR | none |
+| `pf-budgets-auto-adjust-budget-type` | AWS::Budgets::Budget | Only COST and USAGE budgets can auto-adjust | ERROR | none |
+| `pf-budgets-auto-adjust-custom` | AWS::Budgets::Budget | A CUSTOM time unit budget cannot auto-adjust | ERROR | none |
+| `pf-budgets-auto-adjust-type-enum` | AWS::Budgets::Budget | AutoAdjustType must be HISTORICAL or FORECAST | ERROR | none |
+| `pf-budgets-blended-cost-types` | AWS::Budgets::Budget | With UseBlended true, IncludeDiscount and UseAmortized must not be true on a COST budget | ERROR | none |
+| `pf-budgets-budget-type-enum` | AWS::Budgets::Budget | BudgetType must be one of the values CreateBudget knows (upper case) | ERROR | none |
+| `pf-budgets-comparison-operator-enum` | AWS::Budgets::Budget | ComparisonOperator must be GREATER_THAN, LESS_THAN or EQUAL_TO | ERROR | none |
+| `pf-budgets-custom-needs-end` | AWS::Budgets::Budget | A CUSTOM time unit budget needs TimePeriod.End | ERROR | none |
+| `pf-budgets-daily-no-forecast` | AWS::Budgets::Budget | A DAILY budget supports only ACTUAL notifications | ERROR | none |
+| `pf-budgets-email-subscriber-address` | AWS::Budgets::Budget | An EMAIL subscriber Address must be an email address | ERROR | none |
+| `pf-budgets-historical-options-forecast` | AWS::Budgets::Budget | HistoricalOptions is only allowed with AutoAdjustType HISTORICAL | ERROR | none |
+| `pf-budgets-historical-options-required` | AWS::Budgets::Budget | AutoAdjustType HISTORICAL needs HistoricalOptions | ERROR | none |
+| `pf-budgets-historical-period-max` | AWS::Budgets::Budget | BudgetAdjustmentPeriod is at most 60 days, 12 months, 4 quarters or 1 year | ERROR | none |
+| `pf-budgets-historical-period-min` | AWS::Budgets::Budget | BudgetAdjustmentPeriod must be at least 1 | ERROR | none |
+| `pf-budgets-limit-amount-positive` | AWS::Budgets::Budget | BudgetLimit.Amount must be larger than 0 | ERROR | none |
+| `pf-budgets-limit-required` | AWS::Budgets::Budget | A COST or USAGE budget needs BudgetLimit, PlannedBudgetLimits or AutoAdjustData | ERROR | none |
+| `pf-budgets-managed-notification-budget-type` | AWS::Budgets::Budget | A MANAGED_NOTIFICATION subscriber works only on SPEND_LIMIT and ADVANCE_PAY budgets | ERROR | none |
+| `pf-budgets-name-chars` | AWS::Budgets::Budget | BudgetName cannot contain a colon or a backslash | ERROR | none |
+| `pf-budgets-name-length` | AWS::Budgets::Budget | BudgetName can have at most 100 characters | ERROR | none |
+| `pf-budgets-notification-duplicate` | AWS::Budgets::Budget | Two notifications of a budget cannot have the same type, operator, threshold and threshold type | ERROR | none |
 | `pf-budgets-notification-sns-aws-managed-key` | AWS::Budgets::Budget<br>AWS::SNS::Topic | AWS Budgets cannot publish to a topic encrypted with the AWS managed key alias/aws/sns | WARN | none |
+| `pf-budgets-notification-type-enum` | AWS::Budgets::Budget | NotificationType must be ACTUAL or FORECASTED | ERROR | none |
+| `pf-budgets-one-sns-subscriber` | AWS::Budgets::Budget | A budget notification can have only one SNS subscriber | ERROR | none |
+| `pf-budgets-sns-subscriber-address` | AWS::Budgets::Budget | An SNS subscriber Address must be an SNS topic ARN | ERROR | none |
+| `pf-budgets-subscribers-not-empty` | AWS::Budgets::Budget | A budget notification needs at least one subscriber | ERROR | none |
+| `pf-budgets-subscription-type-enum` | AWS::Budgets::Budget | SubscriptionType must be SNS or EMAIL (or MANAGED_NOTIFICATION) | ERROR | none |
+| `pf-budgets-threshold-type-enum` | AWS::Budgets::Budget | ThresholdType must be PERCENTAGE, ABSOLUTE_VALUE or FORECASTED_BREACH_IN_DAYS | ERROR | none |
+| `pf-budgets-time-period-order` | AWS::Budgets::Budget | TimePeriod.End must be after TimePeriod.Start | ERROR | none |
+| `pf-budgets-time-unit-supported` | AWS::Budgets::Budget | TimeUnit must be DAILY, MONTHLY, QUARTERLY, ANNUALLY or CUSTOM (WEEKLY is in the API model but refused) | ERROR | none |
+| `pf-budgets-utilization-limit-100` | AWS::Budgets::Budget | A utilization or coverage budget must have a BudgetLimit of 100 | ERROR | none |
+| `pf-budgets-utilization-limit-percentage` | AWS::Budgets::Budget | A utilization or coverage budget limit must be in PERCENTAGE | ERROR | none |
 | `pf-cassandra-autoscaling-min-le-max` | AWS::Cassandra::Table | Auto scaling MinimumUnits is not greater than MaximumUnits | ERROR | none |
 | `pf-cassandra-autoscaling-requires-provisioned` | AWS::Cassandra::Table | AutoScalingSpecifications is only used on a PROVISIONED table | ERROR | none |
 | `pf-cassandra-autoscaling-target-value-range` | AWS::Cassandra::Table | Auto scaling TargetValue is between 10 and 90 | ERROR | none |
@@ -1309,7 +1338,21 @@
 | `pf-codepipeline-webhook-authentication-configuration` | AWS::CodePipeline::Webhook | AuthenticationConfiguration must carry exactly the property the Authentication mode takes | ERROR | none |
 | `pf-codepipeline-webhook-filters-max-5` | AWS::CodePipeline::Webhook | A webhook may declare at most 5 filters | ERROR | none |
 | `pf-codepipeline-webhook-name-charset` | AWS::CodePipeline::Webhook | A webhook name is made of [A-Za-z0-9.@_-] | ERROR | none |
+| `pf-codestar-notification-enum-values` | AWS::CodeStarNotifications::NotificationRule | A notification rule's DetailType and Status are upper-case enum values | ERROR | pending-engine |
+| `pf-codestar-notification-event-type-id-known` | AWS::CodeStarNotifications::NotificationRule | A notification rule's event type IDs are ones CodeStar Notifications lists | WARN | none |
+| `pf-codestar-notification-event-type-ids-empty` | AWS::CodeStarNotifications::NotificationRule | A notification rule lists at least one event type | ERROR | none |
+| `pf-codestar-notification-event-type-resource` | AWS::CodeStarNotifications::NotificationRule<br>AWS::CodeBuild::Project<br>AWS::CodeCommit::Repository<br>AWS::CodeDeploy::Application<br>AWS::CodePipeline::Pipeline | A notification rule's event types belong to the service of its Resource | ERROR | none |
+| `pf-codestar-notification-name-chars` | AWS::CodeStarNotifications::NotificationRule | A notification rule's Name uses only letters, digits, spaces, - and _ | ERROR | none |
+| `pf-codestar-notification-name-unique` | AWS::CodeStarNotifications::NotificationRule | Notification rules in one template have different names | ERROR | none |
+| `pf-codestar-notification-resource-account` | AWS::CodeStarNotifications::NotificationRule | A notification rule's Resource is in the account the rule deploys to | ERROR | none |
+| `pf-codestar-notification-resource-type` | AWS::CodeStarNotifications::NotificationRule<br>AWS::SNS::Topic<br>AWS::SQS::Queue<br>AWS::Lambda::Function<br>AWS::S3::Bucket<br>AWS::Events::Rule<br>AWS::StepFunctions::StateMachine<br>AWS::ECR::Repository | A notification rule's Resource is a CodeBuild, CodeCommit, CodeDeploy or CodePipeline resource | ERROR | none |
 | `pf-codestar-notification-sns-aws-managed-key` | AWS::CodeStarNotifications::NotificationRule<br>AWS::SNS::Topic | AWS CodeStar Notifications cannot publish to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
+| `pf-codestar-notification-sns-target-account` | AWS::CodeStarNotifications::NotificationRule | A notification rule's SNS target is in the account the rule deploys to | ERROR | none |
+| `pf-codestar-notification-tag-aws-prefix` | AWS::CodeStarNotifications::NotificationRule | A notification rule's tag keys do not start with aws: | ERROR | none |
+| `pf-codestar-notification-tag-format` | AWS::CodeStarNotifications::NotificationRule | A notification rule's tag keys are at most 128 and values at most 256 characters from the allowed set | ERROR | none |
+| `pf-codestar-notification-tags-max` | AWS::CodeStarNotifications::NotificationRule | A notification rule carries at most 50 tags | ERROR | none |
+| `pf-codestar-notification-target-address-type` | AWS::CodeStarNotifications::NotificationRule<br>AWS::SNS::Topic<br>AWS::SQS::Queue<br>AWS::Lambda::Function<br>AWS::S3::Bucket<br>AWS::Events::EventBus<br>AWS::Logs::LogGroup<br>AWS::Kinesis::Stream<br>AWS::IAM::Role | A notification rule target's TargetAddress is an ARN of the TargetType's kind | ERROR | none |
+| `pf-codestar-notification-target-type` | AWS::CodeStarNotifications::NotificationRule | A notification rule target's TargetType is SNS, AWSChatbotSlack or AWSChatbotMicrosoftTeams | ERROR | none |
 | `pf-cognito-alias-username-exclusive` | AWS::Cognito::UserPool | AliasAttributes and UsernameAttributes are mutually exclusive | ERROR | none |
 | `pf-cognito-analytics-application-requires-role` | AWS::Cognito::UserPoolClient | Pinpoint ApplicationId needs a RoleArn | ERROR | none |
 | `pf-cognito-analytics-arn-region` | AWS::Cognito::UserPoolClient | The Pinpoint analytics app must be in the pool region | ERROR | none |
@@ -2176,10 +2219,15 @@
 | `pf-eventsv2-subscriber-jsonata-config` | AWS::EventsV2::Subscriber | An EventsV2 subscriber's JSONATA transformer needs JsonataConfiguration | ERROR | none |
 | `pf-eventsv2-subscriber-pit-timestamp-starting-point` | AWS::EventsV2::Subscriber | An EventsV2 subscriber starting at a TIMESTAMP needs StartingPoint | ERROR | none |
 | `pf-eventsv2-subscriber-usi-batch-config` | AWS::EventsV2::Subscriber | An EventsV2 subscriber with a universal service integration target needs BatchConfiguration | ERROR | none |
+| `pf-eventschemas-description-length` | AWS::EventSchemas::Registry<br>AWS::EventSchemas::Schema<br>AWS::EventSchemas::Discoverer | A registry, schema or discoverer description is at most 256 characters | ERROR | none |
 | `pf-eventschemas-discoverer-source` | AWS::EventSchemas::Discoverer | A discoverer source must be an event bus in the discoverer's Region | ERROR | none |
+| `pf-eventschemas-registry-name-format` | AWS::EventSchemas::Registry | A registry name is at most 64 characters of letters, digits, . - and _ | ERROR | none |
 | `pf-eventschemas-registry-name-reserved` | AWS::EventSchemas::Registry | A registry name may not use the reserved aws. prefix | ERROR | none |
 | `pf-eventschemas-registry-policy` | AWS::EventSchemas::RegistryPolicy | A registry policy must declare a Version | ERROR | none |
 | `pf-eventschemas-schema-content` | AWS::EventSchemas::Schema | Schema Content must be valid JSON, and valid OpenAPI 3.0 when Type is OpenApi3 | ERROR | none |
+| `pf-eventschemas-schema-name-format` | AWS::EventSchemas::Schema | A schema name uses only letters, digits, _ . - @ and is at most 385 characters | ERROR | none |
+| `pf-eventschemas-schema-type` | AWS::EventSchemas::Schema | A schema Type is OpenApi3 or JSONSchemaDraft4, spelled exactly | ERROR | none |
+| `pf-eventschemas-tag-length` | AWS::EventSchemas::Registry<br>AWS::EventSchemas::Schema<br>AWS::EventSchemas::Discoverer | An EventBridge Schemas tag key is at most 128 characters and a tag value at most 256 | ERROR | none |
 | `pf-firehose-aoss-collection-endpoint` | AWS::KinesisFirehose::DeliveryStream | An OpenSearch Serverless destination needs a collection endpoint | ERROR | none |
 | `pf-firehose-bucket-arn-format` | AWS::KinesisFirehose::DeliveryStream | A destination BucketARN must be an S3 bucket ARN | ERROR | none |
 | `pf-firehose-cloudwatch-log-processing-decompression` | AWS::KinesisFirehose::DeliveryStream | CloudWatch log processing needs a Decompression processor | ERROR | none |
@@ -2860,6 +2908,7 @@
 | `pf-neptune-subnet-group-two-az` | AWS::Neptune::DBSubnetGroup<br>AWS::EC2::Subnet | A DB subnet group must cover at least two Availability Zones | ERROR | none |
 | `pf-neptunegraph-graph-name-lowercase` | AWS::NeptuneGraph::Graph | GraphName must be lowercase and must not start with g- | ERROR | none |
 | `pf-neptunegraph-private-endpoint-subnet-vpc-match` | AWS::NeptuneGraph::PrivateGraphEndpoint<br>AWS::EC2::Subnet | PrivateGraphEndpoint SubnetIds must belong to its VpcId | ERROR | none |
+| `pf-neptunegraph-provisioned-memory-step` | AWS::NeptuneGraph::Graph | ProvisionedMemory must be a Neptune Analytics m-NCU step | ERROR | none |
 | `pf-neptunegraph-vector-dimension-range` | AWS::NeptuneGraph::Graph | VectorSearchDimension must be within 1-65536 | ERROR | none |
 | `pf-networkfirewall-container-association-cluster-region` | AWS::NetworkFirewall::ContainerAssociation | A container association ClusterArn must name the deploy Region | ERROR | none |
 | `pf-networkfirewall-policy-custom-action-defined` | AWS::NetworkFirewall::FirewallPolicy | A custom action named in a default-action list must be defined on the policy | ERROR | none |

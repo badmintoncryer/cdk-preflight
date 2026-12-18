@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3887-blue" alt="3887 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3936-blue" alt="3936 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -278,18 +278,18 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **BCM** | `ScheduledReport` (1) |
 | **Bedrock** | `ApplicationInferenceProfile` (2), `AutomatedReasoningPolicy` (3), `Blueprint` (3), `DataAutomationProject` (8), `DataSource` (12), `Flow` (14), `Guardrail` (19), `IntelligentPromptRouter` (5), `KnowledgeBase` (18), `Prompt` (5) |
 | **BedrockAgentCore** | `ApiKeyCredentialProvider` (1), `BrowserCustom` (2), `BrowserProfile` (1), `CapacityProvider` (8), `CodeInterpreterCustom` (2), `ConfigurationBundle` (3), `Dataset` (2), `Evaluator` (4), `Gateway` (16), `GatewayRateLimit` (5), `GatewayRule` (5), `GatewayTarget` (12), `Harness` (3), `HarnessEndpoint` (2), `Memory` (14), `OAuth2CredentialProvider` (5), `OnlineEvaluationConfig` (3), `PaymentCredentialProvider` (1), `PaymentManager` (1), `Policy` (3), `ResourcePolicy` (1), `Runtime` (16), `RuntimeEndpoint` (1) |
-| **Budgets** | `Budget` (1) |
+| **Budgets** | `Budget` (30) |
 | **Cassandra** | `Keyspace` (3), `Table` (21), `Type` (12) |
 | **CertificateManager** | `Certificate` (4) |
 | **CloudFormation** | `GuardHook` (1), `Stack` (2), `StackSet` (6) |
 | **CloudFront** | `AnycastIpList` (1), `CachePolicy` (7), `ContinuousDeploymentPolicy` (5), `Distribution` (60), `Function` (5), `KeyGroup` (1), `KeyValueStore` (2), `OriginRequestPolicy` (5), `PublicKey` (1), `RealtimeLogConfig` (3), `ResponseHeadersPolicy` (8), `VpcOrigin` (2) |
 | **CloudTrail** | `EventDataStore` (1), `Trail` (29) |
 | **CloudWatch** | `Alarm` (34), `Alert` (5), `AnomalyDetector` (10), `CompositeAlarm` (7), `Dashboard` (17), `InsightRule` (11), `LogAlarm` (2), `MetricStream` (9), `Space` (3) |
-| **CodeBuild** | `Project` (38), `ReportGroup` (2), `SourceCredential` (5) |
-| **CodeCommit** | `Repository` (11) |
-| **CodeDeploy** | `Application` (8), `DeploymentConfig` (18), `DeploymentGroup` (29) |
-| **CodePipeline** | `CustomActionType` (4), `Pipeline` (30), `Webhook` (3) |
-| **CodeStarNotifications** | `NotificationRule` (1) |
+| **CodeBuild** | `Project` (39), `ReportGroup` (2), `SourceCredential` (5) |
+| **CodeCommit** | `Repository` (12) |
+| **CodeDeploy** | `Application` (9), `DeploymentConfig` (18), `DeploymentGroup` (29) |
+| **CodePipeline** | `CustomActionType` (4), `Pipeline` (31), `Webhook` (3) |
+| **CodeStarNotifications** | `NotificationRule` (15) |
 | **Cognito** | `IdentityPool` (3), `IdentityPoolRoleAttachment` (7), `LogDeliveryConfiguration` (3), `ManagedLoginBranding` (2), `UserPool` (59), `UserPoolClient` (24), `UserPoolDomain` (7), `UserPoolGroup` (1), `UserPoolIdentityProvider` (11), `UserPoolResourceServer` (5), `UserPoolRiskConfigurationAttachment` (6), `UserPoolUICustomizationAttachment` (2) |
 | **Config** | `ConfigRule` (11), `ConfigurationAggregator` (4), `ConfigurationRecorder` (8), `ConformancePack` (4), `DeliveryChannel` (1), `RemediationConfiguration` (5) |
 | **DirectoryService** | `MicrosoftAD` (12) |
@@ -298,34 +298,34 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **DocDBElastic** | `Cluster` (18) |
 | **DynamoDB** | `GlobalTable` (25), `Table` (38) |
 | **EC2** | `ClientVpnAuthorizationRule` (1), `ClientVpnEndpoint` (6), `CustomerGateway` (1), `DHCPOptions` (3), `EIPAssociation` (1), `FlowLog` (4), `Instance` (10), `InstanceEventWindow` (2), `KeyPair` (1), `LaunchTemplate` (12), `NatGateway` (2), `NetworkAclEntry` (2), `NetworkInterface` (2), `PlacementGroup` (4), `PrefixList` (4), `Route` (1), `SecondaryNetwork` (1), `SecurityGroup` (14), `SecurityGroupEgress` (8), `SecurityGroupIngress` (8), `Subnet` (17), `SubnetCidrReservation` (1), `TrafficMirrorTarget` (1), `TransitGateway` (2), `TransitGatewayRoute` (1), `Volume` (6), `VPC` (3), `VPCCidrBlock` (1), `VPCEndpoint` (4), `VPCGatewayAttachment` (1), `VPNConnection` (5) |
-| **ECR** | `PullThroughCacheRule` (3), `RegistryScanningConfiguration` (1), `ReplicationConfiguration` (1), `Repository` (9), `RepositoryCreationTemplate` (11), `SigningConfiguration` (1) |
+| **ECR** | `PullThroughCacheRule` (3), `RegistryScanningConfiguration` (1), `ReplicationConfiguration` (1), `Repository` (10), `RepositoryCreationTemplate` (11), `SigningConfiguration` (1) |
 | **ECS** | `CapacityProvider` (3), `Cluster` (6), `Service` (39), `TaskDefinition` (76), `TaskSet` (2) |
 | **EFS** | `AccessPoint` (1), `FileSystem` (8), `MountTarget` (4) |
 | **EKS** | `AccessEntry` (15), `Addon` (5), `Cluster` (28), `FargateProfile` (5), `IdentityProviderConfig` (3), `Nodegroup` (21), `PodIdentityAssociation` (5) |
 | **ElastiCache** | `CacheCluster` (10), `ReplicationGroup` (14), `ServerlessCache` (2), `User` (6), `UserGroup` (2) |
 | **ElasticBeanstalk** | `Application` (3), `ConfigurationTemplate` (38), `Environment` (36) |
 | **ElasticLoadBalancingV2** | `Listener` (57), `ListenerCertificate` (2), `ListenerRule` (38), `LoadBalancer` (37), `TargetGroup` (63), `TrustStore` (1), `TrustStoreRevocation` (1) |
-| **Events** | `ApiDestination` (1), `Archive` (5), `Connection` (1), `Endpoint` (2), `EventBus` (3), `Rule` (33) |
-| **EventSchemas** | `Discoverer` (1), `Registry` (1), `RegistryPolicy` (1), `Schema` (1) |
+| **Events** | `ApiDestination` (1), `Archive` (5), `Connection` (1), `Endpoint` (2), `EventBus` (4), `Rule` (34) |
+| **EventSchemas** | `Discoverer` (3), `Registry` (4), `RegistryPolicy` (1), `Schema` (5) |
 | **EventsV2** | `Subscriber` (5) |
 | **FSx** | `FileSystem` (1) |
 | **GlobalAccelerator** | `Accelerator` (1), `EndpointGroup` (10), `Listener` (3) |
 | **Glue** | `Classifier` (6), `Connection` (5), `Crawler` (10), `CustomEntityType` (1), `Database` (1), `DataQualityRuleset` (1), `Job` (19), `MLTransform` (4), `Partition` (1), `Schema` (3), `SecurityConfiguration` (1), `Session` (1), `Table` (3), `Trigger` (15), `UserDefinedFunction` (2), `Workflow` (1) |
 | **Grafana** | `Workspace` (8) |
-| **IAM** | `Group` (29), `GroupPolicy` (22), `InstanceProfile` (3), `ManagedPolicy` (34), `OIDCProvider` (2), `Policy` (33), `Role` (51), `RolePolicy` (22), `ServiceLinkedRole` (1), `User` (30), `UserPolicy` (22) |
+| **IAM** | `Group` (29), `GroupPolicy` (22), `InstanceProfile` (3), `ManagedPolicy` (34), `OIDCProvider` (2), `Policy` (33), `Role` (52), `RolePolicy` (22), `ServiceLinkedRole` (1), `User` (30), `UserPolicy` (22) |
 | **IoT** | `Authorizer` (3), `Certificate` (1), `CertificateProvider` (2), `Command` (1), `DomainConfiguration` (3), `Job` (2), `JobTemplate` (4), `MitigationAction` (2), `Policy` (5), `PolicyPrincipalAttachment` (1), `ProvisioningTemplate` (3), `RoleAlias` (1), `ScheduledAudit` (3), `Thing` (1), `ThingGroup` (2), `TopicRule` (6), `TopicRuleDestination` (2) |
-| **Kinesis** | `Channel` (3), `ResourcePolicy` (5), `Stream` (10), `StreamConsumer` (3) |
+| **Kinesis** | `Channel` (3), `ResourcePolicy` (5), `Stream` (11), `StreamConsumer` (3) |
 | **KinesisAnalyticsV2** | `Application` (24), `ApplicationCloudWatchLoggingOption` (1), `ApplicationOutput` (1), `ApplicationReferenceDataSource` (1) |
 | **KinesisFirehose** | `DeliveryStream` (72) |
 | **KMS** | `Alias` (2), `Key` (13), `ReplicaKey` (4) |
-| **Lambda** | `Alias` (9), `CodeSigningConfig` (1), `EventInvokeConfig` (5), `EventSourceMapping` (58), `Function` (61), `LayerVersion` (6), `LayerVersionPermission` (3), `NetworkConnector` (2), `Permission` (18), `Url` (9), `Version` (3), `WebFunctionEndpoint` (2) |
-| **Logs** | `AccountPolicy` (6), `DeliveryDestination` (3), `Destination` (1), `LogAnomalyDetector` (2), `LogGroup` (14), `MetricFilter` (11), `QueryDefinition` (1), `ResourcePolicy` (1), `SubscriptionFilter` (7), `Transformer` (3) |
+| **Lambda** | `Alias` (9), `CodeSigningConfig` (1), `EventInvokeConfig` (5), `EventSourceMapping` (58), `Function` (63), `LayerVersion` (6), `LayerVersionPermission` (3), `NetworkConnector` (2), `Permission` (18), `Url` (9), `Version` (3), `WebFunctionEndpoint` (2) |
+| **Logs** | `AccountPolicy` (6), `DeliveryDestination` (3), `Destination` (1), `LogAnomalyDetector` (2), `LogGroup` (15), `MetricFilter` (11), `QueryDefinition` (1), `ResourcePolicy` (1), `SubscriptionFilter` (7), `Transformer` (3) |
 | **MediaConvert** | `JobTemplate` (13), `Preset` (32), `Queue` (3) |
 | **MediaTailor** | `Channel` (13), `Function` (5), `PlaybackConfiguration` (13), `SourceLocation` (5), `VodSource` (5) |
 | **MemoryDB** | `ACL` (2), `Cluster` (11), `ParameterGroup` (1), `SubnetGroup` (1), `User` (5) |
 | **MSK** | `BatchScramSecret` (2), `Cluster` (32), `ClusterPolicy` (1), `Configuration` (4), `Replicator` (10), `ServerlessCluster` (4) |
 | **Neptune** | `DBCluster` (11), `DBClusterParameterGroup` (3), `DBInstance` (3), `DBParameterGroup` (2), `DBSubnetGroup` (3), `GlobalCluster` (2) |
-| **NeptuneGraph** | `Graph` (2), `PrivateGraphEndpoint` (1) |
+| **NeptuneGraph** | `Graph` (3), `PrivateGraphEndpoint` (1) |
 | **NetworkFirewall** | `ContainerAssociation` (1), `FirewallPolicy` (20), `RuleGroup` (37), `TLSInspectionConfiguration` (7) |
 | **OpenSearchServerless** | `AccessPolicy` (8), `Collection` (2), `CollectionGroup` (3), `LifecyclePolicy` (6), `SecurityConfig` (5), `SecurityPolicy` (15) |
 | **OpenSearchService** | `Domain` (69) |
@@ -336,16 +336,16 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **Route53** | `CidrCollection` (11), `DNSSEC` (3), `HealthCheck` (32), `HostedZone` (15), `KeySigningKey` (9), `QueryLoggingConfig` (3), `RecordSet` (77), `RecordSetGroup` (80) |
 | **Route53Profiles** | `ProfileAssociation` (4), `ProfileResourceAssociation` (8) |
 | **Route53Resolver** | `FirewallDomainList` (3), `FirewallRuleGroup` (18), `FirewallRuleGroupAssociation` (4), `ResolverDNSSECConfig` (1), `ResolverEndpoint` (19), `ResolverQueryLoggingConfig` (2), `ResolverQueryLoggingConfigAssociation` (2), `ResolverRule` (17), `ResolverRuleAssociation` (1) |
-| **S3** | `AccessPoint` (1), `Bucket` (71), `BucketPolicy` (4), `StorageLens` (5), `StorageLensGroup` (3) |
+| **S3** | `AccessPoint` (1), `Bucket` (73), `BucketPolicy` (4), `StorageLens` (5), `StorageLensGroup` (3) |
 | **S3Express** | `AccessPoint` (3), `DirectoryBucket` (12) |
 | **Scheduler** | `Schedule` (12), `ScheduleGroup` (1) |
 | **SecretsManager** | `ResourcePolicy` (2), `RotationSchedule` (5), `Secret` (5), `SecretTargetAttachment` (1) |
 | **ServiceDiscovery** | `HttpNamespace` (3), `Instance` (20), `PrivateDnsNamespace` (7), `PublicDnsNamespace` (5), `Service` (14) |
 | **SES** | `ConfigurationSet` (1), `ConfigurationSetEventDestination` (10), `ContactList` (1), `EmailIdentity` (6), `ReceiptRule` (14), `ReceiptRuleSet` (2), `Template` (1) |
-| **SNS** | `Subscription` (15), `Topic` (31), `TopicInlinePolicy` (1), `TopicPolicy` (4) |
-| **SQS** | `Queue` (17), `QueueInlinePolicy` (1), `QueuePolicy` (2) |
+| **SNS** | `Subscription` (15), `Topic` (33), `TopicInlinePolicy` (1), `TopicPolicy` (4) |
+| **SQS** | `Queue` (19), `QueueInlinePolicy` (1), `QueuePolicy` (2) |
 | **SSM** | `Association` (4), `Document` (4), `MaintenanceWindow` (2), `MaintenanceWindowTarget` (1), `MaintenanceWindowTask` (1), `Parameter` (7) |
-| **StepFunctions** | `Activity` (4), `StateMachine` (29) |
+| **StepFunctions** | `Activity` (4), `StateMachine` (30) |
 | **Synthetics** | `Canary` (21) |
 | **Timestream** | `Table` (1) |
 | **Transcribe** | `Vocabulary` (2) |
