@@ -1,0 +1,13 @@
+id: pf-dms-endpoint-ssl-certificate-required
+service: dms
+benchRegion: us-east-1
+resourceTypes: [AWS::DMS::Endpoint]
+severity: ERROR
+title: "SslMode verify-ca and verify-full need CertificateArn"
+constraintSource: https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Security.SSL.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail (postgres, SslMode verify-full, no CertificateArn) -> Resource handler returned message: \"The CertificateArn parameter is required with the requested SSL mode: verify-full (Service: DatabaseMigration, Status Code: 400, Request ID: 223553da-0c57-41f1-b9e2-c15ee411fd20) (SDK Attempt Count: 1)\" (RequestToken: 32e78f0f-5a0b-6aed-6bca-8b5af5b81511, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (SslMode require, no CertificateArn) -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: mysql with verify-full and postgres with verify-ca, both without CertificateArn -> The CertificateArn parameter is required with the requested SSL mode: verify-full / verify-ca. Lead: aws-emulator 1.0.1111 accepts both"
+  expect: "The CertificateArn parameter is required with the requested SSL mode"
+addedOn: 2026-12-18

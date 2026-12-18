@@ -1,0 +1,13 @@
+id: pf-dms-endpoint-type-enum
+service: dms
+benchRegion: us-east-1
+resourceTypes: [AWS::DMS::Endpoint]
+severity: ERROR
+title: "EndpointType must be source or target, in lower case"
+constraintSource: https://docs.aws.amazon.com/dms/latest/APIReference/API_CreateEndpoint.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail (EndpointType SOURCE) -> Resource handler returned message: \"EndpointType SOURCE is invalid. (Service: DatabaseMigration, Status Code: 400, Request ID: 0f873cc4-0f42-45d2-873a-677c1f5915f7) (SDK Attempt Count: 1)\" (RequestToken: 72babf7a-52e4-ee21-f29c-ed328b67200a, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (source) -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateEndpoint with EndpointType foo -> EndpointType foo is invalid.; the registry schema of AWS::DMS::Endpoint has no enum for EndpointType. Lead: aws-emulator 1.0.1111 (dms family) side by side with the real API on 2026-12-18"
+  expect: "EndpointType SOURCE is invalid"
+addedOn: 2026-12-18

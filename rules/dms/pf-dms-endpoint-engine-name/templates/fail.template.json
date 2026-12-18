@@ -1,0 +1,17 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Endpoint": {
+      "Type": "AWS::DMS::Endpoint",
+      "Properties": {
+        "EndpointType": "source",
+        "EngineName": "mssql",
+        "ServerName": "db.example.com",
+        "Port": 1433,
+        "Username": "admin",
+        "Password": "Passw0rd1",
+        "DatabaseName": "app"
+      }
+    }
+  }
+}

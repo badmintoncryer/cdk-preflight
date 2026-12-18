@@ -1,0 +1,13 @@
+id: pf-dms-endpoint-engine-direction
+service: dms
+benchRegion: us-east-1
+resourceTypes: [AWS::DMS::Endpoint]
+severity: ERROR
+title: "The engine must be supported in the endpoint's direction (source or target)"
+constraintSource: https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.Sources.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail (mongodb as a target) -> Resource handler returned message: \"Invalid engine parameters. (Service: DatabaseMigration, Status Code: 400, Request ID: 2ceeac9b-dc79-426c-aad9-7f0c25c40cce) (SDK Attempt Count: 1)\" (RequestToken: 1467efdc-621f-d9f0-c34a-a65c611a545f, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (mongodb as a source, same properties) -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateEndpoint with redshift, dynamodb and kinesis as a source -> Invalid engine parameters. each; the pairs are DescribeEndpointTypes of 2026-12-18. Lead: aws-emulator 1.0.1111 accepts every pair, the real API does not"
+  expect: "Invalid engine parameters."
+addedOn: 2026-12-18

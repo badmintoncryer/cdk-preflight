@@ -1,0 +1,18 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Endpoint": {
+      "Type": "AWS::DMS::Endpoint",
+      "Properties": {
+        "EndpointType": "source",
+        "EngineName": "postgres",
+        "SslMode": "verify-full",
+        "ServerName": "db.example.com",
+        "Port": 5432,
+        "Username": "admin",
+        "Password": "Passw0rd1",
+        "DatabaseName": "app"
+      }
+    }
+  }
+}
