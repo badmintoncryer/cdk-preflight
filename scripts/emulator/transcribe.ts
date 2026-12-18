@@ -25,13 +25,18 @@
  *     入力の *FileUri がそのバケットを指していれば、そのキーに 1 行のファイル（`cdkpf`）を置く。エミュレータは
  *     オブジェクトの存在を確かめる（無ければ "The URI that you provided doesn't point to an S3 object"。実測）ので、
  *     ファイルが無いことによる拒否と、テンプレートの形による拒否を混ぜないため。
+ *   bench/fixtures.sh のバケット（`cdkpf-fixtures-${AWS::AccountId}`）-> エミュレータに同じ名前（000000000000）で作り、
+ *     URI のキーに bench/fixtures/ の同名ファイルを置く（医療語彙の pass テンプレートが transcribe-vocabulary.txt を指す）。
  *   AWS::IAM::Role -> `cdkpf-tr-<論理 ID>` のロールを transcribe.amazonaws.com を信頼させて作る（消さない）。
  *   Fn::Sub / Ref の AWS::StackName は `cdkpf-emu`、AWS::AccountId / テンプレートの 123456789012 はエミュレータの
  *   000000000000、AWS::Region は us-east-1、AWS::Partition は aws。
+ * 空の Tags は送らない（CloudFormation のハンドラーと同じ。実機 2026-12-18 で Tags [] の語彙が CREATE_COMPLETE）。
  * それ以外の組み込み関数、知らない項目、ほかのリソースタイプは MapperError。
  *
  * 名前はアカウントで一意だが、呼び出しのたびに消すのでテンプレートの名前をそのまま送る（名前の書式の検査を残すため）。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 // scripts/ は開発時だけ走る（client-* は emulator-sweep 用の devDependency）
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { CreateRoleCommand, GetRoleCommand, IAMClient } from '@aws-sdk/client-iam';
@@ -253,7 +258,11 @@ export function mapResource(type: TargetType, p: Record<string, any>, where: str
       copy(p, out, ['CategoryName', 'InputType'], where, rs);
       if (p.Rules !== undefined) out.Rules = mapRules(p.Rules, `${where}.Rules`);
   }
-  if (p.Tags !== undefined) out.Tags = tags(p.Tags, `${where}.Tags`, rs);
+  // 空の Tags はハンドラーが送らない（実機 2026-12-18: Tags [] の語彙が CREATE_COMPLETE。API は長さ 1 以上を求める）
+  if (p.Tags !== undefined) {
+    const tg = tags(p.Tags, `${where}.Tags`, rs);
+    if (tg.length) out.Tags = tg;
+  }
   return out;
 }
 
@@ -333,6 +342,13 @@ function cs(conn: EmulatorConnection): Clients {
     clients.set(conn, c);
   }
   return c;
+}
+
+/** bench/fixtures.sh のバケット（エミュレータのアカウント）。テンプレートが指すキーに bench/fixtures/ の同名ファイルを置く。 */
+export const FIXTURES_BUCKET = `cdkpf-fixtures-${EMULATOR_ACCOUNT}`;
+function fixtureFile(key: string): Buffer | undefined {
+  const f = path.join(__dirname, '..', '..', 'bench', 'fixtures', decodeURIComponent(key));
+  return fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : undefined;
 }
 
 const TRUST = JSON.stringify({ Version: '2012-10-17', Statement: [{ Effect: 'Allow', Principal: { Service: 'transcribe.amazonaws.com' }, Action: 'sts:AssumeRole' }] });
@@ -435,9 +451,11 @@ async function call(conn: EmulatorConnection, template: any): Promise<EmulatorOu
       const input = fill(x.input);
       const fileKey = FILE_KEY[x.type];
       const loc = fileKey && typeof input[fileKey] === 'string' ? s3Location(input[fileKey]) : undefined;
-      if (loc && mapped.buckets.some((b) => standInName(b) === loc[0])) {
+      const fixture = loc && loc[0] === FIXTURES_BUCKET ? fixtureFile(loc[1]) : undefined;
+      if (loc && (fixture !== undefined || mapped.buckets.some((b) => standInName(b) === loc[0]))) {
         try {
-          await c.s3.send(new PutObjectCommand({ Bucket: loc[0], Key: decodeURIComponent(loc[1]), Body: 'cdkpf\n' }));
+          if (fixture !== undefined) await ensureBucket(c, FIXTURES_BUCKET);
+          await c.s3.send(new PutObjectCommand({ Bucket: loc[0], Key: decodeURIComponent(loc[1]), Body: fixture ?? 'cdkpf\n' }));
         } catch (e) { return fail(`file:${x.id}`, e); }
       }
       const name = String(input[NAME_KEY[x.type]] ?? '');
@@ -693,7 +711,7 @@ export const transcribe: ApiFamily = {
   toApiInput,
   canonical: canonicalJson,
   call,
-  *mutants(_ruleId, pass, fail): Iterable<Mutant> {
+  *mutants(ruleId, pass, fail): Iterable<Mutant> {
     yield ['base-pass', pass];
     yield ['base-fail', fail];
     const ids = Object.keys(pass?.Resources ?? {}).filter((x) => (TARGET_TYPES as readonly string[]).includes(pass.Resources[x]?.Type)).sort();
@@ -708,10 +726,13 @@ export const transcribe: ApiFamily = {
       const base = clone(propsAt(pass, id));
       for (const [k, p] of gFor(own, base)) yield [k, placed(pass, id, own, p)];
       yield* gSecond(pass, id, own);
-      // ほかの 3 タイプを同じ場所に置いて、それぞれの入力を変える（ルールの無いタイプの制約を探す）
+      // ほかの 3 タイプを同じ場所に置いて、それぞれの入力を変える（ルールの無いタイプの制約を探す）。
+      // 変異体はルールごとに 200 までなので、ルールの pass テンプレートが同じでも重ならないよう、
+      // ルール id の偶奇でタイプを分ける（偶: 語彙フィルターと医療語彙、奇: コール分析カテゴリ）。
+      const odd = [...String(ruleId)].reduce((s, ch) => s + ch.charCodeAt(0), 0) % 2 === 1;
       const sd = seeds(base);
       for (const type of TARGET_TYPES) {
-        if (type === own) continue;
+        if (type === own || (type === CATEGORY) !== odd) continue;
         const short = ARN_KIND[type];
         yield [`seed-${short}`, placed(pass, id, type, sd[type])];
         for (const [k, p] of gFor(type, sd[type])) yield [`${short}:${k}`, placed(pass, id, type, p)];

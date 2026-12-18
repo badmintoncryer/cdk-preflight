@@ -1,0 +1,15 @@
+id: pf-transcribe-medical-vocabulary-file-required
+service: transcribe
+benchRegion: us-east-1
+resourceTypes: [AWS::Transcribe::MedicalVocabulary]
+severity: ERROR
+title: "A Transcribe medical vocabulary needs VocabularyFileUri"
+constraintSource: https://docs.aws.amazon.com/transcribe/latest/APIReference/API_CreateMedicalVocabulary.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1 (account workload-dev, bench/verify-rule.sh): fail, the pass template without VocabularyFileUri -> 1 validation error detected: Value at 'vocabularyFileUri' failed to satisfy constraint: Member must not be null (Service: Transcribe; Operation: CreateMedicalVocabulary; Status Code: 400) (ROLLBACK_COMPLETE, HandlerErrorCode InvalidRequest); pass, en-US with VocabularyFileUri s3://cdkpf-fixtures-<account>/transcribe-vocabulary.txt -> CREATE_COMPLETE (the vocabulary became READY). omission: the fail template is this omission (the pass template minus VocabularyFileUri). Lead: emulator sweep 2026-12-18 (AWS Emulator 1.0.1111, transcribe family) rejected the omission with the same validation message while no rule fired."
+  expect: "Value at 'vocabularyFileUri' failed to satisfy constraint: Member must not be null"
+addedOn: 2026-12-18
+omissionFails:
+  - "AWS::Transcribe::MedicalVocabulary.VocabularyFileUri"

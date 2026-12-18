@@ -1,0 +1,13 @@
+id: pf-transcribe-medical-vocabulary-language
+service: transcribe
+benchRegion: us-east-1
+resourceTypes: [AWS::Transcribe::MedicalVocabulary]
+severity: ERROR
+title: "A Transcribe medical vocabulary takes LanguageCode en-US only"
+constraintSource: https://docs.aws.amazon.com/transcribe/latest/APIReference/API_CreateMedicalVocabulary.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1 (account workload-dev, bench/verify-rule.sh): fail, LanguageCode en-GB with VocabularyFileUri at the fixture file -> Medical Custom Vocabulary is not supported for language en-GB. (Service: Transcribe; Operation: CreateMedicalVocabulary; Status Code: 400; Error Code: BadRequestException) (ROLLBACK_COMPLETE, HandlerErrorCode InvalidRequest); pass, LanguageCode en-US -> CREATE_COMPLETE. api 2026-12-18 us-east-1 CreateMedicalVocabulary: ja-JP answers the same sentence. The registry schema lists 39 codes for this property, so neither the schema nor the engine stops them. Lead: emulator sweep 2026-12-18 (AWS Emulator 1.0.1111, transcribe family) rejected en-GB, ja-JP, de-DE and seven more codes (\"The LanguageCode en-GB is not supported by Amazon Transcribe Medical. Use en-US\") while no rule fired."
+  expect: "Medical Custom Vocabulary is not supported for language en-GB"
+addedOn: 2026-12-18

@@ -1,0 +1,26 @@
+{
+  "Resources": {
+    "R": {
+      "Type": "AWS::Transcribe::CallAnalyticsCategory",
+      "Properties": {
+        "CategoryName": {
+          "Fn::Sub": "${AWS::StackName}-x"
+        },
+        "Rules": [
+          {
+            "TranscriptFilter": {
+              "TranscriptFilterType": "EXACT",
+              "Targets": [
+                "refund"
+              ],
+              "AbsoluteTimeRange": {
+                "First": 1000
+              }
+            }
+          }
+        ],
+        "InputType": "REAL_TIME"
+      }
+    }
+  }
+}

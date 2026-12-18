@@ -1,0 +1,16 @@
+{
+  "Resources": {
+    "R": {
+      "Type": "AWS::Transcribe::VocabularyFilter",
+      "Properties": {
+        "VocabularyFilterName": {
+          "Fn::Sub": "${AWS::StackName}-x"
+        },
+        "LanguageCode": "en-US",
+        "Words": [
+          "cdkpf"
+        ]
+      }
+    }
+  }
+}
