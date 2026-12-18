@@ -246,6 +246,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-neptune-graph",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-neptune",
       "version": "^3",
       "type": "build"

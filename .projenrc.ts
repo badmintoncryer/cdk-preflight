@@ -192,6 +192,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     '@aws-sdk/client-mediatailor@^3',
     // emulator-sweep の Directory Service ファミリー（CreateMicrosoftAD / CreateDirectory / CreateAlias / EnableSso と読み戻し）。
     '@aws-sdk/client-directory-service@^3',
+    // emulator-sweep の Neptune Analytics ファミリー（CreateGraph / CreatePrivateGraphEndpoint と読み戻し）。
+    '@aws-sdk/client-neptune-graph@^3',
     'z3-solver@^5.5.0',
   ],
   // checkQuotas: true のときだけ子プロセス（src/private/quota-worker.ts）が読む。jsii のパッケージは
