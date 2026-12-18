@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3842-blue" alt="3842 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3887-blue" alt="3887 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -258,7 +258,7 @@ See [docs/rules.md](docs/rules.md) for the generated rule table.
 
 <!-- supported-resources:start -->
 <details>
-<summary><b>469 resource types across 90 services</b> — click to expand</summary>
+<summary><b>475 resource types across 90 services</b> — click to expand</summary>
 
 Resource names are relative to `AWS::<Service>::`; the number in parentheses is how many rules target that type.
 
@@ -292,7 +292,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **CodeStarNotifications** | `NotificationRule` (1) |
 | **Cognito** | `IdentityPool` (3), `IdentityPoolRoleAttachment` (7), `LogDeliveryConfiguration` (3), `ManagedLoginBranding` (2), `UserPool` (59), `UserPoolClient` (24), `UserPoolDomain` (7), `UserPoolGroup` (1), `UserPoolIdentityProvider` (11), `UserPoolResourceServer` (5), `UserPoolRiskConfigurationAttachment` (6), `UserPoolUICustomizationAttachment` (2) |
 | **Config** | `ConfigRule` (11), `ConfigurationAggregator` (4), `ConfigurationRecorder` (8), `ConformancePack` (4), `DeliveryChannel` (1), `RemediationConfiguration` (5) |
-| **DirectoryService** | `MicrosoftAD` (10) |
+| **DirectoryService** | `MicrosoftAD` (12) |
 | **DMS** | `EventSubscription` (1) |
 | **DocDB** | `DBCluster` (21), `DBInstance` (1), `DBSubnetGroup` (3), `EventSubscription` (1) |
 | **DocDBElastic** | `Cluster` (18) |
@@ -321,7 +321,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **Lambda** | `Alias` (9), `CodeSigningConfig` (1), `EventInvokeConfig` (5), `EventSourceMapping` (58), `Function` (61), `LayerVersion` (6), `LayerVersionPermission` (3), `NetworkConnector` (2), `Permission` (18), `Url` (9), `Version` (3), `WebFunctionEndpoint` (2) |
 | **Logs** | `AccountPolicy` (6), `DeliveryDestination` (3), `Destination` (1), `LogAnomalyDetector` (2), `LogGroup` (14), `MetricFilter` (11), `QueryDefinition` (1), `ResourcePolicy` (1), `SubscriptionFilter` (7), `Transformer` (3) |
 | **MediaConvert** | `JobTemplate` (13), `Preset` (32), `Queue` (3) |
-| **MediaTailor** | `Function` (4) |
+| **MediaTailor** | `Channel` (13), `Function` (5), `PlaybackConfiguration` (13), `SourceLocation` (5), `VodSource` (5) |
 | **MemoryDB** | `ACL` (2), `Cluster` (11), `ParameterGroup` (1), `SubnetGroup` (1), `User` (5) |
 | **MSK** | `BatchScramSecret` (2), `Cluster` (32), `ClusterPolicy` (1), `Configuration` (4), `Replicator` (10), `ServerlessCluster` (4) |
 | **Neptune** | `DBCluster` (11), `DBClusterParameterGroup` (3), `DBInstance` (3), `DBParameterGroup` (2), `DBSubnetGroup` (3), `GlobalCluster` (2) |
@@ -349,7 +349,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **Synthetics** | `Canary` (21) |
 | **Timestream** | `Table` (1) |
 | **Transcribe** | `Vocabulary` (2) |
-| **Transfer** | `Server` (2) |
+| **Transfer** | `Connector` (3), `Server` (12), `Workflow` (4) |
 | **VerifiedPermissions** | `IdentitySource` (3), `Policy` (31), `PolicyStore` (27), `PolicyStoreAlias` (1), `PolicyTemplate` (34) |
 | **VpcLattice** | `AccessLogSubscription` (3), `AuthPolicy` (3), `DomainVerification` (1), `Listener` (13), `ResourceConfiguration` (30), `ResourceGateway` (6), `ResourcePolicy` (1), `Rule` (8), `Service` (2), `ServiceNetwork` (1), `ServiceNetworkResourceAssociation` (3), `ServiceNetworkServiceAssociation` (3), `ServiceNetworkVpcAssociation` (8), `TargetGroup` (16) |
 | **WAFv2** | `IPSet` (5), `LoggingConfiguration` (3), `RegexPatternSet` (5), `RuleGroup` (21), `WebACL` (26), `WebACLAssociation` (2) |

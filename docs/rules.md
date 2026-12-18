@@ -1466,10 +1466,12 @@
 | `pf-config-rule-source-detail-event-source` | AWS::Config::ConfigRule | SourceDetails EventSource must be aws.config | ERROR | none |
 | `pf-config-rule-source-detail-frequency-requires-scheduled` | AWS::Config::ConfigRule | A SourceDetail's MaximumExecutionFrequency only applies to ScheduledNotification | ERROR | none |
 | `pf-config-rule-source-identifier-required` | AWS::Config::ConfigRule | An AWS or CUSTOM_LAMBDA rule source needs SourceIdentifier | ERROR | none |
+| `pf-ds-msad-edition-enum` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD Edition must be exactly Standard or Enterprise (case-sensitive) | ERROR | pending-engine |
 | `pf-ds-msad-password-no-admin` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD Admin password cannot include the word admin | ERROR | none |
 | `pf-ds-msad-password-required` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD needs a Password even though CloudFormation marks it optional | ERROR | none |
 | `pf-ds-msad-shortname-max-15` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD ShortName (NetBIOS name) is at most 15 characters | ERROR | none |
 | `pf-ds-msad-shortname-no-period` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD ShortName (NetBIOS name) cannot contain a period | ERROR | none |
+| `pf-ds-msad-shortname-no-space` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD ShortName (NetBIOS name) cannot contain a space | ERROR | none |
 | `pf-ds-msad-sso-requires-alias` | AWS::DirectoryService::MicrosoftAD | EnableSso on AWS Managed Microsoft AD needs CreateAlias | ERROR | none |
 | `pf-ds-msad-subnet-in-vpc` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD subnets must belong to VpcSettings.VpcId | ERROR | none |
 | `pf-ds-msad-subnets-distinct-az` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD needs its two subnets in different Availability Zones | ERROR | none |
@@ -2741,10 +2743,36 @@
 | `pf-mediaconvert-rc-slowpal-framerate` | AWS::MediaConvert::Preset | SlowPal needs a specified 25 fps framerate | ERROR | none |
 | `pf-mediaconvert-sj-enum-value` | AWS::MediaConvert::Preset<br>AWS::MediaConvert::JobTemplate | The video codec and the container must be values the service lists | WARN | none |
 | `pf-mediaconvert-sj-string-format` | AWS::MediaConvert::JobTemplate | An HLS or file output group Destination must be an s3:// URL | ERROR | none |
+| `pf-mediatailor-channel-ad-markup-single` | AWS::MediaTailor::Channel | An HLS output's AdMarkupType has one entry | ERROR | none |
+| `pf-mediatailor-channel-audiences-standard` | AWS::MediaTailor::Channel<br>AWS::MediaTailor::SourceLocation<br>AWS::MediaTailor::VodSource | Channel Audiences need Tier STANDARD | ERROR | none |
+| `pf-mediatailor-channel-enum-values` | AWS::MediaTailor::Channel | A channel's PlaybackMode and Tier use the exact enum values | ERROR | none |
+| `pf-mediatailor-channel-filler-slate-mode` | AWS::MediaTailor::Channel<br>AWS::MediaTailor::SourceLocation<br>AWS::MediaTailor::VodSource | FillerSlate is required on LINEAR channels and refused on LOOP channels | ERROR | none |
+| `pf-mediatailor-channel-manifest-window` | AWS::MediaTailor::Channel | Channel playlist windows are 30-3600 seconds and DASH timing values 2-60 seconds | ERROR | none |
+| `pf-mediatailor-channel-name-format` | AWS::MediaTailor::Channel | ChannelName, ManifestName and SourceGroup are 1-50 letters, digits, _ and - | ERROR | none |
+| `pf-mediatailor-channel-output-playlist` | AWS::MediaTailor::Channel | Each channel output has exactly one of HlsPlaylistSettings and DashPlaylistSettings | ERROR | none |
+| `pf-mediatailor-channel-output-unique` | AWS::MediaTailor::Channel | Channel outputs have distinct ManifestName and SourceGroup values | ERROR | none |
+| `pf-mediatailor-channel-outputs-empty` | AWS::MediaTailor::Channel | A channel has at least one output | ERROR | none |
+| `pf-mediatailor-channel-playlist-settings-complete` | AWS::MediaTailor::Channel | A channel's playlist settings set every number the CloudFormation handler reads (all four DASH values, the HLS ManifestWindowSeconds) | ERROR | none |
+| `pf-mediatailor-channel-standard-loop` | AWS::MediaTailor::Channel<br>AWS::MediaTailor::SourceLocation<br>AWS::MediaTailor::VodSource | A STANDARD channel cannot use PlaybackMode LOOP | ERROR | none |
+| `pf-mediatailor-channel-timeshift-linear` | AWS::MediaTailor::Channel<br>AWS::MediaTailor::SourceLocation<br>AWS::MediaTailor::VodSource | TimeShiftConfiguration is only for LINEAR channels of Tier STANDARD | ERROR | none |
+| `pf-mediatailor-channel-timeshift-max` | AWS::MediaTailor::Channel<br>AWS::MediaTailor::SourceLocation<br>AWS::MediaTailor::VodSource | TimeShiftConfiguration.MaxTimeDelaySeconds is 0-21600 | ERROR | none |
 | `pf-mediatailor-function-cache-ttl` | AWS::MediaTailor::Function | A MediaTailor function's cache TtlMaximumSeconds is at least TtlMinimumSeconds | ERROR | none |
 | `pf-mediatailor-function-http-output` | AWS::MediaTailor::Function | A MediaTailor HTTP_REQUEST function needs HttpRequestConfiguration.Output | ERROR | none |
 | `pf-mediatailor-function-http-timeout` | AWS::MediaTailor::Function | A MediaTailor HTTP_REQUEST function's RequestTimeoutMilliseconds is at most 2000 | ERROR | none |
 | `pf-mediatailor-function-id-charset` | AWS::MediaTailor::Function | A MediaTailor function's FunctionId has only letters, digits and underscores | ERROR | none |
+| `pf-mediatailor-pc-ads-get-request` | AWS::MediaTailor::PlaybackConfiguration | A GET request to the ad decision server has no compression and no body | ERROR | none |
+| `pf-mediatailor-pc-ads-timeout-within-budget` | AWS::MediaTailor::PlaybackConfiguration | An ADS request timeout does not exceed its personalization time budget | ERROR | none |
+| `pf-mediatailor-pc-ads-timeouts-range` | AWS::MediaTailor::PlaybackConfiguration | AdsPersonalizationTimeouts values are 250 ms to 6000 / 10000 ms | ERROR | none |
+| `pf-mediatailor-pc-ads-timeouts-together` | AWS::MediaTailor::PlaybackConfiguration | AdsPersonalizationTimeouts are set in groups: the three live/VOD values together, the two prefetch values together | ERROR | none |
+| `pf-mediatailor-pc-ads-url-length` | AWS::MediaTailor::PlaybackConfiguration | AdDecisionServerUrl is at most 25,000 characters | ERROR | none |
+| `pf-mediatailor-pc-avail-suppression-value` | AWS::MediaTailor::PlaybackConfiguration | A MediaTailor playback configuration's AvailSuppression.Value is hh:mm:ss | ERROR | none |
+| `pf-mediatailor-pc-beaconing-events-disabled` | AWS::MediaTailor::PlaybackConfiguration | Client-side beaconing with ReportingMode DISABLED cannot set AdditionalEventTypes | ERROR | none |
+| `pf-mediatailor-pc-function-mapping-key` | AWS::MediaTailor::PlaybackConfiguration<br>AWS::MediaTailor::Function | FunctionMapping keys are MediaTailor lifecycle events | WARN | none |
+| `pf-mediatailor-pc-logging-strategies` | AWS::MediaTailor::PlaybackConfiguration | LogConfiguration.EnabledLoggingStrategies lists LEGACY_CLOUDWATCH or VENDED_LOGS | WARN | none |
+| `pf-mediatailor-pc-max-concurrent-ads` | AWS::MediaTailor::PlaybackConfiguration | AdsPersonalizationConcurrency.MaxConcurrentAdsRequests is 1-100 | ERROR | none |
+| `pf-mediatailor-pc-mpd-location` | AWS::MediaTailor::PlaybackConfiguration | DashConfiguration.MpdLocation is EMT_DEFAULT or DISABLED | ERROR | none |
+| `pf-mediatailor-pc-preroll-duration` | AWS::MediaTailor::PlaybackConfiguration | LivePreRollConfiguration.MaxDurationSeconds is 1-3600 | ERROR | none |
+| `pf-mediatailor-pc-url-valid` | AWS::MediaTailor::PlaybackConfiguration | A MediaTailor playback configuration's URLs are http:// or https:// URLs | ERROR | none |
 | `pf-memorydb-acl-default-user` | AWS::MemoryDB::ACL | An ACL cannot list the default user | ERROR | none |
 | `pf-memorydb-data-tiering-node-type` | AWS::MemoryDB::Cluster | DataTiering only works on r6gd node types | ERROR | none |
 | `pf-memorydb-engine` | AWS::MemoryDB::Cluster | MemoryDB runs Valkey or Redis, not Memcached | ERROR | none |
@@ -3636,8 +3664,25 @@
 | `pf-tags-count-max` | * | A resource may carry at most 50 tags | ERROR | none |
 | `pf-transcribe-vocabulary-phrases-file-exclusive` | AWS::Transcribe::Vocabulary | A Transcribe vocabulary takes Phrases or VocabularyFileUri, not both | ERROR | none |
 | `pf-transcribe-vocabulary-phrases-or-file` | AWS::Transcribe::Vocabulary | A Transcribe vocabulary needs Phrases or VocabularyFileUri | ERROR | none |
+| `pf-transfer-as2-domain-s3` | AWS::Transfer::Server | AS2 needs Domain S3 | ERROR | none |
+| `pf-transfer-as2-endpoint-vpc` | AWS::Transfer::Server | AS2 needs a VPC endpoint | ERROR | none |
+| `pf-transfer-as2-transports` | AWS::Transfer::Server | AS2 needs ProtocolDetails.As2Transports | ERROR | none |
+| `pf-transfer-connector-as2-required-fields` | AWS::Transfer::Connector | An AS2 connector needs Compression, EncryptionAlgorithm and SigningAlgorithm | ERROR | none |
+| `pf-transfer-connector-one-config` | AWS::Transfer::Connector | A connector has exactly one of As2Config and SftpConfig | ERROR | none |
+| `pf-transfer-connector-secret-arn` | AWS::Transfer::Connector | SftpConfig.UserSecretId must be a secret ARN | ERROR | none |
+| `pf-transfer-endpoint-details-public` | AWS::Transfer::Server | EndpointDetails is not allowed on a PUBLIC server | ERROR | none |
+| `pf-transfer-ftp-endpoint-vpc` | AWS::Transfer::Server | FTP and FTPS need a VPC endpoint | ERROR | none |
+| `pf-transfer-ftp-identity-provider` | AWS::Transfer::Server | FTP and FTPS need a custom identity provider | ERROR | none |
+| `pf-transfer-ftps-certificate` | AWS::Transfer::Server | FTPS needs a Certificate | ERROR | none |
+| `pf-transfer-idp-details-required` | AWS::Transfer::Server | A custom identity provider needs IdentityProviderDetails | ERROR | none |
+| `pf-transfer-idp-details-service-managed` | AWS::Transfer::Server | IdentityProviderDetails is not allowed with SERVICE_MANAGED | ERROR | none |
 | `pf-transfer-sftp-port-range` | AWS::Transfer::Server | SftpPort is 22 or 2000-65535 | ERROR | pending-engine |
 | `pf-transfer-sftp-ports-public-only` | AWS::Transfer::Server | SftpPorts is only for PUBLIC endpoints | ERROR | pending-engine |
+| `pf-transfer-vpc-endpoint-details` | AWS::Transfer::Server | A VPC server needs EndpointDetails | ERROR | none |
+| `pf-transfer-workflow-copy-destination` | AWS::Transfer::Workflow | A COPY workflow step needs DestinationFileLocation | ERROR | none |
+| `pf-transfer-workflow-custom-target` | AWS::Transfer::Workflow | A CUSTOM workflow step needs a Target function | ERROR | none |
+| `pf-transfer-workflow-step-details` | AWS::Transfer::Workflow | A workflow step needs the details object of its Type | ERROR | none |
+| `pf-transfer-workflow-step-type-required` | AWS::Transfer::Workflow | Every workflow step needs a Type | ERROR | none |
 | `pf-avp-alias-name-prefix` | AWS::VerifiedPermissions::PolicyStoreAlias | AliasName starts with policy-store-alias/ | ERROR | none |
 | `pf-avp-identity-source-one-per-policy-store` | AWS::VerifiedPermissions::IdentitySource | A policy store has at most one identity source | ERROR | none |
 | `pf-avp-oidc-issuer-no-query-or-fragment` | AWS::VerifiedPermissions::IdentitySource | An OIDC Issuer carries no query string or fragment | ERROR | none |
