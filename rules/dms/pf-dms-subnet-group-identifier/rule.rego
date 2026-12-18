@@ -25,17 +25,23 @@ violation contains make_diag_full("pf-dms-subnet-group-identifier", "ERROR", nam
 
 violation contains make_diag_full("pf-dms-subnet-group-identifier", "ERROR", name,
 	"Properties.ReplicationSubnetGroupIdentifier",
-	sprintf("ReplicationSubnetGroupIdentifier '%s' must hold only ASCII letters, digits, periods, underscores and hyphens, at most 255 characters; CreateReplicationSubnetGroup fails with \"Invalid subnet group name\"", [v]),
-	"Replace spaces and other characters with hyphens and keep the name to 255 characters, or leave ReplicationSubnetGroupIdentifier out and let CloudFormation name the group",
+	sprintf("ReplicationSubnetGroupIdentifier '%s' must hold only ASCII letters, digits, periods, underscores and hyphens; CreateReplicationSubnetGroup fails with \"Invalid subnet group name\"", [v]),
+	"Replace spaces and other characters with hyphens, or leave ReplicationSubnetGroupIdentifier out and let CloudFormation name the group",
 	"https://docs.aws.amazon.com/dms/latest/APIReference/API_CreateReplicationSubnetGroup.html") if {
 	some name in resources_of_type("AWS::DMS::ReplicationSubnetGroup")
 	v := _pf_dmssgid_lit(name)
-	_pf_dmssgid_bad_chars(v)
+	not regex.match(`^[A-Za-z0-9._-]*$`, v)
 }
 
-_pf_dmssgid_bad_chars(v) if not regex.match(`^[A-Za-z0-9._-]*$`, v)
-
-_pf_dmssgid_bad_chars(v) if count(v) > 255
+violation contains make_diag_full("pf-dms-subnet-group-identifier", "ERROR", name,
+	"Properties.ReplicationSubnetGroupIdentifier",
+	sprintf("ReplicationSubnetGroupIdentifier is %d characters long; CreateReplicationSubnetGroup takes at most 255 and fails with \"Invalid subnet group name\"", [count(v)]),
+	"Shorten the name to 255 characters or fewer, or leave ReplicationSubnetGroupIdentifier out and let CloudFormation name the group",
+	"https://docs.aws.amazon.com/dms/latest/APIReference/API_CreateReplicationSubnetGroup.html") if {
+	some name in resources_of_type("AWS::DMS::ReplicationSubnetGroup")
+	v := _pf_dmssgid_lit(name)
+	count(v) > 255
+}
 
 violation contains make_diag_full("pf-dms-subnet-group-identifier", "ERROR", name,
 	"Properties.ReplicationSubnetGroupIdentifier",

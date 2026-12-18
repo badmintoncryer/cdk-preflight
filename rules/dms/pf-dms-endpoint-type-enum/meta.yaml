@@ -11,3 +11,5 @@ repro:
   evidence: "bench 2026-12-18 us-east-1: fail (EndpointType SOURCE) -> Resource handler returned message: \"EndpointType SOURCE is invalid. (Service: DatabaseMigration, Status Code: 400, Request ID: 0f873cc4-0f42-45d2-873a-677c1f5915f7) (SDK Attempt Count: 1)\" (RequestToken: 72babf7a-52e4-ee21-f29c-ed328b67200a, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (source) -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: CreateEndpoint with EndpointType foo -> EndpointType foo is invalid.; the registry schema of AWS::DMS::Endpoint has no enum for EndpointType. Lead: aws-emulator 1.0.1111 (dms family) side by side with the real API on 2026-12-18. bench 2026-12-18 us-east-1: EndpointType \"\" -> EndpointType  is invalid. (ROLLBACK_COMPLETE; CloudFormation sends the empty string)"
   expect: "EndpointType SOURCE is invalid"
 addedOn: 2026-12-18
+variants:
+  - { path: "EndpointType", to: "*", why: "api-probe and bench 2026-12-18 us-east-1: SOURCE, foo and the empty string are each refused with EndpointType <v> is invalid.; the rule allows exactly source and target, so every other string is outside them" }

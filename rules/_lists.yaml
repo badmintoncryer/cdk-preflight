@@ -484,3 +484,11 @@ lists:
     name: _pf_csnev_known
     kind: allow
     growth: grows
+  - file: _lib/dms.rego
+    name: _pf_dmslib_source_engines
+    kind: allow
+    growth: grows
+  - file: _lib/dms.rego
+    name: _pf_dmslib_target_engines
+    kind: allow
+    growth: grows

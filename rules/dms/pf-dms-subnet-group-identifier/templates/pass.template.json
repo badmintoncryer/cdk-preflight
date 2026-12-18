@@ -76,7 +76,7 @@
             "Ref": "Subnet2"
           }
         ],
-        "ReplicationSubnetGroupIdentifier": "cdkpf-dms.subnet_group"
+        "ReplicationSubnetGroupIdentifier": "cdkpf-dms.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       },
       "DependsOn": "DmsVpcRole"
     }

@@ -12,7 +12,7 @@ _pf_dmsdir_engines("source") := _pf_dmslib_source_engines
 
 _pf_dmsdir_engines("target") := _pf_dmslib_target_engines
 
-violation contains make_diag_full("pf-dms-endpoint-engine-direction", "ERROR", name,
+violation contains make_diag_full("pf-dms-endpoint-engine-direction", "WARN", name,
 	"Properties.EngineName",
 	sprintf("EngineName '%s' cannot be a %s endpoint; CreateEndpoint fails with \"Invalid engine parameters.\"", [e, t]),
 	sprintf("Use '%s' as the other endpoint type, or pick an engine DMS supports as a %s; `aws dms describe-endpoint-types` lists the engine and endpoint type pairs", [e, t]),
