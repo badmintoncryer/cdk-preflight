@@ -1,0 +1,15 @@
+id: pf-dms-endpoint-ssl-mode-enum
+service: dms
+benchRegion: us-east-1
+resourceTypes: [AWS::DMS::Endpoint]
+severity: ERROR
+title: "SslMode must be none, require, verify-ca or verify-full"
+constraintSource: https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Security.SSL.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail (postgres, SslMode required) -> Resource handler returned message: \"SSL mode required is invalid. (Service: DatabaseMigration, Status Code: 400, Request ID: 03c0299d-9484-4d4d-8f25-c1dcbbce6261) (SDK Attempt Count: 1)\" (RequestToken: 33c32a4c-08b1-b4df-50b5-d108cbe54e55, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (require) -> CREATE_COMPLETE. api-probe 2026-12-18 us-east-1: SslMode bogus -> SSL mode bogus is invalid.; REQUIRE -> SSL mode REQUIRE is invalid. (case-sensitive); the registry schema has no enum for SslMode. bench 2026-12-18 us-east-1: SslMode \"\" -> SSL mode  is invalid. (ROLLBACK_COMPLETE; CloudFormation sends the empty string)"
+  expect: "SSL mode required is invalid"
+addedOn: 2026-12-18
+variants:
+  - { path: "SslMode", to: "*", why: "api-probe and bench 2026-12-18 us-east-1: required, REQUIRE, bogus and the empty string are each refused with SSL mode <v> is invalid.; the rule allows exactly none, require, verify-ca and verify-full, the values the DMS user guide lists, so every other string is outside them" }

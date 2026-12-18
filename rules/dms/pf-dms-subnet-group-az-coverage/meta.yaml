@@ -1,0 +1,13 @@
+id: pf-dms-subnet-group-az-coverage
+service: dms
+benchRegion: us-east-1
+resourceTypes: [AWS::DMS::ReplicationSubnetGroup, AWS::EC2::Subnet]
+severity: ERROR
+title: "A DMS replication subnet group needs subnets in at least two Availability Zones"
+constraintSource: https://docs.aws.amazon.com/dms/latest/APIReference/API_CreateReplicationSubnetGroup.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-18 us-east-1: fail (two subnets, both Fn::Select 0 of Fn::GetAZs, dms-vpc-role in the stack) -> Resource handler returned message: \"Replication Subnet Group doesn't meet availability zone coverage requirement. Please create a subnet group containing subnets to cover at least 2 availability zones using the DMS console or CLI commands create-replication-subnet-group or modify-replication-subnet-group. Current AZ coverage: 1. Valid availability zones are: [us-east-1a, us-east-1b, us-east-1c, us-east-1d, us-east-1e, us-east-1f] (Service: DatabaseMigration, Status Code: 400, Request ID: 586e3e0d-ba05-4b52-a008-724da8583b8d) (SDK Attempt Count: 1)\" (RequestToken: 10600523-1f20-fe7a-5572-5459a153c06a, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass (Fn::Select 0 and 1) -> CREATE_COMPLETE. The check runs after the dms-vpc-role check (api-probe 2026-12-18: without the role every group is refused with The IAM Role ... dms-vpc-role is not configured properly.)"
+  expect: "doesn't meet availability zone coverage requirement"
+addedOn: 2026-12-18
