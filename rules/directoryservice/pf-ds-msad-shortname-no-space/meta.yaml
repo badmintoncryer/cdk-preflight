@@ -1,0 +1,15 @@
+id: pf-ds-msad-shortname-no-space
+service: directoryservice
+benchRegion: us-east-1
+resourceTypes: [AWS::DirectoryService::MicrosoftAD]
+severity: ERROR
+title: AWS Managed Microsoft AD ShortName (NetBIOS name) cannot contain a space
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-directoryservice-microsoftad.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: 'bench 2026-12-17 us-east-1 (emulator-sweep suspect, AWS Emulator 1.0.1111 rejects it too): ShortName "CORP X" -> ROLLBACK_COMPLETE "Resource handler returned message: " Invalid directory short name. The short name must be between 1 and 15 characters, and can consist of alphanumeric characters and some special characters (! @ # $ % ^ & ( ) - _ '' { } or ~). The following special characters are not allowed: ^ \ / : * ? " < > . and |. The name cannot begin with a period. ..." (HandlerErrorCode: InvalidRequest)"; direct CreateMicrosoftAD 2026-12-17 with nonexistent subnets: "CORP X" -> InvalidParameterException Invalid directory short name, while "テスト" and "CORPX" passed the short-name check and stopped at "Invalid subnet ID(s)." (so only the space is claimed, not the message''s character list). Pass (CORPX) not deployed (30-min billed directory); same shape as the verified pf-ds-msad-password-no-admin pass.'
+  expect: "Invalid directory short name"
+addedOn: 2026-12-17
+variants:
+  - { path: "Edition", to: "Enterprise", why: "reviewed 2026-12-17 against https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-directoryservice-microsoftad.html: the rule never reads Edition and the short-name check runs before the directory is created, whatever the edition; with 'Enterprise' the same template is still rejected" }

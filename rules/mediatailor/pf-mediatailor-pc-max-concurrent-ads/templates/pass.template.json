@@ -1,0 +1,88 @@
+{
+  "Resources": {
+    "A": {
+      "Type": "AWS::MediaTailor::PlaybackConfiguration",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "a"
+            ]
+          ]
+        },
+        "AdDecisionServerUrl": "https://example.com/ads",
+        "VideoContentSourceUrl": "https://example.com/v",
+        "AdsPersonalizationConcurrency": {
+          "MaxConcurrentAdsRequests": 1
+        }
+      }
+    },
+    "B": {
+      "Type": "AWS::MediaTailor::PlaybackConfiguration",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "b"
+            ]
+          ]
+        },
+        "AdDecisionServerUrl": "https://example.com/ads",
+        "VideoContentSourceUrl": "https://example.com/v",
+        "AdsPersonalizationConcurrency": {
+          "MaxConcurrentAdsRequests": 100
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Resources": {
+  "Workflow": {
+   "Type": "AWS::Transfer::Workflow",
+   "Properties": {
+    "Steps": [
+     {
+      "Type": "COPY",
+      "CopyStepDetails": {
+       "Name": "archive",
+       "DestinationFileLocation": {
+        "S3FileLocation": {
+         "Bucket": "cdkpf-transfer-archive",
+         "Key": "archive/"
+        }
+       },
+       "SourceFileLocation": "${original.file}"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

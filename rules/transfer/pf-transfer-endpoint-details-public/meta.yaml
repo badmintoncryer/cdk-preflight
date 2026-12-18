@@ -1,0 +1,13 @@
+id: pf-transfer-endpoint-details-public
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Server]
+severity: ERROR
+title: "EndpointDetails is not allowed on a PUBLIC server"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (SFTP, EndpointType PUBLIC, EndpointDetails VpcId and SubnetIds of a VPC and subnet of the template) -> \"EndpointDetails invalid for PUBLIC endpoints (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (EndpointType PUBLIC without EndpointDetails) -> CREATE_COMPLETE. api-probe 2026-12-17 us-east-1: PUBLIC with EndpointDetails.VpcId only -> (InvalidRequestException) the same message. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it as \"EndpointDetails.VpcId can only be set when EndpointType is VPC\")."
+  expect: "EndpointDetails invalid for PUBLIC endpoints"
+addedOn: 2026-12-17

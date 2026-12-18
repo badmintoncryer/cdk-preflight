@@ -1,0 +1,19 @@
+id: pf-transfer-as2-transports
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Server]
+severity: ERROR
+title: "AS2 needs ProtocolDetails.As2Transports"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (Protocols AS2, EndpointType VPC in a VPC and subnet of the template, no ProtocolDetails: the pass template without it) -> \"As2Transport must be specified to enable AS2 protocol (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (ProtocolDetails.As2Transports [HTTP]) -> CREATE_COMPLETE. The omission is measured (omissionFails). api-probe 2026-12-17 us-east-1: AS2 on PUBLIC and on VPC with AWS_LAMBDA, both without As2Transports -> (InvalidRequestException) the same message. Found while triaging the emulator sweep: aws-emulator 1.0.1111 accepts an AS2 server without As2Transports (emulator disagreement)."
+  expect: "As2Transport must be specified to enable AS2 protocol"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Server.ProtocolDetails"
+  - "AWS::Transfer::Server.ProtocolDetails.As2Transports"
+variants:
+  - { path: "EndpointType", to: "PUBLIC", why: "api-probe 2026-12-17 us-east-1: AS2 on PUBLIC without As2Transports -> (InvalidRequestException) As2Transport must be specified to enable AS2 protocol" }
+  - { path: "EndpointType", to: "VPC_ENDPOINT", why: "api-probe 2026-12-17 us-east-1: AS2 on VPC_ENDPOINT without As2Transports -> (InvalidRequestException) As2Transport must be specified to enable AS2 protocol" }

@@ -1,0 +1,96 @@
+{
+  "Resources": {
+    "Fn": {
+      "Type": "AWS::MediaTailor::Function",
+      "Properties": {
+        "FunctionId": {
+          "Fn::Join": [
+            "_",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "FunctionType": "HTTP_REQUEST",
+        "HttpRequestConfiguration": {
+          "Runtime": "JSONATA",
+          "MethodType": "GET",
+          "RequestTimeoutMilliseconds": 2000,
+          "Url": "https://example.com/ads",
+          "Output": {
+            "temp.cdkpf": "{% 'cdkpf' %}"
+          }
+        }
+      }
+    },
+    "X": {
+      "Type": "AWS::MediaTailor::PlaybackConfiguration",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "AdDecisionServerUrl": "https://example.com/ads",
+        "VideoContentSourceUrl": "https://example.com/v",
+        "FunctionMapping": {
+          "PRE_ADS_REQUESTS": {
+            "Ref": "Fn"
+          }
+        }
+      },
+      "DependsOn": [
+        "Fn"
+      ]
+    }
+  }
+}

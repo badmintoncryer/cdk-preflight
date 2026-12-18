@@ -1,0 +1,23 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Resources": {
+  "Workflow": {
+   "Type": "AWS::Transfer::Workflow",
+   "Properties": {
+    "Steps": [
+     {
+      "Type": "CUSTOM",
+      "CustomStepDetails": {
+       "Name": "scan",
+       "Target": {
+        "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:cdkpf-transfer-scan"
+       },
+       "TimeoutSeconds": 60,
+       "SourceFileLocation": "${original.file}"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

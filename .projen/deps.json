@@ -116,6 +116,11 @@
       "type": "build"
     },
     {
+      "name": "@aws-sdk/client-directory-service",
+      "version": "^3",
+      "type": "build"
+    },
+    {
       "name": "@aws-sdk/client-docdb-elastic",
       "version": "^3",
       "type": "build"
@@ -227,6 +232,11 @@
     },
     {
       "name": "@aws-sdk/client-mediaconvert",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-mediatailor",
       "version": "^3",
       "type": "build"
     },
@@ -347,6 +357,11 @@
     },
     {
       "name": "@aws-sdk/client-synthetics",
+      "version": "^3",
+      "type": "build"
+    },
+    {
+      "name": "@aws-sdk/client-transfer",
       "version": "^3",
       "type": "build"
     },

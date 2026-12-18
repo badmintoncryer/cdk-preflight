@@ -1,0 +1,19 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Resources": {
+  "Server": {
+   "Type": "AWS::Transfer::Server",
+   "Properties": {
+    "Protocols": [
+     "FTP"
+    ],
+    "IdentityProviderType": "AWS_LAMBDA",
+    "IdentityProviderDetails": {
+     "Function": {
+      "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:cdkpf-transfer-idp"
+     }
+    }
+   }
+  }
+ }
+}

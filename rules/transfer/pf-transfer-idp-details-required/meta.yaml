@@ -1,0 +1,20 @@
+id: pf-transfer-idp-details-required
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Server]
+severity: ERROR
+title: "A custom identity provider needs IdentityProviderDetails"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (SFTP PUBLIC, IdentityProviderType AWS_LAMBDA, no IdentityProviderDetails: the pass template without it) -> \"IdentityProviderDetails required for IdentityProviderType: AWS_LAMBDA (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (IdentityProviderDetails.Function, a function that does not exist: CreateServer does not look it up) -> CREATE_COMPLETE. The omission is measured (omissionFails). api-probe 2026-12-17 us-east-1: AWS_LAMBDA and API_GATEWAY without details -> (InvalidRequestException) \"IdentityProviderDetails required for IdentityProviderType: AWS_LAMBDA\" / \"... API_GATEWAY\"; AWS_DIRECTORY_SERVICE is taken from the API reference (\"Required when IdentityProviderType is set to AWS_DIRECTORY_SERVICE, AWS_LAMBDA or API_GATEWAY\"). Found by the emulator sweep (aws-emulator 1.0.1111 rejects all three with the same text)."
+  expect: "IdentityProviderDetails required for IdentityProviderType: AWS_LAMBDA"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Server.IdentityProviderDetails"
+variants:
+  - { path: "EndpointType", to: "VPC", why: "api-probe 2026-12-17 us-east-1: AWS_LAMBDA without details on VPC -> (InvalidRequestException) IdentityProviderDetails required for IdentityProviderType: AWS_LAMBDA" }
+  - { path: "EndpointType", to: "VPC_ENDPOINT", why: "api-probe 2026-12-17 us-east-1: AWS_LAMBDA without details on VPC_ENDPOINT -> (InvalidRequestException) IdentityProviderDetails required for IdentityProviderType: AWS_LAMBDA" }
+  - { path: "IdentityProviderType", to: "API_GATEWAY", why: "api-probe 2026-12-17 us-east-1: API_GATEWAY without details -> (InvalidRequestException) IdentityProviderDetails required for IdentityProviderType: API_GATEWAY" }
+  - { path: "IdentityProviderType", to: "AWS_DIRECTORY_SERVICE", why: "api-probe 2026-12-17 us-east-1: AWS_DIRECTORY_SERVICE without details -> (InvalidRequestException) IdentityProviderDetails required for IdentityProviderType: AWS_DIRECTORY_SERVICE" }

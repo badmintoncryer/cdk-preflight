@@ -1,0 +1,16 @@
+id: pf-transfer-connector-one-config
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Connector]
+severity: ERROR
+title: "A connector has exactly one of As2Config and SftpConfig"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateConnector.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (SFTP connector without SftpConfig: the pass template without it) -> \"One of As2Config or SftpConfig must be specified (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; fail.both (SftpConfig and As2Config with two profiles of the template) -> \"Only one of As2Config or SftpConfig must be specified (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (SftpConfig with a secret ARN and one trusted host key) -> CREATE_COMPLETE. The omission of SftpConfig is measured (omissionFails). api-probe 2026-12-17 us-east-1: create-connector with neither / both -> the same two messages. Found by the emulator sweep (aws-emulator 1.0.1111 rejects both the same way)."
+  expect: "One of As2Config or SftpConfig must be specified"
+  expect-both: "Only one of As2Config or SftpConfig must be specified"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Connector.SftpConfig"

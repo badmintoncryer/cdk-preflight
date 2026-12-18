@@ -1,0 +1,55 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Resources": {
+  "Local": {
+   "Type": "AWS::Transfer::Profile",
+   "Properties": {
+    "As2Id": "cdkpf-local",
+    "ProfileType": "LOCAL"
+   }
+  },
+  "Partner": {
+   "Type": "AWS::Transfer::Profile",
+   "Properties": {
+    "As2Id": "cdkpf-partner",
+    "ProfileType": "PARTNER"
+   }
+  },
+  "Connector": {
+   "Type": "AWS::Transfer::Connector",
+   "Properties": {
+    "Url": "sftp://cdkpf.example.com",
+    "AccessRole": {
+     "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdkpf-transfer-connector"
+    },
+    "SftpConfig": {
+     "UserSecretId": {
+      "Fn::Sub": "arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:cdkpf-transfer-sftp-AbCdEf"
+     },
+     "TrustedHostKeys": [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGbV0Hk5O1m9k0b3c0aGJ3Y2xvdWRwcmVmbGlnaHR0ZXN0a2V5"
+     ]
+    },
+    "As2Config": {
+     "LocalProfileId": {
+      "Fn::GetAtt": [
+       "Local",
+       "ProfileId"
+      ]
+     },
+     "PartnerProfileId": {
+      "Fn::GetAtt": [
+       "Partner",
+       "ProfileId"
+      ]
+     },
+     "Compression": "ZLIB",
+     "EncryptionAlgorithm": "AES256_CBC",
+     "SigningAlgorithm": "SHA256",
+     "MdnSigningAlgorithm": "NONE",
+     "MdnResponse": "NONE"
+    }
+   }
+  }
+ }
+}

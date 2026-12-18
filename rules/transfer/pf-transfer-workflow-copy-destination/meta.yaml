@@ -1,0 +1,15 @@
+id: pf-transfer-workflow-copy-destination
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Workflow]
+severity: ERROR
+title: "A COPY workflow step needs DestinationFileLocation"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CopyStepDetails.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (COPY step, CopyStepDetails without DestinationFileLocation: the pass template without it) -> \"Invalid request provided: Must specify file location for copy step (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (DestinationFileLocation.S3FileLocation Bucket cdkpf-transfer-archive, Key archive/; the bucket is not looked up) -> CREATE_COMPLETE. The omission is measured (omissionFails). api-probe 2026-12-17 us-east-1: the same step -> (InvalidRequestException) Must specify file location for copy step. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it the same way, different text)."
+  expect: "Must specify file location for copy step"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Workflow.Steps.*.CopyStepDetails.DestinationFileLocation"

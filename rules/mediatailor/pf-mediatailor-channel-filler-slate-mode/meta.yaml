@@ -1,0 +1,16 @@
+id: pf-mediatailor-channel-filler-slate-mode
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel, AWS::MediaTailor::SourceLocation, AWS::MediaTailor::VodSource]
+severity: ERROR
+title: "FillerSlate is required on LINEAR channels and refused on LOOP channels"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateChannel): LOOP with FillerSlate -> \"You can't use filler slate with channels that have LOOP playback mode. ...\"; LINEAR without -> \"The channel isn't valid. Linear channels must have a FillerSlate attribute.\"; LINEAR with a FillerSlate naming a VOD source that does not exist -> NotFoundException (the rule does not judge that); bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"You can't use filler slate with channels that have LOOP playback mode. Either remove the FillerSlate parameters from the request, or change the channel's PlaybackMode to LINEAR, and try again. Note that if you change the channel's PlaybackMode value to LINEAR, it'll change the channel's playback behavior. (Service: MediaTailor, Status Code: 400, Request ID: 6e085320-eb5e-44da-914d-ad855b288f97) (SDK Attempt Count: 1)\" (RequestToken: 4f8dc2d8-adee-02a5-82a9-54f530dcacb7, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.linear-without -> Resource handler returned message: \"The channel isn't valid. Linear channels must have a FillerSlate attribute. (Service: MediaTailor, Status Code: 400, Request ID: e5e516b5-61a6-4c6d-a39b-73de93a7a042) (SDK Attempt Count: 1)\" (RequestToken: 788db9df-4c9f-e2de-7f30-6b8694cb7b7c, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); omission: fail.linear-without is the LINEAR pass channel without FillerSlate; lead: AWS Emulator 1.0.1111 rejects LINEAR without FillerSlate and accepts LOOP with one"
+  expect: "You can't use filler slate with channels that have LOOP playback mode"
+  expect-linear-without: "Linear channels must have a FillerSlate attribute"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::MediaTailor::Channel.FillerSlate"

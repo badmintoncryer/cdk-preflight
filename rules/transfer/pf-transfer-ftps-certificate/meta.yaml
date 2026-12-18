@@ -1,0 +1,21 @@
+id: pf-transfer-ftps-certificate
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Server]
+severity: ERROR
+title: "FTPS needs a Certificate"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (Protocols FTPS, EndpointType VPC in a VPC and subnet of the template, AWS_LAMBDA, no Certificate: the pass template without it) -> \"Must provide a Certificate for FTPS protocol (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; pass (Certificate from {{resolve:ssm:/cdkpf/fixtures/acm/wildcard-appnao-com}}) -> CREATE_COMPLETE. The omission is measured (omissionFails). api-probe 2026-12-17 us-east-1: the same request with placeholder VPC ids -> (InvalidRequestException) the same message. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it as \"Certificate must be specified when Protocols includes FTPS\")."
+  expect: "Must provide a Certificate for FTPS protocol"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Server.Certificate"
+variants:
+  - { path: "EndpointType", to: "PUBLIC", why: "api-probe 2026-12-17 us-east-1: FTPS on PUBLIC without a certificate -> (InvalidRequestException) FTP and FTPS protocols unsupported for EndpointType PUBLIC: the deploy fails either way" }
+  - { path: "EndpointType", to: "VPC_ENDPOINT", why: "api-probe 2026-12-17 us-east-1: FTPS on VPC_ENDPOINT without a certificate -> (InvalidRequestException) FTP and FTPS protocols unsupported for EndpointType VPC_ENDPOINT: the deploy fails either way" }
+  - { path: "IdentityProviderType", to: "SERVICE_MANAGED", why: "api-probe 2026-12-17 us-east-1: FTPS on VPC with SERVICE_MANAGED and no certificate -> (InvalidRequestException) FTP and FTPS protocols unsupported for IdentityProviderType SERVICE_MANAGED: the deploy fails either way" }
+  - { path: "IdentityProviderType", to: "API_GATEWAY", why: "https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html: Certificate \"Required when Protocols is set to FTPS\", whatever the identity provider (an API probe with a placeholder API stops at its lookup first)" }
+  - { path: "IdentityProviderType", to: "AWS_DIRECTORY_SERVICE", why: "https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html: Certificate \"Required when Protocols is set to FTPS\", whatever the identity provider (an API probe with a placeholder directory stops at its lookup first)" }

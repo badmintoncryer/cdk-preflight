@@ -1,0 +1,13 @@
+id: pf-ds-msad-edition-enum
+service: directoryservice
+benchRegion: us-east-1
+resourceTypes: [AWS::DirectoryService::MicrosoftAD]
+severity: ERROR
+title: AWS Managed Microsoft AD Edition must be exactly Standard or Enterprise (case-sensitive)
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-directoryservice-microsoftad.html
+upstream: pending-engine
+repro:
+  method: real-deploy
+  evidence: 'bench 2026-12-17 us-east-1 (emulator-sweep suspect): Edition "standard" -> ROLLBACK_COMPLETE "Validation failed with 1 error(s). ... [DescribeEvents: PROPERTY_VALIDATION Directory /Resources/Directory/Properties/Edition: standard is not a valid enum value. Supported values: [Enterprise, Standard]]" (the bundled engine reports it only as W3030); direct CreateMicrosoftAD 2026-12-17: "standard" and "ENTERPRISE" -> ValidationException "Value ''standard'' at ''edition'' failed to satisfy constraint: Member must satisfy enum value set: [Enterprise, EnterpriseHybrid, Standard]", "EnterpriseHybrid" -> InvalidParameterException "Invalid directory edition. The type must be ''Enterprise'' or ''Standard''.". Pass (Standard) not deployed (30-min billed directory); same shape as the verified pf-ds-msad-password-no-admin pass.'
+  expect: "standard is not a valid enum value"
+addedOn: 2026-12-17

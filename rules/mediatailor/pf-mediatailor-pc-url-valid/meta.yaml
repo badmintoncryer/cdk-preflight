@@ -1,0 +1,13 @@
+id: pf-mediatailor-pc-url-valid
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration]
+severity: ERROR
+title: "A MediaTailor playback configuration's URLs are http:// or https:// URLs"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (PutPlaybackConfiguration): VideoContentSourceUrl \"not a url\", \"example.com/v\", \"s3://bucket/v\", \"https://exa mple.com/v\" and \"\" -> \"VideoContentSourceUrl requires a valid URL: ...\", \"ftp://example.com/v\" -> \"Illegal protocol \\\"ftp\\\" for VideoContentSourceUrl\"; \"not a url\" in AdDecisionServerUrl, SlateAdUrl, Bumper.StartUrl, CdnConfiguration.AdSegmentUrlPrefix and LivePreRollConfiguration.AdDecisionServerUrl -> \"<field> requires a valid URL\"; http:// and session / player_params variables in the query are accepted; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"VideoContentSourceUrl requires a valid URL: example.com/v (Service: MediaTailor, Status Code: 400, Request ID: 55176df6-02a6-4896-ae67-4ec0a73d3d75) (SDK Attempt Count: 1)\" (RequestToken: 184611bd-e79d-f0bd-5ccd-ecf4e94aac64, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "VideoContentSourceUrl requires a valid URL: example.com/v"
+addedOn: 2026-12-17

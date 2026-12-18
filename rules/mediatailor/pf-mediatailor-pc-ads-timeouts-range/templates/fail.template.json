@@ -1,0 +1,266 @@
+{
+  "Resources": {
+    "A": {
+      "Type": "AWS::MediaTailor::PlaybackConfiguration",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "a"
+            ]
+          ]
+        },
+        "AdDecisionServerUrl": "https://example.com/ads",
+        "VideoContentSourceUrl": "https://example.com/v",
+        "AdsPersonalizationTimeouts": {
+          "AdsRequestTimeoutMilliseconds": 249,
+          "LiveMaximumAdsPersonalizationTimeMilliseconds": 10000,
+          "VodMaximumAdsPersonalizationTimeMilliseconds": 10000
+        }
+      }
+    },
+    "B": {
+      "Type": "AWS::MediaTailor::PlaybackConfiguration",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "b"
+            ]
+          ]
+        },
+        "AdDecisionServerUrl": "https://example.com/ads",
+        "VideoContentSourceUrl": "https://example.com/v",
+        "AdsPersonalizationTimeouts": {
+          "AdsRequestTimeoutMilliseconds": 6001,
+          "LiveMaximumAdsPersonalizationTimeMilliseconds": 10000,
+          "VodMaximumAdsPersonalizationTimeMilliseconds": 10000
+        }
+      }
+    },
+    "C": {
+      "Type": "AWS::MediaTailor::PlaybackConfiguration",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "c"
+            ]
+          ]
+        },
+        "AdDecisionServerUrl": "https://example.com/ads",
+        "VideoContentSourceUrl": "https://example.com/v",
+        "AdsPersonalizationTimeouts": {
+          "AdsRequestTimeoutMilliseconds": 3000,
+          "LiveMaximumAdsPersonalizationTimeMilliseconds": 10001,
+          "VodMaximumAdsPersonalizationTimeMilliseconds": 10000
+        }
+      }
+    },
+    "D": {
+      "Type": "AWS::MediaTailor::PlaybackConfiguration",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "d"
+            ]
+          ]
+        },
+        "AdDecisionServerUrl": "https://example.com/ads",
+        "VideoContentSourceUrl": "https://example.com/v",
+        "AdsPersonalizationTimeouts": {
+          "AdsRequestTimeoutMilliseconds": 3000,
+          "LiveMaximumAdsPersonalizationTimeMilliseconds": 10000,
+          "VodMaximumAdsPersonalizationTimeMilliseconds": 10001
+        }
+      }
+    },
+    "E": {
+      "Type": "AWS::MediaTailor::PlaybackConfiguration",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "e"
+            ]
+          ]
+        },
+        "AdDecisionServerUrl": "https://example.com/ads",
+        "VideoContentSourceUrl": "https://example.com/v",
+        "AdsPersonalizationTimeouts": {
+          "PrefetchAdsRequestTimeoutMilliseconds": 249,
+          "PrefetchMaximumAdsPersonalizationTimeMilliseconds": 10000
+        }
+      }
+    },
+    "F": {
+      "Type": "AWS::MediaTailor::PlaybackConfiguration",
+      "Properties": {
+        "Name": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf",
+              {
+                "Fn::Select": [
+                  0,
+                  {
+                    "Fn::Split": [
+                      "-",
+                      {
+                        "Fn::Select": [
+                          2,
+                          {
+                            "Fn::Split": [
+                              "/",
+                              {
+                                "Ref": "AWS::StackId"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "f"
+            ]
+          ]
+        },
+        "AdDecisionServerUrl": "https://example.com/ads",
+        "VideoContentSourceUrl": "https://example.com/v",
+        "AdsPersonalizationTimeouts": {
+          "PrefetchAdsRequestTimeoutMilliseconds": 3000,
+          "PrefetchMaximumAdsPersonalizationTimeMilliseconds": 10001
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+id: pf-mediatailor-pc-ads-get-request
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::PlaybackConfiguration]
+severity: ERROR
+title: "A GET request to the ad decision server has no compression and no body"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-playbackconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (PutPlaybackConfiguration): HttpMethod GET with CompressRequest GZIP -> \"HTTP request method GET cannot have a compression method other than NONE\", GET with Body -> \"HTTP request method GET cannot have a body\"; POST with both, and HttpMethod omitted with either, are accepted; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"HTTP request method GET cannot have a compression method other than NONE (Service: MediaTailor, Status Code: 400, Request ID: cf49020d-9e15-4b32-81f3-756377fa28a6) (SDK Attempt Count: 1)\" (RequestToken: 7d1991cc-d211-4129-2c8b-22f5c8553a61, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.body -> Resource handler returned message: \"HTTP request method GET cannot have a body (Service: MediaTailor, Status Code: 400, Request ID: 7e1d7c2b-a596-45cc-bbcf-1c1fe192873e) (SDK Attempt Count: 1)\" (RequestToken: d6c122d2-64ca-97cb-76f6-969a1eca1dcc, HandlerErrorCode: InvalidRequest) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "HTTP request method GET cannot have a compression method other than NONE"
+  expect-body: "HTTP request method GET cannot have a body"
+addedOn: 2026-12-17

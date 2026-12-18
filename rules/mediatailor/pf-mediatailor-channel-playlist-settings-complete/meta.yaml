@@ -1,0 +1,21 @@
+id: pf-mediatailor-channel-playlist-settings-complete
+service: mediatailor
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaTailor::Channel]
+severity: ERROR
+title: "A channel's playlist settings set every number the CloudFormation handler reads (all four DASH values, the HLS ManifestWindowSeconds)"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediatailor-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "api-probe 2026-12-17 us-east-1 (CreateChannel): DashPlaylistSettings with only ManifestWindowSeconds 30 and HlsPlaylistSettings {} are accepted by the API, so this is the CloudFormation handler's own failure; bench 2026-12-17 us-east-1: fail -> Resource handler returned message: \"Cannot invoke \"java.lang.Double.intValue()\" because the return value of \"software.amazon.mediatailor.channel.DashPlaylistSettings.getSuggestedPresentationDelaySeconds()\" is null\" (RequestToken: e8b56dec-ae5b-d7ac-02df-4d0124d935e8, HandlerErrorCode: InternalFailure) (ROLLBACK_COMPLETE); bench 2026-12-17 us-east-1: fail.hls -> Resource handler returned message: \"Cannot invoke \"java.lang.Double.intValue()\" because the return value of \"software.amazon.mediatailor.channel.HlsPlaylistSettings.getManifestWindowSeconds()\" is null\" (RequestToken: ba86420d-7dba-2609-5199-86ca0704e30e, HandlerErrorCode: InternalFailure) (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (bench 2026-12-17 us-east-1); omission: the fail template is the pass template's DASH output without SuggestedPresentationDelaySeconds; the other three DASH values were measured omitted by bench runs the same day whose stacks fell with the same InternalFailure naming getManifestWindowSeconds(), getMinBufferTimeSeconds() and getMinUpdatePeriodSeconds(); lead: AWS Emulator 1.0.1111 accepts the fail input (blind to this check)"
+  expect: "DashPlaylistSettings.getSuggestedPresentationDelaySeconds()"
+  expect-hls: "HlsPlaylistSettings.getManifestWindowSeconds()"
+addedOn: 2026-12-17
+variants:
+  - { path: PlaybackMode, to: "LINEAR", why: "the CloudFormation handler unboxes the playlist settings of every output before it sends CreateChannel, whatever the playback mode (the InternalFailure names DashPlaylistSettings / HlsPlaylistSettings getters, not the mode)" }
+omissionFails:
+  - "AWS::MediaTailor::Channel.Outputs.*.DashPlaylistSettings.ManifestWindowSeconds"
+  - "AWS::MediaTailor::Channel.Outputs.*.DashPlaylistSettings.MinBufferTimeSeconds"
+  - "AWS::MediaTailor::Channel.Outputs.*.DashPlaylistSettings.MinUpdatePeriodSeconds"
+  - "AWS::MediaTailor::Channel.Outputs.*.DashPlaylistSettings.SuggestedPresentationDelaySeconds"

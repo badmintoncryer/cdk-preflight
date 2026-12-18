@@ -1,0 +1,16 @@
+id: pf-transfer-as2-endpoint-vpc
+service: transfer
+benchRegion: us-east-1
+resourceTypes: [AWS::Transfer::Server]
+severity: ERROR
+title: "AS2 needs a VPC endpoint"
+constraintSource: https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "bench 2026-12-17 us-east-1: fail (Protocols AS2, EndpointType PUBLIC, As2Transports [HTTP]) -> \"AS2 protocol unsupported for EndpointType PUBLIC (Service: Transfer, Status Code: 400, Request ID: ...) (HandlerErrorCode: InvalidRequest, ROLLBACK_COMPLETE)\"; fail.default-endpoint (the same with EndpointType omitted) -> the same message (ROLLBACK_COMPLETE); pass (EndpointType VPC with a VPC and subnet of the template) -> CREATE_COMPLETE. The pass template without EndpointType keeps its EndpointDetails, which a PUBLIC server refuses as well, so the omission is measured (omissionFails). api-probe 2026-12-17 us-east-1: the same request -> (InvalidRequestException) the same message. Found by the emulator sweep (aws-emulator 1.0.1111 rejects it as \"EndpointType must be VPC when Protocols includes AS2\")."
+  expect: "AS2 protocol unsupported for EndpointType PUBLIC"
+  expect-default-endpoint: "AS2 protocol unsupported for EndpointType PUBLIC"
+addedOn: 2026-12-17
+omissionFails:
+  - "AWS::Transfer::Server.EndpointType"
