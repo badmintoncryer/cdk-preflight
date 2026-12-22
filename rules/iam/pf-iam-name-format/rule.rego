@@ -12,6 +12,8 @@ _pf_iamname_prop(t, prop) := [name, path, v] if {
 	path := sprintf("Properties.%s", [prop])
 }
 
+# Engine 1.18+ checks RoleName, UserName and GroupName itself. ManagedPolicyName and
+# the inline Policies[].PolicyName below stay with this rule, so the fail templates use those.
 _pf_iamname_bad contains _pf_iamname_prop("AWS::IAM::Role", "RoleName")
 
 _pf_iamname_bad contains _pf_iamname_prop("AWS::IAM::User", "UserName")

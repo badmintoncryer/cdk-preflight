@@ -6,6 +6,8 @@ _pf_llrj_fix := "Set LogFormat: JSON, or drop ApplicationLogLevel / SystemLogLev
 
 _pf_llrj_url := "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-log-level.html"
 
+# Engine 1.18+ blocks an explicit LogFormat Text; an omitted LogFormat (Text by
+# default) stays with this rule, so the fail template omits it.
 violation contains make_diag_full("pf-lambda-loglevel-requires-json", "ERROR", name,
 	sprintf("Properties.LoggingConfig.%v", [key]),
 	sprintf("%v with LogFormat '%v'; log-level filtering is only applied to JSON-formatted logs and the create is rejected", [key, fmt]),
