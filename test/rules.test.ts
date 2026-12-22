@@ -4986,4 +4986,29 @@ describe('AWS changes reviewed 2026-12-22', () => {
     expect(ds.filter((d) => d.ruleId === 'pf-ec2-flow-log-format-fields')).toHaveLength(2);
     expect(ds.filter((d) => /error/i.test(String(d.ruleId)) && d.source !== 'CUSTOM')).toHaveLength(0);
   });
+  test('mutual TLS is allowed on a Network Load Balancer TLS listener', () => {
+    const tpl = (proto: string, lbType: string, n: number) => {
+      const R2: Record<string, unknown> = {
+        LB: { Type: 'AWS::ElasticLoadBalancingV2::LoadBalancer', Properties: { Type: lbType, Subnets: ['subnet-0123456789abcdef0', 'subnet-0123456789abcdef1'] } },
+        TG: { Type: 'AWS::ElasticLoadBalancingV2::TargetGroup', Properties: { Protocol: 'TCP', Port: 80, VpcId: 'vpc-0123456789abcdef0' } },
+        TS: { Type: 'AWS::ElasticLoadBalancingV2::TrustStore', Properties: { Name: 'ts', CaCertificatesBundleS3Bucket: 'b', CaCertificatesBundleS3Key: 'ca.pem' } },
+      };
+      for (let i = 0; i < n; i++) {
+        R2[`L${i}`] = { Type: 'AWS::ElasticLoadBalancingV2::Listener', Properties: { LoadBalancerArn: { Ref: 'LB' }, Port: 443 + i, Protocol: proto, Certificates: [{ CertificateArn: 'arn:aws:acm:us-east-1:123456789012:certificate/0123abcd-0123-0123-0123-0123456789ab' }], MutualAuthentication: { Mode: 'verify', TrustStoreArn: { Ref: 'TS' } }, DefaultActions: [{ Type: 'forward', TargetGroupArn: { Ref: 'TG' } }] } };
+      }
+      return { Resources: R2 };
+    };
+    silent(tpl('TLS', 'network', 1), 'pf-elbv2-listener-mtls-https-only');
+    fires(tpl('TCP', 'network', 1), 'pf-elbv2-listener-mtls-https-only');
+    silent(tpl('TLS', 'network', 3), 'pf-elbv2-lb-mtls-verify-listener-max');
+  });
+
+  test('a private endpoint health check may target a private address', () => {
+    const hc = (extra: Record<string, unknown>) => ({
+      Resources: { HC: { Type: 'AWS::Route53::HealthCheck', Properties: { HealthCheckConfig: { Type: 'TCP', IPAddress: '10.61.0.10', Port: 80, ...extra } } } },
+    });
+    silent(hc({ EndpointType: 'PRIVATE', HealthCheckSourceId: 'hcs-0123456789' }), 'pf-route53-healthcheck-ipaddress-private-range');
+    fires(hc({ EndpointType: 'PUBLIC' }), 'pf-route53-healthcheck-ipaddress-private-range');
+    fires(hc({}), 'pf-route53-healthcheck-ipaddress-private-range');
+  });
 });
