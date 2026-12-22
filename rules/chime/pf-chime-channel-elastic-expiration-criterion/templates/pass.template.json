@@ -1,0 +1,51 @@
+{
+  "Resources": {
+    "App": {
+      "Type": "AWS::Chime::AppInstance",
+      "Properties": {
+        "Name": "cdkpf-chime"
+      }
+    },
+    "User": {
+      "Type": "AWS::Chime::AppInstanceUser",
+      "Properties": {
+        "AppInstanceArn": {
+          "Fn::GetAtt": [
+            "App",
+            "AppInstanceArn"
+          ]
+        },
+        "AppInstanceUserId": "moderator",
+        "Name": "moderator"
+      }
+    },
+    "Channel": {
+      "Type": "AWS::Chime::Channel",
+      "Properties": {
+        "AppInstanceArn": {
+          "Fn::GetAtt": [
+            "App",
+            "AppInstanceArn"
+          ]
+        },
+        "ChimeBearer": {
+          "Fn::GetAtt": [
+            "User",
+            "AppInstanceUserArn"
+          ]
+        },
+        "Name": "live",
+        "Mode": "RESTRICTED",
+        "ElasticChannelConfiguration": {
+          "MaximumSubChannels": 2,
+          "TargetMembershipsPerSubChannel": 2,
+          "MinimumMembershipPercentage": 10
+        },
+        "ExpirationSettings": {
+          "ExpirationDays": 1,
+          "ExpirationCriterion": "CREATED_TIMESTAMP"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+id: pf-storagegateway-tape-size-range
+service: storagegateway
+benchRegion: us-east-1
+resourceTypes: [AWS::StorageGateway::Tape]
+severity: ERROR
+title: "A virtual tape is 100 GiB to 15 TiB"
+constraintSource: https://docs.aws.amazon.com/storagegateway/latest/tgw/resource-gateway-limits.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51129197944 2026-12-22 us-east-1: 99 GiB -> \"The specified request contains invalid parameters. (Service: Storage Gateway; Operation: CreateTapeWithBarcode; Status Code: 400)\" (ROLLBACK_COMPLETE); fail.max, 15361 GiB -> the same sentence (ROLLBACK_COMPLETE); pass, 100 GiB and 15 TiB -> CREATE_COMPLETE (run 51119387981). The service names no field, so the expected text includes the operation"
+  expect: "The specified request contains invalid parameters. (Service: Storage Gateway; Operation: CreateTapeWithBarcode"
+  expect-max: "The specified request contains invalid parameters. (Service: Storage Gateway; Operation: CreateTapeWithBarcode"
+addedOn: 2026-12-22

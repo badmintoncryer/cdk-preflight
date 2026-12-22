@@ -1,0 +1,15 @@
+id: pf-mediaconnect-media-stream-clock-rate
+service: mediaconnect
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaConnect::FlowMediaStream, AWS::MediaConnect::Flow]
+severity: ERROR
+title: "ClockRate of a MediaConnect media stream follows its type"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediaconnect-flowmediastream.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51119387981 2026-12-22 us-east-1: ancillary-data stream at ClockRate 48000 -> \"Acceptable ClockRate values for media stream type ancillary-data are: 90000\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. AddFlowMediaStreams called from a probe function 2026-12-22 us-east-1 (run 51096372188): video at 48000 and audio at 90000 are rejected with the same sentence for their type, a stream of any type without ClockRate is accepted; CreateFlow with a video stream at 48000 answers \"Acceptable ClockRate values for media stream type video are: 90000\""
+  expect: "Acceptable ClockRate values for media stream type ancillary-data are: 90000"
+addedOn: 2026-12-22
+variants:
+  - { path: "MediaStreamType", to: "video", why: "api 2026-12-22 us-east-1: video at 48000 is rejected with \"Acceptable ClockRate values for media stream type video are: 90000\"" }

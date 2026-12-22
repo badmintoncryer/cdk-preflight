@@ -131,3 +131,4 @@ pf-pipes-batch-size-target-limit  上限は Target のサービスごとの表�
 pf-docdbelastic-backup-window  しきい値と突き合わせるのはバックアップウィンドウ（`hh24:mi-hh24:mi`）の長さを分に直した値で、テンプレートに数値としては現れない。fail は 29 分（下限）、fail.max-length は 481 分（上限）に乗せてあり、pass は 30 分ちょうど。8 時間ちょうどの受理は api-probe 2026-12-17 で測った（meta.yaml の evidence）
 pf-docdbelastic-cluster-name-format  `count(n) <= 50` は長さの上限をエンジンの maxLength に任せるための除外で、このルールのしきい値ではない（判定するのは名前の形だけ）
 pf-docdbelastic-maintenance-window-duration  しきい値と突き合わせるのはメンテナンスウィンドウの長さを分に直した値で、テンプレートに数値としては現れない。fail は 29 分、fail.max-length は 481 分に乗せてあり、pass は 30 分ちょうど。8 時間ちょうど（sun:05:00-sun:13:00）の受理は api-probe 2026-12-17 で測った（meta.yaml の evidence）
+pf-storagegateway-tape-size-range  サイズは GiB 単位でしか作れない（端数は pf-storagegateway-tape-size-gib-aligned が見る）ので、限界に最も近い違反値はしきい値の ±1 バイトではなく ±1 GiB。fail は 99 GiB、fail.max は 15,361 GiB、pass は 100 GiB と 15 TiB ちょうど
