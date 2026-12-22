@@ -7,7 +7,7 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "api 2026-09-08 ap-northeast-1: LogFormat \"${not-a-real-field}\" -> \"InvalidParameter: Unknown fields provided: 'not-a-real-field'\". A LogFormat naming all 40 fields in the rule's allow-list passed parameter validation, so the list is measured rather than transcribed. bench 2026-09-08 ap-northeast-1: LogFormat \"${srcaddr} ${not-a-real-field}\" -> ROLLBACK_COMPLETE \"Unknown fields provided: 'not-a-real-field'\"; a LogFormat of documented fields -> CREATE_COMPLETE."
+  evidence: "api 2026-09-08 ap-northeast-1: LogFormat \"${not-a-real-field}\" -> \"InvalidParameter: Unknown fields provided: 'not-a-real-field'\". A LogFormat naming all 40 fields in the rule's allow-list passed parameter validation, so the list is measured rather than transcribed. bench 2026-09-08 ap-northeast-1: LogFormat \"${srcaddr} ${not-a-real-field}\" -> ROLLBACK_COMPLETE \"Unknown fields provided: 'not-a-real-field'\"; a LogFormat of documented fields -> CREATE_COMPLETE. monthly-verify 2026-12-22 ap-northeast-1 (run 50962059441, the pass shape deployed as a fail variant): a VPC flow log whose LogFormat names the 23 fields AWS added by 2026-12 (resource-id, encryption-status, interface-type, the five next-hop-* fields, eks-cluster-arn, eks-node-name, eks-pod-name, eks-pod-namespace, eks-pod-uid, the six eks-label-* well-known labels and eks-label-1..4) -> CREATE_COMPLETE, so the list now holds 63 fields. Transit gateway flow logs (their own tgw-* / packets-lost-* fields) are not judged."
   expect: "Unknown fields provided: 'not-a-real-field"
 addedOn: 2026-09-08
 variants:

@@ -4955,3 +4955,35 @@ describe('route53profiles: emulator sweep 2026-12-17', () => {
     silent(two('vpc-0123456789abcdef1'), 'pf-route53profiles-profileassociation-priority-unique');
   });
 });
+
+describe('AWS changes reviewed 2026-12-22', () => {
+  const R = 'us-east-1';
+  const ids = (ds: Diagnostic[]) => ds.filter((d) => d.source === 'CUSTOM').map((d) => d.ruleId);
+  const fires = (tpl: unknown, id: string) => expect(ids(diagnoseTemplate(tpl, R))).toContain(id);
+  const silent = (tpl: unknown, id: string) => expect(ids(diagnoseTemplate(tpl, R))).not.toContain(id);
+
+  test('a subscription account policy may deliver to an OTLP endpoint instead of a DestinationArn', () => {
+    const pol = (doc: Record<string, unknown>) => ({
+      Resources: { P: { Type: 'AWS::Logs::AccountPolicy', Properties: { PolicyName: 'p', PolicyType: 'SUBSCRIPTION_FILTER_POLICY', PolicyDocument: JSON.stringify(doc) } } },
+    });
+    const id = 'pf-logs-account-policy-subscription-document';
+    silent(pol({ OtlpDestination: { Endpoint: 'https://otlp.example.com', Authentication: { BearerToken: { SecretArn: 'arn:aws:secretsmanager:us-east-1:123456789012:secret:otlp-AbCdEf' } } }, FilterPattern: '' }), id);
+    fires(pol({ FilterPattern: '' }), id);
+  });
+
+
+  test('a transit gateway flow log is not judged against the VPC field list', () => {
+    const fl = (rt: string, id: string) => ({
+      Resources: { F: { Type: 'AWS::EC2::FlowLog', Properties: { ResourceType: rt, ResourceId: id, LogDestinationType: 's3', LogDestination: 'arn:aws:s3:::b', LogFormat: '${tgw-id} ${packets-lost-no-route}' } } },
+    });
+    silent(fl('TransitGateway', 'tgw-0123456789abcdef0'), 'pf-ec2-flow-log-format-fields');
+    fires(fl('VPC', 'vpc-0123456789abcdef0'), 'pf-ec2-flow-log-format-fields');
+  });
+
+  test('two unknown flow log fields are two findings, not a runtime error', () => {
+    const tpl = { Resources: { F: { Type: 'AWS::EC2::FlowLog', Properties: { ResourceType: 'VPC', ResourceId: 'vpc-0123456789abcdef0', LogDestinationType: 's3', LogDestination: 'arn:aws:s3:::b', LogFormat: '${srcaddr} ${not-a-field} ${nor-this}' } } } };
+    const ds = diagnoseTemplate(tpl, R);
+    expect(ds.filter((d) => d.ruleId === 'pf-ec2-flow-log-format-fields')).toHaveLength(2);
+    expect(ds.filter((d) => /error/i.test(String(d.ruleId)) && d.source !== 'CUSTOM')).toHaveLength(0);
+  });
+});
