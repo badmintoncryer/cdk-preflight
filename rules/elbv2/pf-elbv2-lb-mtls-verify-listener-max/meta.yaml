@@ -8,6 +8,6 @@ benchRegion: us-east-1
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"You have reached the maximum number of listeners with mutual authentication with verify mode that you can associate with load balancer 'arn:aws:elasticloadbalancing:us-east-1:214794239830:loadbalancer/app/cdkpf-pf--LB-Wx67pnXepoms/bbde31c80d575307': [2]\"; the pass template reached CREATE_COMPLETE."
+  evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"You have reached the maximum number of listeners with mutual authentication with verify mode that you can associate with load balancer 'arn:aws:elasticloadbalancing:us-east-1:214794239830:loadbalancer/app/cdkpf-pf--LB-Wx67pnXepoms/bbde31c80d575307': [2]\"; the pass template reached CREATE_COMPLETE. 2026-12-22: Network Load Balancers take mutual TLS on TLS listeners since 2026-11-19 and their limit was not measured, so the rule now counts the listeners of an Application Load Balancer only (Type application or omitted)."
   expect: "You have reached the maximum number of listeners with mutual authentication with verify mode that you can associate with load balancer"
 addedOn: 2026-09-08

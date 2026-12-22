@@ -27,7 +27,7 @@
             "Arn"
           ]
         },
-        "LogFormat": "${srcaddr} ${dstaddr} ${pkt-src-aws-service}"
+        "LogFormat": "${srcaddr} ${dstaddr} ${pkt-src-aws-service} ${resource-id} ${encryption-status} ${interface-type} ${next-hop-interface-id} ${next-hop-subnet-id} ${next-hop-az-id} ${next-hop-vpc-id} ${next-hop-interface-type} ${eks-cluster-arn} ${eks-node-name} ${eks-pod-name} ${eks-pod-namespace} ${eks-pod-uid} ${eks-label-app} ${eks-label-app-kubernetes-io-name} ${eks-label-app-kubernetes-io-instance} ${eks-label-app-kubernetes-io-version} ${eks-label-app-kubernetes-io-component} ${eks-label-app-kubernetes-io-managed-by} ${eks-label-1} ${eks-label-2} ${eks-label-3} ${eks-label-4}"
       }
     }
   }
