@@ -17,24 +17,24 @@ import { ComparisonOperator, StandardUnit, Statistic } from '@aws-sdk/client-clo
 import { EncryptionType, ImageTagMutability, ImageTagMutabilityExclusionFilterType, UpstreamRegistry } from '@aws-sdk/client-ecr';
 import { Compatibility } from '@aws-sdk/client-glue';
 import { Runtime } from '@aws-sdk/client-lambda';
-import { HealthCheckRegion, HealthCheckType, ResourceRecordSetRegion, RRType } from '@aws-sdk/client-route-53';
+import { HealthCheckRegion, HealthCheckType, ResourceRecordSet$, ResourceRecordSetRegion, RRType } from '@aws-sdk/client-route-53';
 import { Event } from '@aws-sdk/client-s3';
 import { EventType } from '@aws-sdk/client-sesv2';
 import { CountryCode, TextTransformationType } from '@aws-sdk/client-wafv2';
 
 const RULES = path.join(__dirname, '..', 'rules');
 
-/** The string members of `<name> := { ... }` in a rego file under rules/. */
+/** The string members of `<name> := { ... }` (or `[ ... ]`) in a rego file under rules/. */
 export function regoSet(file: string, name: string): Set<string> {
   const src = fs.readFileSync(path.join(RULES, file), 'utf8');
-  const at = new RegExp(`^${name} := \\{`, 'm').exec(src);
+  const at = new RegExp(`^${name} := [{[]`, 'm').exec(src);
   if (!at) throw new Error(`${name} not found in ${file}`);
   const open = at.index + at[0].length - 1;
   let depth = 0;
   let end = open;
   for (; end < src.length; end++) {
-    if (src[end] === '{') depth++;
-    if (src[end] === '}' && --depth === 0) break;
+    if (src[end] === '{' || src[end] === '[') depth++;
+    if ((src[end] === '}' || src[end] === ']') && --depth === 0) break;
   }
   return new Set([...src.slice(open, end).matchAll(/"([^"]*)"/g)].map((m) => m[1]));
 }
@@ -88,6 +88,24 @@ test('_lib/ecr.rego maps every pull through cache upstream registry of the servi
   const known = new Set(['azure-container-registry', 'ecr',
     ...['_pf_ecrlib_ptc_secret_url', '_pf_ecrlib_ptc_open_url', '_pf_ecrlib_ptc_role_url'].flatMap((n) => [...regoSet('_lib/ecr.rego', n)])]);
   expect((Object.values(UpstreamRegistry) as string[]).filter((v) => !known.has(v)).sort()).toEqual([]);
+});
+
+/**
+ * A routing policy is a member of ResourceRecordSet, not an enum value. A policy the rules do not know reads as
+ * "no routing policy" and turns a valid record set into an error (GeoProximityLocation, then AZAffinity), so every
+ * new member has to be placed: in the lists, or here as one that is not a policy.
+ */
+const NOT_A_ROUTING_POLICY = ['Name', 'Type', 'SetIdentifier', 'TTL', 'ResourceRecords', 'AliasTarget', 'HealthCheckId', 'TrafficPolicyInstanceId'];
+
+test.each([
+  ['_lib/route53.rego', '_pf_r53lib_policy_props', []],
+  ['route53/pf-route53-routing-policy-exclusive/rule.rego', '_pf_r53_polx_props', []],
+  // MultiValueAnswer has its own clauses in this rule: a false counts too.
+  ['route53/pf-route53-set-identifier-pairing/rule.rego', '_pf_r53_sidp_props', ['MultiValueAnswer']],
+] as const)('%s %s carries every routing policy of the service model', (file, name, elsewhere) => {
+  const list = regoSet(file, name);
+  const skip = new Set<string>([...NOT_A_ROUTING_POLICY, ...elsewhere]);
+  expect(ResourceRecordSet$[4].filter((m) => !list.has(m) && !skip.has(m))).toEqual([]);
 });
 
 test('every retired runtime is still in the SDK model, so the exemption list does not rot', () => {
