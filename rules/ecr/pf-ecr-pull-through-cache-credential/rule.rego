@@ -39,7 +39,8 @@ violation contains make_diag_full("pf-ecr-pull-through-cache-credential", "ERROR
 	some name in resources_of_type("AWS::ECR::PullThroughCacheRule")
 	url := resolve(name, "Properties.UpstreamRegistryUrl")
 	is_string(url)
-	_pf_ecrlib_ptc_registry(url) != "ecr"
+	reg := _pf_ecrlib_ptc_registry(url)
+	not reg in {"ecr", "ecr-public-premium"}
 	_pf_ecrptcc_has(name, "CustomRoleArn")
 }
 

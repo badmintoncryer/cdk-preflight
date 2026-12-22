@@ -17,7 +17,7 @@
         ],
         "SetIdentifier": "s1",
         "GeoProximityLocation": {
-          "AWSRegion": "us-east-1"
+          "AWSRegion": "sa-west-1"
         },
         "HostedZoneId": {
           "Ref": "Zone"

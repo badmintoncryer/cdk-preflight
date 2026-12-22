@@ -14,7 +14,7 @@ import {
   AdjustmentType, MetricAggregationType, MetricStatistic, MetricType, PolicyType, ScalableDimension, ServiceNamespace,
 } from '@aws-sdk/client-application-auto-scaling';
 import { ComparisonOperator, StandardUnit, Statistic } from '@aws-sdk/client-cloudwatch';
-import { EncryptionType, ImageTagMutability, ImageTagMutabilityExclusionFilterType } from '@aws-sdk/client-ecr';
+import { EncryptionType, ImageTagMutability, ImageTagMutabilityExclusionFilterType, UpstreamRegistry } from '@aws-sdk/client-ecr';
 import { Compatibility } from '@aws-sdk/client-glue';
 import { Runtime } from '@aws-sdk/client-lambda';
 import { HealthCheckRegion, HealthCheckType, ResourceRecordSetRegion, RRType } from '@aws-sdk/client-route-53';
@@ -81,6 +81,13 @@ test.each([
   ['wafv2/pf-wafv2-enum/rule.rego', '_pf_wafenum_tt', TextTransformationType, []],
 ] as const)('%s %s carries every value of the service model', (file, name, model, retired) => {
   expect(missing(file, name, model as Record<string, string>, retired)).toEqual([]);
+});
+
+test('_lib/ecr.rego maps every pull through cache upstream registry of the service model', () => {
+  // azure-container-registry and ecr are matched by pattern (<name>.azurecr.io, <account>.dkr.ecr.<region>.amazonaws.com).
+  const known = new Set(['azure-container-registry', 'ecr',
+    ...['_pf_ecrlib_ptc_secret_url', '_pf_ecrlib_ptc_open_url', '_pf_ecrlib_ptc_role_url'].flatMap((n) => [...regoSet('_lib/ecr.rego', n)])]);
+  expect((Object.values(UpstreamRegistry) as string[]).filter((v) => !known.has(v)).sort()).toEqual([]);
 });
 
 test('every retired runtime is still in the SDK model, so the exemption list does not rot', () => {
