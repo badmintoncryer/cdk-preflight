@@ -101,6 +101,12 @@ _pf_ecrlib_ptc_registry(url) := _pf_ecrlib_ptc_secret_url[url]
 
 _pf_ecrlib_ptc_registry(url) := _pf_ecrlib_ptc_open_url[url]
 
+# ECR Public Premium (UpstreamRegistry ecr-public-premium, 2026-12) authenticates with
+# CustomRoleArn + UpstreamRoleArn, or with the service-linked role when both are left out.
+_pf_ecrlib_ptc_role_url := {"ecr-premium.aws.com": "ecr-public-premium"}
+
+_pf_ecrlib_ptc_registry(url) := _pf_ecrlib_ptc_role_url[url]
+
 _pf_ecrlib_ptc_registry(url) := "azure-container-registry" if {
 	is_string(url)
 	endswith(url, ".azurecr.io")

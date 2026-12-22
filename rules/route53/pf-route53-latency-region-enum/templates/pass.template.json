@@ -16,7 +16,7 @@
           "192.0.2.1"
         ],
         "SetIdentifier": "s1",
-        "Region": "us-east-1",
+        "Region": "sa-west-1",
         "HostedZoneId": {
           "Ref": "Zone"
         }

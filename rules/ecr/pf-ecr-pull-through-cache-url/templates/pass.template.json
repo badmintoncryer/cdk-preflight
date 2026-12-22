@@ -1,11 +1,11 @@
 {
   "Resources": {
-    "Rule": {
+    "P": {
       "Type": "AWS::ECR::PullThroughCacheRule",
       "Properties": {
         "EcrRepositoryPrefix": "cdkpf-pullthroughcacheurl",
-        "UpstreamRegistry": "ecr-public",
-        "UpstreamRegistryUrl": "public.ecr.aws"
+        "UpstreamRegistryUrl": "ecr-premium.aws.com",
+        "UpstreamRegistry": "ecr-public-premium"
       }
     }
   }
