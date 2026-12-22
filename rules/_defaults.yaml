@@ -467,12 +467,6 @@ pf-eks-accessentry-requires-api-auth-mode:
     basis: deploy
     source: "rules/mediatailor/pf-mediatailor-channel-audiences-standard/meta.yaml and pf-mediatailor-channel-timeshift-linear/meta.yaml repro.evidence: bench 2026-12-17 us-east-1, a LINEAR channel with Tier omitted is rejected with Audiences (\"The audience only supports the STANDARD channel.\", fail.tier-omitted) and with a TimeShiftConfiguration (\"... can only be provided on STANDARD channels.\", fail.basic), as with Tier BASIC"
 
-"_lib/batch":
-  "JobQueueType":
-    value: "ECS"
-    basis: deploy
-    source: "PENDING: rules/batch/pf-batch-jq-service-env-requires-sagemaker-type fail.type-omitted"
-
 "_lib/cassandra":
   "BillingMode":
     value: "ON_DEMAND"
@@ -483,7 +477,7 @@ pf-eks-accessentry-requires-api-auth-mode:
   "ComputePlatform":
     value: "Server"
     basis: deploy
-    source: "rules/codedeploy/pf-codedeploy-config-server-requires-minimum-healthy-hosts/meta.yaml repro.evidence: api-probe 2026-09-14 us-east-1, CreateDeploymentConfig with computePlatform omitted draws the Server messages"
+    source: "rules/codedeploy/pf-codedeploy-config-server-requires-minimum-healthy-hosts/meta.yaml repro.evidence: api-probe 2026-09-14 us-east-1, CreateDeploymentConfig with computePlatform omitted draws the Server messages; for an application, rules/codedeploy/pf-codedeploy-dg-deployment-config-platform-match/meta.yaml: bench 2026-12-22 us-east-1, ComputePlatform omitted -> \"correct compute platform should be Server\""
 
 "pf-codedeploy-dg-deployment-ready-stop-requires-wait-time":
   "DeploymentReadyOption.WaitTimeInMinutes":

@@ -8,9 +8,9 @@ constraintSource: https://docs.aws.amazon.com/batch/latest/userguide/create-sage
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-12 us-east-1: fail template -> \"CreateJobQueue requires either setting computeEnvironmentOrder or setting serviceEnvironmentOrder along with a supported jobQueueType. The jobQueueType provided is ECS, which is incompatible with the provided serviceEnvironmentOrder.\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
+  evidence: "bench 2026-09-12 us-east-1: fail template -> \"CreateJobQueue requires either setting computeEnvironmentOrder or setting serviceEnvironmentOrder along with a supported jobQueueType. The jobQueueType provided is ECS, which is incompatible with the provided serviceEnvironmentOrder.\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE; branch fail template 2026-12-22 us-east-1 (monthly-verify run 51115727394): type-omitted (JobQueueType omitted) -> \"CreateJobQueue requires either setting computeEnvironmentOrder or setting serviceEnvironmentOrder along with a compatible jobQueueType. Only serviceEnvironmentOrder was provided.\" (ROLLBACK_COMPLETE)."
   expect: "CreateJobQueue requires either setting computeEnvironmentOrder or setting serviceEnvironmentOrder along with a supported jobQueueType. The jobQueueType provided is ECS, which is incompatible with the provided serviceEnvironmentOrder"
-  expect-type-omitted: "CreateJobQueue requires either setting computeEnvironmentOrder or setting serviceEnvironmentOrder along with a supported jobQueueType"
+  expect-type-omitted: "along with a compatible jobQueueType. Only serviceEnvironmentOrder was provided"
 addedOn: 2026-09-12
 variants:
   - { path: "JobQueueType", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/batch/latest/userguide/create-sagemaker-job-queue.html: PfOtherValue is not a value JobQueueType accepts, so the deploy is rejected as it is for the measured 'ECS'" }
