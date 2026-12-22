@@ -54,10 +54,6 @@ _pf_ssmad_doctype(d) := t if {
 	is_string(t)
 }
 
-_pf_ssmad_doctype(d) := "Command" if {
-	object.get(input.resources[d].properties, "DocumentType", "__pf_absent") == "__pf_absent"
-}
-
 _pf_ssmad_content(d) := c if {
 	c := object.get(input.resources[d].properties, "Content", null)
 	is_object(c)

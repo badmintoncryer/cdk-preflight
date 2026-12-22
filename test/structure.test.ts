@@ -12,7 +12,7 @@ import * as YAML from 'yaml';
 import { OMISSION_SHARD_SERVICES } from './omission-table';
 import { boundaryProblem, crossFieldProblem, collectLibs, collectRules, defaultsProblems, DEFAULTS_MODULE, docOnlyProblem, evidenceProblem, EXPECT_REQUIRED_FROM, expectProblem, headerProblem, nameCollisions, readDefaults, regressionProblem, variantProblem, monthlySkipProblem, renderDocs, renderGenerated, renderSupported, severityProblem, supersededProblem, topLevelNames, uncoveredFindings } from '../scripts/bundle-rules';
 import { confidenceProblems, listRegistryProblems, literalLists, readLists, violationBlocks } from '../scripts/confidence';
-import { lintProblems, lintRego, lintRules, readAbsentBaseline } from '../scripts/lint-rules';
+import { lintProblems, lintRego, lintRules } from '../scripts/lint-rules';
 import { readOmissionBaseline } from '../scripts/omission-sweep';
 import { BUNDLED_LIBS, BUNDLED_RULES } from '../src/rules.generated';
 
@@ -639,7 +639,7 @@ test('every fixture pair sits on the boundary, or is listed as an exception', ()
 describe('rule lint (scripts/lint-rules.ts)', () => {
   test('the rule pack has no lint problems', () => {
     const rulesDir = path.join(root, 'rules');
-    expect(lintProblems(lintRules(rulesDir), readAbsentBaseline(path.join(rulesDir, '_absent-clause-baseline.txt')))).toEqual([]);
+    expect(lintProblems(lintRules(rulesDir))).toEqual([]);
   });
 
   test('to_number is flagged everywhere but in the value lib, comments aside', () => {
@@ -695,11 +695,9 @@ describe('rule lint (scripts/lint-rules.ts)', () => {
     for (const r of safe) expect(lintRego('f', `${r}\n`)).toEqual([]);
   });
 
-  test('absent clauses are problems unless frozen in the baseline, and a stale baseline line is one too', () => {
+  test('an absent clause is a problem and points at the ledger', () => {
     const f = { check: 'absent-clause' as const, file: 'a.rego', line: 2, text: '_t "default"' };
     expect(lintProblems([f])[0]).toMatch(/a\.rego:2: _t returns "default" when the property is omitted.*_defaults\.yaml/);
-    expect(lintProblems([f], new Set(['a.rego _t "default"']))).toEqual([]);
-    expect(lintProblems([], new Set(['a.rego _t "default"']))[0]).toMatch(/no longer exists/);
   });
 
   test('every finding is a problem, and an inline default points at the ledger', () => {

@@ -26,7 +26,7 @@ _pf_ssmdc_type(name) := t if {
 	not input.resources[t]
 }
 
-_pf_ssmdc_type(name) := "Command" if {
+_pf_ssmdc_type(name) := _pf_default("pf-ssm-document-content", "DocumentType") if {
 	object.get(input.resources[name].properties, "DocumentType", "__pf_absent") == "__pf_absent"
 }
 
@@ -42,7 +42,7 @@ _pf_ssmdc_format(name) := f if {
 	not input.resources[f]
 }
 
-_pf_ssmdc_format(name) := "JSON" if {
+_pf_ssmdc_format(name) := _pf_default("pf-ssm-document-content", "DocumentFormat") if {
 	object.get(input.resources[name].properties, "DocumentFormat", "__pf_absent") == "__pf_absent"
 }
 

@@ -162,7 +162,7 @@ _pf_batch_qtype(name) := t if {
 	not input.resources[t]
 }
 
-_pf_batch_qtype(name) := "ECS" if {
+_pf_batch_qtype(name) := _pf_default("_lib/batch", "JobQueueType") if {
 	not _pf_batch_has(name, "JobQueueType")
 }
 

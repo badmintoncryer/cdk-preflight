@@ -26,6 +26,6 @@ _pf_sqsht_bad(scope) if {
 	scope != "messageGroup"
 }
 
-_pf_sqsht_show(scope) := "absent" if scope == null
+_pf_sqsht_show(scope) := "(absent)" if scope == null
 
 _pf_sqsht_show(scope) := sprintf("'%s'", [scope]) if is_string(scope)

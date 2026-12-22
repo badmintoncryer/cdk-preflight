@@ -26,7 +26,7 @@ _pf_ssmds_type(name) := t if {
 	not input.resources[t]
 }
 
-_pf_ssmds_type(name) := "Command" if {
+_pf_ssmds_type(name) := _pf_default("pf-ssm-document-schema", "DocumentType") if {
 	object.get(input.resources[name].properties, "DocumentType", "__pf_absent") == "__pf_absent"
 }
 
@@ -76,7 +76,7 @@ _pf_ssmds_format(name) := f if {
 	not input.resources[f]
 }
 
-_pf_ssmds_format(name) := "JSON" if {
+_pf_ssmds_format(name) := _pf_default("pf-ssm-document-schema", "DocumentFormat") if {
 	object.get(input.resources[name].properties, "DocumentFormat", "__pf_absent") == "__pf_absent"
 }
 

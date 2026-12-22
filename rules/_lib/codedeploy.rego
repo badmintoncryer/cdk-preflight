@@ -58,7 +58,7 @@ _pf_codedeploylib_platform(name) := p if {
 	_pf_codedeploylib_lit(p)
 }
 
-_pf_codedeploylib_platform(name) := "Server" if {
+_pf_codedeploylib_platform(name) := _pf_default("_lib/codedeploy", "ComputePlatform") if {
 	not _pf_codedeploylib_has(_pf_codedeploylib_props(name), "ComputePlatform")
 }
 
