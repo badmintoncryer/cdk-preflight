@@ -960,6 +960,9 @@
 | `pf-cassandra-type-name-format` | AWS::Cassandra::Type | An unquoted TypeName starts with a letter and uses only letters, digits and _ | ERROR | none |
 | `pf-cassandra-type-name-reserved` | AWS::Cassandra::Type | TypeName is not a built-in type name or reserved keyword | ERROR | none |
 | `pf-cassandra-type-nested-udt-unfrozen` | AWS::Cassandra::Type | A UDT field that holds another UDT is frozen | ERROR | none |
+| `pf-chime-channel-elastic-expiration-criterion` | AWS::Chime::Channel | An elastic Chime channel cannot expire on LAST_MESSAGE_TIMESTAMP | ERROR | none |
+| `pf-chime-channel-elastic-member-arns` | AWS::Chime::Channel | An elastic Chime channel takes no MemberArns | ERROR | none |
+| `pf-chime-channel-elastic-restricted` | AWS::Chime::Channel | An elastic Chime channel cannot be UNRESTRICTED | ERROR | none |
 | `pf-cfn-custom-servicetimeout-range` | * | A custom resource's ServiceTimeout must be between 1 and 14400 seconds | ERROR | none |
 | `pf-cfn-custom-servicetoken-region` | * | A custom resource's ServiceToken must live in the stack's own Region | ERROR | none |
 | `pf-cfn-custom-servicetoken-service` | * | A custom resource's ServiceToken must be an SNS topic or a Lambda function | ERROR | none |
@@ -2758,6 +2761,17 @@
 | `pf-logs-subscription-lambda-no-role` | AWS::Logs::SubscriptionFilter | A Lambda destination must not carry RoleArn | ERROR | none |
 | `pf-logs-transformer-grok-pattern` | AWS::Logs::Transformer | A grok match may only use supported pattern names | WARN | none |
 | `pf-logs-transformer-parser-first` | AWS::Logs::Transformer | A transformer config must begin with a parser | ERROR | none |
+| `pf-mediaconnect-media-stream-attributes-by-type` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | Attributes of a MediaConnect media stream follow its type | ERROR | none |
+| `pf-mediaconnect-media-stream-channel-order-format` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | ChannelOrder uses the SMPTE2110 notation | ERROR | none |
+| `pf-mediaconnect-media-stream-clock-rate` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | ClockRate of a MediaConnect media stream follows its type | ERROR | none |
+| `pf-mediaconnect-media-stream-exact-framerate-format` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | ExactFramerate is an integer or a ratio of integers | ERROR | none |
+| `pf-mediaconnect-media-stream-fmtp-required` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | A video or audio media stream needs its Fmtp parameters | ERROR | none |
+| `pf-mediaconnect-media-stream-id-unique` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | Media stream IDs are unique within a flow | ERROR | none |
+| `pf-mediaconnect-media-stream-name-characters` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | A media stream name holds letters, digits, - and _ | ERROR | none |
+| `pf-mediaconnect-media-stream-name-unique` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | Media stream names are unique within a flow | ERROR | none |
+| `pf-mediaconnect-media-stream-par-format` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | Par is two integers separated by a colon | ERROR | none |
+| `pf-mediaconnect-media-stream-video-format-required` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | A video media stream needs VideoFormat | ERROR | none |
+| `pf-mediaconnect-media-stream-video-format-video-only` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | VideoFormat is only for video media streams | ERROR | none |
 | `pf-mediaconvert-aud-aac-cbr-combo` | AWS::MediaConvert::Preset | AAC CBR needs a supported profile / coding mode / sample rate / bitrate combination | ERROR | none |
 | `pf-mediaconvert-aud-aac-vbr-combo` | AWS::MediaConvert::Preset | AAC VBR needs VbrQuality and the LC profile | ERROR | none |
 | `pf-mediaconvert-aud-ac3-eac3-bitrate-multiple-8000` | AWS::MediaConvert::Preset | AC3 and EAC3 Bitrate must be a multiple of 8000 | ERROR | none |
@@ -3702,6 +3716,9 @@
 | `pf-sfn-logging-destination` | AWS::StepFunctions::StateMachine | LoggingConfiguration with Level other than OFF needs exactly one Destinations entry carrying CloudWatchLogsLogGroup.LogGroupArn, and a literal ARN must be a CloudWatch Logs log-group ARN ending in :* | ERROR | none |
 | `pf-sfn-logging-name-ascii` | AWS::StepFunctions::StateMachine | With CloudWatch Logs logging enabled (Level other than OFF) the StateMachineName may only contain 0-9, A-Z, a-z, . - and _ (non-ASCII names are accepted only without logging) | ERROR | none |
 | `pf-sfn-name-charset` | AWS::StepFunctions::StateMachine<br>AWS::StepFunctions::Activity | StateMachineName and Activity Name may not contain whitespace, brackets (< > { } [ ]), wildcards (? *), the special characters " # % \ ^ \| ~ ` $ & , ; : / or control characters (non-ASCII letters are accepted) | ERROR | none |
+| `pf-storagegateway-tape-kms-key-required` | AWS::StorageGateway::Tape | A KMS-encrypted tape needs KMSKey | ERROR | none |
+| `pf-storagegateway-tape-size-gib-aligned` | AWS::StorageGateway::Tape | TapeSizeInBytes is a whole number of GiB | ERROR | none |
+| `pf-storagegateway-tape-size-range` | AWS::StorageGateway::Tape | A virtual tape is 100 GiB to 15 TiB | ERROR | none |
 | `pf-synthetics-canary-active-tracing-runtime` | AWS::Synthetics::Canary | ActiveTracing is not available on the Python runtimes | ERROR | none |
 | `pf-synthetics-canary-browser-type-enum` | AWS::Synthetics::Canary | BrowserConfigs[].BrowserType must be CHROME or FIREFOX | ERROR | pending-engine |
 | `pf-synthetics-canary-code-handler-blueprint-exclusive` | AWS::Synthetics::Canary | Code.Handler cannot be combined with Code.BlueprintTypes | ERROR | none |
