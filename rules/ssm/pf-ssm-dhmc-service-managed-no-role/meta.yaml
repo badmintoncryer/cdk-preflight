@@ -1,0 +1,13 @@
+id: pf-ssm-dhmc-service-managed-no-role
+service: ssm
+benchRegion: us-west-2
+resourceTypes: [AWS::SSM::DefaultHostManagementConfiguration]
+severity: ERROR
+title: "A SERVICE_MANAGED default host management configuration takes no CustomerManagedRoleArn"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ssm-defaulthostmanagementconfiguration.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51344181986 2026-12-23 us-west-2: SERVICE_MANAGED with CustomerManagedRoleArn -> \"RoleArn must not be provided when PermissionModel is SERVICE_MANAGED\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. The setting is one per account and Region, so the rule is measured in us-west-2, away from the EC2 fixtures of us-east-1"
+  expect: "RoleArn must not be provided when PermissionModel is SERVICE_MANAGED"
+addedOn: 2026-12-23

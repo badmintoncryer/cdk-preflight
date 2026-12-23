@@ -1,0 +1,36 @@
+{
+  "Resources": {
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ssm.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/AmazonSSMManagedEC2InstanceDefaultPolicy"
+        ]
+      }
+    },
+    "Dhmc": {
+      "Type": "AWS::SSM::DefaultHostManagementConfiguration",
+      "Properties": {
+        "PermissionModel": "SELF_MANAGED",
+        "CustomerManagedRoleArn": {
+          "Fn::GetAtt": [
+            "Role",
+            "Arn"
+          ]
+        }
+      }
+    }
+  }
+}
