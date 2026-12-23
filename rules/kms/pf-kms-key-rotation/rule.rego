@@ -16,7 +16,7 @@ _pf_kmsrot_spec(name) := s if {
 	is_string(s)
 }
 
-_pf_kmsrot_spec(name) := "SYMMETRIC_DEFAULT" if {
+_pf_kmsrot_spec(name) := _pf_default("pf-kms-key-rotation", "KeySpec") if {
 	object.get(_pf_kmsrot_props(name), "KeySpec", "__pf_absent") == "__pf_absent"
 }
 

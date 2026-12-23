@@ -100,4 +100,4 @@ _pf_efsmtip_type(name) := t if {
 	is_string(t)
 }
 
-_pf_efsmtip_type(name) := "IPV4_ONLY" if _pf_efslib_absent(name, "IpAddressType")
+_pf_efsmtip_type(name) := _pf_default("pf-efs-mount-target-ip-address", "IpAddressType") if _pf_efslib_absent(name, "IpAddressType")

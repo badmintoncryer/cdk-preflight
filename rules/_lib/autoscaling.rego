@@ -127,7 +127,7 @@ _pf_aslib_cron_nums(field) := [n |
 
 _pf_aslib_steps(name) := _pf_aslib_arr(name, ["StepAdjustments"])
 
-# StepAdjustment の境界。未指定は ±センチネル。Ref などのマーカーは undefined のまま返し、
+# StepAdjustment の境界。未指定は ±無限大（台帳では ±10 億で表す）。Ref などのマーカーは undefined のまま返し、
 # その step を含む判定を丸ごと黙らせる（誤検知を出さないため）。
 _pf_aslib_step_lo(s) := n if {
 	v := object.get(s, "MetricIntervalLowerBound", null)
@@ -136,7 +136,7 @@ _pf_aslib_step_lo(s) := n if {
 	n := _pf_tonum(v)
 }
 
-_pf_aslib_step_lo(s) := -1000000000 if object.get(s, "MetricIntervalLowerBound", null) == null
+_pf_aslib_step_lo(s) := _pf_default("_lib/autoscaling", "StepAdjustments.MetricIntervalLowerBound") if object.get(s, "MetricIntervalLowerBound", null) == null
 
 _pf_aslib_step_hi(s) := n if {
 	v := object.get(s, "MetricIntervalUpperBound", null)
@@ -145,7 +145,7 @@ _pf_aslib_step_hi(s) := n if {
 	n := _pf_tonum(v)
 }
 
-_pf_aslib_step_hi(s) := 1000000000 if object.get(s, "MetricIntervalUpperBound", null) == null
+_pf_aslib_step_hi(s) := _pf_default("_lib/autoscaling", "StepAdjustments.MetricIntervalUpperBound") if object.get(s, "MetricIntervalUpperBound", null) == null
 
 _pf_aslib_step_ivals(name) := [[lo, hi] |
 	some s in _pf_aslib_steps(name)

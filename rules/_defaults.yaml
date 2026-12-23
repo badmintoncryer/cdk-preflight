@@ -390,6 +390,14 @@ pf-wafv2-capacity:
     value: "SimpleScaling"
     basis: docs
     source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-autoscaling-scalingpolicy.html: PolicyType \"SimpleScaling (default)\""
+  "StepAdjustments.MetricIntervalLowerBound":
+    value: -1000000000
+    basis: docs
+    source: "https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_StepAdjustment.html: MetricIntervalLowerBound \"A null value indicates negative infinity.\" (-1000000000 stands in for it in comparisons)"
+  "StepAdjustments.MetricIntervalUpperBound":
+    value: 1000000000
+    basis: docs
+    source: "https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_StepAdjustment.html: MetricIntervalUpperBound \"A null value indicates positive infinity.\" (1000000000 stands in for it in comparisons)"
 
 "_lib/networkfirewall":
   "RuleGroup.StatefulRuleOptions.RuleOrder":
@@ -458,3 +466,59 @@ pf-eks-accessentry-requires-api-auth-mode:
     value: "BASIC"
     basis: deploy
     source: "rules/mediatailor/pf-mediatailor-channel-audiences-standard/meta.yaml and pf-mediatailor-channel-timeshift-linear/meta.yaml repro.evidence: bench 2026-12-17 us-east-1, a LINEAR channel with Tier omitted is rejected with Audiences (\"The audience only supports the STANDARD channel.\", fail.tier-omitted) and with a TimeShiftConfiguration (\"... can only be provided on STANDARD channels.\", fail.basic), as with Tier BASIC"
+
+"_lib/cassandra":
+  "BillingMode":
+    value: "ON_DEMAND"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cassandra-table.html: BillingMode \"If you don't specify a value for this property, then the table will use on-demand mode.\""
+
+"_lib/codedeploy":
+  "ComputePlatform":
+    value: "Server"
+    basis: deploy
+    source: "rules/codedeploy/pf-codedeploy-config-server-requires-minimum-healthy-hosts/meta.yaml repro.evidence: api-probe 2026-09-14 us-east-1, CreateDeploymentConfig with computePlatform omitted draws the Server messages; for an application, rules/codedeploy/pf-codedeploy-dg-deployment-config-platform-match/meta.yaml: bench 2026-12-22 us-east-1, ComputePlatform omitted -> \"correct compute platform should be Server\""
+
+"pf-codedeploy-dg-deployment-ready-stop-requires-wait-time":
+  "DeploymentReadyOption.WaitTimeInMinutes":
+    value: 0
+    basis: deploy
+    source: "rules/codedeploy/pf-codedeploy-dg-deployment-ready-stop-requires-wait-time/meta.yaml repro.evidence: omission bench 2026-11-26 us-east-1, STOP_DEPLOYMENT with WaitTimeInMinutes omitted -> \"Deployment ready action cannot be set to STOP_DEPLOYMENT when timeout is set to 0 minutes.\""
+
+"pf-efs-mount-target-ip-address":
+  "IpAddressType":
+    value: "IPV4_ONLY"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-efs-mounttarget.html: IpAddressType \"If you don’t specify an IpAddressType, then IPV4_ONLY is used.\""
+
+"pf-kms-key-rotation":
+  "KeySpec":
+    value: "SYMMETRIC_DEFAULT"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-kms-key.html: KeySpec \"The default value, SYMMETRIC_DEFAULT, creates a KMS key with a 256-bit symmetric key for encryption and decryption.\""
+
+"pf-kms-key-spec-usage":
+  "KeySpec":
+    value: "SYMMETRIC_DEFAULT"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-kms-key.html: KeySpec \"The default value, SYMMETRIC_DEFAULT, creates a KMS key with a 256-bit symmetric key for encryption and decryption.\""
+
+"pf-ssm-document-content":
+  "DocumentType":
+    value: "Command"
+    basis: deploy
+    source: "rules/ssm/pf-ssm-document-schema/meta.yaml repro.evidence: omission bench 2026-11-26 ap-northeast-1, a schemaVersion 0.3 document with DocumentType omitted -> \"0.3 is not a valid schema version for Command document type\" (schemaVersion 2.2 with DocumentType omitted is rejected outright: \"Document type is required for schema version 2.2\")"
+  "DocumentFormat":
+    value: "JSON"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ssm-document.html: DocumentFormat \"JSON is the default format.\""
+
+"pf-ssm-document-schema":
+  "DocumentType":
+    value: "Command"
+    basis: deploy
+    source: "rules/ssm/pf-ssm-document-schema/meta.yaml repro.evidence: omission bench 2026-11-26 ap-northeast-1, a schemaVersion 0.3 document with DocumentType omitted -> \"0.3 is not a valid schema version for Command document type\" (schemaVersion 2.2 with DocumentType omitted is rejected outright: \"Document type is required for schema version 2.2\")"
+  "DocumentFormat":
+    value: "JSON"
+    basis: docs
+    source: "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ssm-document.html: DocumentFormat \"JSON is the default format.\""

@@ -153,7 +153,7 @@ _pf_cass_deps(name) := d if {
 _pf_cass_dep1s := {n: ts | some n, res in input.resources; ts := {t | some r in res.outgoingRefs; t := r.target}}
 
 # Table の BillingMode.Mode（BillingMode 省略は ON_DEMAND）。Mode や BillingMode がトークンなら undefined
-_pf_cass_mode(name) := "ON_DEMAND" if {
+_pf_cass_mode(name) := _pf_default("_lib/cassandra", "BillingMode") if {
 	object.get(input.resources[name].properties, "BillingMode", null) == null
 }
 

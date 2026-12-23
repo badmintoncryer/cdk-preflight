@@ -47,13 +47,13 @@ violation contains make_diag_full("pf-sqs-redrive-allow-policy", "ERROR", name,
 	some name in resources_of_type("AWS::SQS::Queue")
 	pol := _pf_sqsrap_pol(name)
 	object.get(pol, "redrivePermission", null) == "byQueue"
-	n := _pf_sqsrap_count(object.get(pol, "sourceQueueArns", null))
+	n := count(_pf_sqsrap_arns(object.get(pol, "sourceQueueArns", null)))
 	_pf_sqsrap_out(n)
 }
 
-_pf_sqsrap_count(v) := 0 if v == null
+_pf_sqsrap_arns(v) := [] if v == null
 
-_pf_sqsrap_count(v) := count(v) if is_array(v)
+_pf_sqsrap_arns(v) := v if is_array(v)
 
 _pf_sqsrap_out(n) if n < 1
 
