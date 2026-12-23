@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3977-blue" alt="3977 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3979-blue" alt="3979 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -258,7 +258,7 @@ See [docs/rules.md](docs/rules.md) for the generated rule table.
 
 <!-- supported-resources:start -->
 <details>
-<summary><b>484 resource types across 93 services</b> — click to expand</summary>
+<summary><b>485 resource types across 93 services</b> — click to expand</summary>
 
 Resource names are relative to `AWS::<Service>::`; the number in parentheses is how many rules target that type.
 
@@ -346,7 +346,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **SES** | `ConfigurationSet` (1), `ConfigurationSetEventDestination` (10), `ContactList` (1), `EmailIdentity` (6), `ReceiptRule` (14), `ReceiptRuleSet` (2), `Template` (1) |
 | **SNS** | `Subscription` (15), `Topic` (33), `TopicInlinePolicy` (1), `TopicPolicy` (4) |
 | **SQS** | `Queue` (19), `QueueInlinePolicy` (1), `QueuePolicy` (2) |
-| **SSM** | `Association` (4), `Document` (4), `MaintenanceWindow` (2), `MaintenanceWindowTarget` (1), `MaintenanceWindowTask` (1), `Parameter` (7) |
+| **SSM** | `Association` (4), `DefaultHostManagementConfiguration` (2), `Document` (4), `MaintenanceWindow` (2), `MaintenanceWindowTarget` (1), `MaintenanceWindowTask` (1), `Parameter` (7) |
 | **StepFunctions** | `Activity` (4), `StateMachine` (30) |
 | **StorageGateway** | `Tape` (3) |
 | **Synthetics** | `Canary` (21) |
