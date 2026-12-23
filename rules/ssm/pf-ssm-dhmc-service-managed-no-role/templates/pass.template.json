@@ -1,0 +1,10 @@
+{
+  "Resources": {
+    "Dhmc": {
+      "Type": "AWS::SSM::DefaultHostManagementConfiguration",
+      "Properties": {
+        "PermissionModel": "SERVICE_MANAGED"
+      }
+    }
+  }
+}
