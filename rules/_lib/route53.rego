@@ -41,7 +41,7 @@ _pf_r53lib_type(rs) := _pf_r53lib_str(rs, "Type")
 # Name と Type が両方リテラルのときだけ定義される、レコードセットのグループキー。
 _pf_r53lib_key(rs) := sprintf("%s|%s", [_pf_r53lib_name(rs), _pf_r53lib_type(rs)])
 
-_pf_r53lib_policy_props := {"Weight", "Region", "Failover", "GeoLocation", "GeoProximityLocation", "CidrRoutingConfig", "MultiValueAnswer"}
+_pf_r53lib_policy_props := {"Weight", "Region", "Failover", "GeoLocation", "GeoProximityLocation", "CidrRoutingConfig", "MultiValueAnswer", "AZAffinity"}
 
 # 指定されているルーティングポリシー用プロパティの集合。空集合なら simple。
 _pf_r53lib_kinds(rs) := {p |

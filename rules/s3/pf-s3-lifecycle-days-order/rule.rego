@@ -6,6 +6,7 @@ _pf_s3ord_fix := "Order the lifecycle days so archive transitions come at least 
 
 _pf_s3ord_url := "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html"
 
+# Engine 1.18+ blocks the 30-day gap below; the expiration branch stays with this rule.
 violation contains make_diag_full("pf-s3-lifecycle-days-order", "ERROR", name,
 	sprintf("Properties.LifecycleConfiguration.Rules.%d.Transitions", [r.index]),
 	sprintf("Transition to %s at %v days is less than 30 days after the %s transition at %v days; S3 requires objects to stay at least 30 days in IA storage", [sc2, d2, sc1, d1]),

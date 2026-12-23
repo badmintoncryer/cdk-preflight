@@ -230,6 +230,15 @@ describe('route53 rules', () => {
       expect(ids(ds)).toContain('pf-route53-set-identifier-pairing');
     });
 
+    test('AZAffinity is a routing policy: a record set that uses it is not "no policy", and it is exclusive with the others', () => {
+      const az = { LocationType: 'AvailabilityZone', LocationId: 'use1-az1' };
+      const base = { ResourceRecords: ['192.0.2.1'], TTL: '60' };
+      expect(ids(diagnoseTemplate(record({ ...base, SetIdentifier: 'one', AZAffinity: az })))).toHaveLength(0);
+      expect(ids(diagnoseTemplate(record({ ...base, AZAffinity: az })))).toContain('pf-route53-set-identifier-pairing');
+      expect(ids(diagnoseTemplate(record({ ...base, SetIdentifier: 'one', AZAffinity: az, Weight: 1 }))))
+        .toContain('pf-route53-routing-policy-exclusive');
+    });
+
     test('MultiValueAnswer: false counts as written: SetIdentifier + false is pf-route53-multivalue-false, not "no policy"', () => {
       // CloudFormation forwards the false; Route 53 answers "The MultiRecordAnswer boolean may not be false if present" (2026-12-09)
       const ds = diagnoseTemplate(record({

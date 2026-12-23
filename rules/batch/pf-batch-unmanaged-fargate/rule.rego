@@ -7,6 +7,8 @@ _pf_batchumf_cr(name) := cr if {
 	is_string(cr)
 }
 
+# Engine 1.18+ blocks an UNMANAGED environment without ServiceRole (F3003), so the
+# fail template sets one; with ServiceRole only this rule sees the Fargate pairing.
 violation contains make_diag_full("pf-batch-unmanaged-fargate", "ERROR", name,
 	"Properties.ComputeResources.Type",
 	sprintf("Type UNMANAGED cannot pair with ComputeResources.Type %s (\"Cannot create an UNMANAGED Fargate Compute Environment.\")", [cr]),

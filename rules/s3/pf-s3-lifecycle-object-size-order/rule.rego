@@ -7,7 +7,7 @@ _pf_s3los_fix := "Set ObjectSizeGreaterThan below ObjectSizeLessThan so the size
 _pf_s3los_url := "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html"
 
 violation contains make_diag_full("pf-s3-lifecycle-object-size-order", "ERROR", name,
-	sprintf("Properties.LifecycleConfiguration.Rules.%d.ObjectSizeGreaterThan", [rule.index]),
+	sprintf("Properties.LifecycleConfiguration.Rules.%d.ObjectSizeLessThan", [rule.index]),
 	sprintf("ObjectSizeGreaterThan (%v) is not smaller than ObjectSizeLessThan (%v); the rule would match no object", [gt, lt]),
 	_pf_s3los_fix, _pf_s3los_url) if {
 	some name in resources_of_type("AWS::S3::Bucket")
