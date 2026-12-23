@@ -1,0 +1,13 @@
+id: pf-mediaconnect-media-stream-channel-order-format
+service: mediaconnect
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaConnect::FlowMediaStream, AWS::MediaConnect::Flow]
+severity: ERROR
+title: "ChannelOrder uses the SMPTE2110 notation"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-mediaconnect-flowmediastream-fmtp.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51119387981 2026-12-22 us-east-1: ChannelOrder ST -> \"ChannelOrder must be one of the following values: SMPTE2110.(M)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "ChannelOrder must be one of the following values: SMPTE2110.(M)"
+addedOn: 2026-12-22

@@ -1,0 +1,13 @@
+id: pf-chime-channel-elastic-expiration-criterion
+service: chime
+benchRegion: us-east-1
+resourceTypes: [AWS::Chime::Channel]
+severity: ERROR
+title: "An elastic Chime channel cannot expire on LAST_MESSAGE_TIMESTAMP"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-chime-channel.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51119387981 2026-12-22 us-east-1: elastic channel expiring on LAST_MESSAGE_TIMESTAMP -> \"An elastic channel does not support ExpirationSettings with ExpirationCriterion LAST_MESSAGE_TIMESTAMP\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE (run 51096372188). An elastic channel without Mode is accepted (CreateChannel, run 51094323837)"
+  expect: "An elastic channel does not support ExpirationSettings with ExpirationCriterion LAST_MESSAGE_TIMESTAMP"
+addedOn: 2026-12-22

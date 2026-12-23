@@ -1,0 +1,16 @@
+id: pf-mediaconnect-media-stream-name-characters
+service: mediaconnect
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaConnect::FlowMediaStream, AWS::MediaConnect::Flow]
+severity: ERROR
+title: "A media stream name holds letters, digits, - and _"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediaconnect-flowmediastream.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51119387981 2026-12-22 us-east-1: MediaStreamName with a space -> \"letters (a-z, A-Z) or numbers (0-9); all other characters must be letters, numbers, dashes (-), or underscores (_)\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. AddFlowMediaStreams called from a probe function 2026-12-22 us-east-1 (run 51096372188): an audio stream named \"a b!\" is rejected with the same sentence"
+  expect: "letters (a-z, A-Z) or numbers (0-9); all other characters must be letters, numbers, dashes (-), or underscores (_)"
+addedOn: 2026-12-22
+variants:
+  - { path: "MediaStreamType", to: "video", why: "api 2026-12-22 us-east-1: the name is checked for an audio stream with the same sentence" }
+  - { path: "MediaStreamType", to: "audio", why: "api 2026-12-22 us-east-1: the name is checked for an audio stream with the same sentence" }

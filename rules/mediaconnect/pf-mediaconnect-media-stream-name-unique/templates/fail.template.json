@@ -1,0 +1,56 @@
+{
+  "Resources": {
+    "Flow": {
+      "Type": "AWS::MediaConnect::Flow",
+      "Properties": {
+        "Name": {
+          "Fn::Select": [
+            2,
+            {
+              "Fn::Split": [
+                "/",
+                {
+                  "Ref": "AWS::StackId"
+                }
+              ]
+            }
+          ]
+        },
+        "Source": {
+          "Name": "primary",
+          "Protocol": "rtp",
+          "IngestPort": 5000,
+          "WhitelistCidr": "10.0.0.0/16"
+        },
+        "MediaStreams": [
+          {
+            "MediaStreamId": 3,
+            "MediaStreamName": "anc1",
+            "MediaStreamType": "ancillary-data",
+            "ClockRate": 90000
+          }
+        ]
+      }
+    },
+    "Stream1": {
+      "Type": "AWS::MediaConnect::FlowMediaStream",
+      "Properties": {
+        "FlowArn": {
+          "Fn::GetAtt": [
+            "Flow",
+            "FlowArn"
+          ]
+        },
+        "MediaStreamId": 2,
+        "MediaStreamName": "anc1",
+        "MediaStreamType": "audio",
+        "ClockRate": 48000,
+        "Attributes": {
+          "Fmtp": {
+            "ChannelOrder": "SMPTE2110.(ST)"
+          }
+        }
+      }
+    }
+  }
+}

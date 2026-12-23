@@ -1,0 +1,13 @@
+id: pf-storagegateway-tape-size-gib-aligned
+service: storagegateway
+benchRegion: us-east-1
+resourceTypes: [AWS::StorageGateway::Tape]
+severity: ERROR
+title: "TapeSizeInBytes is a whole number of GiB"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-storagegateway-tape.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51119387981 2026-12-22 us-east-1: 107374182401 bytes (100 GiB + 1) -> \"The specified tape is not gigabyte-aligned\" (ROLLBACK_COMPLETE); a tape of exactly 100 GiB -> CREATE_COMPLETE (the pass of pf-storagegateway-tape-size-range, which holds this pass template)"
+  expect: "The specified tape is not gigabyte-aligned"
+addedOn: 2026-12-22

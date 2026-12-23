@@ -1,0 +1,25 @@
+id: pf-mediaconnect-media-stream-fmtp-required
+service: mediaconnect
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaConnect::FlowMediaStream, AWS::MediaConnect::Flow]
+severity: ERROR
+title: "A video or audio media stream needs its Fmtp parameters"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-mediaconnect-flowmediastream-fmtp.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51119387981 2026-12-22 us-east-1: audio stream with Attributes.Lang and no Fmtp -> \"Fmtp is required for an audio media stream\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. AddFlowMediaStreams called from a probe function 2026-12-22 us-east-1 (run 51096372188): a video stream without ExactFramerate, Colorimetry, Range, ScanMode, Tcs or Par, one at a time, is rejected with \"<key> is required for a video media stream\"; without Attributes, audio and video are rejected with \"must specify attributes\" (run 51094323837); an audio stream whose Fmtp lacks ChannelOrder answers \"ChannelOrder is required for an audio media stream\" (run 51094323837)"
+  expect: "Fmtp is required for an audio media stream"
+addedOn: 2026-12-22
+variants:
+  - { path: "MediaStreamType", to: "video", why: "api 2026-12-22 us-east-1: a video stream is rejected with \"<key> is required for a video media stream\" for each of the six keys in turn" }
+omissionFails:
+  - "AWS::MediaConnect::FlowMediaStream.Attributes"
+  - "AWS::MediaConnect::FlowMediaStream.Attributes.Fmtp"
+  - "AWS::MediaConnect::FlowMediaStream.Attributes.Fmtp.ExactFramerate"
+  - "AWS::MediaConnect::FlowMediaStream.Attributes.Fmtp.Colorimetry"
+  - "AWS::MediaConnect::FlowMediaStream.Attributes.Fmtp.ScanMode"
+  - "AWS::MediaConnect::FlowMediaStream.Attributes.Fmtp.Tcs"
+  - "AWS::MediaConnect::FlowMediaStream.Attributes.Fmtp.Range"
+  - "AWS::MediaConnect::FlowMediaStream.Attributes.Fmtp.Par"
+  - "AWS::MediaConnect::FlowMediaStream.Attributes.Fmtp.ChannelOrder"

@@ -1,0 +1,18 @@
+id: pf-mediaconnect-media-stream-attributes-by-type
+service: mediaconnect
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaConnect::FlowMediaStream, AWS::MediaConnect::Flow]
+severity: ERROR
+title: "Attributes of a MediaConnect media stream follow its type"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-mediaconnect-flowmediastream-fmtp.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51119387981 2026-12-22 us-east-1: audio stream with Fmtp.ExactFramerate -> \"ExactFramerate cannot be specified for an audio media stream\" (ROLLBACK_COMPLETE); fail.video, video stream with Lang -> \"Lang cannot be specified for a video media stream\" (ROLLBACK_COMPLETE); fail.ancillary, ancillary-data stream with Lang -> \"cannot specify attributes\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. AddFlowMediaStreams called from a probe function 2026-12-22 us-east-1 (run 51096372188): each of the six video keys is rejected on audio, ChannelOrder on video, and every Fmtp key and Lang on ancillary-data"
+  expect: "ExactFramerate cannot be specified for an audio media stream"
+  expect-video: "Lang cannot be specified for a video media stream"
+  expect-ancillary: "cannot specify attributes"
+addedOn: 2026-12-22
+variants:
+  - { path: "MediaStreamType", to: "video", why: "api 2026-12-22 us-east-1: ChannelOrder on a video stream is rejected with \"ChannelOrder cannot be specified for a video media stream\"" }
+  - { path: "MediaStreamType", to: "ancillary-data", why: "api 2026-12-22 us-east-1: Fmtp on an ancillary-data stream is rejected with \"A MediaStream of type ancillary-data cannot specify attributes.\"" }
