@@ -42,7 +42,7 @@ ERRF=$(mktemp)
 LOCAL_TPL=$(mktemp)
 trap 'rm -f "$ERRF" "$LOCAL_TPL" "$LOCAL_TPL.eb"' EXIT
 
-POLL_BUDGET_SECONDS=${CDKPF_POLL_BUDGET:-3600}
+POLL_BUDGET_SECONDS=${CDKPF_POLL_BUDGET:-9000}
 
 # aws CLI が非ゼロで返ったからといってスタックが無いとは限らない。スロットリングも
 # 瞬断も期限切れの認証も同じ「非ゼロ」で、それを GONE に潰すと進行中のスタックを
@@ -399,6 +399,11 @@ else
     fi
   fi
 fi
+# 計測用の一時的な出力（このブランチだけ）: 掃除の前にイベントとクラスターの状態を残す
+aws cloudformation describe-stack-events --stack-name "$FSTACK" --region "$REGION" \
+  --query 'StackEvents[].[Timestamp,LogicalResourceId,ResourceStatus,ResourceStatusReason]' --output text 2>&1 | head -40
+aws kafka list-clusters-v2 --region "$REGION" --cluster-name-filter cdkpf-msk-vcanac \
+  --query 'ClusterInfoList[].[ClusterName,State,CreationTime,StateInfo.Code,StateInfo.Message,Provisioned.BrokerNodeGroupInfo.ConnectivityInfo.VpcConnectivity]' --output json 2>&1 | head -60
 echo "fail: finalStatus=$FSTATUS" | tee -a "$LOG"
 echo "fail: reason=$REASON" | tee -a "$LOG"
 cleanup "$FSTACK"

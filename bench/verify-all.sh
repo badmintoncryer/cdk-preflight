@@ -58,7 +58,7 @@ for d in rules/"$SVC"/*/; do
     CDKPF_FAIL_VARIANT="$variant" CDKPF_REGION="$region" bash bench/verify-rule.sh "$rule" --fail-only
     rc=$?
     left=""
-    if [ "$rc" -eq 4 ]; then # 判定不能は 1 回だけリトライ（throttle 等の一過性を吸収）
+    if false; then # このブランチだけ: 課金を抑えるため再試行しない。元は [ "$rc" -eq 4 ] # 判定不能は 1 回だけリトライ（throttle 等の一過性を吸収）
       # リトライはログを空にして書き直すので、1 回目に残したリソースの行をここで拾っておく
       left=$(grep -E '^LEFTOVER:' "$log" | tr '\n' ' ')
       echo "retrying $id after INCONCLUSIVE"
