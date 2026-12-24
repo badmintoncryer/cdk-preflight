@@ -2915,7 +2915,6 @@
 | `pf-msk-tls-enabled-requires-ca-list` | AWS::MSK::Cluster | A Tls block needs both Enabled and CertificateAuthorityArnList | ERROR | none |
 | `pf-msk-tls-plaintext-requires-unauthenticated` | AWS::MSK::Cluster | A TLS_PLAINTEXT listener has to enable unauthenticated traffic | ERROR | none |
 | `pf-msk-unauthenticated-only-requires-no-tls-only` | AWS::MSK::Cluster | A cluster has to accept some kind of client | ERROR | none |
-| `pf-msk-vpc-connectivity-auth-not-at-create` | AWS::MSK::Cluster | Multi-VPC connectivity auth schemes cannot be enabled at create time | ERROR | none |
 | `pf-msk-zookeeper-access-not-at-create` | AWS::MSK::Cluster | ZookeeperAccess cannot be set while the cluster is created | ERROR | none |
 | `pf-neptune-backup-maintenance-overlap` | AWS::Neptune::DBCluster | The backup window and the maintenance window must not overlap | ERROR | none |
 | `pf-neptune-backup-retention-range` | AWS::Neptune::DBCluster | BackupRetentionPeriod must be at most 35 days | ERROR | none |
