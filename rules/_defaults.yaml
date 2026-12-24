@@ -317,12 +317,6 @@ pf-msk-unauthenticated-only-requires-no-tls-only:
     basis: deploy
     source: "the fail template of rules/pf-msk-unauthenticated-only-requires-no-tls-only omits this property and failed on a real deploy (meta.yaml repro.evidence), so the service read the omission as this value"
 
-pf-msk-vpc-connectivity-auth-not-at-create:
-  "VpcConnectivity.ClientAuthentication.*.Enabled":
-    value: false
-    basis: deploy
-    source: "the fail template of rules/pf-msk-vpc-connectivity-auth-not-at-create omits this property and failed on a real deploy (meta.yaml repro.evidence), so the service read the omission as this value"
-
 pf-route53-failover-alias-evaluate-target-health:
   "AliasTarget.EvaluateTargetHealth":
     value: false
