@@ -318,6 +318,8 @@ project.testTask.exec('bash bench/sweep.test.sh');
 // 嘘の証拠が meta.yaml に焼き付く。
 project.testTask.exec('bash bench/verify-rule.test.sh');
 project.testTask.exec('bash bench/report.test.sh');
+// 残り物の照合（leftovers.py / guard.sh）は、わざと残した偽のアカウントで確かめる
+project.testTask.exec('bash bench/leftovers.test.sh');
 
 // 公開される tarball の smoke test。テストは全部 src/ を import しているので、
 // パッケージング側の壊れ（exports の漏れ、lib/rules.generated の解決失敗）は
@@ -663,6 +665,15 @@ monthlyVerify.addJob('fixtures', {
     checkoutStep,
     awsCredsStep,
     { name: 'Provision fixtures', run: 'bash bench/fixtures.sh', continueOnError: true },
+    // 検証を始める前に、アカウントに今あるものを控える。report ジョブがこれと比べて、検証のあいだに現れたものを
+    // 種類を問わず見つける。控えられなくても検証は止めない: 控えが無いことを report 側が残りとして知らせる
+    { name: 'Snapshot what exists', run: 'mkdir -p bench/out && python3 bench/leftovers.py snapshot --out bench/out/baseline.json', continueOnError: true },
+    {
+      name: 'Upload snapshot',
+      continueOnError: true,
+      uses: 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a',
+      with: { name: 'baseline', path: 'bench/out/baseline.json' },
+    },
   ],
 });
 monthlyVerify.addJob('verify', {
@@ -685,7 +696,8 @@ monthlyVerify.addJob('verify', {
     awsCredsStep,
     {
       name: 'Verify rules',
-      env: { SERVICE: '${{ matrix.service }}', CDKPF_RULES: '${{ inputs.rules }}' },
+      // シャードは並列なので 1 本ずつの照合はしない（report ジョブが全部終わってから 1 度だけ見る）
+      env: { SERVICE: '${{ matrix.service }}', CDKPF_RULES: '${{ inputs.rules }}', CDKPF_GUARD: '0' },
       run: 'bash bench/verify-all.sh "$SERVICE"',
     },
     {
@@ -719,7 +731,19 @@ monthlyVerify.addJob('report', {
       // bench/out/out/*.jsonl になり、report.sh が 1 行も読めず「all green」と言い続けていた（#51 から）
       with: { 'pattern': 'verify-*', 'path': 'bench/', 'merge-multiple': true },
     },
+    {
+      name: 'Download snapshot',
+      continueOnError: true,
+      uses: 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c',
+      with: { name: 'baseline', path: 'bench/out/' },
+    },
     { name: 'Sweep leftover stacks', run: 'bash bench/sweep.sh | tee bench/out/sweep.log' },
+    // スタックの外に残ったもの。LEFTOVER 行は sweep.log に足して issue に載せ、赤くするのは最後の step
+    {
+      name: 'Check for leftovers',
+      if: '!cancelled()',
+      run: 'python3 bench/leftovers.py check --baseline bench/out/baseline.json --delete | tee -a bench/out/sweep.log || true',
+    },
     {
       name: 'Setup node',
       uses: 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020',
@@ -744,6 +768,61 @@ monthlyVerify.addJob('report', {
       env: { CDKPF_PLAN: '${{ needs.plan.outputs.services }}', CDKPF_RULES: '${{ inputs.rules }}' },
       run: 'bash bench/report.sh',
     },
+    // 締めの行（check:）が無いのは、照合が途中で落ちたということ。それも赤にする
+    {
+      name: 'Fail on leftovers',
+      if: '!cancelled()',
+      run: 'if grep "^LEFTOVER" bench/out/sweep.log || ! grep -q "^check:" bench/out/sweep.log; then exit 1; fi',
+    },
+  ],
+});
+
+// 毎日の残り物の確認。月次の最後の照合だけだと、手元の測定が残したものと、途中で打ち切られた月次のスタックが
+// 次の月まで課金され続ける。月次が動いているあいだは触らない（月次の report ジョブが自分で片付ける）
+const leftoverCheck = new github.GithubWorkflow(project.github!, 'leftover-check', {
+  limitConcurrency: true,
+  concurrencyOptions: { group: 'leftover-check', cancelInProgress: false },
+});
+leftoverCheck.on({
+  schedule: [{ cron: '0 21 * * *' }], // 毎日 21:00 UTC = JST 6:00
+  workflowDispatch: {},
+});
+const monthlyIdle = "steps.monthly.outputs.running == '0'";
+leftoverCheck.addJob('check', {
+  runsOn: ['ubuntu-latest'],
+  timeoutMinutes: 120,
+  permissions: {
+    idToken: github.workflows.JobPermission.WRITE,
+    contents: github.workflows.JobPermission.READ,
+    actions: github.workflows.JobPermission.READ,
+    issues: github.workflows.JobPermission.WRITE,
+  },
+  env: { GH_TOKEN: '${{ github.token }}' },
+  defaults: { run: { shell: 'bash' } },
+  steps: [
+    checkoutStep,
+    {
+      id: 'monthly',
+      name: 'Is the monthly run working',
+      run: [
+        'n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/monthly-verify.yml/runs?per_page=30" --jq \'[.workflow_runs[] | select(.status != "completed")] | length\')',
+        'echo "running=$n" | tee -a "$GITHUB_OUTPUT"',
+      ].join('\n'),
+    },
+    { ...awsCredsStep, if: monthlyIdle },
+    // 手元で測っている途中のスタックに当たらないよう、4 時間たったものだけを消す（作業中のものは状態で外れる）
+    {
+      name: 'Sweep leftover stacks',
+      if: monthlyIdle,
+      env: { SWEEP_MIN_AGE: '14400' },
+      run: 'mkdir -p bench/out && bash bench/sweep.sh | tee bench/out/sweep.log',
+    },
+    {
+      name: 'Check for leftovers',
+      if: monthlyIdle,
+      run: 'python3 bench/leftovers.py check --delete | tee -a bench/out/sweep.log || true',
+    },
+    { name: 'Report', if: monthlyIdle, run: 'bash bench/leftover-issue.sh bench/out/sweep.log' },
   ],
 });
 

@@ -100,7 +100,9 @@ case "$args" in
     [ -z "$wfail" ] || exit 255 ;;
   *"create-stack"*)
     tb=${args#*file://}; cp "${tb%% *}" "$CDKPF_STUB_CALLS.tpl" 2>/dev/null # 実際に作ろうとしたテンプレート
-    [ -z "$cerr" ] || { echo "$cerr" >&2; exit 254; } ;;
+    [ -z "$cerr" ] || { echo "$cerr" >&2; exit 254; }
+    echo "arn:aws:cloudformation:us-east-1:1:stack/x/u" ;;
+  "cloudcontrol list-resources"*) echo "An error occurred (AccessDeniedException)" >&2; exit 254 ;;
   # 別アカウントの既定 VPC。サブネットは AZ ID で答える
   *"describe-vpcs"*) echo "${CDKPF_STUB_VPC-vpc-0aaa}" ;;
   *"describe-security-groups"*) echo sg-0bbb ;;
@@ -127,7 +129,7 @@ STUB
 chmod +x "$tmp/aws"
 printf '#!/bin/bash\nexit 0\n' > "$tmp/sleep"   # バックオフを実時間で待たない
 chmod +x "$tmp/sleep"
-export PATH="$tmp:$PATH" CDKPF_STUB_CALLS="$tmp/calls"
+export PATH="$tmp:$PATH" CDKPF_STUB_CALLS="$tmp/calls" CDKPF_GUARD=0 # 判定だけを見る。包む側は最後と leftovers.test.sh で見る
 
 run() { # run <failed type> <reason> [--fail-only 以外を渡すと pass 側も回す] -> exit code
   rm -f "$tmp/calls" "$tmp/calls.F" "$tmp/calls.P" "$tmp/calls.tpl" "$tmp/calls.wF" "$tmp/calls.wP"; : > "$tmp/calls"
@@ -462,4 +464,25 @@ CDKPF_FAIL_VARIANT=nope CDKPF_RULES_DIR="$tmp/rules" bash bench/verify-rule.sh p
 unset CDKPF_FAIL_VARIANT
 RULE=pf-t-plain
 
-echo "ok: verify-rule.sh default-VPC localization + scaffolding guard + create-stack rejection + unreadable status/events + leftover noise + reason must name the constraint + early-validation detail + Elastic Beanstalk platform version + branch fail templates"
+# RDS は DeletionPolicy を書かないと、スタックを消すときに手動スナップショットを残す。作る直前に Delete を足す
+mkdir -p "$tmp/rules/t/pf-t-rds/templates"
+sed 's/pf-t-plain/pf-t-rds/' "$tmp/rules/t/pf-t-plain/meta.yaml" > "$tmp/rules/t/pf-t-rds/meta.yaml"
+echo '{"Resources": {"A": {"Type": "AWS::RDS::DBInstance"}, "B": {"Type": "AWS::RDS::DBCluster", "DeletionPolicy": "Retain"}, "C": {"Type": "AWS::SNS::Topic"}}}' > "$tmp/rules/t/pf-t-rds/templates/fail.template.json"
+got=$(RULE=pf-t-rds run "AWS::Batch::ComputeEnvironment" "Compute Environment must be created in ENABLED state.")
+expect 0 "$got" "an RDS fixture still runs"
+python3 -c 'import json, sys; r = json.load(open(sys.argv[1]))["Resources"]; sys.exit([x.get("DeletionPolicy") for x in r.values()] != ["Delete", "Retain", None])' "$tmp/calls.tpl" \
+  || { echo "FAIL: an RDS resource would leave a snapshot, or a policy the fixture wrote was overwritten"; cat "$tmp/calls.tpl"; exit 1; }
+
+# 作った直後にスタックの ARN を控える（途中で殺されても guard.sh が消せる）
+: > "$tmp/stacks"
+got=$(CDKPF_STACKS_FILE="$tmp/stacks" run "AWS::Batch::ComputeEnvironment" "Compute Environment must be created in ENABLED state.")
+[ "$(cat "$tmp/stacks")" = "arn:aws:cloudformation:us-east-1:1:stack/x/u" ] || { echo "FAIL: the stack ARN was not written down"; cat "$tmp/stacks" "$tmp/out"; exit 1; }
+
+# 手で動かすと guard.sh に包まれる。前の一覧が引けなければ何も作らない
+: > "$tmp/calls"
+CDKPF_GUARD='' CDKPF_RULES_DIR="$tmp/rules" CDKPF_REGION=us-east-1 bash bench/verify-rule.sh pf-t-rds --fail-only > "$tmp/out" 2>&1; got=$?
+expect 4 "$got" "a run by hand that cannot be checked afterwards must not start"
+grep -q "cloudcontrol list-resources --type-name AWS::RDS::DBInstance" "$tmp/calls" || { echo "FAIL: the guard did not look at the kinds in the template"; cat "$tmp/out"; exit 1; }
+grep -q "create-stack" "$tmp/calls" && { echo "FAIL: created a stack without a guard"; exit 1; }
+
+echo "ok: verify-rule.sh default-VPC localization + scaffolding guard + create-stack rejection + unreadable status/events + leftover noise + reason must name the constraint + early-validation detail + Elastic Beanstalk platform version + branch fail templates + no RDS snapshot + guarded when run by hand"

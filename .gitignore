@@ -62,5 +62,6 @@ junit.xml
 /.corpus/
 /.suspects/
 !/.github/workflows/monthly-verify.yml
+!/.github/workflows/leftover-check.yml
 !/.github/workflows/monthly-crossrule.yml
 !/.projenrc.ts

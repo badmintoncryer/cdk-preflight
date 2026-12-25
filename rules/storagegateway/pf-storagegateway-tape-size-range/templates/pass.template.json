@@ -49,6 +49,12 @@
         ],
         "BlockDeviceMappings": [
           {
+            "DeviceName": "/dev/xvda",
+            "Ebs": {
+              "DeleteOnTermination": true
+            }
+          },
+          {
             "DeviceName": "/dev/sdb",
             "Ebs": {
               "VolumeSize": 150,

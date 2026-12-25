@@ -459,6 +459,9 @@
           "exec": "bash bench/report.test.sh"
         },
         {
+          "exec": "bash bench/leftovers.test.sh"
+        },
+        {
           "exec": "python3 scripts/plan-services.py --self-test"
         }
       ]
