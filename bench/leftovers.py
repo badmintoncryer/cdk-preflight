@@ -48,7 +48,7 @@ PUBLIC = bool(os.environ.get('GITHUB_ACTIONS'))  # ログも issue も公開さ�
 # 常設のもの。bench/fixtures.sh が作るものと、検証そのものが使うロール。スタック preflight-fixtures の中身は
 # 「今あるスタックの持ち物」として外れるので、ここに要るのはスタックの外にあるものだけ
 KEEP = re.compile(r'^(AWS::IAM::(Role|Policy|ManagedPolicy)\|.*\bcdkpf-monthly-verify\b.*'
-                  r'|AWS::S3::Bucket\|cdkpf-(bench-layers.*|fixtures-\d+(-[a-z0-9-]+)?)'
+                  r'|AWS::S3::Bucket(Policy)?\|cdkpf-(bench-layers.*|fixtures-\d+(-[a-z0-9-]+)?)'
                   r'|AWS::SSM::Parameter\|/cdkpf/fixtures/.*'
                   r'|AWS::CodeCommit::Repository\|cdkpf-probe'
                   r'|AWS::ElasticLoadBalancingV2::TrustStore\|cdkpf-xregion'
@@ -56,10 +56,14 @@ KEEP = re.compile(r'^(AWS::IAM::(Role|Policy|ManagedPolicy)\|.*\bcdkpf-monthly-v
                   r'|AWS::ECR::Repository\|cdkpf-bench-image)$')
 # AWS が勝手に作っては消すもの。証拠があるときだけ扱う
 CHURN = {'AWS::EC2::NetworkInterface', 'AWS::EC2::NetworkInterfaceAttachment', 'AWS::EC2::VolumeAttachment'}
+# 一覧に AWS のものが混ざり、1 つずつ読むとすぐ絞られる型。ID がそのまま名前なので読まなくてよい
+NO_READ = CHURN | {'AWS::CodePipeline::CustomActionType'}
 GLOBAL = re.compile(r'^AWS::(IAM|CloudFront|Route53|Organizations|Budgets|CE|BCMDataExports|BillingConductor)::')
 STRONG = re.compile(r'cdkpf-pf-[a-z0-9]')
 WEAK = re.compile(r'cdkpf', re.I)
 UUID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
+# AWS が全アカウントに見せているもの（IAM の管理ポリシーだけで 1,600 本ある）
+AWS_OWNED = re.compile(r'^arn:aws[a-z-]*:[^:]*:[^:]*:aws:')
 OPAQUE = re.compile(r'^(vol|snap|vpc|subnet|sg|i|igw|nat|eipalloc|rtb|acl|lt|vpce|tgw|vpn|cgw|vgw|fs|pl)-[0-9a-f]{8,17}$')
 CREATES = re.compile(r'^(Create|Run|Put|Import|Request|Register|Allocate|Start|Copy|Restore)')
 
@@ -206,7 +210,8 @@ def list_all(tasks):
         for (kind, region, _m), (st, val) in zip(tasks, ex.map(lambda t: list_one(*t), tasks)):
             if st == 'ok':
                 for i, p in val:
-                    found[(kind, region, i)] = p
+                    if not AWS_OWNED.match(i):
+                        found[(kind, region, i)] = p
             else:
                 (blind if st == 'blind' else errors)[f'{kind}|{region}'] = val
     return found, blind, errors
@@ -461,7 +466,7 @@ def cmd_check(args):
         named = any(WEAK.search(t) or any(u in uuids for u in UUID.findall(t)) for t in names(ident, p))
         if new or (named and not args.stacks):  # 1 コマンドを包んだときは、そのあいだに現れたものだけを見る
             cands.append((key, new))
-        elif not base and not args.template and kind not in CLI_KINDS and kind not in CHURN and not any(k.endswith('Name') for k in p):
+        elif not base and not args.template and kind not in CLI_KINDS and kind not in NO_READ and not any(k.endswith('Name') for k in p):
             lookup.append(key)
     with concurrent.futures.ThreadPoolExecutor(JOBS) as ex:
         for key, p in zip(lookup, ex.map(lambda k: read(*k), lookup)):

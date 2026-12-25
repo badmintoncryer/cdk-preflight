@@ -81,6 +81,8 @@ json.dump({'res': [
     ['AWS::S3::Bucket', R, 'kazu-private-photos', {'BucketName': 'kazu-private-photos'}],
     ['AWS::S3::Bucket', R, 'cdkpf-fixtures-502761806921', {'BucketName': 'cdkpf-fixtures-502761806921'}],
     ['AWS::S3::Bucket', R, 'cdkpf-bench-layers', {'BucketName': 'cdkpf-bench-layers'}],
+    ['AWS::IAM::ManagedPolicy', R, 'arn:aws:iam::aws:policy/Someone', {}],
+    ['AWS::S3::BucketPolicy', R, 'cdkpf-fixtures-502761806921', {'Bucket': 'cdkpf-fixtures-502761806921'}],
     ['AWS::IAM::Role', R, 'cdkpf-monthly-verify', {'RoleName': 'cdkpf-monthly-verify'}],
     ['AWS::IAM::Role', R, 'cdkpf-glue-probe', {'RoleName': 'cdkpf-glue-probe'}],
     ['AWS::Logs::LogGroup', R, '/aws/lambda/cdkpf-pf-live-rule-with-a-long-name-Fn-abc', {}],
@@ -113,6 +115,7 @@ want 0 "$(lo snapshot --out "$tmp/base.json")" "snapshot"
 grep -q 'photos\|cdkpf' "$tmp/base.json" && fail "the snapshot becomes a public artifact and must not carry names"
 want 0 "$(lo check --baseline "$tmp/base.json" --delete)" "nothing left behind must be clean"
 grep -q LEFTOVER "$tmp/out" && fail "a clean account reported a leftover"
+grep -q "^check: 7 resources" "$tmp/out" || fail "AWS's own managed policies must not be counted or read one by one"
 grep -q 'not covered.*AWS::Kinesis::Stream' "$tmp/out" || fail "a kind whose list always fails must be named as not covered"
 untouched "clean check"
 

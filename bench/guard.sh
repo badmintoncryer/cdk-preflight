@@ -36,7 +36,7 @@ CDKPF_GUARD=0 CDKPF_STACKS_FILE="$work/stacks" "$@"
 rc=$?
 python3 "$here/leftovers.py" check --delete --baseline "$work/before.json" --stacks "$work/stacks" ${args[@]+"${args[@]}"} | tee "$work/check"
 if grep -q '^LEFTOVER' "$work/check" || ! grep -q '^check:' "$work/check"; then
-  echo "!! guard: something is still in the account (the command itself exited $rc). Remove it by hand, or re-run: python3 bench/leftovers.py check --delete"
+  echo "!! guard: something is still in the account (the command itself exited $rc). Remove what the LEFTOVER lines name by hand."
   exit 5
 fi
 exit "$rc"
