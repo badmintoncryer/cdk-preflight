@@ -3,8 +3,7 @@
 # 回収しきれなかったものは "LEFTOVER:" 行で報告する（report.sh が拾う）。
 set -u
 
-# verify-rule.sh と同じ一覧（#372）
-BILLED_TYPES='^AWS::(EKS::(Cluster|Nodegroup)|MSK::(Cluster|ServerlessCluster)|ElastiCache::(CacheCluster|ReplicationGroup|ServerlessCache)|MemoryDB::Cluster|OpenSearchService::Domain|Elasticsearch::Domain|Redshift::Cluster|RDS::(DBCluster|DBInstance)|DocDB::(DBCluster|DBInstance)|Neptune::(DBCluster|DBInstance)|EC2::(NatGateway|Instance)|Route53RecoveryControl::Cluster|DMS::ReplicationInstance)$'
+. "$(dirname "$0")/billed-types.sh"
 
 # 失敗した回収の理由。LEFTOVER 行に載せる（載せないと次の分岐を足すのに実行のやり直しが要る）
 RECLAIM_ERR=$(mktemp)

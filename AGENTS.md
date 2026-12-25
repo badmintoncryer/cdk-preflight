@@ -271,7 +271,26 @@ If you are a subagent running one of these phases, do not spawn further agents.
 | Unit tests | `npx jest` |
 | Full build (jsii, lint, tests, package) | `npx projen build` |
 | Real-deploy verification for one rule | `bash bench/verify-rule.sh <rule-id>` |
+| Anything else that creates something in AWS (a measurement script, an emulator comparison) | `bash bench/guard.sh -- <command>` |
+| What verification has left in the account right now | `python3 bench/leftovers.py check` (add `--delete` to remove what is provably ours) |
 | Re-run the monthly check on chosen rules, in the monthly account | dispatch `monthly-verify` with `rules: <id> <id> ...` (the issue it files counts only those rules) |
+
+## Nothing stays behind in AWS
+
+Whatever a verification creates is tracked and removed, and what survives makes itself known. Looking at stacks is not enough: on 2026-12-25 the monthly account held nine 80 GB EBS volumes (about 58 USD a month), 15 AppSync APIs, a Redshift Serverless namespace and 216 log groups, and every stack that had made them was `DELETE_COMPLETE`. Three ways a resource outlives its stack without a `DELETE_FAILED`:
+
+- **The service made it, not the stack.** An AMI whose root volume has `DeleteOnTermination: false` (Storage Gateway), a log group Lambda creates on its first run, the snapshot RDS takes when `DeletionPolicy` is absent.
+- **CloudFormation lost track of it.** A create handler that makes the resource and then configures it (AppSync environment variables, Redshift Serverless snapshot copy) fails on the second call without returning a physical id. The stack never knew the resource existed, so saving physical ids does not find it either. Measured 2026-12-25 us-east-1: `pf-appsync-api-env-var-count-max` ended `ROLLBACK_COMPLETE`, its stack was deleted, and the API was still there.
+- **No stack was involved.** A script that calls the API directly.
+
+So `bench/leftovers.py` lists every resource type the fixtures use through Cloud Control before and after, and compares. A new kind of fixture is covered without a new branch. It finds widely and deletes narrowly: only what carries a bench stack's name or UUID, or what CloudTrail says the monthly role created; everything else that appeared is reported and left alone. Resources of a stack that still exists, whoever owns it, and the standing fixtures (`KEEP`, `bench/fixtures.sh`) are never touched.
+
+- **By hand**, `verify-rule.sh`, `verify-all.sh`, `verify-omission.sh` and `verify-quota.sh` wrap themselves in `bench/guard.sh`. Exit 5 means something is still there, whatever the verdict was. Runs of `verify-rule.sh` may go in parallel.
+- **Any other command that creates something in AWS goes through `bash bench/guard.sh -- <command>`**, one at a time. Name what you create `cdkpf-*`, and append each stack ARN to `$CDKPF_STACKS_FILE`, so that the guard can finish the job if the command dies. This is the only step that relies on whoever runs it.
+- **The monthly run** takes the snapshot before the shards start and compares after the sweep. Leftovers go into the issue and turn the run red.
+- **Every day** `leftover-check` sweeps stacks older than four hours and looks for anything named after the bench. It keeps one open issue and closes it when nothing is left. It has no snapshot, so it cannot see an unnamed resource from a run that skipped the guard.
+
+Snapshots and logs are public here, and the account has other uses: the snapshot holds hashes, and a resource nothing ties to the bench is reported without its name. Types that Cloud Control cannot list on their own (children such as API Gateway methods, and the ones printed as "not covered") are only seen through their parent. When a leftover is found, fix the fixture so it does not recur, then let the check confirm it.
 
 ## Known engine facts (verified 2026-09-01, engine 1.7.0-beta)
 

@@ -54,6 +54,17 @@ jobs:
         id: provision_fixtures
         run: bash bench/fixtures.sh
         continue-on-error: true
+      - name: Snapshot what exists
+        id: snapshot_what_exists
+        run: mkdir -p bench/out && python3 bench/leftovers.py snapshot --out bench/out/baseline.json
+        continue-on-error: true
+      - name: Upload snapshot
+        id: upload_snapshot
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: baseline
+          path: bench/out/baseline.json
+        continue-on-error: true
   verify:
     needs:
       - plan
@@ -77,6 +88,7 @@ jobs:
         env:
           SERVICE: ${{ matrix.service }}
           CDKPF_RULES: ${{ inputs.rules }}
+          CDKPF_GUARD: "0"
         run: bash bench/verify-all.sh "$SERVICE"
       - name: Upload results
         id: upload_results
@@ -125,9 +137,20 @@ jobs:
           pattern: verify-*
           path: bench/
           merge-multiple: true
+      - name: Download snapshot
+        id: download_snapshot
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: baseline
+          path: bench/out/
+        continue-on-error: true
       - name: Sweep leftover stacks
         id: sweep_leftover_stacks
         run: bash bench/sweep.sh | tee bench/out/sweep.log
+      - name: Check for leftovers
+        id: check_for_leftovers
+        if: "!cancelled()"
+        run: python3 bench/leftovers.py check --baseline bench/out/baseline.json --delete | tee -a bench/out/sweep.log || true
       - name: Setup node
         id: setup_node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
@@ -151,3 +174,7 @@ jobs:
           CDKPF_PLAN: ${{ needs.plan.outputs.services }}
           CDKPF_RULES: ${{ inputs.rules }}
         run: bash bench/report.sh
+      - name: Fail on leftovers
+        id: fail_on_leftovers
+        if: "!cancelled()"
+        run: if grep "^LEFTOVER" bench/out/sweep.log || ! grep -q "^check:" bench/out/sweep.log; then exit 1; fi

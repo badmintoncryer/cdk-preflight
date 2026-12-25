@@ -46,6 +46,14 @@
               }
             ]
           }
+        ],
+        "BlockDeviceMappings": [
+          {
+            "DeviceName": "/dev/xvda",
+            "Ebs": {
+              "DeleteOnTermination": true
+            }
+          }
         ]
       }
     },

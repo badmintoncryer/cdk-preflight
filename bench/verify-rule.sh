@@ -7,8 +7,11 @@
 # リージョン: CDKPF_REGION > meta.yaml の benchRegion > ap-northeast-1
 # exit: 0=verified / 2=BROKEN(fail が通った=制約ドリフト疑い)
 #       3=pass 不成立（デプロイはされたが CREATE_COMPLETE 以外で終わった）/ 4=INCONCLUSIVE(判定不能)
+#       5=判定とは別に、作ったものがアカウントに残っている（手で動かしたときだけ。LEFTOVER 行を見る）
 # スタックは cdkpf-* 命名で作成し、必ず削除する。コストはほぼ失敗スタックだけだが、足場に時間課金の
 # リソース（EKS クラスターなど）を持つフィクスチャは、消し損ねがそのまま課金になる（#372）。
+# 手で動かすと guard.sh に包まれ、スタックの外に残ったもの（ルートボリューム、ロググループ、作りかけの API）も
+# 前後の一覧で見つけて消す。月次（verify-all.sh）は CDKPF_GUARD=0 で外し、全体を 1 度だけ照合する。
 set -u
 cd "$(dirname "$0")/.."
 RULE="${1:?usage: verify-rule.sh <rule-id> [--fail-only]}"
@@ -35,13 +38,19 @@ if [ -n "$VARIANT" ]; then
   FSUFFIX="-$VARIANT"
   FAIL_ONLY=--fail-only
 fi
+if [ "${CDKPF_GUARD:-1}" != 0 ]; then
+  guard=(--region "$REGION" --template "$FAIL_TPL")
+  [ "$FAIL_ONLY" = --fail-only ] || guard+=(--template "$DIR/templates/pass.template.json")
+  exec bash bench/guard.sh "${guard[@]}" -- bash bench/verify-rule.sh "$@"
+fi
 mkdir -p bench/logs
 LOG="bench/logs/$RULE$FSUFFIX.log"
 : > "$LOG"
 ERRF=$(mktemp)
 LOCAL_TPL=$(mktemp)
-trap 'rm -f "$ERRF" "$LOCAL_TPL" "$LOCAL_TPL.eb"' EXIT
+trap 'rm -f "$ERRF" "$LOCAL_TPL" "$LOCAL_TPL.eb" "$LOCAL_TPL.rds"' EXIT
 
+. bench/billed-types.sh
 POLL_BUDGET_SECONDS=${CDKPF_POLL_BUDGET:-3600}
 
 # aws CLI が非ゼロで返ったからといってスタックが無いとは限らない。スロットリングも
@@ -180,9 +189,6 @@ scaffolding_failure() { # <失敗したリソース型> <理由> -> 足場の失
   grep -qiE 'maximum number of|LimitExceeded|limit exceeded|quota|Rate exceeded|Throttl|already ?exists' <<<"$reason"
 }
 
-# 消し損ねるとそのまま時間課金になる型（#372）。retain 削除で切り離さない
-BILLED_TYPES='^AWS::(EKS::(Cluster|Nodegroup)|MSK::(Cluster|ServerlessCluster)|ElastiCache::(CacheCluster|ReplicationGroup|ServerlessCache)|MemoryDB::Cluster|OpenSearchService::Domain|Elasticsearch::Domain|Redshift::Cluster|RDS::(DBCluster|DBInstance)|DocDB::(DBCluster|DBInstance)|Neptune::(DBCluster|DBInstance)|EC2::(NatGateway|Instance)|Route53RecoveryControl::Cluster|DMS::ReplicationInstance)$'
-
 cleanup() { # 無人運用前提: DELETE_FAILED で固着したら retain 削除まで自動で撃つ
   local stack=$1 st
   if st=$(stack_status "$stack"); then
@@ -218,6 +224,8 @@ cleanup() { # 無人運用前提: DELETE_FAILED で固着したら retain 削除
   # 作られなかったリソース（CREATE_COMPLETE も物理 ID も一度も無い）は、retain しても何も残らない。
   # ロールバックで消そうとして NotFound になり DELETE_FAILED になるだけなので、LEFTOVER と言わない
   # （2026-12 の月次で LEFTOVER 49 件のほとんどがこれで、実物は 1 つも残っていなかった）。
+  # 4xx で倒れても実物が残る型はある: AppSync の API と Redshift Serverless の名前空間は、作ったあとに足す設定が
+  # 拒否されて倒れる。その実物は CloudFormation から見えないので、ここではなく leftovers.py の前後比較が拾う。
   local id n r real="" ghost=""
   for id in $ids; do
     # 作られなかった = CREATE_COMPLETE が無く、作成がサービスの 4xx（入力の拒否）で倒れた。物理 ID は
@@ -262,7 +270,22 @@ cleanup() { # 無人運用前提: DELETE_FAILED で固着したら retain 削除
 localize() { # <template> -> 作るテンプレートのパス。読み替えに要る値を引けなければ rc 1
   local tpl
   tpl=$(localize_vpc "$1") || return 1
-  localize_eb_platform "$tpl"
+  tpl=$(localize_eb_platform "$tpl") || return 1
+  localize_rds "$tpl"
+}
+
+# RDS の DBInstance と DBCluster は、DeletionPolicy を書かないとスタックの削除時に手動スナップショットを残す
+# （ほかの型の既定は Delete。CloudFormation の DeletionPolicy の説明にある例外）。スナップショットは消すまで課金される
+localize_rds() { # <template> -> パス
+  grep -qsE '"AWS::RDS::DB(Instance|Cluster)"' "$1" || { echo "$1"; return 0; }
+  python3 -c '
+import json, sys
+t = json.load(open(sys.argv[1]))
+for r in t["Resources"].values():
+    if r.get("Type") in ("AWS::RDS::DBInstance", "AWS::RDS::DBCluster"):
+        r.setdefault("DeletionPolicy", "Delete")
+json.dump(t, sys.stdout)
+' "$1" > "$LOCAL_TPL.rds" && echo "$LOCAL_TPL.rds"
 }
 
 localize_vpc() { # <template> -> パス。直書きがあるのに既定 VPC を引けなければ rc 1
@@ -354,7 +377,11 @@ create_stack() { # <stack> <template> <fail|pass> — API レベルで弾かれ�
     --capabilities CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND --output text 2>&1)
   rc=$?
   echo "$out" >> "$LOG"
-  [ "$rc" -eq 0 ] && return 0
+  if [ "$rc" -eq 0 ]; then
+    # 途中で殺されても guard.sh が消せるように、作った直後に控える
+    [ -n "${CDKPF_STACKS_FILE:-}" ] && grep -oE 'arn:aws[a-z-]*:cloudformation:[^[:space:]"]+' <<<"$out" >> "$CDKPF_STACKS_FILE"
+    return 0
+  fi
   msg=$(tr '\n' ' ' <<<"$out")
   # 同期拒否は足場が倒れる余地が無いぶん一番強い証拠だが、throttle や認証切れと見分けられるのは
   # repro.expect を名指ししたときだけ（#264）。pass 側の同期拒否はフィクスチャが通らなかっただけ。

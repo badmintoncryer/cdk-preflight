@@ -779,3 +779,30 @@ describe('declared defaults (rules/_defaults.yaml)', () => {
       .toEqual([expect.stringMatching(/declare its own under pf-b/)]);
   });
 });
+
+/**
+ * AMI によってはルートボリュームが DeleteOnTermination=false で、インスタンスを消しても残って課金される
+ * （Storage Gateway の VTL、80GB。2026-12-22 の月次で 9 個）。スタックのリソースではないので後始末からも見えない。
+ * Amazon Linux の AMI は消えるので外し、それ以外の AMI で起動するフィクスチャにはルートの指定を求める。
+ */
+test('fixtures that launch an AMI other than Amazon Linux delete its root volume', () => {
+  const kept: string[] = [];
+  let checked = 0;
+  for (const r of collectRules(root)) {
+    const dir = path.join(root, 'rules', r.service, r.id, 'templates');
+    for (const f of fs.readdirSync(dir)) {
+      const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      for (const [id, res] of Object.entries<any>(t.Resources ?? {})) {
+        if (res.Type !== 'AWS::EC2::Instance') continue;
+        const image = res.Properties?.ImageId;
+        const ami = JSON.stringify(image?.Ref ? t.Parameters?.[image.Ref]?.Default : image);
+        if (image === undefined || ami?.includes('/aws/service/ami-amazon-linux-latest/')) continue;
+        checked++;
+        const disks: any[] = res.Properties.BlockDeviceMappings ?? [];
+        if (!disks.some((d) => /^\/dev\/(xvda|sda1)$/.test(d.DeviceName) && d.Ebs?.DeleteOnTermination === true)) kept.push(`${r.id}/${f}: ${id}`);
+      }
+    }
+  }
+  expect(checked).toBeGreaterThan(0);
+  expect(kept).toEqual([]);
+});
