@@ -13,6 +13,8 @@ violation contains make_diag_full("pf-batch-jd-node-instance-types-ecs-only", "E
 	some name in resources_of_type("AWS::Batch::JobDefinition")
 	some r in _pf_batch_ranges(name)
 	_pf_batch_ohas(r.value, "InstanceTypes")
+	# An empty list counts as absent (#573).
+	r.value.InstanceTypes != []
 	not _pf_batch_ohas(r.value, "EcsProperties")
 	t := object.get(r.value, "TargetNodes", "(unset)")
 }

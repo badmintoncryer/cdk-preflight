@@ -8,6 +8,8 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-09 us-east-1: You can specify either AllowedInstanceTypes or ExcludedInstanceTypes, but not both. Remove either AllowedInstanceTypes or ExcludedInstanceTypes, and try again. -> ROLLBACK_COMPLETE. pass template CREATE_COMPLETE."
+  evidence: "bench 2026-09-09 us-east-1: You can specify either AllowedInstanceTypes or ExcludedInstanceTypes, but not both. Remove either AllowedInstanceTypes or ExcludedInstanceTypes, and try again. -> ROLLBACK_COMPLETE. pass template CREATE_COMPLETE. bench 2026-12-25 us-east-1 (#573): MixedInstancesPolicy.LaunchTemplate.Overrides.InstanceRequirements.AllowedInstanceTypes [] / MixedInstancesPolicy.LaunchTemplate.Overrides.InstanceRequirements.ExcludedInstanceTypes [] -> CREATE_COMPLETE"
   expect: "You can specify either AllowedInstanceTypes or ExcludedInstanceTypes, but not both. Remove either AllowedInstanceTypes or ExcludedInstanceTypes, and try again"
 addedOn: 2026-09-09
+regressions:
+  - issue: 573

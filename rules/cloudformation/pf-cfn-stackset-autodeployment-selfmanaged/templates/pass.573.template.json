@@ -1,0 +1,40 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "SS": {
+      "Type": "AWS::CloudFormation::StackSet",
+      "Properties": {
+        "StackSetName": {
+          "Fn::Join": [
+            "-",
+            [
+              "cdkpf73-ssad-p",
+              {
+                "Fn::Select": [
+                  2,
+                  {
+                    "Fn::Split": [
+                      "/",
+                      {
+                        "Ref": "AWS::StackId"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "TemplateBody": "{\"Resources\":{\"X\":{\"Type\":\"AWS::CloudFormation::WaitConditionHandle\"}}}",
+        "PermissionModel": "SELF_MANAGED",
+        "AutoDeployment": {}
+      }
+    },
+    "Pad": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "DisplayName": "pad"
+      }
+    }
+  }
+}

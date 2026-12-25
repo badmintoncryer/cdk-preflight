@@ -22,6 +22,8 @@ violation contains make_diag_full("pf-eks-nodegroup-lt-forbids-lt-instance-type"
 	"https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html") if {
 	some name in resources_of_type("AWS::EKS::Nodegroup")
 	_pf_ekslib_has(name, "InstanceTypes")
+	# An empty list counts as absent (#573).
+	object.get(input.resources[name].properties, "InstanceTypes", null) != []
 	ltname := _pf_ngltit_lt(name)
 	resolve(ltname, "Properties.LaunchTemplateData.InstanceType")
 }

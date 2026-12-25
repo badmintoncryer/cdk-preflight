@@ -14,4 +14,8 @@ violation contains make_diag_full("pf-asg-tt-forbids-step-and-simple-props", "ER
 	_pf_aslib_ptype(name) == "TargetTrackingScaling"
 	some k in _pf_asgttfo_forbidden
 	not _pf_aslib_absent(name, k)
+	# An empty StepAdjustments list counts as absent (#573).
+	not _pf_asgttfo_empty(name, k)
 }
+
+_pf_asgttfo_empty(name, "StepAdjustments") if input.resources[name].properties.StepAdjustments == []

@@ -14,4 +14,6 @@ violation contains make_diag_full("pf-dynamodb-import-format-options", "ERROR", 
 	is_string(fmt)
 	fmt != "CSV"
 	object.get(imp, "InputFormatOptions", "__pf_absent") != "__pf_absent"
+	# An empty block sets no option (#573).
+	imp.InputFormatOptions != {}
 }

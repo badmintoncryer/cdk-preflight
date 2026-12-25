@@ -14,4 +14,6 @@ violation contains make_diag_full("pf-mediaconvert-prep-noise-reducer-filter", "
 	is_string(f)
 	f != "SPATIAL"
 	_pf_mclib_lit(nr.SpatialFilterSettings)
+	# MediaConvert accepts an empty block (#573).
+	nr.SpatialFilterSettings != {}
 }

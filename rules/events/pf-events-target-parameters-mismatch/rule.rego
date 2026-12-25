@@ -32,8 +32,12 @@ violation contains make_diag_full("pf-events-target-parameters-mismatch", "ERROR
 	is_object(t.value)
 	some block, allowed in _pf_evtpm_allowed
 	object.get(t.value, block, "__pf_absent") != "__pf_absent"
+	# An empty SageMakerPipelineParameters counts as absent; an empty HttpParameters is still rejected (#573).
+	not _pf_evtpm_empty(block, t.value[block])
 	arn := object.get(t.value, "Arn", null)
 	is_string(arn)
 	not _pf_evtpm_service(arn) in allowed
 	tid := object.get(t.value, "Id", "<target>")
 }
+
+_pf_evtpm_empty("SageMakerPipelineParameters", v) if v == {}

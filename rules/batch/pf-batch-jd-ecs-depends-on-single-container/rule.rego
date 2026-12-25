@@ -14,4 +14,6 @@ violation contains make_diag_full("pf-batch-jd-ecs-depends-on-single-container",
 	count(cs) == 1
 	some c in cs
 	_pf_batch_ohas(c, "DependsOn")
+	# An empty DependsOn waits for nothing (#573).
+	c.DependsOn != []
 }

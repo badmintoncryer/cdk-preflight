@@ -25,4 +25,10 @@ violation contains make_diag_full("pf-batch-fargate-ce-fields", "ERROR", name,
 		"MinvCpus", "PlacementGroup", "SpotIamFleetRole", "Tags",
 	}
 	object.get(cres, field, "__pf_absent") != "__pf_absent"
+	# Empty InstanceTypes and Tags count as absent; an empty LaunchTemplate is still rejected (#573).
+	not _pf_batchfcf_empty(field, cres[field])
 }
+
+_pf_batchfcf_empty("InstanceTypes", v) if v == []
+
+_pf_batchfcf_empty("Tags", v) if v == {}

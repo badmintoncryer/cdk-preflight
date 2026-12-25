@@ -11,4 +11,6 @@ violation contains make_diag_full("pf-ecs-awsvpc-extra-hosts", "ERROR", name,
 	resolve(name, "Properties.NetworkMode") == "awsvpc"
 	some c in _pf_ecs_containers(name)
 	_pf_ecs_chas(c, "ExtraHosts")
+	# An empty list counts as absent (#573).
+	c.value.ExtraHosts != []
 }

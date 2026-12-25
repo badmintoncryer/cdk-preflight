@@ -7,8 +7,10 @@ constraintSource: https://docs.aws.amazon.com/amazondynamodb/latest/developergui
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-08 us-east-1: fail -> ROLLBACK_COMPLETE, \"Invalid Request: Unsupported InputFormatOptions for the given input format: DYNAMODB_JSON.\"; pass -> CREATE_COMPLETE. The S3 bucket in the fixture does not exist; the format check fires before the source is read."
+  evidence: "bench 2026-09-08 us-east-1: fail -> ROLLBACK_COMPLETE, \"Invalid Request: Unsupported InputFormatOptions for the given input format: DYNAMODB_JSON.\"; pass -> CREATE_COMPLETE. The S3 bucket in the fixture does not exist; the format check fires before the source is read. bench 2026-12-25 ap-northeast-1 (#573): ImportSourceSpecification.InputFormatOptions {} -> CREATE_COMPLETE"
   expect: "Invalid Request: Unsupported InputFormatOptions for the given input format: DYNAMODB_JSON"
 addedOn: 2026-09-08
+regressions:
+  - issue: 573
 variants:
   - { path: "ImportSourceSpecification.InputFormat", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/S3DataImport.Requesting.html: PfOtherValue is not a value InputFormat accepts, so the deploy is rejected as it is for the measured 'DYNAMODB_JSON'" }

@@ -47,6 +47,8 @@ _pf_waftt_pre contains [name, pp, body, l] if {
 	kind in _pf_waflib_match_keys
 	l := body.PreParseTextTransformations
 	is_array(l)
+	# An empty list transforms nothing (#573).
+	l != []
 	pp := sprintf("%s.PreParseTextTransformations", [_pf_waflib_path(i, array.concat(p, [kind]))])
 }
 

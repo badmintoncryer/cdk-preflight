@@ -10,4 +10,6 @@ violation contains make_diag_full("pf-batch-jd-fargate-linux-devices", "ERROR", 
 	some name in resources_of_type("AWS::Batch::JobDefinition")
 	_pf_batch_fargate(name)
 	_pf_batch_ohas(_pf_batch_lp(name), "Devices")
+	# An empty list counts as absent (#573).
+	_pf_batch_lp(name).Devices != []
 }

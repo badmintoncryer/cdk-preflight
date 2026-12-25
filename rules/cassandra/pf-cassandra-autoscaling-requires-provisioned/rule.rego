@@ -8,5 +8,7 @@ violation contains make_diag_full("pf-cassandra-autoscaling-requires-provisioned
 	"https://docs.aws.amazon.com/keyspaces/latest/devguide/autoscaling.html") if {
 	some name in resources_of_type("AWS::Cassandra::Table")
 	is_object(object.get(input.resources[name].properties, "AutoScalingSpecifications", null))
+	# An empty block sets no autoscaling (#573).
+	input.resources[name].properties.AutoScalingSpecifications != {}
 	_pf_cass_mode(name) == "ON_DEMAND"
 }

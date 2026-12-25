@@ -14,4 +14,6 @@ violation contains make_diag_full("pf-elasticache-snapshot-source-engine", "ERRO
 	lower(resolve(name, "Properties.Engine")) == "memcached"
 	some key in ["SnapshotArns", "SnapshotName"]
 	not _pf_cachelib_absent(name, key)
+	# An empty SnapshotArns restores nothing (#573).
+	input.resources[name].properties[key] != []
 }

@@ -12,6 +12,8 @@ violation contains make_diag_full("pf-asg-tt-metric-spec-exclusive", "ERROR", na
 	_pf_asgttme_fix, _pf_asgttme_url) if {
 	some name in resources_of_type("AWS::AutoScaling::ScalingPolicy")
 	not _pf_aslib_absent_at(name, ["TargetTrackingConfiguration", "CustomizedMetricSpecification"])
+	# An empty CustomizedMetricSpecification counts as absent (#573).
+	object.get(input.resources[name].properties, ["TargetTrackingConfiguration", "CustomizedMetricSpecification"], null) != {}
 	not _pf_aslib_absent_at(name, ["TargetTrackingConfiguration", "PredefinedMetricSpecification"])
 }
 

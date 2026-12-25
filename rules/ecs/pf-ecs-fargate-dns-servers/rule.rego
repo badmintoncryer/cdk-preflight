@@ -11,4 +11,6 @@ violation contains make_diag_full("pf-ecs-fargate-dns-servers", "ERROR", name,
 	resolve(name, "Properties.NetworkMode") == "awsvpc"
 	some c in _pf_ecs_containers(name)
 	_pf_ecs_chas(c, "DnsServers")
+	# An empty list counts as absent (#573).
+	c.value.DnsServers != []
 }

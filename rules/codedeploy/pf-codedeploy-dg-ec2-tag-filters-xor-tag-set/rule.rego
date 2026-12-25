@@ -12,5 +12,7 @@ violation contains make_diag_full("pf-codedeploy-dg-ec2-tag-filters-xor-tag-set"
 	some name in resources_of_type("AWS::CodeDeploy::DeploymentGroup")
 	p := _pf_codedeploylib_props(name)
 	_pf_codedeploylib_has(p, "Ec2TagFilters")
+	# An empty filter list counts as absent; an empty Ec2TagSet is still rejected (#573).
+	p.Ec2TagFilters != []
 	_pf_codedeploylib_has(p, "Ec2TagSet")
 }

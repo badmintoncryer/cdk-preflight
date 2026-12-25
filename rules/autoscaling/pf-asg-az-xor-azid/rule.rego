@@ -10,5 +10,7 @@ violation contains make_diag_full("pf-asg-az-xor-azid", "ERROR", name,
 	"Keep AvailabilityZones or AvailabilityZoneIds, not both", _pf_asgazx_url) if {
 	some name in resources_of_type("AWS::AutoScaling::AutoScalingGroup")
 	not _pf_aslib_absent(name, "AvailabilityZones")
+	# An empty AvailabilityZones list counts as absent; an empty AvailabilityZoneIds is still rejected (#573).
+	object.get(input.resources[name].properties, "AvailabilityZones", null) != []
 	not _pf_aslib_absent(name, "AvailabilityZoneIds")
 }
