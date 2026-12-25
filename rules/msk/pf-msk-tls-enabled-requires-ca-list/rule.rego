@@ -15,6 +15,8 @@ violation contains make_diag_full("pf-msk-tls-enabled-requires-ca-list", "ERROR"
 	is_object(props)
 	tls := object.get(props, ["ClientAuthentication", "Tls"], null)
 	is_object(tls)
+	# An empty Tls block counts as absent (#573).
+	tls != {}
 	not _pf_msktercl_complete(name, tls)
 }
 

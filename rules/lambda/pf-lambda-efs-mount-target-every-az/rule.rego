@@ -12,6 +12,8 @@ violation contains make_diag_full("pf-lambda-efs-mount-target-every-az", "ERROR"
 	_pf_lemta_fix, _pf_lemta_url) if {
 	some name in _pf_lam_fn
 	_pf_lam_has(name, "FileSystemConfigs")
+	# An empty list mounts nothing (#573).
+	object.get(input.resources[name].properties, "FileSystemConfigs", null) != []
 	count(_pf_lam_mt_azs) > 0
 	cfg := _pf_lam_vpccfg(name)
 	some sub in _pf_lam_list(object.get(cfg, "SubnetIds", []))

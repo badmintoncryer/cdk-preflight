@@ -15,4 +15,6 @@ violation contains make_diag_full("pf-asg-instance-requirements-allowed-xor-excl
 	is_object(ir)
 	object.get(ir, "AllowedInstanceTypes", "__pf_absent") != "__pf_absent"
 	object.get(ir, "ExcludedInstanceTypes", "__pf_absent") != "__pf_absent"
+	# An empty list on either side counts as absent (#573).
+	not [] in [ir.AllowedInstanceTypes, ir.ExcludedInstanceTypes]
 }

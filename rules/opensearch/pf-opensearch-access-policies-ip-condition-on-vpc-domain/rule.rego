@@ -19,7 +19,11 @@ _pf_osvpcip_doc(name) := d if {
 
 # Two definitions instead of iterating the two keys: a second bare `some` in one
 # rule body takes the whole pack down (AGENTS.md).
-_pf_osvpcip_cond(c) if object.get(c, "IpAddress", "__pf_absent") != "__pf_absent"
+# An empty IpAddress names no condition key, and the create succeeds (#573).
+_pf_osvpcip_cond(c) if {
+	object.get(c, "IpAddress", "__pf_absent") != "__pf_absent"
+	c.IpAddress != {}
+}
 
 _pf_osvpcip_cond(c) if object.get(c, "NotIpAddress", "__pf_absent") != "__pf_absent"
 

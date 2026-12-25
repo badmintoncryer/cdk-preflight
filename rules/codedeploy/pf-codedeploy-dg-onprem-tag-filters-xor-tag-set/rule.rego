@@ -11,5 +11,7 @@ violation contains make_diag_full("pf-codedeploy-dg-onprem-tag-filters-xor-tag-s
 	some name in resources_of_type("AWS::CodeDeploy::DeploymentGroup")
 	p := _pf_codedeploylib_props(name)
 	_pf_codedeploylib_has(p, "OnPremisesInstanceTagFilters")
+	# An empty filter list counts as absent; an empty OnPremisesTagSet is still rejected (#573).
+	p.OnPremisesInstanceTagFilters != []
 	_pf_codedeploylib_has(p, "OnPremisesTagSet")
 }

@@ -10,4 +10,6 @@ violation contains make_diag_full("pf-synthetics-canary-code-handler-blueprint-e
 	some name in resources_of_type("AWS::Synthetics::Canary")
 	_pf_synlib_present(name, ["Code", "Handler"])
 	_pf_synlib_present(name, ["Code", "BlueprintTypes"])
+	# An empty list counts as absent (#573).
+	object.get(input.resources[name].properties, ["Code", "BlueprintTypes"], null) != []
 }

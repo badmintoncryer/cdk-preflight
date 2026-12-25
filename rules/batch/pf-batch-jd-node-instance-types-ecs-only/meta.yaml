@@ -8,6 +8,8 @@ constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_Node
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-12 us-east-1: fail template -> \"Using instanceTypes with nodeRangeProperty is only allowed for ecsProperties jobs.\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
+  evidence: "bench 2026-09-12 us-east-1: fail template -> \"Using instanceTypes with nodeRangeProperty is only allowed for ecsProperties jobs.\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE. bench 2026-12-25 us-east-1 (#573): NodeProperties.NodeRangeProperties.InstanceTypes [] -> CREATE_COMPLETE"
   expect: "Using instanceTypes with nodeRangeProperty is only allowed for ecsProperties jobs"
 addedOn: 2026-09-12
+regressions:
+  - issue: 573

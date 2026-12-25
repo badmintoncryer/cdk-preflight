@@ -8,9 +8,11 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-09 us-east-1: 1 validation error detected: Value null at 'targetTrackingConfiguration.customizedMetricSpecification.statistic' failed to satisfy constraint: Member must not be null -> ROLLBACK_COMPLETE. pass template CREATE_COMPLETE; omission bench 2026-11-26 us-east-1: pass template without AWS::AutoScaling::ScalingPolicy.TargetTrackingConfiguration.CustomizedMetricSpecification.Namespace -> ROLLBACK_COMPLETE with \"1 validation error detected: Value null at 'targetTrackingConfiguration.customizedMetricSpecification.namespace' failed to satisfy constraint: Member must no...\"; omission bench 2026-11-26 us-east-1: pass template without AWS::AutoScaling::ScalingPolicy.TargetTrackingConfiguration.CustomizedMetricSpecification.Statistic -> ROLLBACK_COMPLETE with \"1 validation error detected: Value null at 'targetTrackingConfiguration.customizedMetricSpecification.statistic' failed to satisfy constraint: Member must no...\""
+  evidence: "bench 2026-09-09 us-east-1: 1 validation error detected: Value null at 'targetTrackingConfiguration.customizedMetricSpecification.statistic' failed to satisfy constraint: Member must not be null -> ROLLBACK_COMPLETE. pass template CREATE_COMPLETE; omission bench 2026-11-26 us-east-1: pass template without AWS::AutoScaling::ScalingPolicy.TargetTrackingConfiguration.CustomizedMetricSpecification.Namespace -> ROLLBACK_COMPLETE with \"1 validation error detected: Value null at 'targetTrackingConfiguration.customizedMetricSpecification.namespace' failed to satisfy constraint: Member must no...\"; omission bench 2026-11-26 us-east-1: pass template without AWS::AutoScaling::ScalingPolicy.TargetTrackingConfiguration.CustomizedMetricSpecification.Statistic -> ROLLBACK_COMPLETE with \"1 validation error detected: Value null at 'targetTrackingConfiguration.customizedMetricSpecification.statistic' failed to satisfy constraint: Member must no...\". bench 2026-12-25 us-east-1 (#573): TargetTrackingConfiguration.CustomizedMetricSpecification {} -> CREATE_COMPLETE"
   expect: "1 validation error detected: Value null at 'targetTrackingConfiguration.customizedMetricSpecification.statistic' failed to satisfy constraint: Member must not be null"
 addedOn: 2026-09-09
+regressions:
+  - issue: 573
 omissionFails:
   - "AWS::AutoScaling::ScalingPolicy.TargetTrackingConfiguration.CustomizedMetricSpecification.Namespace"
   - "AWS::AutoScaling::ScalingPolicy.TargetTrackingConfiguration.CustomizedMetricSpecification.Statistic"

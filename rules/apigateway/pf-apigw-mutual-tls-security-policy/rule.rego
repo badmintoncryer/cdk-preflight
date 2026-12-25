@@ -17,6 +17,8 @@ violation contains make_diag_full("pf-apigw-mutual-tls-security-policy", "ERROR"
 	"https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-apigateway-domainname.html") if {
 	some name in resources_of_type("AWS::ApiGateway::DomainName")
 	is_object(resolve(name, "Properties.MutualTlsAuthentication"))
+	# An empty block does not turn mutual TLS on (#573).
+	resolve(name, "Properties.MutualTlsAuthentication") != {}
 	not _pf_apgmtsp_tls12(name)
 	not _pf_unknown(name, "Properties.SecurityPolicy")
 }

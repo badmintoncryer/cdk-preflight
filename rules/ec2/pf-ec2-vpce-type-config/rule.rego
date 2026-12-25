@@ -24,6 +24,8 @@ violation contains make_diag_full("pf-ec2-vpce-type-config", "ERROR", name,
 	some name in resources_of_type("AWS::EC2::VPCEndpoint")
 	_pf_ec2vtc_type(name) == "Gateway"
 	_pf_ec2vtc_has(name, "SubnetIds")
+	# An empty list counts as absent (#573).
+	object.get(input.resources[name].properties, "SubnetIds", null) != []
 }
 
 violation contains make_diag_full("pf-ec2-vpce-type-config", "ERROR", name,
@@ -36,4 +38,6 @@ violation contains make_diag_full("pf-ec2-vpce-type-config", "ERROR", name,
 	t != "Gateway"
 	is_string(t)
 	_pf_ec2vtc_has(name, "RouteTableIds")
+	# An empty list counts as absent (#573).
+	object.get(input.resources[name].properties, "RouteTableIds", null) != []
 }

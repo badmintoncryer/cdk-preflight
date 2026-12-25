@@ -15,4 +15,6 @@ violation contains make_diag_full("pf-s3-website-redirect-exclusive", "ERROR", n
 	object.get(wc, "RedirectAllRequestsTo", "__pf_absent") != "__pf_absent"
 	some k in {"IndexDocument", "ErrorDocument", "RoutingRules"}
 	object.get(wc, k, "__pf_absent") != "__pf_absent"
+	# An empty RoutingRules counts as absent (#573).
+	wc[k] != []
 }

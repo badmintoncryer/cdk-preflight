@@ -12,4 +12,6 @@ violation contains make_diag_full("pf-ec2-instance-requirements-exclusive", "ERR
 	some name in resources_of_type("AWS::EC2::LaunchTemplate")
 	not _pf_ec2lib_absent_at(name, ["LaunchTemplateData", "InstanceType"])
 	not _pf_ec2lib_absent_at(name, ["LaunchTemplateData", "InstanceRequirements"])
+	# An empty InstanceRequirements counts as absent (#573).
+	object.get(input.resources[name].properties, ["LaunchTemplateData", "InstanceRequirements"], null) != {}
 }

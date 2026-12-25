@@ -7,6 +7,8 @@ constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateR
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-03 ap-northeast-1: both AliasAttributes and UsernameAttributes set (c06) -> \"Only one of the aliasAttributes or usernameAttributes can be set in a User pool.\" ROLLBACK_COMPLETE."
+  evidence: "bench 2026-09-03 ap-northeast-1: both AliasAttributes and UsernameAttributes set (c06) -> \"Only one of the aliasAttributes or usernameAttributes can be set in a User pool.\" ROLLBACK_COMPLETE. bench 2026-12-25 ap-northeast-1 (#573): AliasAttributes [] / UsernameAttributes [] -> CREATE_COMPLETE"
   expect: "Only one of the aliasAttributes or usernameAttributes can be set in a User pool."
 addedOn: 2026-09-03
+regressions:
+  - issue: 573

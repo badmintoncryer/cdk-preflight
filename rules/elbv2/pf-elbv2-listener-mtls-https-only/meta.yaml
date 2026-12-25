@@ -8,8 +8,10 @@ benchRegion: us-east-1
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"Mutual Authentication cannot be set for non secure listeners\"; the pass template reached CREATE_COMPLETE. monthly-verify 2026-12-22 us-east-1 (run 50966742893, the shape deployed as a fail variant): a Network Load Balancer TLS listener with MutualAuthentication Mode verify and a trust store -> CREATE_COMPLETE after the 2026-11-19 launch of NLB mutual TLS, so TLS listeners are no longer judged; the HTTP listener of the fail template still rolls back with the same message in that run."
+  evidence: "bench 2026-09-09 us-east-1: the fail template rolled back with \"Mutual Authentication cannot be set for non secure listeners\"; the pass template reached CREATE_COMPLETE. monthly-verify 2026-12-22 us-east-1 (run 50966742893, the shape deployed as a fail variant): a Network Load Balancer TLS listener with MutualAuthentication Mode verify and a trust store -> CREATE_COMPLETE after the 2026-11-19 launch of NLB mutual TLS, so TLS listeners are no longer judged; the HTTP listener of the fail template still rolls back with the same message in that run. bench 2026-12-25 us-east-1 (#573): MutualAuthentication {} -> CREATE_COMPLETE"
   expect: "Mutual Authentication cannot be set for non secure listeners"
 addedOn: 2026-09-08
+regressions:
+  - issue: 573
 variants:
   - { path: "Protocol", to: "*", why: "reviewed 2026-12-06 against the API model and https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_MutualAuthenticationAttributes.html: PfOtherValue is not a value Protocol accepts, so the deploy is rejected as it is for the measured 'HTTP'" }

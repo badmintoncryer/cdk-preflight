@@ -10,4 +10,6 @@ violation contains make_diag_full("pf-batch-jd-props-ecs-and-eks", "ERROR", name
 	some name in resources_of_type("AWS::Batch::JobDefinition")
 	_pf_batch_has(name, "EcsProperties")
 	_pf_batch_has(name, "EksProperties")
+	# An empty EksProperties counts as absent (#573).
+	object.get(input.resources[name].properties, "EksProperties", null) != {}
 }

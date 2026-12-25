@@ -1,0 +1,25 @@
+{
+  "Resources": {
+    "Main": {
+      "Type": "AWS::Batch::JobDefinition",
+      "Properties": {
+        "Type": "container",
+        "EksProperties": {},
+        "PropagateTags": true,
+        "ContainerProperties": {
+          "Image": "public.ecr.aws/amazonlinux/amazonlinux:2023",
+          "ResourceRequirements": [
+            {
+              "Type": "VCPU",
+              "Value": "1"
+            },
+            {
+              "Type": "MEMORY",
+              "Value": "2048"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

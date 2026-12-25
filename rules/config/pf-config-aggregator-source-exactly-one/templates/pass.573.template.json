@@ -1,0 +1,17 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "AggregatorBoth": {
+      "Type": "AWS::Config::ConfigurationAggregator",
+      "Properties": {
+        "AccountAggregationSources": [],
+        "OrganizationAggregationSource": {
+          "RoleArn": {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdkpf-no-such-role-69"
+          },
+          "AllAwsRegions": true
+        }
+      }
+    }
+  }
+}
