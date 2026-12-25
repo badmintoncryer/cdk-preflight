@@ -189,7 +189,6 @@ scaffolding_failure() { # <失敗したリソース型> <理由> -> 足場の失
   grep -qiE 'maximum number of|LimitExceeded|limit exceeded|quota|Rate exceeded|Throttl|already ?exists' <<<"$reason"
 }
 
-
 cleanup() { # 無人運用前提: DELETE_FAILED で固着したら retain 削除まで自動で撃つ
   local stack=$1 st
   if st=$(stack_status "$stack"); then

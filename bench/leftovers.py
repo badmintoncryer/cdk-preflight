@@ -423,13 +423,14 @@ def cmd_check(args):
     finish_stacks(args.stacks, say)
 
     live, uuids = {}, {}
-    for r in args.regions:
-        try:
+
+    def read_stacks():
+        for r in args.regions:
             live[r], u = stacks(r)
-        except RuntimeError as e:
-            print(f'LEFTOVER: could not check for leftovers: {e}')
-            return 4
-        uuids.update(u)
+            uuids.update(u)
+
+    if not args.template:  # 消えたスタックも含めて 1 万本を超えるので、1 ルールだけのときは要るまで引かない
+        read_stacks()
     now = datetime.datetime.now(datetime.timezone.utc)
     if not args.template:
         for r, ss in live.items():
@@ -469,7 +470,7 @@ def cmd_check(args):
     if cands and SETTLE:
         time.sleep(SETTLE)  # 作成中・削除中のものと、一覧の遅れを落ち着かせる
     if cands:
-        live = {r: stacks(r)[0] for r in args.regions}  # 一覧を引いているあいだに始まったスタックの持ち物を消さない
+        read_stacks()  # 一覧を引いているあいだに始まったスタックの持ち物を消さない
 
     # 2 周目: 1 つずつ今の姿を読み、持ち主と証拠を確かめる
     def judge(cand):
@@ -537,7 +538,11 @@ def main():
     args.types = template_types(args.template) if args.template else all_types()
     if args.cmd == 'snapshot' and not args.out:
         ap.error('snapshot needs --out')
-    return cmd_snapshot(args) if args.cmd == 'snapshot' else cmd_check(args)
+    try:
+        return cmd_snapshot(args) if args.cmd == 'snapshot' else cmd_check(args)
+    except RuntimeError as e:  # スタックの一覧が引けないと、誰の持ち物か確かめられない
+        print(f'LEFTOVER: could not check for leftovers: {e}')
+        return 4
 
 
 if __name__ == '__main__':

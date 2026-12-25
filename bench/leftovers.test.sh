@@ -182,6 +182,12 @@ seed; put 's["deny"] = ["cloudcontrol list-resources"]'
 want 4 "$(lo check --delete)" "a denied account must not read as an empty one"
 grep -q '^LEFTOVER: could not check for leftovers' "$tmp/out" || fail "the denial was not reported"
 
+# スタックの一覧が引けないと持ち主を確かめられない。消さずに知らせる
+cp "$tmp/leaked.json" "$FAKE"; put 's["deny"] = ["cloudformation list-stacks"]'; : > "$FAKE.calls"
+want 4 "$(lo check --baseline "$tmp/base.json" --delete)" "unreadable stacks"
+grep -q '^LEFTOVER: could not check for leftovers: list-stacks' "$tmp/out" || fail "the unreadable stack list was not reported"
+grep -q ' delete-' "$FAKE.calls" && fail "deleted without knowing who owns what"
+
 # --- 毎日: 控えなし。名前で分かるものだけ。一覧が名前を返さない型は中身を読む ---
 cp "$tmp/leaked.json" "$FAKE"
 put 's["terse"] = ["AWS::KMS::Key"]; s["res"].append(["AWS::KMS::Key", R, "11111111-2222-4333-8444-555555555555", {"Tags": [{"Key": "aws:cloudformation:stack-name", "Value": "cdkpf-empty-i1"}]}])
