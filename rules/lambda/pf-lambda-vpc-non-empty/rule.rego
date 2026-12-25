@@ -6,8 +6,8 @@ _pf_lvne_fix := "Give VpcConfig both SubnetIds and SecurityGroupIds, or drop Vpc
 
 _pf_lvne_url := "https://docs.aws.amazon.com/lambda/latest/dg/foundation-networking.html"
 
-# Both lists empty (or absent) is how a template says "no VPC", and Lambda accepts it (#572);
-# only an empty list next to a filled one is rejected.
+# Two empty lists mean "no VPC" and Lambda accepts them (#572). Only an empty list next to a
+# filled one was seen rejected; an empty list with the other one omitted is unmeasured, so it is left alone.
 violation contains make_diag_full("pf-lambda-vpc-non-empty", "ERROR", name,
 	sprintf("Properties.VpcConfig.%v", [key]),
 	sprintf("VpcConfig with an empty %v; a VPC function needs at least one subnet and one security group, and Lambda rejects one list without the other", [key]),
