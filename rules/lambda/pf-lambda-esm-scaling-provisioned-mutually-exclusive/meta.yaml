@@ -8,6 +8,8 @@ benchRegion: us-east-1
 upstream: none
 repro:
   method: real-deploy
-  evidence: 'CreateEventSourceMapping (us-east-1, 2026-09-07): Provisioned mode for SQS ESM does not support maximum concurrency feature. Use MaximumPollers as the control mechanism and remove maximum concurrency.'
+  evidence: 'CreateEventSourceMapping (us-east-1, 2026-09-07): Provisioned mode for SQS ESM does not support maximum concurrency feature. Use MaximumPollers as the control mechanism and remove maximum concurrency. bench 2026-12-13 us-east-1 (#572): ScalingConfig {} with ProvisionedPollerConfig -> CREATE_COMPLETE; MaximumConcurrency 10 -> the error above'
   expect: "Provisioned mode for SQS ESM does not support maximum concurrency feature. Use MaximumPollers as the control mechanism and remove maximum concurrency"
 addedOn: 2026-09-07
+regressions:
+  - issue: 572

@@ -6,6 +6,7 @@ _pf_s3ldx_fix := "Put ExpiredObjectDeleteMarker in its own untagged rule"
 
 _pf_s3ldx_url := "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html"
 
+# An empty TagFilters is the same as no tag filter: the bucket deploys (#572).
 violation contains make_diag_full("pf-s3-lifecycle-delete-marker-exclusive", "ERROR", name,
 	sprintf("Properties.LifecycleConfiguration.Rules.%d.ExpiredObjectDeleteMarker", [rule.index]),
 	sprintf("ExpiredObjectDeleteMarker is set together with %v; S3 rejects that combination", [k]),
@@ -16,5 +17,5 @@ violation contains make_diag_full("pf-s3-lifecycle-delete-marker-exclusive", "ER
 	is_object(rule.value)
 	_pf_oval(rule.value, "ExpiredObjectDeleteMarker") == true
 	some k in ["ExpirationInDays", "ExpirationDate", "TagFilters"]
-	object.get(rule.value, k, "__pf_absent") != "__pf_absent"
+	not object.get(rule.value, k, []) == []
 }
