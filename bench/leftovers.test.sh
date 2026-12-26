@@ -204,6 +204,26 @@ grep -q '^LEFTOVER: stack cdkpf-pf-old-fail .*still there' "$tmp/out" || fail "a
 grep -q 'stack cdkpf-pf-live-rule' "$tmp/out" && fail "a stack that just started belongs to a run in progress"
 has someone-elses-new-bucket || fail "the daily check deleted something that is not ours"
 
+# cdkpf の付かないフィクスチャの名前で、前から残っているもの（2026-12-06 の月次で「既に存在する」と出た
+# pfrss-snapcopy-f）。控えにも載っているので前後の比較では見えない。毎日と月次の両方で知らせ、消しはしない
+seed
+put 's["res"] += [["AWS::RedshiftServerless::Namespace", R, "pfrss-snapcopy-f", {"NamespaceName": "pfrss-snapcopy-f"}],
+  ["AWS::AppSync::GraphQLApi", R, "arn:aws:appsync:us-east-1:1:apis/old", {"Name": "api1"}],
+  ["AWS::RedshiftServerless::Namespace", R, "myapp-dw", {"NamespaceName": "myapp-dw"}],
+  ["AWS::SQS::Queue", R, "https://sqs/1/owned", {"QueueName": "my-queue"}]]
+s["owner"]["https://sqs/1/owned"] = "myapp"'
+want 0 "$(lo snapshot --out "$tmp/old.json")" "snapshot with old leftovers"
+for how in "" "--baseline $tmp/old.json"; do
+  want 3 "$(lo check --delete $how)" "an old leftover under a fixture name ($how)"
+  grep -q '^LEFTOVER: .*pfrss-snapcopy-f .*named like a fixture' "$tmp/out" || fail "an old leftover without cdkpf in its name must be reported"
+  grep -q '^LEFTOVER: .*apis/old ' "$tmp/out" || fail "an old API under a fixture's fixed name must be reported"
+  has pfrss-snapcopy-f && has arn:aws:appsync:us-east-1:1:apis/old || fail "a name alone is not enough to delete"
+  [ "$(grep -c '^LEFTOVER' "$tmp/out")" = 2 ] || fail "only the two old leftovers may be reported"
+done
+want 3 "$(GITHUB_ACTIONS=1 lo check --delete)" "the same leftovers in a public log"
+grep -q '^LEFTOVER: .*pfrss-snapcopy-f ' "$tmp/out" || fail "a fixture's own name may be shown"
+grep -q 'apis/old' "$tmp/out" && fail "an ARN of something that may not be ours went into a public log"
+
 # --- 手元: guard.sh が包む ---
 guard() { bash bench/guard.sh --region $R "$@" > "$tmp/out" 2>&1; echo $?; }
 cat > "$tmp/leak.sh" <<'LEAK'
