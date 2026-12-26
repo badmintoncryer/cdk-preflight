@@ -12,7 +12,7 @@
   <a href="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml"><img src="https://github.com/badmintoncryer/cdk-preflight/actions/workflows/monthly-verify.yml/badge.svg" alt="monthly real-deploy verification"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/v/cdk-preflight.svg" alt="npm version"></a>
   <a href="https://www.npmjs.com/package/cdk-preflight"><img src="https://img.shields.io/npm/dt/cdk-preflight.svg" alt="npm total downloads"></a>
-  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3960-blue" alt="3960 bundled rules"></a>
+  <a href="docs/rules.md"><img src="https://img.shields.io/badge/rules-3978-blue" alt="3978 bundled rules"></a>
 </p>
 
 Some CloudFormation constraints are not expressed in resource provider schemas — they live only in documentation, in service API validation, or across multiple properties. Templates that violate them pass `cdk synth`, pass CloudFormation pre-deployment validation, and then fail minutes into a deployment, burning a rollback cycle.
@@ -258,7 +258,7 @@ See [docs/rules.md](docs/rules.md) for the generated rule table.
 
 <!-- supported-resources:start -->
 <details>
-<summary><b>480 resource types across 90 services</b> — click to expand</summary>
+<summary><b>485 resource types across 93 services</b> — click to expand</summary>
 
 Resource names are relative to `AWS::<Service>::`; the number in parentheses is how many rules target that type.
 
@@ -281,6 +281,7 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **Budgets** | `Budget` (30) |
 | **Cassandra** | `Keyspace` (3), `Table` (21), `Type` (12) |
 | **CertificateManager** | `Certificate` (10) |
+| **Chime** | `Channel` (3) |
 | **CloudFormation** | `GuardHook` (1), `Stack` (2), `StackSet` (6) |
 | **CloudFront** | `AnycastIpList` (1), `CachePolicy` (7), `ContinuousDeploymentPolicy` (5), `Distribution` (60), `Function` (5), `KeyGroup` (1), `KeyValueStore` (2), `OriginRequestPolicy` (5), `PublicKey` (1), `RealtimeLogConfig` (3), `ResponseHeadersPolicy` (8), `VpcOrigin` (2) |
 | **CloudTrail** | `EventDataStore` (1), `Trail` (29) |
@@ -320,10 +321,11 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **KMS** | `Alias` (2), `Key` (13), `ReplicaKey` (4) |
 | **Lambda** | `Alias` (9), `CodeSigningConfig` (1), `EventInvokeConfig` (5), `EventSourceMapping` (58), `Function` (63), `LayerVersion` (6), `LayerVersionPermission` (3), `NetworkConnector` (2), `Permission` (18), `Url` (9), `Version` (3), `WebFunctionEndpoint` (2) |
 | **Logs** | `AccountPolicy` (6), `DeliveryDestination` (3), `Destination` (1), `LogAnomalyDetector` (2), `LogGroup` (15), `MetricFilter` (11), `QueryDefinition` (1), `ResourcePolicy` (1), `SubscriptionFilter` (7), `Transformer` (3) |
+| **MediaConnect** | `Flow` (11), `FlowMediaStream` (11) |
 | **MediaConvert** | `JobTemplate` (13), `Preset` (32), `Queue` (3) |
 | **MediaTailor** | `Channel` (13), `Function` (5), `PlaybackConfiguration` (13), `SourceLocation` (5), `VodSource` (5) |
 | **MemoryDB** | `ACL` (2), `Cluster` (11), `ParameterGroup` (1), `SubnetGroup` (1), `User` (5) |
-| **MSK** | `BatchScramSecret` (2), `Cluster` (32), `ClusterPolicy` (1), `Configuration` (4), `Replicator` (10), `ServerlessCluster` (4) |
+| **MSK** | `BatchScramSecret` (2), `Cluster` (31), `ClusterPolicy` (1), `Configuration` (4), `Replicator` (10), `ServerlessCluster` (4) |
 | **Neptune** | `DBCluster` (11), `DBClusterParameterGroup` (3), `DBInstance` (3), `DBParameterGroup` (2), `DBSubnetGroup` (3), `GlobalCluster` (2) |
 | **NeptuneGraph** | `Graph` (3), `PrivateGraphEndpoint` (1) |
 | **NetworkFirewall** | `ContainerAssociation` (1), `FirewallPolicy` (20), `RuleGroup` (37), `TLSInspectionConfiguration` (7) |
@@ -344,8 +346,9 @@ Resource names are relative to `AWS::<Service>::`; the number in parentheses is 
 | **SES** | `ConfigurationSet` (1), `ConfigurationSetEventDestination` (10), `ContactList` (1), `EmailIdentity` (6), `ReceiptRule` (14), `ReceiptRuleSet` (2), `Template` (1) |
 | **SNS** | `Subscription` (15), `Topic` (33), `TopicInlinePolicy` (1), `TopicPolicy` (4) |
 | **SQS** | `Queue` (19), `QueueInlinePolicy` (1), `QueuePolicy` (2) |
-| **SSM** | `Association` (4), `Document` (4), `MaintenanceWindow` (2), `MaintenanceWindowTarget` (1), `MaintenanceWindowTask` (1), `Parameter` (7) |
+| **SSM** | `Association` (4), `DefaultHostManagementConfiguration` (2), `Document` (4), `MaintenanceWindow` (2), `MaintenanceWindowTarget` (1), `MaintenanceWindowTask` (1), `Parameter` (7) |
 | **StepFunctions** | `Activity` (4), `StateMachine` (30) |
+| **StorageGateway** | `Tape` (3) |
 | **Synthetics** | `Canary` (21) |
 | **Timestream** | `Table` (1) |
 | **Transcribe** | `CallAnalyticsCategory` (4), `MedicalVocabulary` (3), `Vocabulary` (5), `VocabularyFilter` (3) |

@@ -31,5 +31,7 @@ violation contains make_diag_full("pf-networkfirewall-policy-override-managed-on
 	some [name, kind, i, ref] in _pf_nfwlib_policy_ref
 	kind == "Stateful"
 	object.get(ref, "Override", "__pf_absent") != "__pf_absent"
+	# An empty Override overrides nothing (#573).
+	ref.Override != {}
 	_pf_nfwpovr_own(name, i)
 }

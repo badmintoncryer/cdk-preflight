@@ -27,4 +27,6 @@ violation contains make_diag_full("pf-elbv2-tg-matcher-tcp-health-check", "ERROR
 	some name in _pf_elb_tgs
 	_pf_elbtmtc_tcp_hc(name)
 	_pf_elb_has(name, "Matcher")
+	# An empty block counts as absent (#573).
+	object.get(input.resources[name].properties, "Matcher", null) != {}
 }

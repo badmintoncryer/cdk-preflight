@@ -10,5 +10,7 @@ violation contains make_diag_full("pf-route53resolver-firewalldomainlist-domains
 	some name in resources_of_type("AWS::Route53Resolver::FirewallDomainList")
 	p := _pf_r53r_props(name)
 	_pf_r53r_has(p, "Domains")
+	# An empty Domains counts as absent (#573).
+	p.Domains != []
 	_pf_r53r_has(p, "DomainFileUrl")
 }

@@ -12,4 +12,6 @@ violation contains make_diag_full("pf-ecs-fargate-devices", "ERROR", name,
 	some c in _pf_ecs_containers(name)
 	lp := _pf_ecs_cget(c, "LinuxParameters")
 	_pf_ecs_ohas(lp, "Devices")
+	# An empty list counts as absent (#573).
+	lp.Devices != []
 }

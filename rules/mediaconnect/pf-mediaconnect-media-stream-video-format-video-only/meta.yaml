@@ -1,0 +1,15 @@
+id: pf-mediaconnect-media-stream-video-format-video-only
+service: mediaconnect
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaConnect::FlowMediaStream, AWS::MediaConnect::Flow]
+severity: ERROR
+title: "VideoFormat is only for video media streams"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediaconnect-flowmediastream.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51119387981 2026-12-22 us-east-1: audio stream with VideoFormat 1080p -> \"cannot specify VideoFormat\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. AddFlowMediaStreams called from a probe function 2026-12-22 us-east-1 (run 51094323837): ancillary-data with VideoFormat is rejected the same way, and so is an audio stream in CreateFlow"
+  expect: "cannot specify VideoFormat"
+addedOn: 2026-12-22
+variants:
+  - { path: "MediaStreamType", to: "ancillary-data", why: "api 2026-12-22 us-east-1: ancillary-data with VideoFormat is rejected with \"A MediaStream of type ancillary-data cannot specify VideoFormat.\"" }

@@ -15,4 +15,11 @@ violation contains make_diag_full("pf-codedeploy-dg-ec2-filters-server-platform-
 	p != "Server"
 	some k in ["Ec2TagFilters", "Ec2TagSet", "OnPremisesInstanceTagFilters", "OnPremisesTagSet"]
 	_pf_codedeploylib_has(_pf_codedeploylib_props(name), k)
+	# Empty filter lists count as absent; an empty Ec2TagSet / OnPremisesTagSet is still rejected (#573).
+	not _pf_cddgfs_empty(k, _pf_codedeploylib_props(name)[k])
+}
+
+_pf_cddgfs_empty(k, v) if {
+	k in {"Ec2TagFilters", "OnPremisesInstanceTagFilters"}
+	v == []
 }

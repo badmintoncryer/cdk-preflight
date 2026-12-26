@@ -1,0 +1,4 @@
+# shellcheck shell=bash
+# 消し損ねるとそのまま課金になる型（#372）。verify-rule.sh と sweep.sh が読む。DELETE_FAILED になっても
+# retain 削除で切り離さず、スタックごと残して LEFTOVER にする（切り離すとスタックから辿れなくなる）
+BILLED_TYPES='^AWS::(EKS::(Cluster|Nodegroup)|MSK::(Cluster|ServerlessCluster)|ElastiCache::(CacheCluster|ReplicationGroup|ServerlessCache)|MemoryDB::Cluster|OpenSearchService::Domain|OpenSearchServerless::(Collection|CollectionGroup)|Elasticsearch::Domain|Redshift::Cluster|RedshiftServerless::Workgroup|RDS::(DBCluster|DBInstance)|DocDB::(DBCluster|DBInstance)|Neptune::(DBCluster|DBInstance)|EC2::(NatGateway|Instance|Volume|EIP|VPNConnection|TransitGateway|VPCEndpoint)|ElasticLoadBalancing(V2)?::LoadBalancer|FSx::FileSystem|Kinesis::Stream|Transfer::Server|DirectoryService::(MicrosoftAD|SimpleAD)|AmazonMQ::Broker|GlobalAccelerator::Accelerator|SageMaker::(Endpoint|NotebookInstance)|Route53RecoveryControl::Cluster|DMS::ReplicationInstance)$'

@@ -10,6 +10,8 @@ _pf_cfnssad_bad contains name if {
 	props := object.get(input.resources[name], "properties", {})
 	_pf_oval(props, "PermissionModel") == "SELF_MANAGED"
 	is_object(object.get(props, "AutoDeployment", null))
+	# An empty block counts as absent (#573).
+	props.AutoDeployment != {}
 }
 
 violation contains make_diag_full("pf-cfn-stackset-autodeployment-selfmanaged", "ERROR", name,

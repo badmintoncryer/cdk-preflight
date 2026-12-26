@@ -344,6 +344,16 @@ lists:
     kind: deny
     growth: grows
   - file: _lib/route53.rego
+    name: _pf_r53lib_policy_props
+    kind: allow
+    growth: grows
+    refresh: test/list-refresh.test.ts
+  - file: route53/pf-route53-routing-policy-exclusive/rule.rego
+    name: _pf_r53_polx_props
+    kind: deny
+    growth: grows
+    refresh: test/list-refresh.test.ts
+  - file: _lib/route53.rego
     name: _pf_r53_regions
     kind: allow
     growth: grows

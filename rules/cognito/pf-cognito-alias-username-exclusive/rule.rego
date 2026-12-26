@@ -8,6 +8,8 @@ _pf_cogaue_set(name, key) if {
 	props := input.resources[name].properties
 	is_object(props)
 	object.get(props, key, "__pf_absent") != "__pf_absent"
+	# An empty list counts as absent (#573).
+	props[key] != []
 }
 
 violation contains make_diag_full("pf-cognito-alias-username-exclusive", "ERROR", name,

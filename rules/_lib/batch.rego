@@ -154,15 +154,24 @@ _pf_batch_ecs_names(t) := {n |
 
 # ---- job queue -------------------------------------------------------------
 
-# The orchestration type of a job queue. CreateJobQueue defaults to ECS when
-# JobQueueType is absent; a Ref leaves it undefined so nothing fires on it.
+# The orchestration type a job queue writes. Undefined when it is omitted (there
+# is no fixed default: the docs say it follows the compute environment) and when
+# it is a Ref, so nothing fires on it.
 _pf_batch_qtype(name) := t if {
 	t := _pf_batch_get(name, "JobQueueType")
 	is_string(t)
 	not input.resources[t]
 }
 
-_pf_batch_qtype(name) := "ECS" if {
+# A job queue that is not SAGEMAKER_TRAINING, with its type for the message. An
+# omitted type counts: the service never infers SAGEMAKER_TRAINING, not even from
+# a ServiceEnvironmentOrder (measured 2026-12-22).
+_pf_batch_non_sagemaker(name) := t if {
+	t := _pf_batch_qtype(name)
+	t != "SAGEMAKER_TRAINING"
+}
+
+_pf_batch_non_sagemaker(name) := "(omitted)" if {
 	not _pf_batch_has(name, "JobQueueType")
 }
 

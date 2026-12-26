@@ -3,7 +3,7 @@
   "Target": {
    "Type": "AWS::AppSync::GraphQLApi",
    "Properties": {
-    "Name": "api1",
+    "Name": "cdkpf-pf-appsync-api-env-var-key-min-length",
     "AuthenticationType": "API_KEY"
    }
   }

@@ -12,9 +12,7 @@
           "ObjectLockEnabled": "Enabled",
           "Rule": {
             "DefaultRetention": {
-              "Mode": "GOVERNANCE",
-              "Days": 30,
-              "Years": 1
+              "Mode": "GOVERNANCE"
             }
           }
         }

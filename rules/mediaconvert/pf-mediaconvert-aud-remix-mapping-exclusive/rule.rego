@@ -16,4 +16,6 @@ violation contains make_diag_full("pf-mediaconvert-aud-remix-mapping-exclusive",
 	_pf_mclib_lit(o)
 	is_array(o.InputChannels)
 	is_array(o.InputChannelsFineTune)
+	# An empty list on either side counts as absent (#573).
+	not [] in [o.InputChannels, o.InputChannelsFineTune]
 }

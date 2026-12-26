@@ -8,10 +8,12 @@ upstream: none
 benchRegion: us-east-1
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-07 us-east-1: Sql together with Sqls -> ROLLBACK_COMPLETE \"Either RedshiftDataParameters.sql or RedshiftDataParameters.sqls\". Measured the same day via events:PutTargets: DbUser together with SecretManagerArn gives the matching message. A dynamic path embedded in a larger SQL string is accepted, so that is not reported.; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: db-user-and-secret (db user and secret) -> Parameter(s) not valid for target t1. Reason: Either RedshiftDataParameters.dBUser or RedshiftDataParameters.secretsManagerArn could be provided, but not both"
+  evidence: "bench 2026-09-07 us-east-1: Sql together with Sqls -> ROLLBACK_COMPLETE \"Either RedshiftDataParameters.sql or RedshiftDataParameters.sqls\". Measured the same day via events:PutTargets: DbUser together with SecretManagerArn gives the matching message. A dynamic path embedded in a larger SQL string is accepted, so that is not reported.; branch fail templates 2026-12-06 us-east-1 (CDKPF_FAIL_VARIANT, monthly account), each ROLLBACK_COMPLETE: db-user-and-secret (db user and secret) -> Parameter(s) not valid for target t1. Reason: Either RedshiftDataParameters.dBUser or RedshiftDataParameters.secretsManagerArn could be provided, but not both. bench 2026-12-25 us-east-1 (#573): Targets.RedshiftDataParameters.Sqls [] -> CREATE_COMPLETE"
   expect: "Either RedshiftDataParameters.sql or RedshiftDataParameters.sqls"
   expect-db-user-and-secret: "Parameter(s) not valid for target t1. Reason: Either RedshiftDataParameters.dBUser or RedshiftDataParameters.secretsManagerArn could be provided, but not both"
 addedOn: 2026-09-07
+regressions:
+  - issue: 573
 variants:
   - { path: "State", to: "ENABLED", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-events-rule-redshiftdataparameters.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED' the same template is still rejected" }
   - { path: "State", to: "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS", why: "reviewed 2026-12-06 against https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-events-rule-redshiftdataparameters.html: the rule never reads State and the constraint it measured does not depend on it; with 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS' the same template is still rejected" }

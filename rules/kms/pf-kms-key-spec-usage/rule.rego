@@ -17,7 +17,7 @@ _pf_kmsksu_spec(name) := s if {
 	not input.resources[s]
 }
 
-_pf_kmsksu_spec(name) := "SYMMETRIC_DEFAULT" if {
+_pf_kmsksu_spec(name) := _pf_default("pf-kms-key-spec-usage", "KeySpec") if {
 	object.get(_pf_kmsksu_props(name), "KeySpec", "__pf_absent") == "__pf_absent"
 }
 

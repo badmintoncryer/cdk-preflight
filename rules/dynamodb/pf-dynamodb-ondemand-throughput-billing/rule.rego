@@ -23,6 +23,8 @@ violation contains make_diag_full("pf-dynamodb-ondemand-throughput-billing", "ER
 	some name in resources_of_type("AWS::DynamoDB::Table")
 	_pf_ddbotb_provisioned(name)
 	is_object(resolve(name, "Properties.OnDemandThroughput"))
+	# An empty block sets no limit (#573).
+	resolve(name, "Properties.OnDemandThroughput") != {}
 }
 
 violation contains make_diag_full("pf-dynamodb-ondemand-throughput-billing", "ERROR", name,
@@ -34,5 +36,7 @@ violation contains make_diag_full("pf-dynamodb-ondemand-throughput-billing", "ER
 	_pf_ddbotb_provisioned(name)
 	some g in flatten_list(name, "Properties.GlobalSecondaryIndexes")
 	is_object(object.get(g.value, "OnDemandThroughput", null))
+	# An empty block sets no limit (#573).
+	g.value.OnDemandThroughput != {}
 	iname := object.get(g.value, "IndexName", "<unnamed>")
 }

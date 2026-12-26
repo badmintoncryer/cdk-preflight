@@ -5,6 +5,8 @@ import rego.v1
 _pf_cfgase_sources(name) := count([k |
 	some k in {"AccountAggregationSources", "OrganizationAggregationSource"}
 	_pf_cfglib_present(_pf_cfglib_props(name), k)
+	# An empty AccountAggregationSources counts as absent (#573).
+	_pf_cfglib_props(name)[k] != []
 ])
 
 _pf_cfgase_err := "the aggregator create fails: it aggregates either named accounts or an organization"

@@ -12,6 +12,12 @@ violation contains make_diag_full("pf-asg-tt-custom-metrics-array-exclusive", "E
 	sprintf("Move %s into the MetricStat inside Metrics, or drop Metrics", [k]), _pf_asgttcx_url) if {
 	some name in resources_of_type("AWS::AutoScaling::ScalingPolicy")
 	_pf_aslib_arr(name, ["TargetTrackingConfiguration", "CustomizedMetricSpecification", "Metrics"])
+	# An empty Metrics list is not the metric math form (#573).
+	object.get(input.resources[name].properties, ["TargetTrackingConfiguration", "CustomizedMetricSpecification", "Metrics"], null) != []
 	some k in _pf_asgttcx_simple
 	not _pf_aslib_absent_at(name, ["TargetTrackingConfiguration", "CustomizedMetricSpecification", k])
+	# An empty Dimensions list counts as absent (#573).
+	not _pf_asgttcx_empty(name, k)
 }
+
+_pf_asgttcx_empty(name, "Dimensions") if input.resources[name].properties.TargetTrackingConfiguration.CustomizedMetricSpecification.Dimensions == []

@@ -1,0 +1,34 @@
+id: pf-mediaconnect-media-stream-video-format-required
+service: mediaconnect
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaConnect::FlowMediaStream, AWS::MediaConnect::Flow]
+severity: ERROR
+title: "A video media stream needs VideoFormat"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediaconnect-flowmediastream.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51119387981 2026-12-22 us-east-1: the pass template minus VideoFormat -> \"must specify VideoFormat\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  expect: "must specify VideoFormat"
+addedOn: 2026-12-22
+variants:
+  - { path: "Attributes.Fmtp.Colorimetry", to: "BT601", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Colorimetry", to: "BT2020", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Colorimetry", to: "BT2100", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Colorimetry", to: "ST2065-1", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Colorimetry", to: "ST2065-3", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Colorimetry", to: "XYZ", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Range", to: "FULL", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Range", to: "FULLPROTECT", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.ScanMode", to: "interlace", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.ScanMode", to: "progressive-segmented-frame", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Tcs", to: "PQ", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Tcs", to: "HLG", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Tcs", to: "LINEAR", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Tcs", to: "BT2100LINPQ", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Tcs", to: "BT2100LINHLG", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Tcs", to: "ST2065-1", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Tcs", to: "ST428-1", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+  - { path: "Attributes.Fmtp.Tcs", to: "DENSITY", why: "api 2026-12-22 us-east-1: the service names this fault on its own; the colour, range and scan parameters play no part in it" }
+omissionFails:
+  - "AWS::MediaConnect::FlowMediaStream.VideoFormat"

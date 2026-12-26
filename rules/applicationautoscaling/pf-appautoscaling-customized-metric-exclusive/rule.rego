@@ -21,6 +21,8 @@ violation contains make_diag_full("pf-appautoscaling-customized-metric-exclusive
 	some name in resources_of_type("AWS::ApplicationAutoScaling::ScalingPolicy")
 	s := _pf_aascme_spec(name)
 	is_array(object.get(s, "Metrics", "__pf_absent"))
+	# An empty Metrics list is not the metric math form (#573).
+	s.Metrics != []
 	extra := {k |
 		some k in {"MetricName", "Namespace", "Statistic", "Dimensions", "Unit"}
 		object.get(s, k, "__pf_absent") != "__pf_absent"

@@ -8,6 +8,8 @@ benchRegion: us-east-1
 upstream: none
 repro:
   method: real-deploy
-  evidence: 'CreateFunction (us-east-1, 2026-09-07): "SubnetIds and SecurityIds must coexist or be both empty list."'
+  evidence: 'CreateFunction (us-east-1, 2026-09-07): "SubnetIds and SecurityIds must coexist or be both empty list.". bench 2026-12-13 us-east-1 (#572): SubnetIds [] with SecurityGroupIds [] -> CREATE_COMPLETE; one list empty and the other filled -> the error above'
   expect: "SubnetIds and SecurityIds must coexist or be both empty list"
 addedOn: 2026-09-07
+regressions:
+  - issue: 572

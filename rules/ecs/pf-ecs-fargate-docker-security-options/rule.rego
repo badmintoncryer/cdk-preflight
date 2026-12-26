@@ -11,4 +11,6 @@ violation contains make_diag_full("pf-ecs-fargate-docker-security-options", "ERR
 	_pf_ecs_fargate(name)
 	some c in _pf_ecs_containers(name)
 	_pf_ecs_chas(c, "DockerSecurityOptions")
+	# An empty list counts as absent (#573).
+	c.value.DockerSecurityOptions != []
 }

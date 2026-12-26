@@ -11,4 +11,6 @@ violation contains make_diag_full("pf-athena-wg-managed-storage-xor-output-locat
 	cfg := _pf_athlib_wgcfg(name)
 	_pf_oval(_pf_athlib_obj(cfg, "ManagedQueryResultsConfiguration"), "Enabled") == true
 	_pf_athlib_has(cfg, "ResultConfiguration")
+	# An empty ResultConfiguration names no output location (#573).
+	cfg.ResultConfiguration != {}
 }

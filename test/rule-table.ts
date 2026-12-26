@@ -157,8 +157,15 @@ export function describeRuleTable(shard: number, total: number): void {
         expect(ds.filter((d) => d.ruleId === rule.id && d.source === 'CUSTOM').length).toBeGreaterThanOrEqual(1);
       });
       test(`does not duplicate a built-in blocker (fail.${n} template)`, () => {
-        if (rule.supersededBy && isSuperseded(rule, ENGINE_VERSION)) return;
-        expect(blockers(diagnose(file, region)).map((d) => `${d.severity}/${d.source}/${d.ruleId}: ${d.message}`
+        const ds = diagnose(file, region);
+        if (rule.supersededBy && isSuperseded(rule, ENGINE_VERSION)) {
+          // 退役したルールは分岐もエンジンが覆っていること（覆わない分岐があると strict で見逃しになる）
+          const own = ds.filter((d) => d.source === 'CUSTOM' && d.ruleId === rule.id);
+          expect(uncoveredFindings(own, ds).map((d) => `${rule.id}: engine ${ENGINE_VERSION} leaves`
+            + ` ${d.entity?.logicalId}.${d.propertyPath} of fail.${n} to the rule; drop meta.supersededBy`)).toEqual([]);
+          return;
+        }
+        expect(blockers(ds).map((d) => `${d.severity}/${d.source}/${d.ruleId}: ${d.message}`
           + ` >>> engine ${ENGINE_VERSION} blocks fail.${n} of ${rule.id} by itself; drop that branch template`)).toHaveLength(0);
       });
     }

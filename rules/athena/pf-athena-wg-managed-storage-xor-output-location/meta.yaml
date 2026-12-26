@@ -8,6 +8,8 @@ constraintSource: https://docs.aws.amazon.com/athena/latest/APIReference/API_Wor
 upstream: none
 repro:
   method: real-deploy
-  evidence: "api-probe 2026-09-13 us-east-1: CreateWorkGroup -> \"InvalidRequestException: ManagedQueryResultsConfiguration and ResultConfiguration cannot be set together.\"; bench 2026-09-13 us-east-1: fail -> \"Invalid request provided: ManagedQueryResultsConfiguration and ResultConfiguration cannot be set together.\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE"
+  evidence: "api-probe 2026-09-13 us-east-1: CreateWorkGroup -> \"InvalidRequestException: ManagedQueryResultsConfiguration and ResultConfiguration cannot be set together.\"; bench 2026-09-13 us-east-1: fail -> \"Invalid request provided: ManagedQueryResultsConfiguration and ResultConfiguration cannot be set together.\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. bench 2026-12-25 us-east-1 (#573): WorkGroupConfiguration.ResultConfiguration {} -> CREATE_COMPLETE"
   expect: "ManagedQueryResultsConfiguration and ResultConfiguration cannot be set together"
 addedOn: 2026-09-13
+regressions:
+  - issue: 573

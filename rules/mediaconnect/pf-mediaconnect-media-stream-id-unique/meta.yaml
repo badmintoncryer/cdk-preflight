@@ -1,0 +1,16 @@
+id: pf-mediaconnect-media-stream-id-unique
+service: mediaconnect
+benchRegion: us-east-1
+resourceTypes: [AWS::MediaConnect::FlowMediaStream, AWS::MediaConnect::Flow]
+severity: ERROR
+title: "Media stream IDs are unique within a flow"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-mediaconnect-flowmediastream.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51119387981 2026-12-22 us-east-1: a FlowMediaStream with the MediaStreamId of a stream written in Flow.MediaStreams -> \"Media stream IDs must be unique for a flow\" (ROLLBACK_COMPLETE); pass -> CREATE_COMPLETE. AddFlowMediaStreams called from a probe function 2026-12-22 us-east-1 (run 51096372188): two audio streams with one MediaStreamId are rejected with the same sentence"
+  expect: "Media stream IDs must be unique for a flow"
+addedOn: 2026-12-22
+variants:
+  - { path: "MediaStreamType", to: "video", why: "api 2026-12-22 us-east-1: uniqueness is a property of the flow: two audio streams, and an audio with an ancillary-data stream, are rejected with the same sentence" }
+  - { path: "MediaStreamType", to: "ancillary-data", why: "api 2026-12-22 us-east-1: uniqueness is a property of the flow: two audio streams, and an audio with an ancillary-data stream, are rejected with the same sentence" }

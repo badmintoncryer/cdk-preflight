@@ -1,8 +1,8 @@
 /**
  * ルール不要化（redundancy）の検知と記録。
  *
- * 各ルールの fail テンプレートを全ルール入りのエンジンに掛け、ルール自身の指摘がすべて組み込みの
- * ERROR/FATAL に覆われていたら（uncoveredFindings）、そのエンジン以上ではルールが要らない。
+ * 各ルールの fail テンプレート（分岐ごとの fail.<name> も含む）を全ルール入りのエンジンに掛け、ルール自身の
+ * 指摘がすべて組み込みの ERROR/FATAL に覆われていたら（uncoveredFindings）、そのエンジン以上ではルールが要らない。
  * ただし peerDependency の下限の aws-cdk-lib を使う利用者にはまだ要るので、消さずに
  * meta.yaml#supersededBy に「どのエンジン版から要らないか」を記録する（AGENTS.md「Rule lifecycle」）。
  *
@@ -19,7 +19,7 @@ import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import { compareVersions, deployEnvironmentModule, engineVersion, loadEngine, mergeRuleModules, validateTemplate } from '../src/private/enforce';
-import { collectLibs, collectRules, type Finding, uncoveredFindings } from './bundle-rules';
+import { collectLibs, collectRules, failVariants, type Finding, uncoveredFindings } from './bundle-rules';
 
 interface Diagnostic extends Finding {
   readonly message: string;
@@ -35,41 +35,51 @@ if (!engine) {
 }
 const current = engineVersion() ?? 'unknown';
 const floor = String(require(path.join(root, 'package.json')).peerDependencies['aws-cdk-lib']).replace(/^[\^~>=\s]+/, '');
-const byVersion = (a: string, b: string) => compareVersions(a, b) ?? 0;
+const byVersion = (a: string, b: string) => {
+  const d = compareVersions(a, b);
+  // 読めない版を 0（等しい）にすると、どの版にも「以上」で通ってしまい、supersededBy.cdk に嘘が入る
+  if (d === undefined) throw new Error(`redundancy-scan: cannot compare versions ${a} and ${b}`);
+  return d;
+};
+/** aws-cdk-lib 2.278.0 からは範囲（~1.17.0）で依存する。実際に同梱された版は下限以上なので、下限で読めば遅い側に倒れる。 */
+const lowerBound = (range: string) => range.replace(/^[\^~>=\s]+/, '');
 
 const outDir = path.join(root, 'bench', 'out');
 fs.mkdirSync(outDir, { recursive: true });
-const failTemplate = (r: { service: string; id: string }) =>
-  path.join(root, 'rules', r.service, r.id, 'templates', 'fail.template.json');
+const failTemplates = (r: { service: string; id: string }) => {
+  const dir = path.join(root, 'rules', r.service, r.id, 'templates');
+  return ['fail.template.json', ...failVariants(fs.readdirSync(dir)).map((n) => `fail.${n}.template.json`)].map((f) => path.join(dir, f));
+};
 
 const rules = collectRules(root);
 const libs = collectLibs(root).map((l) => ({ name: l.name, content: l.rego }));
 // 重複ガード（test/rule-table.ts）と同じく、リージョンごとに全ルールを載せた 1 エンジンで評価する。
 const engines = new Map<string, any>();
-function diagnose(rule: (typeof rules)[number]): Diagnostic[] {
+function diagnose(rule: (typeof rules)[number], file: string): Diagnostic[] {
   const region = rule.fixtureRegion ?? 'us-east-1';
   if (!engines.has(region)) {
     engines.set(region, new engine.RegoEngine({
       customRules: [...libs, ...mergeRuleModules(rules), deployEnvironmentModule(region, '123456789012')],
     }));
   }
-  return (validateTemplate(engines.get(region), new engine.TemplateFile(failTemplate(rule)), {
+  return (validateTemplate(engines.get(region), new engine.TemplateFile(file), {
     pseudoParameterOverrides: { accountId: '123456789012', region },
   }).diagnostics ?? []) as Diagnostic[];
 }
 const isBlocker = (d: Finding) => d.source !== 'CUSTOM' && (d.severity === 'ERROR' || d.severity === 'FATAL');
 
-const unrecorded: { rule: (typeof rules)[number]; own: Finding[]; engineRules: string[]; detail: string }[] = [];
+const unrecorded: { rule: (typeof rules)[number]; own: { file: string; own: Finding[] }[]; engineRules: string[]; detail: string }[] = [];
 const partial: { rule: (typeof rules)[number]; uncovered: Finding[]; engineRules: string[]; detail: string }[] = [];
 for (const rule of rules) {
   if (rule.supersededBy) continue; // 記録済みの一致は重複ガード（jest）の担当
-  const ds = diagnose(rule);
-  const blockers = ds.filter(isBlocker);
+  const runs = failTemplates(rule).map((file) => ({ file, ds: diagnose(rule, file) }));
+  const blockers = runs.flatMap(({ ds }) => ds.filter(isBlocker));
   if (blockers.length === 0) continue;
-  const own = ds.filter((d) => d.source === 'CUSTOM' && d.ruleId === rule.id);
-  const uncovered = uncoveredFindings(own, ds);
+  const own = runs.map(({ file, ds }) => ({ file, own: ds.filter((d) => d.source === 'CUSTOM' && d.ruleId === rule.id) }));
+  // 分岐が 1 つでも残るなら partial。本体の fail だけで判定すると、覆われていない分岐ごと退役させてしまう
+  const uncovered = runs.flatMap(({ ds }, i) => uncoveredFindings(own[i].own, ds));
   const entry = { rule, engineRules: [...new Set(blockers.map((d) => d.ruleId))].sort(), detail: blockers[0].message };
-  if (own.length > 0 && uncovered.length === 0) unrecorded.push({ ...entry, own });
+  if (own.every((o) => o.own.length > 0) && uncovered.length === 0) unrecorded.push({ ...entry, own });
   else partial.push({ ...entry, uncovered });
 }
 const deletable = rules.filter((r) => r.supersededBy && byVersion(floor, r.supersededBy.cdk) >= 0);
@@ -97,7 +107,7 @@ if (bisect && unrecorded.length) {
   // aws-cdk-lib（下限以上）ごとの同梱エンジン。supersededBy.cdk は「その版以上を最初に同梱した aws-cdk-lib」。
   const cdkEngines = (JSON.parse(execFileSync('npm', ['view', `aws-cdk-lib@>=${floor}`, 'version',
     'dependencies.@aws/cloudformation-validate', '--json'], { encoding: 'utf8' })) as Record<string, string>[])
-    .map((o) => ({ cdk: o.version, engine: o['dependencies.@aws/cloudformation-validate'] }))
+    .map((o) => ({ cdk: o.version, engine: lowerBound(o['dependencies.@aws/cloudformation-validate'] ?? '') }))
     .filter((o) => o.engine)
     .sort((a, b) => byVersion(a.cdk, b.cdk));
   const floorEngine = cdkEngines.find((o) => o.cdk === floor)?.engine;
@@ -107,7 +117,9 @@ if (bisect && unrecorded.length) {
     { encoding: 'utf8' })) as string[])
     .filter((v) => byVersion(v, floorEngine) > 0 && byVersion(v, current) <= 0)
     .sort(byVersion);
-  const files = unrecorded.map((u) => failTemplate(u.rule));
+  const files = unrecorded.flatMap((u) => u.own.map((o) => o.file));
+  const coveredBy = (u: (typeof unrecorded)[number], v: string) =>
+    u.own.every((o) => uncoveredFindings(o.own, blockersIn.get(v)![o.file]).length === 0);
   const blockersIn = new Map<string, Record<string, Finding[]>>(); // version -> template -> 組み込みの ERROR/FATAL
   for (const v of versions) {
     // リポジトリ内（bench/out 等）に展開すると jest の haste map が同名パッケージの重複で全滅する
@@ -136,15 +148,14 @@ if (bisect && unrecorded.length) {
       process.exit(0);
     `], { input: JSON.stringify(files), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     blockersIn.set(v, JSON.parse(out));
-    const covered = unrecorded.filter((u) => uncoveredFindings(u.own, blockersIn.get(v)![failTemplate(u.rule)]).length === 0);
-    console.log(`  engine ${v}: covers ${covered.length}/${files.length}`);
+    const covered = unrecorded.filter((u) => coveredBy(u, v));
+    console.log(`  engine ${v}: covers ${covered.length}/${unrecorded.length}`);
   }
   for (const u of unrecorded) {
-    const f = failTemplate(u.rule);
     // 最初に覆った版ではなく「そこから先ずっと覆っている」最初の版（途中で外れた版があれば後ろへ寄せる）。
     let first: string | undefined;
     for (const v of versions) {
-      if (uncoveredFindings(u.own, blockersIn.get(v)![f]).length > 0) first = undefined;
+      if (!coveredBy(u, v)) first = undefined;
       else if (first === undefined) first = v;
     }
     if (first === undefined) {

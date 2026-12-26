@@ -14,4 +14,6 @@ violation contains make_diag_full("pf-codedeploy-dg-ecs-services-requires-ecs-pl
 	some name in resources_of_type("AWS::CodeDeploy::DeploymentGroup")
 	_pf_codedeploylib_dg_platform(name) == "Server"
 	_pf_codedeploylib_has(_pf_codedeploylib_props(name), "ECSServices")
+	# An empty list counts as absent (#573).
+	_pf_codedeploylib_props(name).ECSServices != []
 }

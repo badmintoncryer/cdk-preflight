@@ -11,6 +11,8 @@
 set -u
 cd "$(dirname "$0")/.."
 [ $# -gt 0 ] || { echo "usage: verify-omission.sh <rule-id ...>"; exit 1; }
+# 中で verify-rule.sh を並べて回すので、1 本ずつではなく全体を包む
+[ "${CDKPF_GUARD:-1}" = 0 ] || exec bash bench/guard.sh -- bash bench/verify-omission.sh "$@"
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/cdkpf-omit-XXXXXX")
 npx projen bundle-rules >/dev/null
 npx ts-node --transpile-only --project test/tsconfig.json scripts/omission-sweep.ts --emit-mutants "$OUT" "$@" || exit 1

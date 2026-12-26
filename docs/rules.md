@@ -960,6 +960,9 @@
 | `pf-cassandra-type-name-format` | AWS::Cassandra::Type | An unquoted TypeName starts with a letter and uses only letters, digits and _ | ERROR | none |
 | `pf-cassandra-type-name-reserved` | AWS::Cassandra::Type | TypeName is not a built-in type name or reserved keyword | ERROR | none |
 | `pf-cassandra-type-nested-udt-unfrozen` | AWS::Cassandra::Type | A UDT field that holds another UDT is frozen | ERROR | none |
+| `pf-chime-channel-elastic-expiration-criterion` | AWS::Chime::Channel | An elastic Chime channel cannot expire on LAST_MESSAGE_TIMESTAMP | ERROR | none |
+| `pf-chime-channel-elastic-member-arns` | AWS::Chime::Channel | An elastic Chime channel takes no MemberArns | ERROR | none |
+| `pf-chime-channel-elastic-restricted` | AWS::Chime::Channel | An elastic Chime channel cannot be UNRESTRICTED | ERROR | none |
 | `pf-cfn-custom-servicetimeout-range` | * | A custom resource's ServiceTimeout must be between 1 and 14400 seconds | ERROR | none |
 | `pf-cfn-custom-servicetoken-region` | * | A custom resource's ServiceToken must live in the stack's own Region | ERROR | none |
 | `pf-cfn-custom-servicetoken-service` | * | A custom resource's ServiceToken must be an SNS topic or a Lambda function | ERROR | none |
@@ -2758,6 +2761,17 @@
 | `pf-logs-subscription-lambda-no-role` | AWS::Logs::SubscriptionFilter | A Lambda destination must not carry RoleArn | ERROR | none |
 | `pf-logs-transformer-grok-pattern` | AWS::Logs::Transformer | A grok match may only use supported pattern names | WARN | none |
 | `pf-logs-transformer-parser-first` | AWS::Logs::Transformer | A transformer config must begin with a parser | ERROR | none |
+| `pf-mediaconnect-media-stream-attributes-by-type` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | Attributes of a MediaConnect media stream follow its type | ERROR | none |
+| `pf-mediaconnect-media-stream-channel-order-format` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | ChannelOrder uses the SMPTE2110 notation | ERROR | none |
+| `pf-mediaconnect-media-stream-clock-rate` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | ClockRate of a MediaConnect media stream follows its type | ERROR | none |
+| `pf-mediaconnect-media-stream-exact-framerate-format` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | ExactFramerate is an integer or a ratio of integers | ERROR | none |
+| `pf-mediaconnect-media-stream-fmtp-required` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | A video or audio media stream needs its Fmtp parameters | ERROR | none |
+| `pf-mediaconnect-media-stream-id-unique` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | Media stream IDs are unique within a flow | ERROR | none |
+| `pf-mediaconnect-media-stream-name-characters` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | A media stream name holds letters, digits, - and _ | ERROR | none |
+| `pf-mediaconnect-media-stream-name-unique` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | Media stream names are unique within a flow | ERROR | none |
+| `pf-mediaconnect-media-stream-par-format` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | Par is two integers separated by a colon | ERROR | none |
+| `pf-mediaconnect-media-stream-video-format-required` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | A video media stream needs VideoFormat | ERROR | none |
+| `pf-mediaconnect-media-stream-video-format-video-only` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | VideoFormat is only for video media streams | ERROR | none |
 | `pf-mediaconvert-aud-aac-cbr-combo` | AWS::MediaConvert::Preset | AAC CBR needs a supported profile / coding mode / sample rate / bitrate combination | ERROR | none |
 | `pf-mediaconvert-aud-aac-vbr-combo` | AWS::MediaConvert::Preset | AAC VBR needs VbrQuality and the LC profile | ERROR | none |
 | `pf-mediaconvert-aud-ac3-eac3-bitrate-multiple-8000` | AWS::MediaConvert::Preset | AC3 and EAC3 Bitrate must be a multiple of 8000 | ERROR | none |
@@ -2901,7 +2915,6 @@
 | `pf-msk-tls-enabled-requires-ca-list` | AWS::MSK::Cluster | A Tls block needs both Enabled and CertificateAuthorityArnList | ERROR | none |
 | `pf-msk-tls-plaintext-requires-unauthenticated` | AWS::MSK::Cluster | A TLS_PLAINTEXT listener has to enable unauthenticated traffic | ERROR | none |
 | `pf-msk-unauthenticated-only-requires-no-tls-only` | AWS::MSK::Cluster | A cluster has to accept some kind of client | ERROR | none |
-| `pf-msk-vpc-connectivity-auth-not-at-create` | AWS::MSK::Cluster | Multi-VPC connectivity auth schemes cannot be enabled at create time | ERROR | none |
 | `pf-msk-zookeeper-access-not-at-create` | AWS::MSK::Cluster | ZookeeperAccess cannot be set while the cluster is created | ERROR | none |
 | `pf-neptune-backup-maintenance-overlap` | AWS::Neptune::DBCluster | The backup window and the maintenance window must not overlap | ERROR | none |
 | `pf-neptune-backup-retention-range` | AWS::Neptune::DBCluster | BackupRetentionPeriod must be at most 35 days | ERROR | none |
@@ -3658,6 +3671,8 @@
 | `pf-ssm-association-document` | AWS::SSM::Association | Association document checks: no DocumentVersion on Amazon-owned documents (a new document in this stack only has version 1), the document must be in the deploy region, Session documents cannot be associated, SyncCompliance MANUAL needs an AssociationId parameter, Automation documents with Targets need AutomationTargetParameterName, and Parameters must match the document declaration | ERROR | none |
 | `pf-ssm-association-schedule` | AWS::SSM::Association | Association schedules: rate() of at least 30 minutes with matching singular/plural unit; cron() only in the accepted forms (every 30 minutes, every 1/2/4/8/12 hours, a time every day or on one weekday, nth or last weekday of the month); at() only with ApplyOnlyAtCronInterval; ApplyOnlyAtCronInterval not with rate(); ScheduleOffset only with ApplyOnlyAtCronInterval and a #n/L weekday cron | ERROR | none |
 | `pf-ssm-association-targets` | AWS::SSM::Association | An association needs InstanceId or Targets; target keys are InstanceIds, aws:NoOpAutomationTag, resource-groups:Name, tag-key or tag:<key>, with non-empty values and well-formed instance ids | ERROR | none |
+| `pf-ssm-dhmc-self-managed-role-required` | AWS::SSM::DefaultHostManagementConfiguration | A SELF_MANAGED default host management configuration needs CustomerManagedRoleArn | ERROR | none |
+| `pf-ssm-dhmc-service-managed-no-role` | AWS::SSM::DefaultHostManagementConfiguration | A SERVICE_MANAGED default host management configuration takes no CustomerManagedRoleArn | ERROR | none |
 | `pf-ssm-document-content` | AWS::SSM::Document | Document Content must be JSON for DocumentFormat JSON, have mainSteps (2.x/0.3) or runtimeConfig (1.2), name every step uniquely with a known plugin/action, declare typed parameters that every {{ ref }} resolves to, and keep Automation step links (nextStep, onFailure, isEnd, outputs) consistent | ERROR | none |
 | `pf-ssm-document-enums` | AWS::SSM::Document | Document DocumentFormat is JSON, YAML or TEXT and DocumentType is spelled with AWS's case (CloudFormation validates the registry enum) | ERROR | cfn-schema |
 | `pf-ssm-document-name` | AWS::SSM::Document | Document Name must not start with aws-, amazon or amzn (case-insensitive) | ERROR | none |
@@ -3702,6 +3717,9 @@
 | `pf-sfn-logging-destination` | AWS::StepFunctions::StateMachine | LoggingConfiguration with Level other than OFF needs exactly one Destinations entry carrying CloudWatchLogsLogGroup.LogGroupArn, and a literal ARN must be a CloudWatch Logs log-group ARN ending in :* | ERROR | none |
 | `pf-sfn-logging-name-ascii` | AWS::StepFunctions::StateMachine | With CloudWatch Logs logging enabled (Level other than OFF) the StateMachineName may only contain 0-9, A-Z, a-z, . - and _ (non-ASCII names are accepted only without logging) | ERROR | none |
 | `pf-sfn-name-charset` | AWS::StepFunctions::StateMachine<br>AWS::StepFunctions::Activity | StateMachineName and Activity Name may not contain whitespace, brackets (< > { } [ ]), wildcards (? *), the special characters " # % \ ^ \| ~ ` $ & , ; : / or control characters (non-ASCII letters are accepted) | ERROR | none |
+| `pf-storagegateway-tape-kms-key-required` | AWS::StorageGateway::Tape | A KMS-encrypted tape needs KMSKey | ERROR | none |
+| `pf-storagegateway-tape-size-gib-aligned` | AWS::StorageGateway::Tape | TapeSizeInBytes is a whole number of GiB | ERROR | none |
+| `pf-storagegateway-tape-size-range` | AWS::StorageGateway::Tape | A virtual tape is 100 GiB to 15 TiB | ERROR | none |
 | `pf-synthetics-canary-active-tracing-runtime` | AWS::Synthetics::Canary | ActiveTracing is not available on the Python runtimes | ERROR | none |
 | `pf-synthetics-canary-browser-type-enum` | AWS::Synthetics::Canary | BrowserConfigs[].BrowserType must be CHROME or FIREFOX | ERROR | pending-engine |
 | `pf-synthetics-canary-code-handler-blueprint-exclusive` | AWS::Synthetics::Canary | Code.Handler cannot be combined with Code.BlueprintTypes | ERROR | none |

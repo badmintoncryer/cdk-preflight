@@ -12,4 +12,6 @@ violation contains make_diag_full("pf-asg-capacity-reservation-none-target-exclu
 	p := resolve(name, "Properties.CapacityReservationSpecification.CapacityReservationPreference")
 	p in ["none", "default"]
 	not _pf_aslib_absent_at(name, ["CapacityReservationSpecification", "CapacityReservationTarget"])
+	# An empty target names no reservation (#573).
+	object.get(input.resources[name].properties, ["CapacityReservationSpecification", "CapacityReservationTarget"], null) != {}
 }

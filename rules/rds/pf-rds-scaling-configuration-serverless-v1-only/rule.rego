@@ -17,5 +17,7 @@ violation contains make_diag_full("pf-rds-scaling-configuration-serverless-v1-on
 	"https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-rds-dbcluster.html") if {
 	some name in resources_of_type("AWS::RDS::DBCluster")
 	_pf_rds_has(name, "ScalingConfiguration")
+	# An empty block counts as absent (#573).
+	object.get(input.resources[name].properties, "ScalingConfiguration", null) != {}
 	_pf_rdsv1_notserverless(name)
 }

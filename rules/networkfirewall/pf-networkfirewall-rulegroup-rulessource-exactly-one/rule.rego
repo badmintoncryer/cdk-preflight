@@ -6,9 +6,11 @@ import rego.v1
 # empty RulesSource and one that names two kinds of rules reach the service.
 _pf_nfwrso_kinds := {"RulesString", "RulesSourceList", "StatefulRules", "StatelessRulesAndCustomActions"}
 
-_pf_nfwrso_count(name) := count(object.keys(rs) & _pf_nfwrso_kinds) if {
+# An empty StatefulRules counts as absent: accepted beside RulesString or RulesSourceList, rejected alone (#573).
+_pf_nfwrso_count(name) := n if {
 	rs := object.get(_pf_nfwlib_props(name), ["RuleGroup", "RulesSource"], null)
 	_pf_countable_entries(rs)
+	n := count([k | some k in _pf_nfwrso_kinds; rs[k] != []])
 }
 
 violation contains make_diag_full("pf-networkfirewall-rulegroup-rulessource-exactly-one", "ERROR", name,

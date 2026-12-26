@@ -59,7 +59,6 @@
         "Runtime": "python3.12",
         "Handler": "index.handler",
         "LoggingConfig": {
-          "LogFormat": "Text",
           "ApplicationLogLevel": "INFO"
         }
       }

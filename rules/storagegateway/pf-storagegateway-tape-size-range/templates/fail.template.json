@@ -1,0 +1,187 @@
+{
+  "Resources": {
+    "Sg": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "cdkpf tape gateway",
+        "VpcId": "vpc-4331593e"
+      }
+    },
+    "SgSelf": {
+      "Type": "AWS::EC2::SecurityGroupIngress",
+      "Properties": {
+        "GroupId": {
+          "Fn::GetAtt": [
+            "Sg",
+            "GroupId"
+          ]
+        },
+        "IpProtocol": "tcp",
+        "FromPort": 80,
+        "ToPort": 80,
+        "SourceSecurityGroupId": {
+          "Fn::GetAtt": [
+            "Sg",
+            "GroupId"
+          ]
+        }
+      }
+    },
+    "Vm": {
+      "Type": "AWS::EC2::Instance",
+      "Properties": {
+        "ImageId": "{{resolve:ssm:/aws/service/storagegateway/ami/VTL/latest}}",
+        "InstanceType": "m5.xlarge",
+        "NetworkInterfaces": [
+          {
+            "DeviceIndex": "0",
+            "AssociatePublicIpAddress": true,
+            "SubnetId": "subnet-2e0a500f",
+            "GroupSet": [
+              {
+                "Fn::GetAtt": [
+                  "Sg",
+                  "GroupId"
+                ]
+              }
+            ]
+          }
+        ],
+        "BlockDeviceMappings": [
+          {
+            "DeviceName": "/dev/xvda",
+            "Ebs": {
+              "DeleteOnTermination": true
+            }
+          }
+        ]
+      }
+    },
+    "Handle": {
+      "Type": "AWS::CloudFormation::WaitConditionHandle"
+    },
+    "KeyFetcher": {
+      "Type": "AWS::EC2::Instance",
+      "DependsOn": "SgSelf",
+      "Properties": {
+        "ImageId": "{{resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64}}",
+        "InstanceType": "t3.micro",
+        "NetworkInterfaces": [
+          {
+            "DeviceIndex": "0",
+            "AssociatePublicIpAddress": true,
+            "SubnetId": "subnet-2e0a500f",
+            "GroupSet": [
+              {
+                "Fn::GetAtt": [
+                  "Sg",
+                  "GroupId"
+                ]
+              }
+            ]
+          }
+        ],
+        "UserData": {
+          "Fn::Base64": {
+            "Fn::Sub": "#!/bin/bash\nfor i in $(seq 1 120); do\n  k=$(curl -s -m 8 -o /dev/null -D - \"http://${Vm.PrivateIp}/?activationRegion=${AWS::Region}\" | sed -nE 's/.*activationKey=([A-Z0-9-]+).*/\\1/p')\n  [ -n \"$k\" ] && break\n  sleep 5\ndone\ncurl -s -X PUT -H 'Content-Type:' --data-binary \"{\\\"Status\\\":\\\"$([ -n \"$k\" ] && echo SUCCESS || echo FAILURE)\\\",\\\"UniqueId\\\":\\\"key\\\",\\\"Reason\\\":\\\"ok\\\",\\\"Data\\\":\\\"$k\\\"}\" \"${Handle}\"\n"
+          }
+        }
+      }
+    },
+    "KeyReady": {
+      "Type": "AWS::CloudFormation::WaitCondition",
+      "DependsOn": "KeyFetcher",
+      "Properties": {
+        "Handle": {
+          "Ref": "Handle"
+        },
+        "Timeout": "1800",
+        "Count": 1
+      }
+    },
+    "FnRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+        ],
+        "Policies": [
+          {
+            "PolicyName": "gateway",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "storagegateway:ActivateGateway",
+                    "storagegateway:ListLocalDisks",
+                    "storagegateway:AddCache",
+                    "storagegateway:AddUploadBuffer",
+                    "storagegateway:DeleteGateway"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Fn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Timeout": 600,
+        "Role": {
+          "Fn::GetAtt": [
+            "FnRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import json\nimport time\n\nimport boto3\nimport cfnresponse\n\nsg = boto3.client('storagegateway')\n\n\ndef handler(event, context):\n    arn = event.get('PhysicalResourceId')\n    try:\n        if event['RequestType'] == 'Create':\n            key = list(json.loads(event['ResourceProperties']['Key']).values())[0]\n            region = context.invoked_function_arn.split(':')[3]\n            for attempt in range(10):\n                try:\n                    arn = sg.activate_gateway(ActivationKey=key, GatewayName='cdkpf-tape', GatewayTimezone='GMT', GatewayRegion=region, GatewayType='VTL')['GatewayARN']\n                    break\n                except sg.exceptions.InvalidGatewayRequestException:\n                    if attempt == 9:\n                        raise\n                    time.sleep(15)\n            if event['ResourceProperties'].get('Disks') == 'true':\n                disks = []\n                while len(disks) < 2:\n                    time.sleep(10)\n                    try:\n                        disks = [d['DiskId'] for d in sg.list_local_disks(GatewayARN=arn)['Disks'] if d['DiskAllocationType'] == 'AVAILABLE']\n                    except sg.exceptions.InvalidGatewayRequestException:\n                        pass\n                sg.add_cache(GatewayARN=arn, DiskIds=disks[:1])\n                sg.add_upload_buffer(GatewayARN=arn, DiskIds=disks[1:2])\n                time.sleep(20)\n        elif event['RequestType'] == 'Delete' and arn.startswith('arn:'):\n            sg.delete_gateway(GatewayARN=arn)\n        cfnresponse.send(event, context, 'SUCCESS', {}, arn)\n    except Exception as e:\n        cfnresponse.send(event, context, 'FAILED', {}, arn or 'none', reason='tape gateway fixture failed: ' + type(e).__name__)\n"
+        }
+      }
+    },
+    "Gateway": {
+      "Type": "Custom::TapeGateway",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "Fn",
+            "Arn"
+          ]
+        },
+        "Key": {
+          "Fn::GetAtt": [
+            "KeyReady",
+            "Data"
+          ]
+        }
+      }
+    },
+    "Tape": {
+      "Type": "AWS::StorageGateway::Tape",
+      "Properties": {
+        "GatewayARN": {
+          "Ref": "Gateway"
+        },
+        "TapeSizeInBytes": 106300440576
+      }
+    }
+  }
+}

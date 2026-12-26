@@ -19,6 +19,8 @@ violation contains make_diag_full("pf-apigwv2-http-transformation-templates", "E
 	some name in resources_of_type("AWS::ApiGatewayV2::Integration")
 	_pf_agvhtt_http(name)
 	_pf_agvhtt_present(name, "RequestTemplates")
+	# An empty map sends no template, and the create succeeds (#573).
+	object.get(input.resources[name].properties, "RequestTemplates", null) != {}
 }
 
 violation contains make_diag_full("pf-apigwv2-http-transformation-templates", "ERROR", name,

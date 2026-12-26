@@ -15,10 +15,10 @@
                 },
                 {
                   "StorageClass": "GLACIER",
-                  "TransitionInDays": 59
+                  "TransitionInDays": 60
                 }
               ],
-              "ExpirationInDays": 59
+              "ExpirationInDays": 60
             }
           ]
         }

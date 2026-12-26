@@ -1,0 +1,15 @@
+id: pf-storagegateway-tape-kms-key-required
+service: storagegateway
+benchRegion: us-east-1
+resourceTypes: [AWS::StorageGateway::Tape]
+severity: ERROR
+title: "A KMS-encrypted tape needs KMSKey"
+constraintSource: https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-storagegateway-tape.html
+upstream: none
+repro:
+  method: real-deploy
+  evidence: "monthly-verify run 51119387981 2026-12-22 us-east-1: KMSEncrypted true without KMSKey -> \"KMSEncrypted is set to true, but KMSKey is missing\" (ROLLBACK_COMPLETE); pass, KMSEncrypted true with KMSKey -> CREATE_COMPLETE. The converse is not enforced: CreateTapeWithBarcode on a gateway with a cache (run 51096372188) creates a tape with KMSKey and KMSEncrypted false or omitted"
+  expect: "KMSEncrypted is set to true, but KMSKey is missing"
+addedOn: 2026-12-22
+omissionFails:
+  - "AWS::StorageGateway::Tape.KMSKey"

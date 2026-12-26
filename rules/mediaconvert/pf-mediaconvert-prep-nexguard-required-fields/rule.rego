@@ -12,5 +12,7 @@ violation contains make_diag_full("pf-mediaconvert-prep-nexguard-required-fields
 	_pf_mclib_lit(pw)
 	nx := pw.NexguardFileMarkerSettings
 	_pf_mclib_lit(nx)
+	# MediaConvert accepts an empty block (#573).
+	nx != {}
 	object.get(nx, "License", "__pf_absent") == "__pf_absent"
 }

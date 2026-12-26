@@ -69,6 +69,8 @@ violation contains make_diag_full("pf-ssm-maintenance-window-task", "ERROR", nam
 	is_object(tip)
 	some k, _ in tip
 	k != _pf_ssmmt_blocks[t]
+	# An empty Step Functions block counts as absent; the empty Automation and Lambda blocks are still rejected (#573).
+	not _pf_ssmmt_empty(k, tip[k])
 }
 
 violation contains make_diag_full("pf-ssm-maintenance-window-task", "ERROR", name,
@@ -100,3 +102,5 @@ _pf_ssmmt_limit_error := {
 	"MaxConcurrency": "Max Concurrency must be a number greater than 0, or a percentage between 1 and 100",
 	"MaxErrors": "Max Errors must be a number of at least 0, or a percentage between 0 and 100",
 }
+
+_pf_ssmmt_empty("MaintenanceWindowStepFunctionsParameters", v) if v == {}

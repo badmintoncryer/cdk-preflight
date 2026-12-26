@@ -17,5 +17,7 @@ violation contains make_diag_full("pf-lambda-efs-requires-vpc", "ERROR", name,
 	some name in resources_of_type("AWS::Lambda::Function")
 	props := _pf_lefsv_props(name)
 	object.get(props, "FileSystemConfigs", "__pf_absent") != "__pf_absent"
+	# An empty list mounts nothing (#573).
+	props.FileSystemConfigs != []
 	object.get(props, "VpcConfig", "__pf_absent") == "__pf_absent"
 }

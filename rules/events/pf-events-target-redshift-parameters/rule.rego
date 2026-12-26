@@ -27,6 +27,8 @@ violation contains make_diag_full("pf-events-target-redshift-parameters", "ERROR
 	some name in resources_of_type("AWS::Events::Rule")
 	some t in _pf_evrs_params(name)
 	_pf_evrs_both(t.value.RedshiftDataParameters, "Sql", "Sqls")
+	# An empty Sqls counts as absent (#573).
+	t.value.RedshiftDataParameters.Sqls != []
 }
 
 violation contains make_diag_full("pf-events-target-redshift-parameters", "ERROR", name,

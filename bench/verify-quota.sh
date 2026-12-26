@@ -17,6 +17,7 @@
 set -u
 cd "$(dirname "$0")/.."
 REGION="${CDKPF_REGION:-us-east-1}"
+[ "${CDKPF_GUARD:-1}" = 0 ] || exec bash bench/guard.sh --region "$REGION" -- bash bench/verify-quota.sh "$@"
 STACK_PASS=cdkpf-quota-eip-pass
 STACK_FAIL=cdkpf-quota-eip-fail
 WORK=$(mktemp -d)

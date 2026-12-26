@@ -13,4 +13,6 @@ violation contains make_diag_full("pf-elbv2-lb-gwlb-no-security-groups", "ERROR"
 	some name in _pf_elb_lbs
 	_pf_elb_lbtype(name) == "gateway"
 	_pf_elb_has(name, "SecurityGroups")
+	# An empty list counts as absent (#573).
+	object.get(input.resources[name].properties, "SecurityGroups", null) != []
 }

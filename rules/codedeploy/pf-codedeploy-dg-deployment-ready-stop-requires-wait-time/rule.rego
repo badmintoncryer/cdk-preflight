@@ -8,7 +8,7 @@ _pf_cdstop_wait(dro) := w if {
 	w := _pf_codedeploylib_num(object.get(dro, "WaitTimeInMinutes", null))
 }
 
-_pf_cdstop_wait(dro) := 0 if {
+_pf_cdstop_wait(dro) := _pf_default("pf-codedeploy-dg-deployment-ready-stop-requires-wait-time", "DeploymentReadyOption.WaitTimeInMinutes") if {
 	not _pf_codedeploylib_has(dro, "WaitTimeInMinutes")
 }
 

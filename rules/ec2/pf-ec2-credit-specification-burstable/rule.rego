@@ -11,6 +11,8 @@ violation contains make_diag_full("pf-ec2-credit-specification-burstable", "ERRO
 	_pf_ec2cs_url) if {
 	some name in resources_of_type("AWS::EC2::Instance")
 	not _pf_ec2lib_absent(name, "CreditSpecification")
+	# An empty block sets no credit option (#573).
+	object.get(input.resources[name].properties, "CreditSpecification", null) != {}
 	it := resolve(name, "Properties.InstanceType")
 	is_string(it)
 	not input.resources[it]

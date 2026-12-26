@@ -7,6 +7,6 @@ constraintSource: https://docs.aws.amazon.com/batch/latest/APIReference/API_Crea
 upstream: none
 repro:
   method: real-deploy
-  evidence: "bench 2026-09-12 us-east-1: fail template -> \"Cannot create an UNMANAGED Fargate Compute Environment.\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE."
+  evidence: "bench 2026-09-12 us-east-1: fail template -> \"Cannot create an UNMANAGED Fargate Compute Environment.\" (ROLLBACK_COMPLETE); pass template CREATE_COMPLETE. bench 2026-12-22 ap-northeast-1: fail template with a ServiceRole -> the same message (ROLLBACK_COMPLETE)."
   expect: "Cannot create an UNMANAGED Fargate Compute Environment"
 addedOn: 2026-09-03

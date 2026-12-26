@@ -1,18 +1,16 @@
 {
   "Resources": {
-    "Role": {
-      "Type": "AWS::IAM::Role",
+    "Policy": {
+      "Type": "AWS::IAM::ManagedPolicy",
       "Properties": {
-        "RoleName": "テスト用",
-        "AssumeRolePolicyDocument": {
+        "ManagedPolicyName": "テスト用",
+        "PolicyDocument": {
           "Version": "2012-10-17",
           "Statement": [
             {
               "Effect": "Allow",
-              "Principal": {
-                "Service": "ec2.amazonaws.com"
-              },
-              "Action": "sts:AssumeRole"
+              "Action": "s3:ListAllMyBuckets",
+              "Resource": "*"
             }
           ]
         }

@@ -11,5 +11,7 @@ violation contains make_diag_full("pf-ecs-fargate-ephemeral-storage-ec2", "ERROR
 	_pf_ecs_has(name, "EphemeralStorage")
 	rc := resolve(name, "Properties.RequiresCompatibilities")
 	is_array(rc)
+	# An empty list requires no launch type, and the register call succeeds (#573).
+	rc != []
 	not "FARGATE" in rc
 }

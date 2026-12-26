@@ -16,6 +16,9 @@ case "$SPEC" in
   *.*of*) SHARD="${SPEC##*.}"; SHARDS="${SHARD##*of}"; SHARD="${SHARD%%of*}" ;;
 esac
 [ -d "rules/$SVC" ] || { echo "service not found: $SVC"; exit 1; }
+# 手で動かしたときは全体を 1 度包む。月次は CDKPF_GUARD=0 で呼び、並列のシャードが全部終わってから report ジョブが照合する
+[ "${CDKPF_GUARD:-1}" = 0 ] || exec bash bench/guard.sh -- bash bench/verify-all.sh "$@"
+export CDKPF_GUARD=0
 mkdir -p bench/out
 OUT="bench/out/$SPEC.jsonl"
 : > "$OUT"

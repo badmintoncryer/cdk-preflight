@@ -15,5 +15,9 @@ violation contains make_diag_full("pf-dynamodb-global-table-read-settings-multi-
 	is_object(props)
 	some prop in ["ReadProvisionedThroughputSettings", "ReadOnDemandThroughputSettings"]
 	object.get(props, prop, "__pf_absent") != "__pf_absent"
+	# An empty ReadProvisionedThroughputSettings counts as absent; an empty ReadOnDemandThroughputSettings still fails the create (#573).
+	not _pf_ddbgtrs_empty(prop, props[prop])
 	object.get(props, "GlobalTableSourceArn", "__pf_absent") == "__pf_absent"
 }
+
+_pf_ddbgtrs_empty("ReadProvisionedThroughputSettings", v) if v == {}
