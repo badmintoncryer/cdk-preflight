@@ -19,6 +19,8 @@ sweep.sh は「スタック」「cdkpf タグ」「種類ごとに書いた一�
           包んだとき（--template）に、そのテンプレートに書いた名前と一致する
   weak    名前かタグに cdkpf が入っているだけ。1 ルールか 1 コマンドを包んだとき（--stacks）に、そのあいだに
           現れたものなら消す。月次と毎日の確認では報告だけ（並行している手元の実験を壊さないため）
+  alike   フィクスチャに書いた名前と同じか、同じ書き出しの名前（pfrss-… など）。cdkpf が付かない名前で前から
+          残っているものを見逃さないための報告だけの印で、消さない
   none    snapshot のあとに現れたが、証拠が無い。消さずに報告する
 今あるスタックの持ち物は、誰のスタックでも触らない。常設のもの（KEEP）も触らない。
 
@@ -146,6 +148,47 @@ def types_in(path):
     return {r['Type'] for r in res.values() if isinstance(r, dict) and str(r.get('Type', '')).startswith('AWS::')}
 
 
+# どのアカウントにも最初からある名前。フィクスチャも使うが、残り物ではない
+RESERVED = {'default', 'primary', 'awsdatacatalog', 'aws-runshellscript', 'dms-vpc-role'}
+
+
+def own_name(kind, key):
+    """そのリソース自身の名前のプロパティか（ServiceName や EngineName のように、ほかのものを指す名前は外す）"""
+    return key == 'Name' or (key.endswith('Name') and key[:-4].lower() in kind.rsplit('::', 1)[-1].lower())
+
+
+def fixture_names():
+    """{型: (固定の名前, 名前の書き出し)}。書き出しは Fn::Join / Fn::Sub の先頭の文字列で、スタックごとに後ろが変わるもの"""
+    out = {}
+    for f in glob.glob(os.path.join(ROOT, 'rules/*/*/templates/*.json')):
+        with open(f) as fh:
+            res = json.load(fh).get('Resources') or {}
+        for r in res.values():
+            fixed, starts = out.setdefault(r.get('Type'), (set(), set()))
+            for k, v in (r.get('Properties') or {}).items():
+                if not own_name(r['Type'], k):
+                    continue
+                start = None
+                if isinstance(v, dict) and isinstance(v.get('Fn::Sub'), (str, list)):
+                    s = v['Fn::Sub'] if isinstance(v['Fn::Sub'], str) else v['Fn::Sub'][0]
+                    v, start = (s, None) if '${' not in s else (None, s.split('${')[0])
+                elif isinstance(v, dict) and isinstance(v.get('Fn::Join'), list):
+                    sep, parts = v['Fn::Join']
+                    start = parts[0] + sep if isinstance(parts, list) and parts and isinstance(parts[0], str) else None
+                if isinstance(v, str) and len(v) >= 4 and v.lower() not in RESERVED:
+                    fixed.add(v)
+                # /aws/… や arn:… は AWS の決まった書き出しで、検証の印にならない
+                if start and len(start) >= 5 and not re.match(r'/aws/|arn:|aws-|CodeDeployDefault', start):
+                    starts.add(start)
+    return out
+
+
+def alike(kind, ident, p, fixtures):
+    fixed, starts = fixtures.get(kind, ((), ()))
+    own = [ident, re.split(r'[/:|]', ident)[-1]] + [v for k, v in p.items() if own_name(kind, k) and isinstance(v, str)]
+    return any(t in fixed or t.startswith(tuple(starts)) for t in own)
+
+
 def template_types(paths):
     """1 ルールだけを包むとき: テンプレートの型と副産物の型。probe（Lambda）が API で直接作るものは、
     ロールに書いた <service>:Create* から、そのサービスの型を丸ごと足す"""
@@ -268,7 +311,7 @@ def owned(kind, region, ident, p, live):
     return False
 
 
-def evidence(kind, region, ident, p, uuids, new, args, literals):
+def evidence(kind, region, ident, p, uuids, new, args, literals, fixtures):
     text = names(ident, p)
     if any(STRONG.search(t) for t in text) or any(u in uuids for t in text for u in UUID.findall(t)):
         return 'strong'
@@ -278,6 +321,8 @@ def evidence(kind, region, ident, p, uuids, new, args, literals):
         return 'run'
     if any(WEAK.search(t) for t in text):
         return 'weak'
+    if alike(kind, ident, p, fixtures):
+        return 'alike'
     return 'none' if new else None
 
 
@@ -375,7 +420,9 @@ def finish_stacks(path, say):
 
 
 def label(kind, ident, ev):
-    if PUBLIC and ev == 'none' and not OPAQUE.match(ident):
+    # alike は、識別子がフィクスチャの名前そのものなら出してよい。ARN や URL には、ほかの名前が混じる
+    hide = ev == 'none' or (ev == 'alike' and re.search(r'[/:|]', ident))
+    if PUBLIC and hide and not OPAQUE.match(ident):
         return f'{kind} <name withheld, sha256 {digest((kind, ident))}>'
     return f'{kind} {ident}'
 
@@ -453,6 +500,7 @@ def cmd_check(args):
         return 4
     before = set(base['ids']) if base else None
     literals = template_literals(args.template)
+    fixtures = {} if args.stacks else fixture_names()  # 1 コマンドを包んだときは、前からあるものは見ない
     unread = [k for k, why in sorted(errors.items()) if base and k not in base['errors']]
     if unread:
         say(f'could not list {len(unread)} kinds that were readable before the run: {", ".join(unread[:10])}')
@@ -463,14 +511,14 @@ def cmd_check(args):
     for key, p in found.items():
         kind, _r, ident = key
         new = before is not None and digest(key) not in before and f'{kind}|{key[1]}' not in base['errors']
-        named = any(WEAK.search(t) or any(u in uuids for u in UUID.findall(t)) for t in names(ident, p))
+        named = any(WEAK.search(t) or any(u in uuids for u in UUID.findall(t)) for t in names(ident, p)) or alike(kind, ident, p, fixtures)
         if new or (named and not args.stacks):  # 1 コマンドを包んだときは、そのあいだに現れたものだけを見る
             cands.append((key, new))
         elif not base and not args.template and kind not in CLI_KINDS and kind not in NO_READ and not any(k.endswith('Name') for k in p):
             lookup.append(key)
     with concurrent.futures.ThreadPoolExecutor(JOBS) as ex:
         for key, p in zip(lookup, ex.map(lambda k: read(*k), lookup)):
-            if p and any(WEAK.search(t) for t in names(key[2], p)):
+            if p and (any(WEAK.search(t) for t in names(key[2], p)) or alike(key[0], key[2], p, fixtures)):
                 cands.append((key, False))
     if cands and SETTLE:
         time.sleep(SETTLE)  # 作成中・削除中のものと、一覧の遅れを落ち着かせる
@@ -487,7 +535,7 @@ def cmd_check(args):
         p = {**found[key], **p}
         if keep(kind, ident, p) or owned(kind, region, ident, p, live[region]):
             return None
-        ev = evidence(kind, region, ident, p, uuids, new, args, literals)
+        ev = evidence(kind, region, ident, p, uuids, new, args, literals, fixtures)
         if ev is None or (ev == 'none' and kind in CHURN):
             return None
         ours = ev in ('strong', 'run') or (ev == 'weak' and new and args.stacks)
@@ -519,6 +567,7 @@ def cmd_check(args):
     for key, ev, d in todo:
         if not d:
             note = {'none': 'appeared during the run, nothing ties it to the verification; not deleted',
+                    'alike': 'named like a fixture, nothing else ties it to the verification; not deleted',
                     'weak': 'named cdkpf, not from a bench stack; not deleted'}.get(ev, 'not deleted (no --delete)')
             say(f'{label(key[0], key[2], ev)} ({key[1]}) {note}')
 
