@@ -63,6 +63,8 @@ if [ "${1:-}" = --deleted ]; then statuses+=(DELETE_COMPLETE); shift; fi
 [ $# -ge 2 ] || { echo "$usage" >&2; exit 2; }
 out=$1
 shift
+# 環境変数のキーは AWS_PROFILE より優先されるので、プロファイルを選んだときは外す
+[ -z "${AWS_PROFILE:-}" ] || unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 account=$(aws sts get-caller-identity --query Account --output text)
 if [ "$1" = all ]; then
   # shellcheck disable=SC2046
