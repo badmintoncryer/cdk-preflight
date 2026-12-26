@@ -7,10 +7,11 @@
  * どちらもコミット内容とレンダリング結果がずれる経路が無い。
  */
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import * as YAML from 'yaml';
 import { OMISSION_SHARD_SERVICES } from './omission-table';
-import { boundaryProblem, crossFieldProblem, collectLibs, collectRules, defaultsProblems, DEFAULTS_MODULE, docOnlyProblem, evidenceProblem, EXPECT_REQUIRED_FROM, expectProblem, headerProblem, nameCollisions, readDefaults, regressionProblem, variantProblem, monthlySkipProblem, renderDocs, renderGenerated, renderSupported, severityProblem, supersededProblem, topLevelNames, uncoveredFindings } from '../scripts/bundle-rules';
+import { boundaryProblem, crossFieldProblem, collectLibs, collectRules, defaultsProblems, DEFAULTS_MODULE, docOnlyProblem, evidenceProblem, EXPECT_REQUIRED_FROM, expectProblem, headerProblem, nameCollisions, readBundle, readDefaults, regressionProblem, variantProblem, monthlySkipProblem, renderDocs, renderGenerated, renderSupported, severityProblem, supersededProblem, topLevelNames, uncoveredFindings } from '../scripts/bundle-rules';
 import { confidenceProblems, listRegistryProblems, literalLists, readLists, violationBlocks } from '../scripts/confidence';
 import { lintProblems, lintRego, lintRules } from '../scripts/lint-rules';
 import { readOmissionBaseline } from '../scripts/omission-sweep';
@@ -51,6 +52,30 @@ test('the renderers drop no rule', () => {
   // （ApiGateway と AppSync の両方に ApiKey がある）ので、名前ではなく本数の総和で見る。
   const tallied = [...supported.matchAll(/\((\d+)\)/g)].reduce((n, m) => n + Number(m[1]), 0);
   expect(tallied).toBe(rules.reduce((n, r) => n + r.resourceTypes.length, 0));
+});
+
+/**
+ * ルールを別のリポジトリへ移しても、利用者に届く中身が変わらないこと。束を経由して作ったものが、
+ * rules/ から直接作ったものと 1 文字も違わないことを見る。
+ */
+test('a rule bundle renders exactly what rules/ renders', () => {
+  const rules = collectRules(root);
+  const libs = collectLibs(root);
+  const foreign = { ...rules[0], id: 'other-example', service: 'other', resourceTypes: ['other_type'] };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-preflight-bundle-'));
+  const file = path.join(dir, 'rules.json');
+  try {
+    fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, version: '0.0.0', libs, rules: [...rules, foreign] }));
+    const b = readBundle(file);
+    // 3MB の文字列の差分を jest に作らせないよう、比べた結果だけを見る
+    expect(renderGenerated(b.rules, b.libs) === renderGenerated(rules, libs)).toBe(true);
+    expect(renderDocs(b.rules) === renderDocs(rules)).toBe(true);
+
+    fs.writeFileSync(file, JSON.stringify({ schemaVersion: 2, version: '0.0.0', libs, rules }));
+    expect(() => readBundle(file)).toThrow(/schemaVersion 2 is not supported/);
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
 });
 
 // ルール表は test/rules.shard*.test.ts に分割して jest の並列に乗せている。シャードを

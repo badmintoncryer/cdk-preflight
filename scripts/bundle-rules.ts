@@ -923,8 +923,8 @@ function withSupported(readme: string, rules: BundledRule[]): string {
   return readme.slice(0, start) + renderSupported(rules) + readme.slice(end + SUPPORTED_END.length);
 }
 
-if (require.main === module) {
-  const root = path.join(__dirname, '..');
+/** rules/ を読み、ルールどうしの整合（名前の衝突、省略時の値の宣言）まで確かめる。 */
+function fromRulesDir(root: string): { rules: BundledRule[]; libs: BundledLib[] } {
   const rules = collectRules(root);
   const libs = collectLibs(root);
   const collisions = nameCollisions([
@@ -937,6 +937,27 @@ if (require.main === module) {
     ...libs.filter((l) => l.name !== DEFAULTS_MODULE).map((l) => ({ owner: l.name, rego: l.rego })),
   ]);
   if (undeclared.length > 0) throw new Error(`rules/_defaults.yaml:\n  ${undeclared.join('\n  ')}`);
+  return { rules, libs };
+}
+
+/**
+ * rules/ の代わりに、別のリポジトリで 1 つのファイルにまとめたルールの束を読む。検証は束を作る側が
+ * 済ませているので、ここでは読める形かどうかだけを見る。CloudFormation の型を 1 つも見ないルールは
+ * テンプレートに対して鳴りようがないので載せない。
+ */
+export function readBundle(file: string): { rules: BundledRule[]; libs: BundledLib[] } {
+  const b = JSON.parse(fs.readFileSync(file, 'utf8')) as { schemaVersion?: number; rules: BundledRule[]; libs: BundledLib[] };
+  if (b.schemaVersion !== 1) throw new Error(`${file}: schemaVersion ${b.schemaVersion} is not supported (expected 1)`);
+  const rules = b.rules.filter((r) => r.resourceTypes.some((t) => t === '*' || t.includes('::')));
+  if (rules.length === 0) throw new Error(`${file}: no rules found`);
+  return { rules, libs: b.libs };
+}
+
+if (require.main === module) {
+  const root = path.join(__dirname, '..');
+  // CDKPF_RULES_BUNDLE=<rules.json> を渡すと、rules/ ではなくその束から作る（生成物は同じになる）
+  const bundle = process.env.CDKPF_RULES_BUNDLE;
+  const { rules, libs } = bundle ? readBundle(bundle) : fromRulesDir(root);
 
   // 既定は src/rules.generated.ts だけ（gitignore 済みのビルド生成物）。--docs を付けたときだけ
   // コミット対象の docs/rules.md と README を書く。ルール追加 PR がこの 2 つを触らないので、
