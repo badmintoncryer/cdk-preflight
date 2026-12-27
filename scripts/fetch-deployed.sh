@@ -2,7 +2,7 @@
 # デプロイ済みスタックのテンプレートを集める（scripts/deployed-sweep.ts の入力）。
 #
 # CREATE_COMPLETE / UPDATE_COMPLETE / IMPORT_COMPLETE のスタックは、そのテンプレートでデプロイが通った証拠。
-# UPDATE_ROLLBACK_COMPLETE も、GetTemplate が返すのは戻った先（直前に通った）テンプレートなので含める。
+# UPDATE_ROLLBACK_COMPLETE は集めない: GetTemplate が戻った先と失敗した更新のどちらを返すか、ドキュメントに無く未確認。
 # 削除済みのスタックも 90 日間は StackId で読める。--deleted を付けると、削除の直前に上のどれかの状態だったものを足す
 # （作成に失敗して消えたスタックは、通った証拠にならないので除く）。
 # 全ルールを掛けて ERROR が出れば、ほぼ誤検知の候補になる。読み取り（ListStacks / DescribeStacks / DescribeStackEvents /
@@ -34,8 +34,8 @@ if [ "${1:-}" = --one ]; then
       exit 0
     fi
     case "$last" in
-      CREATE_COMPLETE | UPDATE_COMPLETE | IMPORT_COMPLETE | UPDATE_ROLLBACK_COMPLETE) ;;
-      *) echo "skip (never deployed: ${last:-no events}): $region $stack" >&2; exit 0 ;;
+      CREATE_COMPLETE | UPDATE_COMPLETE | IMPORT_COMPLETE) ;;
+      *) echo "skip (last state before the delete: ${last:-no events}): $region $stack" >&2; exit 0 ;;
     esac
   fi
   if ! aws cloudformation get-template --region "$region" --stack-name "$id" --template-stage Processed \
@@ -58,7 +58,7 @@ if [ "${1:-}" = --one ]; then
 fi
 
 usage='usage: fetch-deployed.sh [--deleted] <out-dir> <region|all> [region ...]'
-statuses=(CREATE_COMPLETE UPDATE_COMPLETE IMPORT_COMPLETE UPDATE_ROLLBACK_COMPLETE)
+statuses=(CREATE_COMPLETE UPDATE_COMPLETE IMPORT_COMPLETE)
 if [ "${1:-}" = --deleted ]; then statuses+=(DELETE_COMPLETE); shift; fi
 [ $# -ge 2 ] || { echo "$usage" >&2; exit 2; }
 out=$1
@@ -67,8 +67,10 @@ shift
 [ -z "${AWS_PROFILE:-}" ] || unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 account=$(aws sts get-caller-identity --query Account --output text)
 if [ "$1" = all ]; then
-  # shellcheck disable=SC2046
-  set -- $(aws ec2 describe-regions --region us-east-1 --query 'Regions[].RegionName' --output text)
+  # 先に変数に受ける。set -- $(...) は aws が失敗しても 0 で終わり、何も集めないまま成功に見える
+  regions=$(aws ec2 describe-regions --region us-east-1 --query 'Regions[].RegionName' --output text)
+  # shellcheck disable=SC2086
+  set -- $regions
 fi
 for region in "$@"; do
   dir="$out/$account/$region"
