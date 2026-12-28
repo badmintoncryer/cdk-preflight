@@ -125,6 +125,7 @@ const bundleRules = project.addTask('bundle-rules', {
 bundleRules.spawn(fetchRules);
 bundleRules.exec('ts-node --project test/tsconfig.json scripts/bundle-rules.ts');
 project.preCompileTask.spawn(bundleRules);
+project.postCompileTask.exec('node scripts/drop-source-map.cjs');
 
 // コミット対象の docs/rules.md と README（バッジ・リソース表）を書くのはこのタスクだけ。
 // main では release の self mutation がこれを回して数字を合わせる。

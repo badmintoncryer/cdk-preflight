@@ -21,8 +21,9 @@ import {
   prune,
   templateResourceTypes,
   validateTemplate,
+  withLibs,
 } from '../src/private/enforce';
-import { BUNDLED_RULES, type BundledRuleData } from '../src/rules.generated';
+import { BUNDLED_LIBS, BUNDLED_RULES, type BundledRuleData } from '../src/rules.generated';
 
 function tmpOut(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-preflight-test-'));
@@ -99,6 +100,25 @@ describe('observe mode (enforce: false)', () => {
     expect(rules).toContain('pf-ec2-sg-port-range');
     // 組み込みルール（スキーマ enum 検証）が失われていないこと
     expect(rules).toContain('W3030');
+  });
+
+  // エンジンは使い回すが、載せるルールは出てきたリソースタイプの分だけ。前の App に無かったタイプでも鳴ること
+  test('a later app with other resource types is checked against their rules', () => {
+    const first = makeApp();
+    Preflight.apply(first, { enforce: false });
+    new sqs.CfnQueue(new Stack(first, 'S'), 'Q', { queueName: 'orders.fifo' });
+    first.synth();
+    expect(readReport(first).map((v) => v.ruleName)).toContain('pf-sqs-fifo-name-suffix');
+
+    const second = makeApp();
+    Preflight.apply(second, { enforce: false });
+    const stack = new Stack(second, 'S', { env: { region: 'us-east-1', account: '123456789012' } });
+    addBadSecurityGroup(stack);
+    new sqs.CfnQueue(stack, 'Q', { queueName: 'orders.fifo' });
+    second.synth();
+    const rules = readReport(second).map((v) => v.ruleName);
+    expect(rules).toContain('pf-ec2-sg-port-range');
+    expect(rules).toContain('pf-sqs-fifo-name-suffix');
   });
 
   test('issue #432: reports a violation inside a NestedStack', () => {
@@ -960,6 +980,28 @@ describe('service-level rule modules', () => {
   test('every bundled rule body survives the merge', () => {
     const merged = mergeRuleModules(BUNDLED_RULES).map((m) => m.content).join('\n');
     for (const r of BUNDLED_RULES) expect(merged).toContain(`"${r.id}"`);
+  });
+});
+
+describe('shared helpers', () => {
+  const defines = (rego: string) => [...rego.matchAll(/^(?:default\s+)?(_pf_\w+)/gm)].map((m) => m[1]);
+  const owner = new Map(BUNDLED_LIBS.flatMap((l) => defines(l.rego).map((n) => [n, l.name] as const)));
+
+  // 足りないヘルパーがあると、そのルールは評価できない。どのモジュールでも、使う名前の定義が揃っていること
+  test('every helper that a module or its helpers name is loaded', () => {
+    for (const m of mergeRuleModules(BUNDLED_RULES)) {
+      const loaded = withLibs([m]);
+      const names = new Set(loaded.map((l) => l.name));
+      const used = loaded.flatMap((l) => l.content.match(/_pf_\w+/g) ?? []);
+      const missing = [...new Set(used)].filter((n) => owner.has(n) && !names.has(owner.get(n)!));
+      expect([m.name, missing]).toEqual([m.name, []]);
+      expect(loaded[loaded.length - 1]).toBe(m);
+    }
+  });
+
+  test('helpers that nothing names are left out', () => {
+    const [sqsRules] = mergeRuleModules(BUNDLED_RULES.filter((r) => r.service === 'sqs'));
+    expect(withLibs([sqsRules]).length).toBeLessThan(BUNDLED_LIBS.length / 2);
   });
 });
 
