@@ -125,6 +125,7 @@ const bundleRules = project.addTask('bundle-rules', {
 bundleRules.spawn(fetchRules);
 bundleRules.exec('ts-node --project test/tsconfig.json scripts/bundle-rules.ts');
 project.preCompileTask.spawn(bundleRules);
+project.postCompileTask.exec('node scripts/drop-source-map.cjs');
 
 // コミット対象の docs/rules.md と README（バッジ・リソース表）を書くのはこのタスクだけ。
 // main では release の self mutation がこれを回して数字を合わせる。
@@ -278,5 +279,16 @@ releaseWorkflow.file!.patch(
   JsonPatch.add(`/jobs/release/steps/${releaseStepIndex}`, selfMutationCommit),
   JsonPatch.add('/jobs/release/steps/-', selfMutationPush),
 );
+
+// Action はタグでなく commit で固定する（タグは後から差し替えられる）。版は projen が選んだもののまま。
+// projen を上げて版が変わったら、ここも合わせる。合っていない Action はタグのまま workflow に出る。
+const pins: Record<string, string> = {
+  'actions/setup-node@v7.0.0': 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020',
+  'actions/setup-node@v7.2.0': 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce',
+  'actions/setup-python@v7.1.0': 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0',
+  'amannn/action-semantic-pull-request@v6.1.4': 'amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5',
+  'pnpm/action-setup@v6.1.1': 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115',
+};
+for (const [tag, commit] of Object.entries(pins)) project.github!.actions.set(tag, commit);
 
 project.synth();
