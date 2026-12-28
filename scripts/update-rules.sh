@@ -30,7 +30,7 @@ const fs = require('fs');
 const [, , before, after, out, compare] = process.argv;
 const read = (f) => {
   const b = JSON.parse(fs.readFileSync(f, 'utf8'));
-  return [new Map(b.rules.filter((r) => r.service !== 'terraform').map((r) => [r.id, JSON.stringify(r)])), JSON.stringify(b.libs)];
+  return [new Map(b.rules.filter((r) => r.service !== 'terraform' && r.cfn !== false).map((r) => [r.id, JSON.stringify(r)])), JSON.stringify(b.libs)];
 };
 const [[a, libsA], [b, libsB]] = [read(before), read(after)];
 const added = [...b.keys()].filter((id) => !a.has(id));
