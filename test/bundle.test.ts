@@ -40,12 +40,13 @@ test('no module has a header other than package cdk_preflight and import rego.v1
   }
 });
 
-test('rules without a CloudFormation type are left out, and an unknown format is refused', () => {
+test('rules about what CloudFormation does not have are left out, and an unknown format is refused', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-preflight-bundle-'));
   const file = path.join(dir, 'rules.json');
   const foreign = { ...rules[0], id: 'tf-example', service: 'terraform', resourceTypes: ['aws_example'] };
+  const missing = { ...rules[0], id: 'pf-example', cfn: false };
   try {
-    fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, libs: [], rules: [rules[0], foreign] }));
+    fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, libs: [], rules: [rules[0], foreign, missing] }));
     expect(readBundle(file).rules.map((r) => r.id)).toEqual([rules[0].id]);
     fs.writeFileSync(file, JSON.stringify({ schemaVersion: 2, libs: [], rules }));
     expect(() => readBundle(file)).toThrow(/schemaVersion 2 is not supported/);

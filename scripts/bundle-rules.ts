@@ -141,13 +141,16 @@ function withSupported(readme: string, rules: BundledRule[]): string {
 
 /**
  * 共通ルールの束（1 つのファイル）を読む。検証は束を作る側（aws-preflight-rules）が
- * 済ませているので、ここでは読める形かどうかだけを見る。CloudFormation の型を 1 つも見ないルールは
- * テンプレートに対して鳴りようがないので載せない。
+ * 済ませているので、ここでは読める形かどうかだけを見る。CloudFormation の型を 1 つも見ないルールと、
+ * CloudFormation に無い名前を見るルール（cfn: false）は、テンプレートに対して鳴りようがないので載せない。
  */
 export function readBundle(file: string): { rules: BundledRule[]; libs: BundledLib[] } {
-  const b = JSON.parse(fs.readFileSync(file, 'utf8')) as { schemaVersion?: number; rules: BundledRule[]; libs: BundledLib[] };
+  // cfn と rejectedBy は載せるルールを選ぶための印で、利用者に配る形には要らない
+  type Packed = BundledRule & { cfn?: false; rejectedBy?: string };
+  const b = JSON.parse(fs.readFileSync(file, 'utf8')) as { schemaVersion?: number; rules: Packed[]; libs: BundledLib[] };
   if (b.schemaVersion !== 1) throw new Error(`${file}: schemaVersion ${b.schemaVersion} is not supported (expected 1)`);
-  const rules = b.rules.filter((r) => r.resourceTypes.some((t) => t === '*' || t.includes('::')));
+  const rules = b.rules.filter((r) => r.cfn !== false && r.resourceTypes.some((t) => t === '*' || t.includes('::')))
+    .map(({ cfn: _cfn, rejectedBy: _rejectedBy, ...r }): BundledRule => r);
   if (rules.length === 0) throw new Error(`${file}: no rules found`);
   return { rules, libs: b.libs };
 }
