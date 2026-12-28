@@ -1115,7 +1115,7 @@
 | `pf-cloudtrail-trail-s3-data-resource-value-suffix` | AWS::CloudTrail::Trail | An S3 data resource value must name an object prefix, not a bare bucket ARN | ERROR | none |
 | `pf-cloudtrail-trail-selectors-exclusive` | AWS::CloudTrail::Trail | A trail cannot set both EventSelectors and AdvancedEventSelectors | ERROR | none |
 | `pf-cloudwatch-alarm-action-region` | AWS::CloudWatch::Alarm | SNS, Lambda, Systems Manager and Auto Scaling alarm actions must be in the alarm's Region | ERROR | none |
-| `pf-cloudwatch-alarm-action-vendor` | AWS::CloudWatch::Alarm | Alarm actions accept only the CloudWatch action vendors | ERROR | none |
+| `pf-cloudwatch-alarm-action-vendor` | AWS::CloudWatch::Alarm | Alarm actions accept only the CloudWatch action vendors | WARN | none |
 | `pf-cloudwatch-alarm-actions-max` | AWS::CloudWatch::Alarm | Each alarm action list holds at most 5 ARNs | ERROR | none |
 | `pf-cloudwatch-alarm-anomaly-autoscaling-action` | AWS::CloudWatch::Alarm | An anomaly-detection alarm cannot carry an Auto Scaling action | ERROR | none |
 | `pf-cloudwatch-alarm-comparison-operator-enum` | AWS::CloudWatch::Alarm | ComparisonOperator must be one of the API's operator values | ERROR | none |
