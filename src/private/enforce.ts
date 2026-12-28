@@ -661,10 +661,7 @@ function regoEngineCached(engineModule: any, rules: BundledRuleData[], region?: 
 }
 
 function buildRegoEngine(engineModule: any, rules: BundledRuleData[], region?: string, account?: string): any {
-  const customRules = [
-    ...BUNDLED_LIBS.map((l) => ({ name: l.name, content: l.rego })),
-    ...mergeRuleModules(rules),
-  ];
+  const customRules = withLibs(mergeRuleModules(rules));
   if (region !== undefined) {
     customRules.push(deployEnvironmentModule(region, account));
   }
@@ -672,30 +669,36 @@ function buildRegoEngine(engineModule: any, rules: BundledRuleData[], region?: s
 }
 
 // 観測モード（enforce: false）は CDK 組み込みの CloudFormationValidatePlugin に相乗りする。
-// あちらはコンストラクタでエンジンを 1 つ作って free() しないので、同じプロセスで App を
-// 作り直すたびにインスタンスが積み上がり、regoEngineCached と同じ超線形の悪化を起こす
+// あちらは作ったエンジンを自分から free() しないので、同じプロセスで App を作り直すたびに
+// インスタンスが積み上がり、regoEngineCached と同じ超線形の悪化を起こす
 // （実測 2026-09-13: 同じルールセットで 4 回 synth して 36s -> 95s -> 131s -> 178s）。
 // ルールセットが変わらない限りプラグインごと使い回す。
-// ponytail: キーが変わったときに古いエンジンは free() しない（エンジンは CDK 側の
-// private フィールドで、触るには内部実装に手を入れることになる）。設定違いの Stage が
-// N 個あれば N 個積むが、実アプリでは 1〜2 個。積み上がりが問題になるなら、そのときに
-// アップストリームへ free/dispose を入れてもらう。
+// ponytail: キーが変わったときに古いエンジンは片付けない。設定違いの Stage が N 個あれば N 個積むが、
+// 実アプリでは 1〜2 個。
 let cachedObservePlugin: { key: string; plugin: ConditionAwarePlugin } | undefined;
 export function observePluginCached(rules: BundledRuleData[]): ConditionAwarePlugin {
   const key = rules.map((r) => r.id).join(',');
   if (cachedObservePlugin?.key !== key) {
-    const regoRules = [
-      ...BUNDLED_LIBS.map((l) => ({ name: l.name, content: l.rego })),
-      ...mergeRuleModules(rules),
-    ];
-    cachedObservePlugin = {
-      key,
-      plugin: new ConditionAwarePlugin((region, account) => new CloudFormationValidatePlugin({
-        regoRules: region === undefined ? regoRules : [...regoRules, deployEnvironmentModule(region, account)],
-      })),
-    };
+    cachedObservePlugin = { key, plugin: new ConditionAwarePlugin(rules) };
   }
   return cachedObservePlugin.plugin;
+}
+
+/**
+ * 組み込みプラグインのエンジンのメモリを返す、aws-cdk-lib の内部の口。無い版（2.267.0 など）では、作り直すたびに
+ * エンジンが積み上がって WASM のメモリが尽き、指摘が消える（実測）。そこでは刈り込まず、全ルールの 1 つで通す。
+ */
+const DISPOSE = (CloudFormationValidatePlugin.prototype as { _dispose?: () => void })._dispose;
+
+function observePlugin(rules: BundledRuleData[], region?: string, account?: string): CloudFormationValidatePlugin {
+  // ルールが 1 本も無いときは libs も載せない（violation の無いパッケージは評価時に落ちる）
+  if (rules.length === 0) return new CloudFormationValidatePlugin();
+  return new CloudFormationValidatePlugin({
+    regoRules: [
+      ...withLibs(mergeRuleModules(rules)),
+      ...region === undefined ? [] : [deployEnvironmentModule(region, account)],
+    ],
+  });
 }
 
 /**
@@ -704,29 +707,29 @@ export function observePluginCached(rules: BundledRuleData[]): ConditionAwarePlu
  *
  * - Condition / Fn::If を既定値で決まる分だけ畳んだテンプレートを渡し、報告のパスは元に戻す（#408）
  * - ネストしたスタックの子テンプレートも渡す（#432）
+ * - テンプレートに出てくるリソースタイプに関係するルールだけを載せる（prune）。
  * - スタックを環境（リージョン × アカウント）で束ね、具体的な環境には deploy_region / deploy_account を
  *   焼き込んだ組み込みプラグインを使う。これが無いとリージョン・アカウント依存のルールが観測モードでは
- *   一切評価されない（#433）。環境ごとのプラグインは 1 度作ったら使い回す（エンジンは free() できない）。
+ *   一切評価されない（#433）。環境ごとのプラグインは使い回し、載っていないタイプが出てきたときだけ、
+ *   それまでのタイプも足して作り直す。タイプは増える一方なので、作り直しはいずれ止まる。
  */
 export class ConditionAwarePlugin implements IPolicyValidationPlugin {
-  public readonly name: string;
-  /** 環境を焼き込まないプラグイン（環境が具体的でないスタック用） */
-  public readonly inner: CloudFormationValidatePlugin;
-  private readonly byEnv = new Map<string, CloudFormationValidatePlugin>();
-  constructor(private readonly make: (region?: string, account?: string) => CloudFormationValidatePlugin) {
-    this.inner = make();
-    this.name = this.inner.name;
-  }
+  public readonly name = CloudFormationValidatePlugin.PLUGIN_NAME;
+  /** types が undefined のものは全ルールを載せている */
+  private readonly byEnv = new Map<string, { types?: Set<string>; plugin: CloudFormationValidatePlugin }>();
+  constructor(private readonly rules: BundledRuleData[]) {}
   public get version(): string | undefined {
-    return this.inner.version;
+    return this.any().version;
   }
   public get ruleIds(): string[] | undefined {
-    return this.inner.ruleIds;
+    return this.any().ruleIds;
   }
   public validate(context: IPolicyValidationContext): PolicyValidationPluginReport {
     // enforce と同じくネストしたスタックの子テンプレートも検査させる（#432）
-    const groups = byEnvironment(withNestedStacks(context.stackTemplates));
-    const reports = groups.map((g) => this.validateGroup(context, g.stacks, this.pluginFor(g.region, g.account)));
+    const stacks = withNestedStacks(context.stackTemplates);
+    const types = templateResourceTypes(stacks.map((st) => st.templatePath));
+    const reports = byEnvironment(stacks)
+      .map((g) => this.validateGroup(context, g.stacks, this.pluginFor(types, g.region, g.account)));
     if (reports.length === 1) return reports[0];
     return {
       ...reports[0] ?? {},
@@ -735,11 +738,22 @@ export class ConditionAwarePlugin implements IPolicyValidationPlugin {
     };
   }
 
-  private pluginFor(region?: string, account?: string): CloudFormationValidatePlugin {
-    if (region === undefined) return this.inner;
-    const key = `${region}|${account ?? ''}`;
-    if (!this.byEnv.has(key)) this.byEnv.set(key, this.make(region, account));
-    return this.byEnv.get(key)!;
+  /** 版とルール ID を答えるもの */
+  private any(): CloudFormationValidatePlugin {
+    const [first] = this.byEnv.values();
+    // 今の aws-cdk-lib は検査するまでエンジンを作らないので、答えるためだけに作っても軽い
+    return first?.plugin ?? (DISPOSE ? new CloudFormationValidatePlugin() : this.pluginFor(undefined));
+  }
+
+  private pluginFor(types: Set<string> | undefined, region?: string, account?: string): CloudFormationValidatePlugin {
+    const key = `${region ?? ''}|${account ?? ''}`;
+    const had = this.byEnv.get(key);
+    if (had && (had.types === undefined || (types && [...types].every((t) => had.types!.has(t))))) return had.plugin;
+    if (had) DISPOSE?.call(had.plugin);
+    const all = types && DISPOSE && new Set([...had?.types ?? [], ...types]);
+    const plugin = observePlugin(prune(this.rules, all), region, account);
+    this.byEnv.set(key, { types: all, plugin });
+    return plugin;
   }
 
   private validateGroup(
@@ -801,6 +815,39 @@ export function mergeRuleModules(rules: BundledRuleData[]): { name: string; cont
     name: `_pf_service_${service}`,
     content: REGO_HEADER + bodies.join('\n'),
   }));
+}
+
+const WORD = /[A-Za-z_]\w*/g;
+let cachedLibs: { name: string; content: string; defines: string[]; words: string[] }[] | undefined;
+function libs(): NonNullable<typeof cachedLibs> {
+  return cachedLibs ??= BUNDLED_LIBS.map((l) => ({
+    name: l.name,
+    content: l.rego,
+    // 行頭に来る名前がトップレベルの定義。`else` などが混ざっても、余分に載るだけで害は無い
+    defines: [...l.rego.matchAll(/^(?:default\s+)?([A-Za-z_]\w*)/gm)].map((m) => m[1]).filter((n) => n !== 'package' && n !== 'import'),
+    words: l.rego.match(WORD) ?? [],
+  }));
+}
+
+/**
+ * ルールのモジュールの前に、そこから名前で辿れる共有ヘルパー（rules/_lib）だけを足す。
+ * 全部載せると、ルールが数十本のアプリでもコンパイルの半分ほどがヘルパーになる。名前がコメントや
+ * 文字列に出てくるだけでも載せるので、足りなくなることは無い。
+ * （テストからも利用するため export している）
+ */
+export function withLibs(modules: { name: string; content: string }[]): { name: string; content: string }[] {
+  const seen = new Set(modules.flatMap((m) => m.content.match(WORD) ?? []));
+  const kept = new Set<string>();
+  for (let more = true; more;) {
+    more = false;
+    for (const l of libs()) {
+      if (kept.has(l.name) || !l.defines.some((n) => seen.has(n))) continue;
+      kept.add(l.name);
+      for (const w of l.words) seen.add(w);
+      more = true;
+    }
+  }
+  return [...libs().filter((l) => kept.has(l.name)).map(({ name, content }) => ({ name, content })), ...modules];
 }
 
 /**
