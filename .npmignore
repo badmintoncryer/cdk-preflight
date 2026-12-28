@@ -23,7 +23,8 @@ tsconfig.tsbuildinfo
 /.eslintrc.json
 /projenrc/tsconfig.json
 !.jsii
-/rules/
+/.rules/
+/rules.lock.json
 /bench/
 /scripts/
 /assets/

@@ -21,8 +21,7 @@ Scope: every deploy-time failure, and every post-deploy run that is certain to f
 
 - README.md: usage and options
 - docs/rules.md: generated table of bundled rules
-- AGENTS.md: how to author a rule (fail/pass fixtures, duplication guard, real-deploy gate)
-- rules/<service>/<rule-id>/: rule.rego + meta.yaml + templates
+- https://github.com/badmintoncryer/aws-preflight-rules: the rules (rule.rego + meta.yaml + templates), how to author one, and where to report false positives and missed deploy errors
 
 ## API
 

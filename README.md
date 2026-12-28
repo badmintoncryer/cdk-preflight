@@ -447,8 +447,8 @@ missing a rule. Report it:
    throttling, name conflicts with existing resources, stabilization timeouts.
 2. Redact account-specific data (account IDs -> 123456789012, real ARNs/domains
    -> placeholders).
-3. Search existing issues: https://github.com/badmintoncryer/cdk-preflight/issues
-4. With your user's approval, open a "Missed deploy error" issue with the verbatim
+3. Search existing issues: https://github.com/badmintoncryer/aws-preflight-rules/issues
+4. With your user's approval, open a "Missed deploy error" issue there with the verbatim
    error message, the resource type, a minimal template snippet, and your
    aws-cdk-lib / cdk-preflight versions.
 ```
@@ -470,8 +470,8 @@ Unblock the build with an acknowledgement or `exclude`, then report it:
    to confirm.
 2. Redact account-specific data (account IDs -> 123456789012, real ARNs/domains
    -> placeholders).
-3. Search existing issues: https://github.com/badmintoncryer/cdk-preflight/issues
-4. With your user's approval, open a "False positive" issue with the rule id,
+3. Search existing issues: https://github.com/badmintoncryer/aws-preflight-rules/issues
+4. With your user's approval, open a "False positive" issue there with the rule id,
    the finding text, the minimal template, how you know it deploys, the deploy
    Region, and your aws-cdk-lib / cdk-preflight versions.
 ```
@@ -490,7 +490,7 @@ Rules move the other way too. Once the validation engine bundled in `aws-cdk-lib
 
 `Preflight.apply()` evaluates the rules with the [cloudformation-validate](https://github.com/aws-cloudformation/cloudformation-validate) Rust/WASM engine that ships inside `aws-cdk-lib` — no extra binaries, and no network access at synth time unless you opt in to `checkQuotas`, which calls AWS from a child process. In the default enforce mode the engine is invoked through a dedicated CDK validation plugin so that violations fail synthesis; with `enforce: false` the rules are instead injected into the CDK built-in `CloudFormationValidatePlugin` and reported as warnings.
 
-Constraints that *can* be expressed in schemas or generic engine rules also make good upstream PRs to that engine, but nothing here waits on one — the upstream release cycle is deliberately slower than this pack's. Each rule's `meta.yaml` tracks its upstream status so that retirement stays bookkeeping.
+Constraints that *can* be expressed in schemas or generic engine rules also make good upstream PRs to that engine, but nothing here waits on one — the upstream release cycle is deliberately slower than this pack's. Each rule's `meta.yaml` in [aws-preflight-rules](https://github.com/badmintoncryer/aws-preflight-rules) tracks its upstream status so that retirement stays bookkeeping.
 
 ## Requirements
 
@@ -498,7 +498,7 @@ Constraints that *can* be expressed in schemas or generic engine rules also make
 
 ## Contributing
 
-Rule authoring, the verification gates (including real-deploy reproduction), and the test layout are documented in [AGENTS.md](AGENTS.md) — written for AI coding agents and humans alike.
+The rules live in [aws-preflight-rules](https://github.com/badmintoncryer/aws-preflight-rules), which [terraform-provider-preflight](https://github.com/badmintoncryer/terraform-provider-preflight) uses too. Report false positives and missed errors there; its [AGENTS.md](https://github.com/badmintoncryer/aws-preflight-rules/blob/main/AGENTS.md) documents rule authoring and the verification gates (including real-deploy reproduction). This repository holds the CDK side: the plugin, the CLI and the GitHub Action. See [AGENTS.md](AGENTS.md), written for AI coding agents and humans alike.
 
 ## License
 

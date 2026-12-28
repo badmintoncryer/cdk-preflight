@@ -4,18 +4,6 @@
     "PATH": "$(pnpm -c exec \"node --print process.env.PATH\")"
   },
   "tasks": {
-    "branch-sweep": {
-      "name": "branch-sweep",
-      "description": "Count the violation blocks the fail template never reaches and compare with rules/_branch-baseline.txt",
-      "steps": [
-        {
-          "spawn": "bundle-rules"
-        },
-        {
-          "exec": "ts-node --project test/tsconfig.json scripts/branch-sweep.ts --check"
-        }
-      ]
-    },
     "build": {
       "name": "build",
       "description": "Full release build",
@@ -85,13 +73,20 @@
       "description": "regenerate docs/rules.md and the generated parts of README.md",
       "steps": [
         {
+          "spawn": "fetch-rules"
+        },
+        {
           "exec": "ts-node --project test/tsconfig.json scripts/bundle-rules.ts --docs"
         }
       ]
     },
     "bundle-rules": {
       "name": "bundle-rules",
+      "description": "generate src/rules.generated.ts from the pinned rules",
       "steps": [
+        {
+          "spawn": "fetch-rules"
+        },
         {
           "exec": "ts-node --project test/tsconfig.json scripts/bundle-rules.ts"
         }
@@ -162,31 +157,6 @@
         }
       ]
     },
-    "corpus": {
-      "name": "corpus",
-      "description": "Run every rule over the aws-cdk, aws-solutions-constructs and other construct libraries' integ snapshots and compare with rules/_corpus-accepted.txt",
-      "steps": [
-        {
-          "spawn": "bundle-rules"
-        },
-        {
-          "exec": "bash scripts/fetch-corpus.sh .corpus"
-        },
-        {
-          "exec": "ts-node --project test/tsconfig.json scripts/corpus-sweep.ts --check .corpus/aws-cdk/packages .corpus/solutions-constructs/source/patterns .corpus/constructs"
-        }
-      ]
-    },
-    "crossrule-scan": {
-      "name": "crossrule-scan",
-      "description": "List candidate relations between rules (EQUIV/SUBSUMES/COVER/EXCL), diffing candidates against scripts/crossrule-baseline.txt; needs z3-solver (WASM), report-only",
-      "steps": [
-        {
-          "exec": "ts-node --project test/tsconfig.json scripts/crossrule-scan.ts",
-          "receiveArgs": true
-        }
-      ]
-    },
     "default": {
       "name": "default",
       "description": "Synthesize project files",
@@ -226,19 +196,6 @@
         }
       ]
     },
-    "emulator-sweep": {
-      "name": "emulator-sweep",
-      "description": "Mutation sweep against a pinned local AWS Emulator (qualify|mutate|sweep|finish|all); report-only, writes bench/out/emulator-*.jsonl",
-      "steps": [
-        {
-          "spawn": "bundle-rules"
-        },
-        {
-          "exec": "ts-node --project test/tsconfig.json scripts/emulator-sweep.ts",
-          "receiveArgs": true
-        }
-      ]
-    },
     "eslint": {
       "name": "eslint",
       "description": "Runs eslint against the codebase",
@@ -262,6 +219,15 @@
             ".projenrc.ts"
           ],
           "receiveArgs": true
+        }
+      ]
+    },
+    "fetch-rules": {
+      "name": "fetch-rules",
+      "description": "check out the rules pinned in rules.lock.json and pack them into .rules/dist/rules.json",
+      "steps": [
+        {
+          "exec": "bash scripts/fetch-rules.sh"
         }
       ]
     },
@@ -359,32 +325,6 @@
         }
       ]
     },
-    "redundancy-scan": {
-      "name": "redundancy-scan",
-      "description": "List rules the bundled engine now blocks by itself; --bisect [--write] records the engine version they retire at",
-      "steps": [
-        {
-          "spawn": "bundle-rules"
-        },
-        {
-          "exec": "ts-node --project test/tsconfig.json scripts/redundancy-scan.ts",
-          "receiveArgs": true
-        }
-      ]
-    },
-    "reference-sweep": {
-      "name": "reference-sweep",
-      "description": "Replace each string a rule reads with a Ref / GetAtt and compare the firings with rules/_reference-baseline.txt",
-      "steps": [
-        {
-          "spawn": "bundle-rules"
-        },
-        {
-          "exec": "ts-node --project test/tsconfig.json scripts/reference-sweep.ts --check",
-          "receiveArgs": true
-        }
-      ]
-    },
     "release": {
       "name": "release",
       "description": "Prepare a release from \"main\" branch",
@@ -415,16 +355,6 @@
       ],
       "condition": "git log --oneline -1 | grep -v \"chore(release):\" > /dev/null"
     },
-    "satisfiability-scan": {
-      "name": "satisfiability-scan",
-      "description": "List rules whose violation conditions can never fire (dead rules); needs z3-solver (WASM), report-only",
-      "steps": [
-        {
-          "exec": "ts-node --project test/tsconfig.json scripts/satisfiability-scan.ts",
-          "receiveArgs": true
-        }
-      ]
-    },
     "smoke": {
       "name": "smoke",
       "description": "Install the packed tarball into a scratch CDK app and check that enforce still fires",
@@ -448,21 +378,6 @@
         },
         {
           "spawn": "eslint"
-        },
-        {
-          "exec": "bash bench/sweep.test.sh"
-        },
-        {
-          "exec": "bash bench/verify-rule.test.sh"
-        },
-        {
-          "exec": "bash bench/report.test.sh"
-        },
-        {
-          "exec": "bash bench/leftovers.test.sh"
-        },
-        {
-          "exec": "python3 scripts/plan-services.py --self-test"
         }
       ]
     },
@@ -492,18 +407,6 @@
       "steps": [
         {
           "builtin": "release/reset-version"
-        }
-      ]
-    },
-    "variant-sweep": {
-      "name": "variant-sweep",
-      "description": "Fail when a rule changed since CDKPF_VARIANT_BASE still fires on a sibling kind its fail template never measured",
-      "steps": [
-        {
-          "spawn": "bundle-rules"
-        },
-        {
-          "exec": "ts-node --project test/tsconfig.json scripts/variant-sweep.ts --check --changed"
         }
       ]
     },

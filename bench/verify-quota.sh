@@ -11,13 +11,13 @@
 # VPC / IGW は同じ数え方と同じ比較を通る（test/quota.test.ts）。EIP を選ぶのは、上限が 5 のままの
 # アカウントが多く、埋めるのに要る数が少ないから。課金は確保中の EIP だけ（1 個 $0.005/時）。
 #
-# 使い方: bash bench/verify-quota.sh   （先に npx projen compile で lib/ を作っておく）
+# 使い方: bash bench/verify-quota.sh   （先に npx projen compile で lib/ と .rules/ を作っておく。guard.sh は共通ルールのリポジトリのもの）
 # リージョン: CDKPF_REGION > us-east-1
 # exit: 0=verified / 2=checkQuotas の判定が実機と食い違った / 4=INCONCLUSIVE
 set -u
 cd "$(dirname "$0")/.."
 REGION="${CDKPF_REGION:-us-east-1}"
-[ "${CDKPF_GUARD:-1}" = 0 ] || exec bash bench/guard.sh --region "$REGION" -- bash bench/verify-quota.sh "$@"
+[ "${CDKPF_GUARD:-1}" = 0 ] || exec bash .rules/bench/guard.sh --region "$REGION" -- bash bench/verify-quota.sh "$@"
 STACK_PASS=cdkpf-quota-eip-pass
 STACK_FAIL=cdkpf-quota-eip-fail
 WORK=$(mktemp -d)

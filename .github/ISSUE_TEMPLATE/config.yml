@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A finding on a template that deploys fine (false positive)
+    url: https://github.com/badmintoncryer/aws-preflight-rules/issues/new/choose
+    about: The rules live in aws-preflight-rules
+  - name: A deploy error that cdk-preflight did not catch
+    url: https://github.com/badmintoncryer/aws-preflight-rules/issues/new/choose
+    about: The rules live in aws-preflight-rules
