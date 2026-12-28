@@ -788,7 +788,7 @@ const REGO_HEADER = 'package cdk_preflight\n\nimport rego.v1\n';
  * しなくても同じ 1 パッケージ——モジュール境界に意味論は無い。したがって畳めるのだが、
  * 裏を返せば「別ルールが同じ名前のヘルパーを定義すると黙って 1 つの規則に合流する」
  * という危険も結合前から存在する。bundle-rules がルール間のトップレベル名衝突を
- * 弾いているのはそのため（共有したい定義は rules/_lib/ に置く）。
+ * 弾いているのはそのため（共有したい定義は aws-preflight-rules の rules/_lib/ に置く）。
  * （テストからも利用するため export している）
  */
 export function mergeRuleModules(rules: BundledRuleData[]): { name: string; content: string }[] {

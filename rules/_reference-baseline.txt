@@ -1,4 +1,0 @@
-# scripts/reference-sweep.ts のラチェット: pass テンプレートの文字列 1 つを Ref / GetAtt に替えると鳴るルール。
-# 参照の値はデプロイまで分からないので、ここの行はどれも誤検知の候補（参照をリテラルと読んでいる）。
-# 減らすだけ: ルールを直したら行を消す。新しい行は足さない（直す）。
-# <rule-id> <Ref|GetAtt> <ResourceType>.<property path>

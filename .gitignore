@@ -35,7 +35,6 @@ jspm_packages/
 *.d.ts
 !test/.*.snapshot/**/*
 .tmp
-!/rules/logs/
 /test-reports/
 junit.xml
 /coverage/
@@ -58,10 +57,7 @@ junit.xml
 .jsii
 !/API.md
 /src/rules.generated.ts
+/.rules/
 /bench/out/
-/.corpus/
-/.suspects/
-!/.github/workflows/monthly-verify.yml
-!/.github/workflows/leftover-check.yml
-!/.github/workflows/monthly-crossrule.yml
+!/.github/workflows/rules-update.yml
 !/.projenrc.ts

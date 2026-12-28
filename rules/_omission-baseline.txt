@@ -1,7 +1,0 @@
-# scripts/omission-sweep.ts のラチェット。ルールが「このプロパティを省略するとデプロイが落ちる」と
-# 主張している（pass テンプレートから抜くと鳴る）のに、その主張の実測が meta.omissionFails に
-# 無いもの。2026-11-25 時点の既存分を凍結した見直しリスト: 増やせず、実測したら meta へ移すか
-# ルールを直して行を消す。
-#
-# 書式: <rule-id> <ResourceType.Property.Path>
-
