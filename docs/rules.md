@@ -4,6 +4,7 @@
 
 | Rule | Resource types | Constraint | Severity | Upstream status |
 |---|---|---|---|---|
+| `pf-account-alternate-contact-phone-length` | `AwsCustomResource`: AWS::Account::AlternateContact | The phone number of an alternate contact has at most 25 characters | ERROR | none |
 | `pf-acm-ca-arn-format` | AWS::CertificateManager::Certificate | A certificate's CertificateAuthorityArn is an AWS Private CA ARN | ERROR | none |
 | `pf-acm-domain-name-cn-64-octets` | AWS::CertificateManager::Certificate | A certificate's DomainName must be at most 64 characters | ERROR | none |
 | `pf-acm-domain-name-format` | AWS::CertificateManager::Certificate | A certificate's DomainName and SubjectAlternativeNames are host names ACM accepts (no trailing dot, one leading wildcard, SANs up to 253 characters) | ERROR | none |
@@ -1252,6 +1253,7 @@
 | `pf-codebuild-sourcecredential-secrets-manager-arn` | AWS::CodeBuild::SourceCredential | A SECRETS_MANAGER credential carries a Secrets Manager ARN as its Token | ERROR | none |
 | `pf-codebuild-vpc-security-groups-max-5` | AWS::CodeBuild::Project | VpcConfig names at most 5 security groups | ERROR | retired: engine F3032 covers it from aws-cdk-lib 2.278.0 |
 | `pf-codebuild-vpc-subnets-max-16` | AWS::CodeBuild::Project | VpcConfig names at most 16 subnets | ERROR | retired: engine F3032 covers it from aws-cdk-lib 2.278.0 |
+| `pf-codecommit-approval-template-content` | `AwsCustomResource`: AWS::CodeCommit::ApprovalRuleTemplate | In the content of an approval rule template, Version is 2018-11-08 and the Type of a statement is Approvers | ERROR | none |
 | `pf-codecommit-code-branch-name-valid` | AWS::CodeCommit::Repository | Code.BranchName must be a valid Git branch name | ERROR | none |
 | `pf-codecommit-kms-key-region` | AWS::CodeCommit::Repository | KmsKeyId must name a KMS key in the repository's Region | ERROR | none |
 | `pf-codecommit-trigger-branch-name-valid` | AWS::CodeCommit::Repository | Trigger branch names must be valid Git branch names | ERROR | none |
@@ -1619,6 +1621,7 @@
 | `pf-dynamodb-gsi-projection-nonkey` | AWS::DynamoDB::Table | NonKeyAttributes goes with INCLUDE, and only with INCLUDE | ERROR | none |
 | `pf-dynamodb-import-csv-delimiter` | AWS::DynamoDB::Table | A CSV import delimiter is a single character from , ; : \| tab space | ERROR | none |
 | `pf-dynamodb-import-format-options` | AWS::DynamoDB::Table | InputFormatOptions only applies to CSV imports | ERROR | none |
+| `pf-dynamodb-item-key-schema` | `AwsCustomResource`: AWS::DynamoDB::Item<br>AWS::DynamoDB::Table | An item needs every key attribute of its table, with the type that the table declares | ERROR | none |
 | `pf-dynamodb-key-schema-same-attribute` | AWS::DynamoDB::Table | HASH and RANGE keys must name different attributes | ERROR | none |
 | `pf-dynamodb-key-schema-shape` | AWS::DynamoDB::Table | KeySchema must be [HASH] or [HASH, RANGE] | ERROR | none |
 | `pf-dynamodb-kinesis-precision` | AWS::DynamoDB::Table | Kinesis record timestamp precision is MICROSECOND or MILLISECOND | ERROR | pending-engine |
@@ -1667,6 +1670,7 @@
 | `pf-ec2-flow-log-format-fields` | AWS::EC2::FlowLog | Flow log LogFormat accepts only documented field names | WARN | none |
 | `pf-ec2-flow-log-transit-gateway-traffic-type` | AWS::EC2::FlowLog | A Transit Gateway flow log cannot take TrafficType | ERROR | none |
 | `pf-ec2-host-resource-group-tenancy` | AWS::EC2::Instance | HostResourceGroupArn requires Tenancy host | ERROR | none |
+| `pf-ec2-image-name-length` | `AwsCustomResource`: AWS::EC2::Image | The name of an AMI has 3 to 128 characters | ERROR | none |
 | `pf-ec2-instance-ami-arch` | AWS::EC2::Instance | Instance type architecture must match the SSM public-parameter AMI architecture | ERROR | none |
 | `pf-ec2-instance-eni-exclusive` | AWS::EC2::Instance | An instance cannot mix NetworkInterfaces with instance-level security groups | ERROR | none |
 | `pf-ec2-instance-event-window-time-or-cron` | AWS::EC2::InstanceEventWindow | An instance event window takes exactly one of TimeRanges and CronExpression | ERROR | none |
@@ -2413,6 +2417,7 @@
 | `pf-grafana-ws-notification-destinations-enum` | AWS::Grafana::Workspace | NotificationDestinations names SNS | ERROR | pending-engine |
 | `pf-grafana-ws-organization-access-requires-ous` | AWS::Grafana::Workspace | Organization-wide account access lists the organizational units | ERROR | none |
 | `pf-grafana-ws-saml-idp-metadata-source` | AWS::Grafana::Workspace | A SAML identity provider names exactly one metadata source | ERROR | none |
+| `pf-iam-account-password-policy-max` | `AwsCustomResource`: AWS::IAM::AccountPasswordPolicy | The password policy of an account allows a minimum length up to 128, an age up to 1,095 days and up to 24 remembered passwords | ERROR | none |
 | `pf-iam-identity-policy-no-principal` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy | Identity policies cannot carry a Principal field | ERROR | retired: engine E3510 covers it from aws-cdk-lib 2.268.0 |
 | `pf-iam-inline-policy-size` | AWS::IAM::Policy<br>AWS::IAM::RolePolicy<br>AWS::IAM::UserPolicy<br>AWS::IAM::GroupPolicy | Inline policy documents are limited per identity (role 10240 / group 5120 / user 2048 characters) | ERROR | none |
 | `pf-iam-instance-profile-single-role` | AWS::IAM::InstanceProfile | An instance profile holds exactly one role | ERROR | retired: engine F3032 covers it from aws-cdk-lib 2.276.0 |
@@ -2458,6 +2463,7 @@
 | `pf-iam-policy-version` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy | Policy Version must be 2012-10-17 or 2008-10-17 | ERROR | retired: engine E3510 covers it from aws-cdk-lib 2.268.0 |
 | `pf-iam-role-inline-policies-total-size` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::RolePolicy | The inline policies on a role share one 10,240-character limit | ERROR | none |
 | `pf-iam-slr-service-name-format` | AWS::IAM::ServiceLinkedRole | AWSServiceName is a service principal | ERROR | none |
+| `pf-iam-ssh-public-key-rsa` | `AwsCustomResource`: AWS::IAM::SSHPublicKey | An SSH public key of an IAM user has to be an RSA key of at least 2,048 bits, not ed25519 or ECDSA | ERROR | none |
 | `pf-iam-trust-policy-action-sts-only` | AWS::IAM::Role | A trust policy allows only the STS AssumeRole family | ERROR | none |
 | `pf-iam-trust-policy-aws-principal-format` | AWS::IAM::Role | An AWS principal is an account id or an IAM ARN | ERROR | none |
 | `pf-iam-trust-policy-cognito-condition` | AWS::IAM::Role | A Cognito federated principal needs a Condition block | ERROR | none |
@@ -2554,6 +2560,8 @@
 | `pf-kinesisanalytics-zeppelin-note-json` | AWS::KinesisAnalyticsV2::Application | Studio TextContent must be a Zeppelin note JSON | ERROR | none |
 | `pf-kms-alias-name` | AWS::KMS::Alias | AliasName must not start with alias/aws/ (reserved for AWS managed keys) and may not contain a colon (the CloudFormation schema allows it, CreateAlias does not) | ERROR | none |
 | `pf-kms-alias-target` | AWS::KMS::Alias | TargetKeyId must be a key id or key ARN (not an alias) of a key in the same account and region | ERROR | none |
+| `pf-kms-encrypt-plaintext-size` | `AwsCustomResource`: AWS::KMS::Ciphertext | KMS encrypts at most 4,096 bytes at once | ERROR | none |
+| `pf-kms-grant-operations-symmetric` | `AwsCustomResource`: AWS::KMS::Grant<br>AWS::KMS::Key | A grant on a symmetric encryption key cannot allow the operations of signing, HMAC or key agreement keys | ERROR | none |
 | `pf-kms-key-origin` | AWS::KMS::Key | Origin must be AWS_KMS or EXTERNAL in upper case (AWS_CLOUDHSM and EXTERNAL_KEY_STORE cannot be created by CloudFormation), and Origin EXTERNAL does not support ML-DSA key specs | ERROR | none |
 | `pf-kms-key-policy-charset` | AWS::KMS::Key<br>AWS::KMS::ReplicaKey | A KeyPolicy may only contain tab, LF, CR and characters U+0020..U+00FF (no Japanese or other non-Latin-1 text, e.g. in a Sid) | ERROR | none |
 | `pf-kms-key-policy-lockout` | AWS::KMS::Key<br>AWS::KMS::ReplicaKey | A KeyPolicy must let a principal of the deploying account call kms:PutKeyPolicy on the key itself (not only on other key ARNs) and must not deny it unconditionally to the whole account, unless BypassPolicyLockoutSafetyCheck is true | ERROR | none |
@@ -3471,6 +3479,10 @@
 | `pf-s3-notification-fifo-topic` | AWS::S3::Bucket<br>AWS::SNS::Topic | S3 event notifications cannot target a FIFO SNS topic | ERROR | none |
 | `pf-s3-notification-filter-rule-name` | AWS::S3::Bucket | A notification filter rule must be named prefix or suffix | ERROR | none |
 | `pf-s3-notification-overlapping-filters` | AWS::S3::Bucket | Notification entries must not overlap for the same event type | ERROR | none |
+| `pf-s3-object-acl-disabled` | `AwsCustomResource`: AWS::S3::Object<br>AWS::S3::Bucket | An S3 object cannot have the ACL public-read, public-read-write, authenticated-read or aws-exec-read in a bucket that has ACLs disabled | ERROR | none |
+| `pf-s3-object-key-length` | `AwsCustomResource`: AWS::S3::Object | The key of an S3 object can be at most 1,024 bytes | ERROR | none |
+| `pf-s3-object-kms-key-needs-aws-kms` | `AwsCustomResource`: AWS::S3::Object | A KMS key for an S3 object cannot go with ServerSideEncryption AES256 | ERROR | none |
+| `pf-s3-object-metadata-size` | `AwsCustomResource`: AWS::S3::Object | The user-defined metadata of an S3 object can be at most 2 KB, names and values together | ERROR | none |
 | `pf-s3-objectlock-requires-versioning` | AWS::S3::Bucket | ObjectLockConfiguration needs versioning enabled | ERROR | none |
 | `pf-s3-objectlock-retention-days-years-exclusive` | AWS::S3::Bucket | DefaultRetention takes exactly one of Days or Years | ERROR | none |
 | `pf-s3-objectlock-versioning-suspended` | AWS::S3::Bucket | Object Lock forbids suspending versioning | ERROR | none |
@@ -3667,6 +3679,7 @@
 | `pf-sqs-redrive-arn-region` | AWS::SQS::Queue | The dead-letter target and every RedriveAllowPolicy source queue must sit in the deploy region | ERROR | none |
 | `pf-sqs-redrive-policy` | AWS::SQS::Queue | RedrivePolicy needs deadLetterTargetArn (an SQS queue ARN) and maxReceiveCount in 1..1000, and a JSON-string RedrivePolicy must parse to an object | ERROR | none |
 | `pf-sqs-sse-exclusive` | AWS::SQS::Queue | SqsManagedSseEnabled: true and KmsMasterKeyId are mutually exclusive (one SSE type per queue) | ERROR | none |
+| `pf-ssm-activation-role-trust` | `AwsCustomResource`: AWS::SSM::Activation<br>AWS::IAM::Role | The role of a hybrid activation has to trust ssm.amazonaws.com | ERROR | none |
 | `pf-ssm-association-automation-single-target` | AWS::SSM::Association | A rate-controlled Automation association (AutomationTargetParameterName set) takes one target, and that target one tag value or one resource group | ERROR | none |
 | `pf-ssm-association-document` | AWS::SSM::Association | Association document checks: no DocumentVersion on Amazon-owned documents (a new document in this stack only has version 1), the document must be in the deploy region, Session documents cannot be associated, SyncCompliance MANUAL needs an AssociationId parameter, Automation documents with Targets need AutomationTargetParameterName, and Parameters must match the document declaration | ERROR | none |
 | `pf-ssm-association-schedule` | AWS::SSM::Association | Association schedules: rate() of at least 30 minutes with matching singular/plural unit; cron() only in the accepted forms (every 30 minutes, every 1/2/4/8/12 hours, a time every day or on one weekday, nth or last weekday of the month); at() only with ApplyOnlyAtCronInterval; ApplyOnlyAtCronInterval not with rate(); ScheduleOffset only with ApplyOnlyAtCronInterval and a #n/L weekday cron | ERROR | none |
