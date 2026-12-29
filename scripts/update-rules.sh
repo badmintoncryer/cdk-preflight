@@ -16,21 +16,23 @@ if [ "$after" = "$before" ]; then echo "already at $before"; exit 0; fi
 npx projen bundle-rules
 cp src/rules.generated.ts "$RUNNER_TEMP/before.ts"
 cp .rules/dist/rules.json "$RUNNER_TEMP/before.json"
+cp -r data/api "$RUNNER_TEMP/before-api"
 sed -i "s/$before/$after/" rules.lock.json
 npx projen bundle-rules
-if cmp -s src/rules.generated.ts "$RUNNER_TEMP/before.ts"; then
+api=$(diff -rq "$RUNNER_TEMP/before-api" data/api | wc -l) # 制約が変わったサービスの数
+if cmp -s src/rules.generated.ts "$RUNNER_TEMP/before.ts" && [ "$api" = 0 ]; then
   echo "nothing that this package ships has changed"
   git checkout -q rules.lock.json
   exit 0
 fi
 npx projen bundle-docs
 
-node - "$RUNNER_TEMP/before.json" .rules/dist/rules.json "$out" "${repository%.git}/compare/$before...$after" <<'JS'
+node - "$RUNNER_TEMP/before.json" .rules/dist/rules.json "$out" "${repository%.git}/compare/$before...$after" "$api" <<'JS'
 const fs = require('fs');
-const [, , before, after, out, compare] = process.argv;
+const [, , before, after, out, compare, api] = process.argv;
 const read = (f) => {
   const b = JSON.parse(fs.readFileSync(f, 'utf8'));
-  return [new Map(b.rules.filter((r) => r.service !== 'terraform' && r.cfn !== false).map((r) => [r.id, JSON.stringify(r)])), JSON.stringify(b.libs)];
+  return [new Map(b.rules.filter((r) => r.service !== 'terraform' && (r.cfn !== false || r.resourceTypes.some((t) => b.extra?.[t]?.cfn === false))).map((r) => [r.id, JSON.stringify(r)])), JSON.stringify(b.libs)];
 };
 const [[a, libsA], [b, libsB]] = [read(before), read(after)];
 const added = [...b.keys()].filter((id) => !a.has(id));
@@ -38,7 +40,8 @@ const removed = [...a.keys()].filter((id) => !b.has(id));
 const changed = [...b.keys()].filter((id) => a.has(id) && a.get(id) !== b.get(id));
 const list = (name, l) => (l.length ? [`**${name} (${l.length})**`, '', ...l.map((id) => `- \`${id}\``), ''] : []);
 const n = (l, word) => (l.length ? [`${l.length} ${word}`] : []);
-const what = [...n(added, 'added'), ...n(changed, 'changed'), ...n(removed, 'removed')].join(', ') || 'shared helpers changed';
+const what = [...n(added, 'added'), ...n(changed, 'changed'), ...n(removed, 'removed')].join(', ')
+  || (libsA === libsB ? 'limits of the AWS API changed' : 'shared helpers changed');
 // ルールが増えたら minor、直しと削除だけなら patch で出る
 fs.writeFileSync(out, [
   `${added.length ? 'feat' : 'fix'}: update the rules (${what})`,
@@ -49,5 +52,6 @@ fs.writeFileSync(out, [
   ...list('Changed', changed),
   ...list('Removed', removed),
   ...(libsA === libsB ? [] : ['The helpers that rules share have changed too.', '']),
+  ...(api === '0' ? [] : [`The limits of the AWS API have changed for ${api} services.`, '']),
 ].join('\n'));
 JS

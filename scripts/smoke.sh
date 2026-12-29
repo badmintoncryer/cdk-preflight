@@ -16,6 +16,7 @@ npm i --no-audit --no-fund --loglevel=error "aws-cdk-lib${CDK_VERSION:+@$CDK_VER
 
 cat > app.ts <<'TS'
 import { App, CfnResource, Stack } from 'aws-cdk-lib';
+import { AwsCustomResource, AwsCustomResourcePolicy, PhysicalResourceId } from 'aws-cdk-lib/custom-resources';
 import { Preflight } from 'cdk-preflight';
 
 const app = new App({ outdir: 'cdk.out' });
@@ -35,6 +36,17 @@ new CfnResource(stack, 'Fn', {
   },
 });
 
+// data/api が tarball に載っていて読めること
+new AwsCustomResource(stack, 'Call', {
+  policy: AwsCustomResourcePolicy.fromSdkCalls({ resources: ['*'] }),
+  onUpdate: {
+    service: 'SSM',
+    action: 'putParameter',
+    parameters: { Name: '/smoke', Type: 'String', Value: process.env.VIOLATE === '1' ? undefined : 'v' },
+    physicalResourceId: PhysicalResourceId.of('smoke'),
+  },
+});
+
 app.synth();
 TS
 
@@ -48,5 +60,6 @@ if VIOLATE=1 npx tsx app.ts >out.log 2>&1; then
   fail 'the violating app synthesized'
 fi
 grep -q 'pf-lambda-timeout-max' out.log || fail 'expected pf-lambda-timeout-max in the output'
+grep -q 'pf-api-call-invalid' out.log || fail 'expected pf-api-call-invalid in the output'
 
 echo "smoke.sh: OK (aws-cdk-lib $(node -p "require('aws-cdk-lib/package.json').version"))"

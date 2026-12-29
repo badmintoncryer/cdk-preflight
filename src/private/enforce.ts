@@ -10,6 +10,7 @@ import {
   type PolicyViolation,
 } from 'aws-cdk-lib';
 import type { IConstruct } from 'constructs';
+import { callResources, checkApiCalls } from './api-calls';
 import { forceConditionalBranches, specializeTemplateFile, undecidedConditions } from './conditions';
 import { checkQuotas, nestedTemplateFile, type QuotaCheckOptions } from './quota';
 import { BUNDLED_LIBS, type BundledRuleData } from '../rules.generated';
@@ -83,10 +84,11 @@ export class PreflightEnforcePlugin implements IPolicyValidationPlugin {
     private readonly strict: boolean,
     /** checkQuotas のときだけ渡る */
     private readonly quotas?: Omit<QuotaCheckOptions, 'severity'>,
+    private readonly exclude: readonly string[] = [],
   ) {}
 
   public validate(context: IPolicyValidationContext): PolicyValidationPluginReport {
-    const violations = [...this.validateRules(context)];
+    const violations = [...this.validateRules(context), ...apiCallViolations(context, this.exclude)];
     if (this.quotas) {
       violations.push(...checkQuotas(context, { ...this.quotas, severity: 'error' }));
     }
@@ -114,7 +116,10 @@ export class PreflightEnforcePlugin implements IPolicyValidationPlugin {
     // 作り直すことになり、そちらのコストの方が高くつく（regoEngineCached のコメント参照）。
     // CDK の検証コンテキストにはネストしたスタックが入らないので、子テンプレートを自分で足す（#432）。
     const stackTemplates = withNestedStacks(context.stackTemplates);
-    const rules = prune(this.rules, templateResourceTypes(stackTemplates.map((st) => st.templatePath)));
+    const types = templateResourceTypes(stackTemplates.map((st) => st.templatePath));
+    const called = calledTypes(stackTemplates.map((st) => st.templatePath));
+    const rules = prune(this.rules, types && new Set([...types, ...called]))
+      .filter((r) => !r.callOnly || r.resourceTypes.some((t) => called.has(t)));
 
     // 1 本も残らない = このアプリのリソースに関係するルールが無い。エンジンを組む必要も無い
     // （libs だけを載せたエンジンは violation ルールを持たず、評価時に落ちる）。
@@ -208,7 +213,8 @@ export class PreflightEnforcePlugin implements IPolicyValidationPlugin {
       settled = retried.settled;
       violations.push(skippedServicesViolation(st, retried.skipped, e));
     }
-    for (const d of (report.diagnostics ?? []) as EngineDiagnostic[]) {
+    const diagnostics = (report.diagnostics ?? []) as EngineDiagnostic[];
+    for (const d of [...diagnostics, ...callDiagnostics(runOn, eng, checked, tmp, loaded.rules)]) {
       const isOurs = d.source === 'CUSTOM' && ours.has(d.ruleId);
       const isStrictHit = this.strict
         && d.source !== 'CUSTOM'
@@ -231,6 +237,74 @@ export class PreflightEnforcePlugin implements IPolicyValidationPlugin {
         ...(d.documentationUrl ? { ruleMetadata: { DocumentationUrl: d.documentationUrl } } : {}),
       });
     }
+  }
+}
+
+/** テンプレートの AwsCustomResource が作る、CloudFormation に無い型 */
+function calledTypes(templatePaths: string[]): Set<string> {
+  return new Set(templatePaths.flatMap((file) => {
+    try {
+      return [...callResources(JSON.parse(fs.readFileSync(file, 'utf8'))).values()].map((c) => c.resource.Type as string);
+    } catch {
+      return [];
+    }
+  }));
+}
+
+/**
+ * callOnly のルールを、AwsCustomResource の呼び出しをリソースに直して足したテンプレートに掛ける。足したものは
+ * CloudFormation のリソースではないので、ほかのルールがそれを見て出した指摘は捨てる。
+ * Fn::If が決まらずに残っているテンプレートでは、どちらの枝でも鳴るとは言えないので掛けない。
+ */
+function callDiagnostics(
+  runOn: (e: any, file: string) => any, eng: any, checked: string, tmp: string, rules: BundledRuleData[],
+): EngineDiagnostic[] {
+  const callOnly = new Set(rules.filter((r) => r.callOnly).map((r) => r.id));
+  if (callOnly.size === 0) return [];
+  try {
+    const template = JSON.parse(fs.readFileSync(checked, 'utf8'));
+    const calls = callResources(template);
+    if (calls.size === 0 || undecidedConditions(template).length > 0) return [];
+    for (const [id, c] of calls) template.Resources[id] = c.resource;
+    const file = path.join(tmp, `${fs.readdirSync(tmp).length}-calls.template.json`);
+    fs.writeFileSync(file, JSON.stringify(template));
+    return ((runOn(eng, file).diagnostics ?? []) as EngineDiagnostic[])
+      .filter((d) => d.source === 'CUSTOM' && callOnly.has(d.ruleId) && calls.has(d.entity?.logicalId ?? ''))
+      .map((d) => {
+        const { from, when } = calls.get(d.entity!.logicalId!)!;
+        return { ...d, entity: { logicalId: from }, propertyPath: `Properties.${when}` };
+      });
+  } catch {
+    return [];
+  }
+}
+
+/** 全スタック（ネストしたものも）のカスタムリソースの API 呼び出しを、API の制約と突き合わせる */
+function apiCallViolations(context: IPolicyValidationContext, exclude: readonly string[]): PolicyViolation[] {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdkpf-calls-'));
+  try {
+    return withNestedStacks(context.stackTemplates).flatMap((st) => {
+      // 作られないリソースを調べないよう、ルールと同じく Condition / Fn::If を畳んでから見る
+      const file = specializeTemplateFile(st.templatePath, { region: st.region, accountId: st.accountId }, tmp) ?? st.templatePath;
+      try {
+        return checkApiCalls(JSON.parse(fs.readFileSync(file, 'utf8')), st.templatePath, exclude);
+      } catch {
+        return []; // 読めないテンプレートは validateRules が報告する
+      }
+    });
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+/** `enforce: false` のときの API 呼び出しの検査。warning として報告だけする。 */
+export class PreflightApiCallPlugin implements IPolicyValidationPlugin {
+  public readonly name = `${PLUGIN_NAME}-api-calls`;
+
+  constructor(private readonly exclude: readonly string[]) {}
+
+  public validate(context: IPolicyValidationContext): PolicyValidationPluginReport {
+    return { success: true, violations: apiCallViolations(context, this.exclude).map((v) => ({ ...v, severity: 'warning' })) };
   }
 }
 

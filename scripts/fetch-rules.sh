@@ -9,6 +9,7 @@ cd "$(dirname "$0")/.."
 if [ -n "${CDKPF_RULES_DIR:-}" ]; then
   mkdir -p .rules/dist
   cp "$CDKPF_RULES_DIR/dist/rules.json" .rules/dist/rules.json
+  rm -rf .rules/model && cp -r "$CDKPF_RULES_DIR/model" .rules/model
   rm -f .rules/dist/commit
   exit 0
 fi
