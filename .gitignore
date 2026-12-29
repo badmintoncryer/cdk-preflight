@@ -58,6 +58,7 @@ junit.xml
 !/API.md
 /src/rules.generated.ts
 /.rules/
+/data/
 /bench/out/
 !/.github/workflows/rules-update.yml
 !/.projenrc.ts

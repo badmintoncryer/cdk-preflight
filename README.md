@@ -207,6 +207,38 @@ synth, in either mode:
 Imports of names that do not start with a stack name of the app are left alone, since another app may export them.
 Acknowledge a finding with `cdk-preflight-exports::<rule-id>`, or turn a check off with `exclude`.
 
+## Custom resources
+
+An `AwsCustomResource` carries its API call as text, so CloudFormation and its validators see nothing wrong with it. The
+mistake shows up when the Lambda function makes the call, in the middle of a deployment. cdk-preflight reads the call back
+and compares it with the limits that AWS publishes for the API:
+
+```ts
+new cr.AwsCustomResource(this, 'Param', {
+  policy: cr.AwsCustomResourcePolicy.fromSdkCalls({ resources: ['*'] }),
+  onUpdate: {
+    service: 'SSM',
+    action: 'putParameter',
+    parameters: { Name: '/app/config', Type: 'String', Value: 'v', Description: longText },
+    physicalResourceId: cr.PhysicalResourceId.of('config'),
+  },
+});
+// pf-api-call-invalid: ssm PutParameter: Description has 1025 characters, and the API takes 0 to 1024
+```
+
+| Check | Finds | Effect |
+|---|---|---|
+| `pf-api-call-invalid` | a parameter that is missing, of another type, or outside the length, range or pattern of the API | fails synth |
+| `pf-api-call-suspect` | a service, API, parameter or value that the API does not have, such as `Type: 'string'` for `String`. The SDK drops an unknown parameter without a word | warns, because AWS may have added it since |
+
+Some bundled rules look at things that CloudFormation has no resource for. They read these calls too: `putItem` without the
+sort key of a table in the same stack is `pf-dynamodb-item-key-schema`.
+
+- Values that are only known during the deployment (`Ref`, `Fn::GetAtt`) are left alone.
+- A call on delete, and one with `ignoreErrorCodesMatching`, only warns.
+- Custom resources with a Lambda function of your own are not read: the template does not say what they call.
+- With `enforce: false`, the two checks warn as `cdk-preflight-api-calls::<rule-id>`, and the bundled rules do not read calls.
+
 ## With `cdk validate`
 
 The CDK CLI's experimental `cdk validate` (`cdk --unstable=validate validate`) synthesizes the app and runs its

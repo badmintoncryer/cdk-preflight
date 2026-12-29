@@ -1,6 +1,7 @@
 import { Duration, Stage, Validations } from 'aws-cdk-lib';
 import { IConstruct } from 'constructs';
-import { engineVersion, installEnforceGate, isSuperseded, observePluginCached, PreflightEnforcePlugin, PreflightQuotaPlugin } from './private/enforce';
+import { API_CALL_RULE_IDS } from './private/api-calls';
+import { engineVersion, installEnforceGate, isSuperseded, observePluginCached, PreflightApiCallPlugin, PreflightEnforcePlugin, PreflightQuotaPlugin } from './private/enforce';
 import { EXPORT_RULE_IDS, PreflightExportPlugin } from './private/exports';
 import { installQuotaCacheFlush, QUOTA_RULE_IDS } from './private/quota';
 import { BUNDLED_RULES } from './rules.generated';
@@ -112,10 +113,10 @@ export class Preflight {
       throw new Error('cdk-preflight: Preflight.apply() must be called on an App or a Stage');
     }
     const exclude = options.exclude ?? [];
-    // pf-quota-* と スタック間の Export のルールは Rego のルールではないので BUNDLED_RULES には無い
-    // （src/private/quota.ts、src/private/exports.ts）
+    // pf-quota-*、スタック間の Export、カスタムリソースの API 呼び出しの検査は Rego のルールではないので
+    // BUNDLED_RULES には無い（src/private/quota.ts、exports.ts、api-calls.ts）
     const unknown = exclude.filter((id) => !BUNDLED_RULES.some((r) => r.id === id)
-      && !QUOTA_RULE_IDS.includes(id) && !EXPORT_RULE_IDS.includes(id));
+      && !QUOTA_RULE_IDS.includes(id) && !EXPORT_RULE_IDS.includes(id) && !API_CALL_RULE_IDS.includes(id));
     if (unknown.length > 0) {
       throw new Error(`cdk-preflight: unknown rule id(s) in exclude: ${unknown.join(', ')}`);
     }
@@ -140,10 +141,11 @@ export class Preflight {
       Validations.of(scope).addPlugins(new PreflightExportPlugin(exclude));
     }
     if (enforce) {
-      Validations.of(scope).addPlugins(new PreflightEnforcePlugin(selected, strict, quotas));
+      Validations.of(scope).addPlugins(new PreflightEnforcePlugin(selected, strict, quotas, exclude));
       installEnforceGate(scope);
     } else {
-      Validations.of(scope).addPlugins(observePluginCached(selected));
+      // 組み込みのプラグインはテンプレートをそのまま見るので、呼び出しにだけ掛けるルールは載せても鳴らない
+      Validations.of(scope).addPlugins(observePluginCached(selected.filter((r) => !r.callOnly)), new PreflightApiCallPlugin(exclude));
       if (quotas) Validations.of(scope).addPlugins(new PreflightQuotaPlugin(quotas));
     }
   }

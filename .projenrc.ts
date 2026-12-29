@@ -109,11 +109,11 @@ project.deps.addDependency('aws-cdk-lib@2.278.0', DependencyType.BUILD);
 project.deps.addDependency('constructs@10.5.1', DependencyType.BUILD);
 
 // ルールは https://github.com/badmintoncryer/aws-preflight-rules にある。どの commit を載せるかは rules.lock.json に
-// 書いてあり、scripts/fetch-rules.sh が .rules/ に取り出して束ねる。src/rules.generated.ts はその束から決定的に
-// 作られ preCompile で必ず生成されるので、コミットしない。
+// 書いてあり、scripts/fetch-rules.sh が .rules/ に取り出して束ねる。src/rules.generated.ts と data/api（AWS API の
+// 制約。npm には載る）はその束から決定的に作られ preCompile で必ず生成されるので、コミットしない。
 // `gitignore:` オプションではなくここで足すこと: あちらは出力の先頭に並ぶので、
 // 後から来る `!/src/` に打ち消される（.gitignore は最後にマッチした行が勝つ）。
-project.gitignore.exclude('/src/rules.generated.ts', '/.rules/');
+project.gitignore.exclude('/src/rules.generated.ts', '/.rules/', '/data/');
 
 const fetchRules = project.addTask('fetch-rules', {
   exec: 'bash scripts/fetch-rules.sh',
