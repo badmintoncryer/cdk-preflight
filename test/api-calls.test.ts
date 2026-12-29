@@ -59,6 +59,8 @@ describe('the limits of the API', () => {
       s, call('CognitoIdentityServiceProvider', 'createUserPool', { PoolName: 'p', SmsVerificationMessage }));
     expect(check(sms('Your code is {####}.'))).toEqual([]);
     expect(check(sms('Your code'))[0][0]).toBe(INVALID);
+    // API の定義の方が間違っているもの（aws-preflight-rules の model/api-wrong.yaml）
+    expect(check((s) => custom(s, call('CognitoIdentityServiceProvider', 'createUserPoolDomain', { UserPoolId: 'us-east-1_a', Domain: 'auth.example.com' })))).toEqual([]);
   });
 
   test.each([
