@@ -1520,6 +1520,7 @@
 | `pf-config-rule-source-detail-event-source` | AWS::Config::ConfigRule | SourceDetails EventSource must be aws.config | ERROR | none |
 | `pf-config-rule-source-detail-frequency-requires-scheduled` | AWS::Config::ConfigRule | A SourceDetail's MaximumExecutionFrequency only applies to ScheduledNotification | ERROR | none |
 | `pf-config-rule-source-identifier-required` | AWS::Config::ConfigRule | An AWS or CUSTOM_LAMBDA rule source needs SourceIdentifier | ERROR | none |
+| `pf-dax-description-printable` | AWS::DAX::ParameterGroup<br>AWS::DAX::SubnetGroup<br>AWS::DAX::Cluster | DAX descriptions must be printable Latin-1 | ERROR | none |
 | `pf-ds-msad-edition-enum` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD Edition must be exactly Standard or Enterprise (case-sensitive) | ERROR | pending-engine |
 | `pf-ds-msad-password-no-admin` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD Admin password cannot include the word admin | ERROR | none |
 | `pf-ds-msad-password-required` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD needs a Password even though CloudFormation marks it optional | ERROR | none |
@@ -1532,6 +1533,7 @@
 | `pf-ds-msad-subnets-exactly-two` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD takes exactly two subnets | ERROR | none |
 | `pf-ds-msad-vpc-default-tenancy` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD needs a VPC with default instance tenancy | ERROR | none |
 | `pf-ds-msad-vpc-reserved-cidr` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD cannot be created in a VPC that uses 198.18.0.0/15 | ERROR | none |
+| `pf-dms-description-printable` | AWS::DMS::DataProvider<br>AWS::DMS::ReplicationSubnetGroup<br>AWS::DMS::InstanceProfile | DMS descriptions must be printable Latin-1 | ERROR | none |
 | `pf-dms-endpoint-engine-direction` | AWS::DMS::Endpoint | The engine must be supported in the endpoint's direction (source or target) | WARN | none |
 | `pf-dms-endpoint-engine-name` | AWS::DMS::Endpoint | EngineName must be an engine DMS knows | WARN | none |
 | `pf-dms-endpoint-identifier-format` | AWS::DMS::Endpoint | EndpointIdentifier must begin with a letter and hold only letters, digits and single hyphens, at most 255 characters | ERROR | none |
@@ -1544,6 +1546,7 @@
 | `pf-docdb-backup-maintenance-overlap` | AWS::DocDB::DBCluster | The backup window and the maintenance window must not overlap | ERROR | none |
 | `pf-docdb-backup-window-duration` | AWS::DocDB::DBCluster | The backup window must be at least 30 minutes | ERROR | none |
 | `pf-docdb-backup-window-format` | AWS::DocDB::DBCluster | PreferredBackupWindow must be hh24:mi-hh24:mi | ERROR | none |
+| `pf-docdb-description-printable` | AWS::DocDB::DBClusterParameterGroup<br>AWS::DocDB::DBSubnetGroup | DocumentDB descriptions must be printable Latin-1 | ERROR | none |
 | `pf-docdb-eventsub-sourceids-need-sourcetype` | AWS::DocDB::EventSubscription | SourceIds requires SourceType | ERROR | none |
 | `pf-docdb-instance-az-region` | AWS::DocDB::DBInstance | AvailabilityZone must be an Availability Zone of the deploy region | ERROR | none |
 | `pf-docdb-maintenance-window-duration` | AWS::DocDB::DBCluster | The maintenance window must be at least 30 minutes | ERROR | none |
@@ -1662,6 +1665,7 @@
 | `pf-ec2-dhcp-server-address` | AWS::EC2::DHCPOptions | DHCP option server entries must be IP addresses | ERROR | none |
 | `pf-ec2-eip-association-exclusive` | AWS::EC2::EIPAssociation | An EIP association cannot set both AllocationId and EIP | ERROR | none |
 | `pf-ec2-enclave-hibernation-exclusive` | AWS::EC2::Instance | Nitro Enclaves and hibernation cannot both be enabled | ERROR | none |
+| `pf-ec2-eni-description` | AWS::EC2::NetworkInterface | A network interface description takes at most 255 characters from a limited ASCII set | ERROR | none |
 | `pf-ec2-eni-primary-single` | AWS::EC2::NetworkInterface | A network interface takes exactly one primary private IP | ERROR | none |
 | `pf-ec2-eni-private-ip-in-subnet` | AWS::EC2::NetworkInterface | A network interface private IP must fall inside its subnet | ERROR | none |
 | `pf-ec2-eni-public-ip-device-index` | AWS::EC2::Instance | AssociatePublicIpAddress is only valid on device index 0 | ERROR | none |
@@ -1967,6 +1971,7 @@
 | `pf-elasticache-cache-cluster-nodes` | AWS::ElastiCache::CacheCluster | A Redis cluster holds one node and cross-az needs at least two | ERROR | none |
 | `pf-elasticache-cluster-mode-parameter-group` | AWS::ElastiCache::ReplicationGroup | More than one node group needs a parameter group with cluster-enabled set to yes | ERROR | none |
 | `pf-elasticache-data-tiering-node-type` | AWS::ElastiCache::ReplicationGroup | DataTieringEnabled only works on r6gd node types | ERROR | none |
+| `pf-elasticache-description-printable` | AWS::ElastiCache::ParameterGroup<br>AWS::ElastiCache::SubnetGroup<br>AWS::ElastiCache::ReplicationGroup<br>AWS::ElastiCache::ServerlessCache<br>AWS::ElastiCache::GlobalReplicationGroup | ElastiCache descriptions must be printable Latin-1 | ERROR | none |
 | `pf-elasticache-engine` | AWS::ElastiCache::ReplicationGroup<br>AWS::ElastiCache::CacheCluster | Replication groups do not run Memcached and cache clusters do not run Valkey | ERROR | none |
 | `pf-elasticache-identifier` | AWS::ElastiCache::ReplicationGroup<br>AWS::ElastiCache::CacheCluster | A replication group or cluster name starts with a letter and holds no consecutive or trailing hyphens | ERROR | none |
 | `pf-elasticache-kms-key` | AWS::ElastiCache::ReplicationGroup | KmsKeyId needs AtRestEncryptionEnabled and a key in the deploy region | ERROR | none |
@@ -2859,6 +2864,7 @@
 | `pf-mediatailor-pc-url-valid` | AWS::MediaTailor::PlaybackConfiguration | A MediaTailor playback configuration's URLs are http:// or https:// URLs | ERROR | none |
 | `pf-memorydb-acl-default-user` | AWS::MemoryDB::ACL | An ACL cannot list the default user | ERROR | none |
 | `pf-memorydb-data-tiering-node-type` | AWS::MemoryDB::Cluster | DataTiering only works on r6gd node types | ERROR | none |
+| `pf-memorydb-description-printable` | AWS::MemoryDB::ParameterGroup<br>AWS::MemoryDB::SubnetGroup<br>AWS::MemoryDB::Cluster<br>AWS::MemoryDB::MultiRegionCluster | MemoryDB descriptions must be printable Latin-1 | ERROR | none |
 | `pf-memorydb-engine` | AWS::MemoryDB::Cluster | MemoryDB runs Valkey or Redis, not Memcached | ERROR | none |
 | `pf-memorydb-identifier` | AWS::MemoryDB::Cluster<br>AWS::MemoryDB::User<br>AWS::MemoryDB::ACL<br>AWS::MemoryDB::ParameterGroup<br>AWS::MemoryDB::SubnetGroup | MemoryDB names start with a letter, hold no consecutive or trailing hyphens and fit the length cap | ERROR | none |
 | `pf-memorydb-kms-key-region` | AWS::MemoryDB::Cluster | KmsKeyId must name a key in the deploy region | ERROR | none |
@@ -3104,7 +3110,7 @@
 | `pf-rds-cluster-storage-type` | AWS::RDS::DBCluster | Aurora clusters only accept the aurora storage types | ERROR | none |
 | `pf-rds-database-insights-advanced` | AWS::RDS::DBCluster | DatabaseInsightsMode: advanced requires Performance Insights with at least 31 days retention | ERROR | none |
 | `pf-rds-dbname-format` | AWS::RDS::DBInstance | postgres DBName must begin with a letter | ERROR | none |
-| `pf-rds-description-printable` | AWS::RDS::DBSubnetGroup<br>AWS::RDS::DBParameterGroup | RDS group descriptions must be printable Latin-1 | ERROR | none |
+| `pf-rds-description-printable` | AWS::RDS::DBParameterGroup<br>AWS::RDS::DBSubnetGroup<br>AWS::RDS::DBClusterParameterGroup<br>AWS::RDS::OptionGroup | RDS descriptions must be printable Latin-1 | ERROR | none |
 | `pf-rds-domain-dns-ips-two` | AWS::RDS::DBInstance | RDS DomainDnsIps takes exactly two IP addresses | ERROR | none |
 | `pf-rds-domain-engine-supported` | AWS::RDS::DBInstance | MariaDB DB instances cannot join an Active Directory domain | ERROR | none |
 | `pf-rds-domain-fqdn-exclusive` | AWS::RDS::DBInstance | RDS Domain (AWS Managed AD) and DomainFqdn (self-managed AD) cannot be combined | ERROR | none |
@@ -3168,6 +3174,7 @@
 | `pf-redshift-dbname-lowercase` | AWS::Redshift::Cluster | DBName must be lowercase, start with a letter and use only [a-z0-9_+.@-] | ERROR | none |
 | `pf-redshift-defer-maintenance-duration-endtime` | AWS::Redshift::Cluster | DeferMaintenanceDuration and DeferMaintenanceEndTime are mutually exclusive | ERROR | none |
 | `pf-redshift-defer-maintenance-duration-max` | AWS::Redshift::Cluster | DeferMaintenanceDuration must be at most 60 days | ERROR | none |
+| `pf-redshift-description-printable` | AWS::Redshift::ClusterParameterGroup<br>AWS::Redshift::ClusterSubnetGroup<br>AWS::Redshift::ScheduledAction<br>AWS::Redshift::SnapshotSchedule | Redshift descriptions must be printable Latin-1 | ERROR | none |
 | `pf-redshift-elastic-ip-publicly-accessible` | AWS::Redshift::Cluster | ElasticIp requires PubliclyAccessible true | ERROR | none |
 | `pf-redshift-event-subscription-aws-managed-key` | AWS::Redshift::EventSubscription<br>AWS::SNS::Topic | Redshift cannot publish events to a topic encrypted with the AWS managed key alias/aws/sns | ERROR | none |
 | `pf-redshift-eventsub-sourceids-need-sourcetype` | AWS::Redshift::EventSubscription | EventSubscription SourceIds requires SourceType | ERROR | none |
