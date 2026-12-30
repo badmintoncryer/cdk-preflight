@@ -2931,7 +2931,7 @@
 | `pf-neptune-cpg-family-engine-version` | AWS::Neptune::DBCluster<br>AWS::Neptune::DBClusterParameterGroup | The cluster parameter group family must match the cluster engine version | ERROR | none |
 | `pf-neptune-db-serverless-needs-scaling-config` | AWS::Neptune::DBInstance<br>AWS::Neptune::DBCluster | A db.serverless instance needs a cluster with ServerlessScalingConfiguration | ERROR | none |
 | `pf-neptune-description-not-blank` | AWS::Neptune::DBSubnetGroup<br>AWS::Neptune::DBClusterParameterGroup<br>AWS::Neptune::DBParameterGroup | Neptune subnet group and parameter group descriptions must not be empty | ERROR | none |
-| `pf-neptune-description-printable` | AWS::Neptune::DBSubnetGroup<br>AWS::Neptune::DBClusterParameterGroup<br>AWS::Neptune::DBParameterGroup | Neptune subnet group and parameter group descriptions must be printable ASCII | ERROR | none |
+| `pf-neptune-description-printable` | AWS::Neptune::DBSubnetGroup<br>AWS::Neptune::DBClusterParameterGroup<br>AWS::Neptune::DBParameterGroup | Neptune subnet group and parameter group descriptions must be printable Latin-1 | ERROR | none |
 | `pf-neptune-globalcluster-engine-enum` | AWS::Neptune::GlobalCluster | A Neptune global cluster's Engine must be neptune (lower case) | ERROR | pending-engine |
 | `pf-neptune-globalcluster-source-exclusive` | AWS::Neptune::GlobalCluster | SourceDBClusterIdentifier excludes Engine, EngineVersion and StorageEncrypted | ERROR | none |
 | `pf-neptune-instance-az-region` | AWS::Neptune::DBInstance | The instance AvailabilityZone must be in the deployment region | ERROR | none |
@@ -3104,7 +3104,7 @@
 | `pf-rds-cluster-storage-type` | AWS::RDS::DBCluster | Aurora clusters only accept the aurora storage types | ERROR | none |
 | `pf-rds-database-insights-advanced` | AWS::RDS::DBCluster | DatabaseInsightsMode: advanced requires Performance Insights with at least 31 days retention | ERROR | none |
 | `pf-rds-dbname-format` | AWS::RDS::DBInstance | postgres DBName must begin with a letter | ERROR | none |
-| `pf-rds-description-printable` | AWS::RDS::DBSubnetGroup<br>AWS::RDS::DBParameterGroup | RDS group descriptions must be printable ASCII | ERROR | none |
+| `pf-rds-description-printable` | AWS::RDS::DBSubnetGroup<br>AWS::RDS::DBParameterGroup | RDS group descriptions must be printable Latin-1 | ERROR | none |
 | `pf-rds-domain-dns-ips-two` | AWS::RDS::DBInstance | RDS DomainDnsIps takes exactly two IP addresses | ERROR | none |
 | `pf-rds-domain-engine-supported` | AWS::RDS::DBInstance | MariaDB DB instances cannot join an Active Directory domain | ERROR | none |
 | `pf-rds-domain-fqdn-exclusive` | AWS::RDS::DBInstance | RDS Domain (AWS Managed AD) and DomainFqdn (self-managed AD) cannot be combined | ERROR | none |

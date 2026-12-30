@@ -19,7 +19,7 @@ cp .rules/dist/rules.json "$RUNNER_TEMP/before.json"
 cp -r data/api "$RUNNER_TEMP/before-api"
 sed -i "s/$before/$after/" rules.lock.json
 npx projen bundle-rules
-api=$(diff -rq "$RUNNER_TEMP/before-api" data/api | wc -l) # 制約が変わったサービスの数
+api=$({ diff -rq "$RUNNER_TEMP/before-api" data/api || true; } | wc -l) # 制約が変わったサービスの数（diff は違いがあると 1 で終わる）
 if cmp -s src/rules.generated.ts "$RUNNER_TEMP/before.ts" && [ "$api" = 0 ]; then
   echo "nothing that this package ships has changed"
   git checkout -q rules.lock.json
