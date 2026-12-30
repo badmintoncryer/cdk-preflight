@@ -12,6 +12,7 @@ import {
 import type { IConstruct } from 'constructs';
 import { callResources, checkApiCalls } from './api-calls';
 import { forceConditionalBranches, specializeTemplateFile, undecidedConditions } from './conditions';
+import { checkIntegrations } from './integrations';
 import { checkQuotas, nestedTemplateFile, type QuotaCheckOptions } from './quota';
 import { BUNDLED_LIBS, type BundledRuleData } from '../rules.generated';
 
@@ -279,7 +280,7 @@ function callDiagnostics(
   }
 }
 
-/** 全スタック（ネストしたものも）のカスタムリソースの API 呼び出しを、API の制約と突き合わせる */
+/** 全スタック（ネストしたものも）の API 呼び出し（カスタムリソース、ステートマシン、スケジュール）を、API の制約と突き合わせる */
 function apiCallViolations(context: IPolicyValidationContext, exclude: readonly string[]): PolicyViolation[] {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdkpf-calls-'));
   try {
@@ -287,7 +288,8 @@ function apiCallViolations(context: IPolicyValidationContext, exclude: readonly 
       // 作られないリソースを調べないよう、ルールと同じく Condition / Fn::If を畳んでから見る
       const file = specializeTemplateFile(st.templatePath, { region: st.region, accountId: st.accountId }, tmp) ?? st.templatePath;
       try {
-        return checkApiCalls(JSON.parse(fs.readFileSync(file, 'utf8')), st.templatePath, exclude);
+        const template = JSON.parse(fs.readFileSync(file, 'utf8'));
+        return [...checkApiCalls(template, st.templatePath, exclude), ...checkIntegrations(template, st.templatePath, exclude)];
       } catch {
         return []; // 読めないテンプレートは validateRules が報告する
       }

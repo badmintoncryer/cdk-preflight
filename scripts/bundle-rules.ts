@@ -198,6 +198,7 @@ if (require.main === module) {
       rules, libs, callTypes(JSON.parse(fs.readFileSync(path.join(model, 'extra.json'), 'utf8'))),
     ));
     const services = packApi(path.join(model, 'api'), path.join(root, 'data', 'api'));
+    fs.copyFileSync(path.join(model, 'integrations.json'), path.join(root, 'data', 'integrations.json'));
     // eslint-disable-next-line no-console
     console.log(`bundled ${rules.length} rules -> src/rules.generated.ts, the API of ${services} services -> data/api`);
   } else {
