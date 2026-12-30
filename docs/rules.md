@@ -216,6 +216,8 @@
 | `pf-appautoscaling-target-enum` | AWS::ApplicationAutoScaling::ScalableTarget | ServiceNamespace and ScalableDimension are case-sensitive API enums | ERROR | none |
 | `pf-appautoscaling-tt-metric-spec-exclusive` | AWS::ApplicationAutoScaling::ScalingPolicy | A target tracking policy takes one metric specification, not both | ERROR | none |
 | `pf-appautoscaling-tt-metric-spec-missing` | AWS::ApplicationAutoScaling::ScalingPolicy | A target tracking policy needs a metric specification | ERROR | none |
+| `pf-applicationsignals-slo-metric-query-exclusive` | AWS::ApplicationSignals::ServiceLevelObjective | A metric query of an SLO has MetricStat or Expression, not both | ERROR | none |
+| `pf-appstream-agent-screenshots-bucket` | AWS::AppStream::Stack | ScreenshotsUploadEnabled needs an S3BucketArn | ERROR | none |
 | `pf-appsync-api-additional-auth-duplicate-primary` | AWS::AppSync::GraphQLApi | An additional authentication provider may not repeat another mode | ERROR | none |
 | `pf-appsync-api-cognito-requires-userpool-config` | AWS::AppSync::GraphQLApi | AMAZON_COGNITO_USER_POOLS authentication needs UserPoolConfig | ERROR | none |
 | `pf-appsync-api-enhanced-metrics-values` | AWS::AppSync::GraphQLApi | DataSourceLevelMetricsBehavior takes one of two values | ERROR | pending-engine |
@@ -496,6 +498,8 @@
 | `pf-asg-zonalshift-cross-zone-disabled-requires-skip-validation` | AWS::AutoScaling::AutoScalingGroup | Zonal shift needs cross-zone load balancing on its target groups | ERROR | none |
 | `pf-asg-zone-list-empty` | AWS::AutoScaling::AutoScalingGroup | AvailabilityZoneIds is never an empty list | ERROR | none |
 | `pf-asg-zone-or-subnet-required` | AWS::AutoScaling::AutoScalingGroup | A group needs AvailabilityZones, AvailabilityZoneIds, or subnets | ERROR | none |
+| `pf-autoscalingplans-predictive-capacity-buffer` | AWS::AutoScalingPlans::ScalingPlan | PredictiveScalingMaxCapacityBuffer goes with SetMaxCapacityAboveForecastCapacity | ERROR | none |
+| `pf-autoscalingplans-predictive-load-metric` | AWS::AutoScalingPlans::ScalingPlan | Predictive scaling needs exactly one load metric specification | ERROR | none |
 | `pf-backup-advanced-setting-backup-options-values` | AWS::Backup::BackupPlan | BackupOptions only accepts WindowsVSS set to enabled or disabled | ERROR | none |
 | `pf-backup-advanced-setting-resource-type-ec2-only` | AWS::Backup::BackupPlan | AdvancedBackupSettings only accepts the EC2 resource type | ERROR | none |
 | `pf-backup-completion-window-gt-start-window` | AWS::Backup::BackupPlan | CompletionWindowMinutes must be at least 60 minutes greater than StartWindowMinutes | ERROR | none |
@@ -566,6 +570,7 @@
 | `pf-batch-ce-launch-template-overrides-max` | AWS::Batch::ComputeEnvironment | A launch template specification allows at most 10 overrides | ERROR | none |
 | `pf-batch-ce-launch-template-userdata-type` | AWS::Batch::ComputeEnvironment | UserdataType needs a launch template that carries an ImageId | ERROR | none |
 | `pf-batch-ce-launch-template-version` | AWS::Batch::ComputeEnvironment | LaunchTemplate.Version must be a version number, $Default or $Latest | ERROR | none |
+| `pf-batch-ce-managed-instances-provider` | AWS::Batch::ComputeEnvironment | ECS_MANAGED_INSTANCES needs ManagedInstancesProvider, which holds the network | ERROR | none |
 | `pf-batch-ce-min-vcpus-negative` | AWS::Batch::ComputeEnvironment | MinvCpus must not be negative | ERROR | none |
 | `pf-batch-ce-name` | AWS::Batch::ComputeEnvironment | Compute environment names allow only letters, numbers, hyphen and underscore | ERROR | none |
 | `pf-batch-ce-ordered-strategy-instance-bundles` | AWS::Batch::ComputeEnvironment | The ordered allocation strategies reject instance type bundles | ERROR | none |
@@ -961,9 +966,13 @@
 | `pf-cassandra-type-name-format` | AWS::Cassandra::Type | An unquoted TypeName starts with a letter and uses only letters, digits and _ | ERROR | none |
 | `pf-cassandra-type-name-reserved` | AWS::Cassandra::Type | TypeName is not a built-in type name or reserved keyword | ERROR | none |
 | `pf-cassandra-type-nested-udt-unfrozen` | AWS::Cassandra::Type | A UDT field that holds another UDT is frozen | ERROR | none |
+| `pf-ce-anomaly-monitor-type-fields` | AWS::CE::AnomalyMonitor | A cost anomaly monitor has the fields that its type and dimension call for | ERROR | none |
+| `pf-ce-anomaly-subscription-threshold-exactly-one` | AWS::CE::AnomalySubscription | A cost anomaly subscription has Threshold or ThresholdExpression, exactly one | ERROR | none |
 | `pf-chime-channel-elastic-expiration-criterion` | AWS::Chime::Channel | An elastic Chime channel cannot expire on LAST_MESSAGE_TIMESTAMP | ERROR | none |
 | `pf-chime-channel-elastic-member-arns` | AWS::Chime::Channel | An elastic Chime channel takes no MemberArns | ERROR | none |
 | `pf-chime-channel-elastic-restricted` | AWS::Chime::Channel | An elastic Chime channel cannot be UNRESTRICTED | ERROR | none |
+| `pf-cleanrooms-custom-rule-aggregation-thresholds` | AWS::CleanRooms::ConfiguredTable | Aggregation thresholds go with neither differential privacy nor a jobs-only rule | ERROR | none |
+| `pf-cleanrooms-custom-rule-any-query-providers` | AWS::CleanRooms::ConfiguredTable | A custom analysis rule with ANY_QUERY names the accounts in AllowedAnalysisProviders | ERROR | none |
 | `pf-cfn-custom-servicetimeout-range` | * | A custom resource's ServiceTimeout must be between 1 and 14400 seconds | ERROR | none |
 | `pf-cfn-custom-servicetoken-region` | * | A custom resource's ServiceToken must live in the stack's own Region | ERROR | none |
 | `pf-cfn-custom-servicetoken-service` | * | A custom resource's ServiceToken must be an SNS topic or a Lambda function | ERROR | none |
@@ -1124,6 +1133,7 @@
 | `pf-cloudwatch-alarm-ec2-action-instance-id` | AWS::CloudWatch::Alarm | An alarm with an EC2 action must watch a metric with the InstanceId dimension | ERROR | none |
 | `pf-cloudwatch-alarm-ec2-action-metric-math` | AWS::CloudWatch::Alarm | An alarm with an EC2 action cannot have more than one metric query | ERROR | none |
 | `pf-cloudwatch-alarm-ec2-action-region` | AWS::CloudWatch::Alarm | An EC2 automate action must name the stack's own region | ERROR | none |
+| `pf-cloudwatch-alarm-evaluation-interval` | AWS::CloudWatch::Alarm | EvaluationInterval goes with EvaluationCriteria, and only with it | ERROR | none |
 | `pf-cloudwatch-alarm-evaluation-window` | AWS::CloudWatch::Alarm | The evaluation window caps at 7 days (Period >= 3600) or 1 day (Period < 3600) | ERROR | none |
 | `pf-cloudwatch-alarm-expressions-max` | AWS::CloudWatch::Alarm | An alarm takes at most 10 math expressions | ERROR | none |
 | `pf-cloudwatch-alarm-low-sample-enum` | AWS::CloudWatch::Alarm | EvaluateLowSampleCountPercentile must be evaluate or ignore (lower case) | ERROR | none |
@@ -1159,6 +1169,7 @@
 | `pf-cloudwatch-composite-suppressor-format` | AWS::CloudWatch::CompositeAlarm | ActionsSuppressor must be an alarm name or a CloudWatch alarm ARN | ERROR | none |
 | `pf-cloudwatch-composite-suppressor-required` | AWS::CloudWatch::CompositeAlarm | The suppressor periods require an ActionsSuppressor | ERROR | none |
 | `pf-cloudwatch-composite-suppressor-wait-period` | AWS::CloudWatch::CompositeAlarm | ActionsSuppressor requires ActionsSuppressorWaitPeriod | ERROR | none |
+| `pf-cloudwatch-composite-tags-propagation-include-exclude-exclusive` | AWS::CloudWatch::CompositeAlarm | A composite alarm's AlarmTagsPropagation takes IncludedTagKeys or ExcludedTagKeys, not both | ERROR | none |
 | `pf-cloudwatch-dashboard-alarm-widget-alarms` | AWS::CloudWatch::Dashboard | An alarm widget requires properties.alarms | ERROR | none |
 | `pf-cloudwatch-dashboard-body-json` | AWS::CloudWatch::Dashboard | DashboardBody must be valid JSON | ERROR | none |
 | `pf-cloudwatch-dashboard-body-object` | AWS::CloudWatch::Dashboard | DashboardBody is a JSON object | ERROR | none |
@@ -1190,6 +1201,8 @@
 | `pf-cloudwatch-insight-rule-name` | AWS::CloudWatch::InsightRule | RuleName matches the Contributor Insights name pattern | ERROR | none |
 | `pf-cloudwatch-insight-rule-schema` | AWS::CloudWatch::InsightRule | The rule body Schema must be CloudWatchLogRule version 1 | ERROR | none |
 | `pf-cloudwatch-logalarm-action-log-line-role` | AWS::CloudWatch::LogAlarm | A log alarm with ActionLogLineCount above 0 needs ActionLogLineRoleArn | ERROR | none |
+| `pf-cloudwatch-logalarm-offset-order` | AWS::CloudWatch::LogAlarm | A log alarm's EndTimeOffset is less than its StartTimeOffset | ERROR | none |
+| `pf-cloudwatch-logalarm-query-results-order` | AWS::CloudWatch::LogAlarm | A log alarm's QueryResultsToAlarm is at most QueryResultsToEvaluate | ERROR | none |
 | `pf-cloudwatch-logalarm-tags-propagation-include-exclude-exclusive` | AWS::CloudWatch::LogAlarm | A log alarm's AlarmTagsPropagation takes IncludedTagKeys or ExcludedTagKeys, not both | ERROR | none |
 | `pf-cloudwatch-metric-namespace-ascii` | AWS::CloudWatch::Alarm | Metric namespaces must not contain non-ASCII characters | ERROR | none |
 | `pf-cloudwatch-metric-query-exclusive` | AWS::CloudWatch::Alarm | Expression and MetricStat are mutually exclusive per query | ERROR | none |
@@ -1211,6 +1224,7 @@
 | `pf-codebuild-artifacts-encryption-disabled-s3-only` | AWS::CodeBuild::Project | Artifacts.EncryptionDisabled cannot be set on NO_ARTIFACTS | ERROR | none |
 | `pf-codebuild-artifacts-no-artifacts-no-location` | AWS::CodeBuild::Project | NO_ARTIFACTS carries no Location | ERROR | none |
 | `pf-codebuild-artifacts-s3-location-required` | AWS::CodeBuild::Project | S3 artifacts carry a Location | ERROR | none |
+| `pf-codebuild-attribute-based-compute-needs-fleet` | AWS::CodeBuild::Project | A project uses ATTRIBUTE_BASED_COMPUTE only on a reserved capacity fleet | ERROR | none |
 | `pf-codebuild-badge-not-supported-for-s3-source` | AWS::CodeBuild::Project | Build badges are not enabled on an S3 or source-less project | ERROR | none |
 | `pf-codebuild-badge-not-with-codepipeline-source` | AWS::CodeBuild::Project | Build badges are not enabled on a CODEPIPELINE project | ERROR | none |
 | `pf-codebuild-build-batch-timeout-range` | AWS::CodeBuild::Project | The batch build timeout stays between 5 and 2160 minutes | ERROR | none |
@@ -1224,6 +1238,7 @@
 | `pf-codebuild-environment-variable-name-unique` | AWS::CodeBuild::Project | Environment variable names are unique within a project | ERROR | none |
 | `pf-codebuild-file-system-location-format` | AWS::CodeBuild::Project | An EFS mount location names the file system and the directory | ERROR | none |
 | `pf-codebuild-file-system-locations-need-privileged-mode` | AWS::CodeBuild::Project | A project that mounts a file system runs in privileged mode | ERROR | none |
+| `pf-codebuild-fleet-attribute-based-compute-configuration` | AWS::CodeBuild::Fleet | A fleet with ATTRIBUTE_BASED_COMPUTE has a ComputeConfiguration and a container environment | ERROR | none |
 | `pf-codebuild-git-submodules-config-git-sources-only` | AWS::CodeBuild::Project | Git submodules are only configured on a git-backed source | ERROR | none |
 | `pf-codebuild-lambda-compute-no-privileged-mode` | AWS::CodeBuild::Project | PrivilegedMode is not set on the Lambda compute mode | ERROR | none |
 | `pf-codebuild-local-source-cache-needs-source` | AWS::CodeBuild::Project | LOCAL_SOURCE_CACHE goes with a project that has a source | ERROR | none |
@@ -1265,6 +1280,7 @@
 | `pf-codecommit-trigger-events-required` | AWS::CodeCommit::Repository | A trigger must specify at least one event | ERROR | none |
 | `pf-codecommit-trigger-name-unique` | AWS::CodeCommit::Repository | Trigger names must be unique within a repository | ERROR | none |
 | `pf-codecommit-triggers-max-10` | AWS::CodeCommit::Repository | A repository may declare at most 10 triggers | ERROR | none |
+| `pf-codeconnections-provider-endpoint-required` | AWS::CodeConnections::Connection | A connection to GitHub Enterprise Cloud with data residency needs ProviderEndpoint | ERROR | none |
 | `pf-codedeploy-app-compute-platform-value` | AWS::CodeDeploy::Application | Application ComputePlatform must be Server, Lambda, ECS or Kubernetes | ERROR | pending-engine |
 | `pf-codedeploy-config-compute-platform-value` | AWS::CodeDeploy::DeploymentConfig | DeploymentConfig ComputePlatform must be Server, Lambda, ECS or Kubernetes | ERROR | none |
 | `pf-codedeploy-config-fleet-percent-range` | AWS::CodeDeploy::DeploymentConfig | MinimumHealthyHosts FLEET_PERCENT must be below 100 | ERROR | none |
@@ -1520,7 +1536,11 @@
 | `pf-config-rule-source-detail-event-source` | AWS::Config::ConfigRule | SourceDetails EventSource must be aws.config | ERROR | none |
 | `pf-config-rule-source-detail-frequency-requires-scheduled` | AWS::Config::ConfigRule | A SourceDetail's MaximumExecutionFrequency only applies to ScheduledNotification | ERROR | none |
 | `pf-config-rule-source-identifier-required` | AWS::Config::ConfigRule | An AWS or CUSTOM_LAMBDA rule source needs SourceIdentifier | ERROR | none |
+| `pf-datasync-object-storage-credentials-exclusive` | AWS::DataSync::LocationObjectStorage | An object storage location signs in with FederatedIdentity or with keys, not both | ERROR | none |
+| `pf-datasync-smb-authentication-fields` | AWS::DataSync::LocationSMB | An SMB location has only the fields of its AuthenticationType | ERROR | none |
+| `pf-datasync-task-atime-mtime` | AWS::DataSync::Task | Atime BEST_EFFORT goes with Mtime PRESERVE, and Atime NONE with Mtime NONE | ERROR | none |
 | `pf-dax-description-printable` | AWS::DAX::ParameterGroup<br>AWS::DAX::SubnetGroup<br>AWS::DAX::Cluster | DAX descriptions must be printable Latin-1 | ERROR | none |
+| `pf-deadline-fleet-instance-types-exclusive` | AWS::Deadline::Fleet | A service-managed fleet lists AllowedInstanceTypes or ExcludedInstanceTypes, not both | ERROR | none |
 | `pf-ds-msad-edition-enum` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD Edition must be exactly Standard or Enterprise (case-sensitive) | ERROR | pending-engine |
 | `pf-ds-msad-password-no-admin` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD Admin password cannot include the word admin | ERROR | none |
 | `pf-ds-msad-password-required` | AWS::DirectoryService::MicrosoftAD | AWS Managed Microsoft AD needs a Password even though CloudFormation marks it optional | ERROR | none |
@@ -1537,6 +1557,7 @@
 | `pf-dms-endpoint-engine-direction` | AWS::DMS::Endpoint | The engine must be supported in the endpoint's direction (source or target) | WARN | none |
 | `pf-dms-endpoint-engine-name` | AWS::DMS::Endpoint | EngineName must be an engine DMS knows | WARN | none |
 | `pf-dms-endpoint-identifier-format` | AWS::DMS::Endpoint | EndpointIdentifier must begin with a letter and hold only letters, digits and single hyphens, at most 255 characters | ERROR | none |
+| `pf-dms-endpoint-s3-cdc-inserts-exclusive` | AWS::DMS::Endpoint | An S3 endpoint sets CdcInsertsOnly or CdcInsertsAndUpdates, not both | ERROR | none |
 | `pf-dms-endpoint-ssl-certificate-required` | AWS::DMS::Endpoint | SslMode verify-ca and verify-full need CertificateArn | ERROR | none |
 | `pf-dms-endpoint-ssl-mode-enum` | AWS::DMS::Endpoint | SslMode must be none, require, verify-ca or verify-full | ERROR | none |
 | `pf-dms-endpoint-type-enum` | AWS::DMS::Endpoint | EndpointType must be source or target, in lower case | ERROR | none |
@@ -1650,6 +1671,7 @@
 | `pf-dynamodb-ttl-attribute-required` | AWS::DynamoDB::Table | Enabling TTL requires an AttributeName | ERROR | none |
 | `pf-dynamodb-vector-index-on-demand-only` | AWS::DynamoDB::Table | Vector indexes require an on-demand (PAY_PER_REQUEST) table | ERROR | none |
 | `pf-dynamodb-warm-throughput-minimum` | AWS::DynamoDB::Table | WarmThroughput cannot go below the default 12000 read / 4000 write | ERROR | none |
+| `pf-ec2-application-status-check-timing` | AWS::EC2::ApplicationStatusCheck | An application status check has Interval 60 and a Timeout of 1 to 30 seconds | ERROR | none |
 | `pf-ec2-client-vpn-auth-type-config` | AWS::EC2::ClientVpnEndpoint | Client VPN AuthenticationOptions.Type must match the provided authentication sub-block | ERROR | none |
 | `pf-ec2-client-vpn-authorization-rule-exclusive` | AWS::EC2::ClientVpnAuthorizationRule | Client VPN authorization rule cannot set both AccessGroupId and AuthorizeAllGroups | ERROR | none |
 | `pf-ec2-client-vpn-cert-region` | AWS::EC2::ClientVpnEndpoint | The Client VPN server certificate must be in the deploy region | ERROR | none |
@@ -1657,6 +1679,7 @@
 | `pf-ec2-client-vpn-connection-log` | AWS::EC2::ClientVpnEndpoint | Client VPN ConnectionLogOptions.Enabled requires CloudwatchLogGroup | ERROR | none |
 | `pf-ec2-client-vpn-port` | AWS::EC2::ClientVpnEndpoint | Client VPN VpnPort must be 443 or 1194 | ERROR | none |
 | `pf-ec2-client-vpn-session-timeout` | AWS::EC2::ClientVpnEndpoint | Client VPN SessionTimeoutHours must be 8, 10, 12 or 24 | ERROR | none |
+| `pf-ec2-client-vpn-transit-gateway-zones-exclusive` | AWS::EC2::ClientVpnEndpoint | A Client VPN endpoint on a transit gateway names its zones by name or by ID, not both | ERROR | none |
 | `pf-ec2-cpu-options-combination` | AWS::EC2::Instance | CpuOptions ThreadsPerCore and CoreCount must be in range | ERROR | none |
 | `pf-ec2-credit-specification-burstable` | AWS::EC2::Instance | CreditSpecification applies only to burstable instance types | ERROR | none |
 | `pf-ec2-customer-gateway-bgp-asn-range` | AWS::EC2::CustomerGateway | A customer gateway's BgpAsn must be at least 1 | ERROR | none |
@@ -1666,13 +1689,18 @@
 | `pf-ec2-eip-association-exclusive` | AWS::EC2::EIPAssociation | An EIP association cannot set both AllocationId and EIP | ERROR | none |
 | `pf-ec2-enclave-hibernation-exclusive` | AWS::EC2::Instance | Nitro Enclaves and hibernation cannot both be enabled | ERROR | none |
 | `pf-ec2-eni-description` | AWS::EC2::NetworkInterface | A network interface description takes at most 255 characters from a limited ASCII set | ERROR | none |
+| `pf-ec2-eni-ipv4-prefix-count-exclusive` | AWS::EC2::NetworkInterface | A network interface lists IPv4 prefixes or counts them, not both | ERROR | none |
 | `pf-ec2-eni-primary-single` | AWS::EC2::NetworkInterface | A network interface takes exactly one primary private IP | ERROR | none |
 | `pf-ec2-eni-private-ip-in-subnet` | AWS::EC2::NetworkInterface | A network interface private IP must fall inside its subnet | ERROR | none |
 | `pf-ec2-eni-public-ip-device-index` | AWS::EC2::Instance | AssociatePublicIpAddress is only valid on device index 0 | ERROR | none |
+| `pf-ec2-fleet-instance-pools-strategy` | AWS::EC2::EC2Fleet<br>AWS::EC2::SpotFleet | InstancePoolsToUseCount goes with the lowest-price strategy | ERROR | none |
+| `pf-ec2-fleet-maintenance-strategies-type` | AWS::EC2::EC2Fleet<br>AWS::EC2::SpotFleet | Spot maintenance strategies need a fleet of type maintain | ERROR | none |
+| `pf-ec2-fleet-rebalance-termination-delay` | AWS::EC2::EC2Fleet<br>AWS::EC2::SpotFleet | TerminationDelay goes with launch-before-terminate | ERROR | none |
 | `pf-ec2-flow-log-aggregation-interval` | AWS::EC2::FlowLog | Flow log MaxAggregationInterval accepts only 60 or 600 seconds | ERROR | none |
 | `pf-ec2-flow-log-destination-config` | AWS::EC2::FlowLog | Flow log destination type requires its matching destination property | ERROR | none |
 | `pf-ec2-flow-log-format-fields` | AWS::EC2::FlowLog | Flow log LogFormat accepts only documented field names | WARN | none |
 | `pf-ec2-flow-log-transit-gateway-traffic-type` | AWS::EC2::FlowLog | A Transit Gateway flow log cannot take TrafficType | ERROR | none |
+| `pf-ec2-host-instance-family-type-exclusive` | AWS::EC2::Host | A Dedicated Host has InstanceFamily or InstanceType, not both | ERROR | none |
 | `pf-ec2-host-resource-group-tenancy` | AWS::EC2::Instance | HostResourceGroupArn requires Tenancy host | ERROR | none |
 | `pf-ec2-image-name-length` | `AwsCustomResource`: AWS::EC2::Image | The name of an AMI has 3 to 128 characters | ERROR | none |
 | `pf-ec2-instance-ami-arch` | AWS::EC2::Instance | Instance type architecture must match the SSM public-parameter AMI architecture | ERROR | none |
@@ -1683,11 +1711,13 @@
 | `pf-ec2-instance-requirements-exclusive` | AWS::EC2::LaunchTemplate | A launch template takes either InstanceType or InstanceRequirements | ERROR | none |
 | `pf-ec2-key-pair-name-whitespace` | AWS::EC2::KeyPair | A key pair name cannot have leading or trailing whitespace | ERROR | none |
 | `pf-ec2-launch-template-name` | AWS::EC2::LaunchTemplate | Launch template names are 3-128 chars of letters, numbers and -()./_ | ERROR | none |
+| `pf-ec2-launch-template-prefix-count-exclusive` | AWS::EC2::LaunchTemplate | A launch template's network interface lists prefixes or counts them, not both | ERROR | none |
 | `pf-ec2-nacl-rule-number-range` | AWS::EC2::NetworkAclEntry | A network ACL entry's RuleNumber must be from 1 to 32766 | ERROR | none |
 | `pf-ec2-nacl-rule-number-unique` | AWS::EC2::NetworkAclEntry | Network ACL rule numbers must be unique per direction | ERROR | none |
 | `pf-ec2-natgw-allocation` | AWS::EC2::NatGateway | NAT gateway AllocationId is required for public connectivity and forbidden for private | ERROR | none |
 | `pf-ec2-natgw-secondary-ip-exclusive` | AWS::EC2::NatGateway | NAT gateway secondary IP count and list are mutually exclusive | ERROR | none |
 | `pf-ec2-pg-cluster-burstable` | AWS::EC2::Instance<br>AWS::EC2::PlacementGroup | Burstable instance types are not supported in cluster placement groups | ERROR | none |
+| `pf-ec2-placement-group-parent-strategy` | AWS::EC2::PlacementGroup | Only a cluster placement group links to a parent, and the parent is not a cluster itself | ERROR | none |
 | `pf-ec2-placement-group-partition-count` | AWS::EC2::PlacementGroup | PartitionCount is only valid with the partition strategy | ERROR | none |
 | `pf-ec2-placement-group-partition-count-range` | AWS::EC2::PlacementGroup | A partition placement group has 1 to 7 partitions | ERROR | none |
 | `pf-ec2-placement-group-spread-level` | AWS::EC2::PlacementGroup | SpreadLevel is only valid with the spread or partition strategy | ERROR | none |
@@ -1695,6 +1725,7 @@
 | `pf-ec2-prefix-list-entry-unique` | AWS::EC2::PrefixList | A managed prefix list cannot list the same CIDR twice | ERROR | none |
 | `pf-ec2-prefix-list-max-entries` | AWS::EC2::PrefixList | A managed prefix list cannot hold more entries than MaxEntries | ERROR | none |
 | `pf-ec2-prefix-list-name-reserved` | AWS::EC2::PrefixList | A managed prefix list name cannot use an AWS-reserved prefix | ERROR | none |
+| `pf-ec2-route-server-persist-routes-duration` | AWS::EC2::RouteServer | PersistRoutesDuration goes with PersistRoutes enable | ERROR | none |
 | `pf-ec2-route-target-exactly-one` | AWS::EC2::Route | A route must name exactly one target | ERROR | none |
 | `pf-ec2-secondary-network-cidr-size` | AWS::EC2::SecondaryNetwork | A secondary network's Ipv4CidrBlock is between /12 and /28 | ERROR | none |
 | `pf-ec2-sg-cidr-valid` | AWS::EC2::SecurityGroup<br>AWS::EC2::SecurityGroupIngress<br>AWS::EC2::SecurityGroupEgress | Security group rule CidrIp must be a well-formed IPv4 CIDR | ERROR | none |
@@ -1724,6 +1755,7 @@
 | `pf-ec2-volume-multi-attach-type` | AWS::EC2::Volume | Multi-Attach is only available on io1 and io2 volumes | ERROR | none |
 | `pf-ec2-volume-size-minimum` | AWS::EC2::Volume | EBS volume size must meet the volume type minimum (io1/io2 4 GiB, st1/sc1 125 GiB) | ERROR | none |
 | `pf-ec2-volume-throughput-type` | AWS::EC2::Volume | EBS Throughput applies only to gp3 volumes | ERROR | none |
+| `pf-ec2-vpc-cidr-block-ipv6-pool` | AWS::EC2::VPCCidrBlock | Ipv6CidrBlock names the pool that it comes from | ERROR | none |
 | `pf-ec2-vpc-cidr-block-overlap` | AWS::EC2::VPCCidrBlock | A secondary VPC CIDR cannot overlap the primary | ERROR | none |
 | `pf-ec2-vpc-cidr-block-size` | AWS::EC2::VPC | VPC IPv4 CIDR block netmask must be between /16 and /28 | ERROR | none |
 | `pf-ec2-vpc-cidr-reserved-range` | AWS::EC2::VPC | A VPC CIDR must not overlap a reserved IPv4 range | ERROR | none |
@@ -1832,6 +1864,7 @@
 | `pf-ecs-service-codedeploy-lb` | AWS::ECS::Service | CODE_DEPLOY deployment controller requires a load balancer | ERROR | none |
 | `pf-ecs-service-daemon-desired-count` | AWS::ECS::Service | DAEMON scheduling strategy does not accept DesiredCount | ERROR | none |
 | `pf-ecs-service-deployment-percent` | AWS::ECS::Service | DeploymentConfiguration percent bounds (min <= 100, max >= 100) | ERROR | none |
+| `pf-ecs-service-deployment-strategy-configuration` | AWS::ECS::Service | A service's CanaryConfiguration and LinearConfiguration go with the CANARY and LINEAR strategies | ERROR | none |
 | `pf-ecs-service-fargate-placement` | AWS::ECS::Service | Placement constraints and strategies are not supported on FARGATE | ERROR | none |
 | `pf-ecs-service-launch-type-capacity-provider` | AWS::ECS::Service | LaunchType and CapacityProviderStrategy are mutually exclusive | ERROR | none |
 | `pf-ecs-service-lb-target-exclusive` | AWS::ECS::Service | A load balancer entry takes either TargetGroupArn or LoadBalancerName, not both | ERROR | none |
@@ -1873,6 +1906,7 @@
 | `pf-ecs-taskset-platform-version-ec2` | AWS::ECS::TaskSet | TaskSet PlatformVersion is not allowed with the EC2 launch type | ERROR | none |
 | `pf-ecs-trusted-exec-managed-instances-only` | AWS::ECS::TaskDefinition | TrustedExecutionConfiguration is only for Managed Instances | ERROR | pending-engine |
 | `pf-ecs-ulimit-soft-over-hard` | AWS::ECS::TaskDefinition | A Ulimit SoftLimit must not exceed its HardLimit | ERROR | none |
+| `pf-ecs-volume-initialization-rate-needs-snapshot` | AWS::ECS::Service | VolumeInitializationRate goes with SnapshotId | ERROR | none |
 | `pf-ecs-volume-not-referenced` | AWS::ECS::TaskDefinition | Every task definition volume must be mounted by a container | ERROR | none |
 | `pf-ecs-volumesfrom-source-container-missing` | AWS::ECS::TaskDefinition | VolumesFrom.SourceContainer must name a container of the task definition | ERROR | none |
 | `pf-ecs-windows-arm64` | AWS::ECS::TaskDefinition | CpuArchitecture ARM64 is not available for Windows | WARN | none |
@@ -1976,6 +2010,7 @@
 | `pf-elasticache-identifier` | AWS::ElastiCache::ReplicationGroup<br>AWS::ElastiCache::CacheCluster | A replication group or cluster name starts with a letter and holds no consecutive or trailing hyphens | ERROR | none |
 | `pf-elasticache-kms-key` | AWS::ElastiCache::ReplicationGroup | KmsKeyId needs AtRestEncryptionEnabled and a key in the deploy region | ERROR | none |
 | `pf-elasticache-maintenance-window` | AWS::ElastiCache::ReplicationGroup<br>AWS::ElastiCache::CacheCluster | PreferredMaintenanceWindow must be ddd:hh24:mi-ddd:hh24:mi and span at least 60 minutes | ERROR | none |
+| `pf-elasticache-node-group-replica-zones-count` | AWS::ElastiCache::ReplicationGroup | ReplicaAvailabilityZones has one zone for each replica | ERROR | none |
 | `pf-elasticache-num-cache-nodes-min` | AWS::ElastiCache::CacheCluster | A cache cluster needs at least one node | ERROR | none |
 | `pf-elasticache-port` | AWS::ElastiCache::ReplicationGroup<br>AWS::ElastiCache::CacheCluster | Port must be in 1150-8004 or 8006-65535 | ERROR | none |
 | `pf-elasticache-preferred-availability-zones` | AWS::ElastiCache::ReplicationGroup<br>AWS::ElastiCache::CacheCluster | The preferred Availability Zone list must have exactly one entry per node | ERROR | none |
@@ -2142,6 +2177,7 @@
 | `pf-elbv2-rule-regex-values-fields` | AWS::ElasticLoadBalancingV2::ListenerRule | Only three condition fields take a regular expression | ERROR | none |
 | `pf-elbv2-rule-source-ip-broadcast` | AWS::ElasticLoadBalancingV2::ListenerRule | An ALB source-ip condition cannot take 255.255.255.255/32 | ERROR | none |
 | `pf-elbv2-rule-source-ip-cidr` | AWS::ElasticLoadBalancingV2::ListenerRule | A source-ip condition takes CIDR blocks | ERROR | none |
+| `pf-elbv2-rule-transform-config` | AWS::ElasticLoadBalancingV2::ListenerRule | A transform has the config of its Type | ERROR | none |
 | `pf-elbv2-rule-value-length-128` | AWS::ElasticLoadBalancingV2::ListenerRule | A condition value is at most 128 characters | ERROR | none |
 | `pf-elbv2-stickiness-type-protocol` | AWS::ElasticLoadBalancingV2::TargetGroup | Stickiness type lb_cookie needs an HTTP-protocol target group, source_ip a TCP one | ERROR | none |
 | `pf-elbv2-tcp-health-check-path` | AWS::ElasticLoadBalancingV2::TargetGroup | TCP health checks cannot take a health check path | ERROR | none |
@@ -2325,7 +2361,11 @@
 | `pf-firehose-snowflake-variant-columns` | AWS::KinesisFirehose::DeliveryStream | Variant content and metadata mapping needs both column names | ERROR | none |
 | `pf-firehose-splunk-hec-endpoint-https` | AWS::KinesisFirehose::DeliveryStream | A Splunk HEC endpoint must be an HTTPS URL | ERROR | none |
 | `pf-firehose-stream-name-pattern` | AWS::KinesisFirehose::DeliveryStream | DeliveryStreamName uses only letters, digits, underscore, period and hyphen | ERROR | none |
+| `pf-fis-stop-condition-value` | AWS::FIS::ExperimentTemplate | A stop condition has a Value for an alarm, and none for source none | ERROR | none |
+| `pf-fsx-openzfs-read-cache-size` | AWS::FSx::FileSystem | A user-provisioned OpenZFS read cache has SizeGiB | ERROR | none |
 | `pf-fsx-windows-ad-fqdn-max-47` | AWS::FSx::FileSystem | FSx for Windows Single-AZ 2 and Multi-AZ need an AD FQDN of at most 47 characters | ERROR | none |
+| `pf-gamelift-inbound-permission-port-order` | AWS::GameLift::ContainerFleet | FromPort is at most ToPort in an inbound permission | ERROR | none |
+| `pf-gamelift-queue-log-destination-arn` | AWS::GameLift::GameSessionQueue | A queue's log DestinationArn is of the kind that LogDestination names | ERROR | none |
 | `pf-ga-ec2-endpoint-client-ip-preservation` | AWS::GlobalAccelerator::EndpointGroup | EC2 instance endpoints cannot turn off client IP preservation | ERROR | none |
 | `pf-ga-endpoint-group-region-supported` | AWS::GlobalAccelerator::EndpointGroup | EndpointGroupRegion must be a real AWS Region | WARN | none |
 | `pf-ga-endpoint-group-unique-per-listener-region` | AWS::GlobalAccelerator::EndpointGroup | A listener holds at most one endpoint group per Region | ERROR | none |
@@ -2422,6 +2462,7 @@
 | `pf-grafana-ws-notification-destinations-enum` | AWS::Grafana::Workspace | NotificationDestinations names SNS | ERROR | pending-engine |
 | `pf-grafana-ws-organization-access-requires-ous` | AWS::Grafana::Workspace | Organization-wide account access lists the organizational units | ERROR | none |
 | `pf-grafana-ws-saml-idp-metadata-source` | AWS::Grafana::Workspace | A SAML identity provider names exactly one metadata source | ERROR | none |
+| `pf-greengrassv2-component-source-exactly-one` | AWS::GreengrassV2::ComponentVersion | A component version comes from InlineRecipe or LambdaFunction, exactly one | ERROR | none |
 | `pf-iam-account-password-policy-max` | `AwsCustomResource`: AWS::IAM::AccountPasswordPolicy | The password policy of an account allows a minimum length up to 128, an age up to 1,095 days and up to 24 remembered passwords | ERROR | none |
 | `pf-iam-identity-policy-no-principal` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy | Identity policies cannot carry a Principal field | ERROR | retired: engine E3510 covers it from aws-cdk-lib 2.268.0 |
 | `pf-iam-inline-policy-size` | AWS::IAM::Policy<br>AWS::IAM::RolePolicy<br>AWS::IAM::UserPolicy<br>AWS::IAM::GroupPolicy | Inline policy documents are limited per identity (role 10240 / group 5120 / user 2048 characters) | ERROR | none |
@@ -2477,6 +2518,11 @@
 | `pf-iam-trust-policy-service-principal` | AWS::IAM::Role | Service principals live under amazonaws.com | ERROR | none |
 | `pf-iam-trust-policy-service-wildcard` | AWS::IAM::Role | A service principal cannot be a wildcard | ERROR | none |
 | `pf-iam-user-group-inline-policies-total-size` | AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::Policy<br>AWS::IAM::UserPolicy<br>AWS::IAM::GroupPolicy | The inline policies on a user (2,048) or group (5,120) share one character limit | ERROR | none |
+| `pf-imagebuilder-container-recipe-dockerfile-exclusive` | AWS::ImageBuilder::ContainerRecipe | A container recipe has DockerfileTemplateData or DockerfileTemplateUri, not both | ERROR | none |
+| `pf-imagebuilder-infrastructure-subnet-security-groups` | AWS::ImageBuilder::InfrastructureConfiguration | An infrastructure configuration with a SubnetId has SecurityGroupIds | ERROR | none |
+| `pf-imagebuilder-scan-result-condition-type` | AWS::ImageBuilder::ImagePipeline<br>AWS::ImageBuilder::Image | ScanResultCondition needs the ON_DEMAND_AMI_CVE scan | ERROR | none |
+| `pf-imagebuilder-workflow-document-exactly-one` | AWS::ImageBuilder::Workflow | A workflow has Data or Uri, exactly one | ERROR | none |
+| `pf-imagebuilder-workflows-execution-role` | AWS::ImageBuilder::ImagePipeline<br>AWS::ImageBuilder::Image | Workflows need an ExecutionRole | ERROR | none |
 | `pf-iot-authorizer-function-region` | AWS::IoT::Authorizer | An authorizer's Lambda must live in the authorizer's region | ERROR | none |
 | `pf-iot-authorizer-name-charset` | AWS::IoT::Authorizer | AuthorizerName accepts only [A-Za-z0-9_=,@-] | ERROR | none |
 | `pf-iot-authorizer-signing-keys` | AWS::IoT::Authorizer | An authorizer with token signing on needs TokenKeyName | ERROR | none |
@@ -2484,6 +2530,7 @@
 | `pf-iot-certificateprovider-lambda-region` | AWS::IoT::CertificateProvider | A certificate provider's Lambda must live in the provider's region | ERROR | none |
 | `pf-iot-certificateprovider-name-charset` | AWS::IoT::CertificateProvider | CertificateProviderName accepts only [A-Za-z0-9_=,@-] | ERROR | none |
 | `pf-iot-command-namespace-combo` | AWS::IoT::Command | An AWS-IoT command needs a Payload and refuses MandatoryParameters | ERROR | none |
+| `pf-iot-command-role-namespace` | AWS::IoT::Command | A command in the AWS-IoT namespace has no RoleArn | ERROR | none |
 | `pf-iot-domainconfiguration-auth-combo` | AWS::IoT::DomainConfiguration | AuthenticationType needs ApplicationProtocol, and CUSTOM_AUTH needs an AuthorizerConfig | ERROR | none |
 | `pf-iot-domainconfiguration-name-charset` | AWS::IoT::DomainConfiguration | DomainConfigurationName accepts only [A-Za-z0-9_.-] | ERROR | cfn-schema |
 | `pf-iot-domainconfiguration-service-type` | AWS::IoT::DomainConfiguration | Only the DATA service type can be created | ERROR | none |
@@ -2519,6 +2566,11 @@
 | `pf-iot-topicrule-role-account` | AWS::IoT::TopicRule | A topic rule action's RoleArn must live in the deploy account | ERROR | none |
 | `pf-iot-topicruledestination-exactly-one` | AWS::IoT::TopicRuleDestination | A topic rule destination must carry exactly one of HttpUrlProperties / VpcProperties | ERROR | none |
 | `pf-iot-topicruledestination-https` | AWS::IoT::TopicRuleDestination | A topic rule destination's ConfirmationUrl must be https | ERROR | none |
+| `pf-iotsitewise-struct-data-type-spec` | AWS::IoTSiteWise::AssetModel | A STRUCT property has a DataTypeSpec | ERROR | none |
+| `pf-ivs-channel-multitrack-input` | AWS::IVS::Channel | Multitrack input needs a STANDARD channel with FRAGMENTED_MP4 | ERROR | none |
+| `pf-ivs-recording-rendition-selection` | AWS::IVS::RecordingConfiguration | Renditions goes with RenditionSelection CUSTOM | ERROR | none |
+| `pf-ivs-recording-thumbnail-interval` | AWS::IVS::RecordingConfiguration | TargetIntervalSeconds goes with RecordingMode INTERVAL | ERROR | none |
+| `pf-kendra-custom-data-source-fields` | AWS::Kendra::DataSource | A CUSTOM data source has no Schedule and no RoleArn | ERROR | none |
 | `pf-kinesis-channel-kms-aws-managed-alias` | AWS::Kinesis::Channel | A Kinesis channel cannot use the AWS managed key alias/aws/kinesis | ERROR | none |
 | `pf-kinesis-channel-s3tables-gsr-schema` | AWS::Kinesis::Channel | A Kinesis channel delivering to S3 Tables needs a GSR schema | ERROR | none |
 | `pf-kinesis-channel-table-bucket-region` | AWS::Kinesis::Channel | A Kinesis channel TableBucketARN must name the deploy Region | ERROR | none |
@@ -2576,6 +2628,7 @@
 | `pf-kms-key-spec-region` | AWS::KMS::Key | KeySpec SM2 exists only in China regions | ERROR | none |
 | `pf-kms-key-spec-usage` | AWS::KMS::Key | KeyUsage must match KeySpec (symmetric: ENCRYPT_DECRYPT, HMAC: GENERATE_VERIFY_MAC, RSA: ENCRYPT_DECRYPT\|SIGN_VERIFY, NIST ECC: SIGN_VERIFY\|KEY_AGREEMENT, ed25519/secp256k1/ML-DSA: SIGN_VERIFY) and is required for every non-symmetric key | ERROR | none |
 | `pf-kms-replica-primary-arn` | AWS::KMS::ReplicaKey | ReplicaKey.PrimaryKeyArn must be the ARN of a multi-Region primary key (key/mrk-...) in a different region of the same partition, so a primary key in the same stack can never be replicated by it | ERROR | none |
+| `pf-lakeformation-data-cells-filter-columns-exactly-one` | AWS::LakeFormation::DataCellsFilter | A data cells filter has ColumnNames or ColumnWildcard, exactly one | ERROR | none |
 | `pf-lambda-accelerator-requires-capacity-provider` | AWS::Lambda::Function | AcceleratorConfig needs CapacityProviderConfig | ERROR | pending-engine |
 | `pf-lambda-alias-additional-version-distinct` | AWS::Lambda::Alias | A weighted alias must route to a different version | ERROR | none |
 | `pf-lambda-alias-additional-version-not-latest` | AWS::Lambda::Alias | A routing entry cannot name $LATEST | ERROR | none |
@@ -2731,6 +2784,7 @@
 | `pf-lambda-zip-no-imageuri` | AWS::Lambda::Function | A .zip function cannot carry Code.ImageUri | ERROR | none |
 | `pf-lambda-zipfile-handler-missing` | AWS::Lambda::Function | An inline (Code.ZipFile) function's Handler must name a function the inline code defines | ERROR | none |
 | `pf-lambda-zipfile-handler-module` | AWS::Lambda::Function | An inline (Code.ZipFile) function's Handler must load the module index | ERROR | none |
+| `pf-location-api-key-expiry-exactly-one` | AWS::Location::APIKey | An API key has ExpireTime or NoExpiry, exactly one | ERROR | none |
 | `pf-logs-account-policy-document-json` | AWS::Logs::AccountPolicy | An account policy document must be valid JSON | ERROR | none |
 | `pf-logs-account-policy-selection-criteria-prefix` | AWS::Logs::AccountPolicy | Field index and transformer account policies select with LogGroupNamePrefix | ERROR | none |
 | `pf-logs-account-policy-selection-criteria-subscription` | AWS::Logs::AccountPolicy | A subscription account policy selects with LogGroupName NOT IN | ERROR | none |
@@ -2768,10 +2822,12 @@
 | `pf-logs-metric-value-static-pattern` | AWS::Logs::MetricFilter | A term, empty or regex filter pattern needs a static metric value | ERROR | none |
 | `pf-logs-query-definition-log-groups-max` | AWS::Logs::QueryDefinition | A saved query names at most 50 log groups | ERROR | none |
 | `pf-logs-resource-policy-json` | AWS::Logs::ResourcePolicy | PolicyDocument must be an IAM policy document | ERROR | none |
+| `pf-logs-subscription-data-format-destination` | AWS::Logs::SubscriptionFilter | FieldSelectionCriteria with @data_format does not go with DestinationArn | ERROR | none |
 | `pf-logs-subscription-destination-vendor` | AWS::Logs::SubscriptionFilter | A subscription destination must be Lambda, Kinesis, Firehose or a Logs destination | ERROR | none |
 | `pf-logs-subscription-firehose-role` | AWS::Logs::SubscriptionFilter | A Firehose destination needs RoleArn | ERROR | none |
 | `pf-logs-subscription-kinesis-role` | AWS::Logs::SubscriptionFilter | A Kinesis destination needs RoleArn | ERROR | none |
 | `pf-logs-subscription-lambda-no-role` | AWS::Logs::SubscriptionFilter | A Lambda destination must not carry RoleArn | ERROR | none |
+| `pf-logs-transformer-flattened-element` | AWS::Logs::Transformer | ListToMap with Flatten has a FlattenedElement | ERROR | none |
 | `pf-logs-transformer-grok-pattern` | AWS::Logs::Transformer | A grok match may only use supported pattern names | WARN | none |
 | `pf-logs-transformer-parser-first` | AWS::Logs::Transformer | A transformer config must begin with a parser | ERROR | none |
 | `pf-mediaconnect-media-stream-attributes-by-type` | AWS::MediaConnect::FlowMediaStream<br>AWS::MediaConnect::Flow | Attributes of a MediaConnect media stream follow its type | ERROR | none |
@@ -2832,6 +2888,7 @@
 | `pf-mediaconvert-rc-slowpal-framerate` | AWS::MediaConvert::Preset | SlowPal needs a specified 25 fps framerate | ERROR | none |
 | `pf-mediaconvert-sj-enum-value` | AWS::MediaConvert::Preset<br>AWS::MediaConvert::JobTemplate | The video codec and the container must be values the service lists | WARN | none |
 | `pf-mediaconvert-sj-string-format` | AWS::MediaConvert::JobTemplate | An HLS or file output group Destination must be an s3:// URL | ERROR | none |
+| `pf-mediapackagev2-channel-input-type-settings` | AWS::MediaPackageV2::Channel | A channel has only the settings of its InputType | ERROR | none |
 | `pf-mediatailor-channel-ad-markup-single` | AWS::MediaTailor::Channel | An HLS output's AdMarkupType has one entry | ERROR | none |
 | `pf-mediatailor-channel-audiences-standard` | AWS::MediaTailor::Channel<br>AWS::MediaTailor::SourceLocation<br>AWS::MediaTailor::VodSource | Channel Audiences need Tier STANDARD | ERROR | none |
 | `pf-mediatailor-channel-enum-values` | AWS::MediaTailor::Channel | A channel's PlaybackMode and Tier use the exact enum values | ERROR | none |
@@ -2849,6 +2906,7 @@
 | `pf-mediatailor-function-http-output` | AWS::MediaTailor::Function | A MediaTailor HTTP_REQUEST function needs HttpRequestConfiguration.Output | ERROR | none |
 | `pf-mediatailor-function-http-timeout` | AWS::MediaTailor::Function | A MediaTailor HTTP_REQUEST function's RequestTimeoutMilliseconds is at most 2000 | ERROR | none |
 | `pf-mediatailor-function-id-charset` | AWS::MediaTailor::Function | A MediaTailor function's FunctionId has only letters, digits and underscores | ERROR | none |
+| `pf-mediatailor-function-type-configuration` | AWS::MediaTailor::Function | A function has the configuration of its FunctionType, and no other | ERROR | none |
 | `pf-mediatailor-pc-ads-get-request` | AWS::MediaTailor::PlaybackConfiguration | A GET request to the ad decision server has no compression and no body | ERROR | none |
 | `pf-mediatailor-pc-ads-timeout-within-budget` | AWS::MediaTailor::PlaybackConfiguration | An ADS request timeout does not exceed its personalization time budget | ERROR | none |
 | `pf-mediatailor-pc-ads-timeouts-range` | AWS::MediaTailor::PlaybackConfiguration | AdsPersonalizationTimeouts values are 250 ms to 6000 / 10000 ms | ERROR | none |
@@ -3121,6 +3179,7 @@
 | `pf-rds-event-subscription-categories-require-type` | AWS::RDS::EventSubscription | EventCategories requires SourceType | ERROR | none |
 | `pf-rds-event-subscription-source-ids-require-type` | AWS::RDS::EventSubscription | SourceIds requires SourceType | ERROR | none |
 | `pf-rds-event-subscription-source-type-values` | AWS::RDS::EventSubscription | SourceType must be one of the RDS event source types | ERROR | none |
+| `pf-rds-global-cluster-inherited-fields` | AWS::RDS::GlobalCluster | A global cluster made from a source cluster takes EngineVersion and StorageEncrypted from it | ERROR | none |
 | `pf-rds-global-write-forwarding-requires-global` | AWS::RDS::DBCluster | EnableGlobalWriteForwarding requires GlobalClusterIdentifier | ERROR | none |
 | `pf-rds-gp3-iops-storage-threshold` | AWS::RDS::DBInstance | gp3 below 400 GiB cannot take custom Iops or StorageThroughput (postgres/mysql) | ERROR | none |
 | `pf-rds-iam-auth-engine` | AWS::RDS::DBInstance | IAM database authentication is only supported by MySQL, MariaDB and PostgreSQL | ERROR | none |
@@ -3209,6 +3268,9 @@
 | `pf-redshiftserverless-price-performance-level-enum` | AWS::RedshiftServerless::Workgroup | PricePerformanceTarget Level must be 1, 25, 50, 75 or 100 | ERROR | none |
 | `pf-redshiftserverless-snapshot-copy-destination-region-self` | AWS::RedshiftServerless::Namespace | Snapshot copy DestinationRegion must differ from the namespace region | ERROR | none |
 | `pf-redshiftserverless-workgroup-subnet-az-count` | AWS::RedshiftServerless::Workgroup<br>AWS::EC2::Subnet | Enhanced VPC routing needs subnets in three availability zones | ERROR | none |
+| `pf-resourcegroups-query-configuration-exclusive` | AWS::ResourceGroups::Group | A resource group has ResourceQuery or Configuration, not both | ERROR | none |
+| `pf-resourcegroups-query-type-fields` | AWS::ResourceGroups::Group | A resource query's fields match its Type | ERROR | none |
+| `pf-rolesanywhere-notification-threshold` | AWS::RolesAnywhere::TrustAnchor | An enabled notification setting has a Threshold | ERROR | none |
 | `pf-route53-alias-apex-to-cname` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | A zone-apex alias cannot target a CNAME record set | ERROR | none |
 | `pf-route53-alias-beanstalk-zone-id` | AWS::Route53::RecordSet<br>AWS::Route53::RecordSetGroup | An Elastic Beanstalk alias must use the hosted zone id of the environment's region | ERROR | none |
 | `pf-route53-alias-cloudfront-zone-id` | AWS::Route53::RecordSet | A CloudFront alias target must use hosted zone Z2FDTNDATAQYW2 | ERROR | none |
@@ -3546,6 +3608,9 @@
 | `pf-s3express-lifecycle-expiration-positive` | AWS::S3Express::DirectoryBucket | Directory bucket ExpirationInDays must be a positive integer | ERROR | none |
 | `pf-s3express-lifecycle-object-size-order` | AWS::S3Express::DirectoryBucket | ObjectSizeGreaterThan must be smaller than ObjectSizeLessThan | ERROR | none |
 | `pf-s3express-lifecycle-rule-no-action` | AWS::S3Express::DirectoryBucket | A directory bucket lifecycle rule must declare an expiration or an abort action | ERROR | none |
+| `pf-s3vectors-encryption-kms-key` | AWS::S3Vectors::Index<br>AWS::S3Vectors::VectorBucket | KmsKeyArn goes with SseType aws:kms | ERROR | none |
+| `pf-sagemaker-cluster-instance-type-exclusive` | AWS::SageMaker::Cluster | A HyperPod instance group has InstanceType or InstanceRequirements, not both | ERROR | none |
+| `pf-sagemaker-prefix-aware-routing-config` | AWS::SageMaker::EndpointConfig | PrefixAwareRoutingConfig goes with RoutingStrategy PREFIX_AWARE | ERROR | none |
 | `pf-scheduler-date-format` | AWS::Scheduler::Schedule | StartDate and EndDate need millisecond precision | ERROR | none |
 | `pf-scheduler-flexible-time-window` | AWS::Scheduler::Schedule | MaximumWindowInMinutes is only valid when the flexible time window is on | ERROR | none |
 | `pf-scheduler-flexible-window` | AWS::Scheduler::Schedule | FLEXIBLE mode needs MaximumWindowInMinutes, OFF forbids it | ERROR | none |
@@ -3708,6 +3773,7 @@
 | `pf-ssm-parameter-tags` | AWS::SSM::Parameter | Tag keys of an SSM parameter are at most 128 characters and tag values at most 256 | ERROR | none |
 | `pf-ssm-parameter-tier` | AWS::SSM::Parameter | Standard-tier parameters hold at most 4096 characters and no Policies, every tier at most 8192; with Tier omitted the account default decides, so that case only warns | ERROR | none |
 | `pf-ssm-parameter-value` | AWS::SSM::Parameter | Value must be non-empty and must not contain {{ }}; DataType is written in lowercase, json needs the Advanced tier, and aws:ec2:image needs Type String with an ami-... value | ERROR | none |
+| `pf-ssm-resource-data-sync-type-fields` | AWS::SSM::ResourceDataSync | A resource data sync has the source or destination that its SyncType calls for | ERROR | none |
 | `pf-sfn-asl-branch-shape` | AWS::StepFunctions::StateMachine | Parallel Branches is a non-empty array and every branch / Map ItemProcessor / Iterator carries both StartAt and States | ERROR | none |
 | `pf-sfn-asl-choice-rules` | AWS::StepFunctions::StateMachine | Choice rules: Choices is non-empty, each top-level rule has Next and exactly one selector (Variable / And / Or / Not / Condition), a Variable rule has exactly one comparator, and Next never sits inside And/Or/Not | ERROR | none |
 | `pf-sfn-asl-credentials` | AWS::StepFunctions::StateMachine | A Task Credentials object needs RoleArn, and Credentials is not accepted on an Activity resource | ERROR | none |
