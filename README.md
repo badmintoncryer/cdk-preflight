@@ -239,6 +239,33 @@ sort key of a table in the same stack is `pf-dynamodb-item-key-schema`.
 - Custom resources with a Lambda function of your own are not read: the template does not say what they call.
 - With `enforce: false`, the two checks warn as `cdk-preflight-api-calls::<rule-id>`, and the bundled rules do not read calls.
 
+## Calls in Step Functions and EventBridge Scheduler
+
+A state machine and a schedule with a universal target carry AWS calls as text too. The calls that a state machine makes with
+`arn:aws:states:::aws-sdk:...` (`CallAwsService`) or with an integration such as `ecs:runTask`, and those of a schedule
+(`arn:aws:scheduler:::aws-sdk:...`, the `Universal` target), are compared with the same limits:
+
+```ts
+new tasks.CallAwsService(this, 'Stop', {
+  service: 'rds',
+  action: 'stopDBCluster',
+  parameters: { DBClusterIdentifier: 'app' },
+  iamResources: ['*'],
+});
+// pf-api-call-invalid: State "Stop": rds stopDBCluster: has no parameter DBClusterIdentifier; Step Functions writes it DbClusterIdentifier
+```
+
+| Check | Finds | Effect |
+|---|---|---|
+| `pf-api-call-invalid` | a missing parameter, a wrong type, a name in the wrong case, a call that the service cannot make. The deployment fails | fails synth |
+| | a value outside the length, range or pattern, or something missing deeper in the input. The deployment succeeds, and the call fails when it runs | warns |
+| `pf-api-call-suspect` | a service, API, parameter or value that the API does not have | warns, because AWS may have added it since |
+
+- Definitions from `fromChainable`, `fromString` and `fromFile` are read, with JSONPath and JSONata.
+- Values that are only known during the deployment or the run are left alone: `Ref`, `Fn::GetAtt`, `definitionSubstitutions`, names with
+  `.$`, `{% %}` and `<aws.scheduler.scheduled-time>`.
+- `enforce: false` and `exclude` work as for custom resources.
+
 ## With `cdk validate`
 
 The CDK CLI's experimental `cdk validate` (`cdk --unstable=validate validate`) synthesizes the app and runs its

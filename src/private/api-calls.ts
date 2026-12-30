@@ -30,7 +30,7 @@ export const API_CALL_SUSPECT_RULE = 'pf-api-call-suspect';
 export const API_CALL_RULE_IDS = [API_CALL_INVALID_RULE, API_CALL_SUSPECT_RULE];
 
 /** aws-preflight-rules の scripts/api.ts の ApiShape と同じ */
-interface Shape {
+export interface Shape {
   readonly s?: Record<string, number>;
   readonly r?: string[];
   readonly l?: number;
@@ -41,13 +41,29 @@ interface Shape {
   readonly pattern?: string;
   readonly enum?: string[];
 }
-interface Service {
+export interface Service {
   readonly operations: Record<string, number>;
   readonly shapes: Shape[];
 }
-interface Finding {
+export interface Finding {
   readonly rule: string;
   readonly message: string;
+  /** デプロイは通り、呼び出しが走ったときに落ちる（Step Functions と Scheduler だけ） */
+  readonly late?: boolean;
+}
+/** Step Functions と EventBridge Scheduler の見方（integrations.ts）。SDK for JavaScript と違うところだけを書く */
+export interface Target {
+  readonly name: string;
+  /** API の引数の名前を、そこでの書き方に直す */
+  readonly member: (name: string) => string;
+  /** そこでは使えないと分かっている引数 */
+  readonly without?: readonly string[];
+  /** オブジェクトを書くと、JSON の文字列にして渡してくれる引数 */
+  readonly textFromObjects?: RegExp;
+  /** 型が API の定義と違う引数 */
+  readonly otherTypes?: readonly string[];
+  /** DynamoDB の専用の統合だけは、{ S: "a" } の代わりに "a" と書ける */
+  readonly textForObjects?: boolean;
 }
 export interface Call {
   /** 呼び出しがある場所。Properties の下の名前 */
@@ -59,9 +75,9 @@ export interface Call {
   readonly ignoresErrors: boolean;
 }
 
-/** テンプレートからは決まらない値。value は元の組み込み関数 */
-class Unknown {
-  constructor(public readonly value: unknown) {}
+/** テンプレートからは決まらない値。value は元の組み込み関数、atRun はデプロイのときにもまだ決まらないもの（JSONata など） */
+export class Unknown {
+  constructor(public readonly value: unknown, public readonly atRun = false) {}
 }
 
 const DATA = path.join(__dirname, '..', '..', 'data', 'api');
@@ -89,7 +105,7 @@ const V2_NAMES: Record<string, string> = {
 };
 
 /** サービスの名前（SDK v2、v3、パッケージ名）を、SDK v3 のパッケージの名前にそろえる */
-function serviceName(written: string): string {
+export function serviceName(written: string): string {
   if (!names) {
     const files = fs.readdirSync(DATA).map((f) => f.replace('.json.gz', ''));
     names = new Map([...files.map((f): [string, string] => [f.replace(/-/g, ''), f]), ...files.map((f): [string, string] => [f, f]), ...Object.entries(V2_NAMES)]);
@@ -98,7 +114,7 @@ function serviceName(written: string): string {
   return names.get(name) ?? name;
 }
 
-function load(name: string): Service | undefined {
+export function load(name: string): Service | undefined {
   if (!services.has(name)) {
     const file = path.join(DATA, `${name}.json.gz`);
     services.set(name, /^[a-z0-9-]+$/.test(name) && fs.existsSync(file) ? JSON.parse(gunzipSync(fs.readFileSync(file)).toString()) : undefined);
@@ -107,7 +123,7 @@ function load(name: string): Service | undefined {
 }
 
 const PHYSICAL_ID = 'PHYSICAL:RESOURCEID:';
-const HOLE = /(\u0001\d+\u0002)/;
+export const HOLE = /(\u0001\d+\u0002)/;
 
 /** Create / Update / Delete の文字列を JSON に戻す。決まらない所は Unknown。読めなければ undefined */
 function read(written: unknown): any {
@@ -170,17 +186,25 @@ function matches(pattern: string, v: string): boolean {
   return patterns.get(pattern)!.test(v) || (v.endsWith('\n') && patterns.get(pattern)!.test(v.slice(0, -1)));
 }
 
-function check(api: Service, at: number, v: any, where: string, out: Finding[]): void {
+/**
+ * 1 つの値を API の制約と突き合わせる。target が無ければ SDK for JavaScript（AwsCustomResource）。
+ * target があるときの必須・型・名前はデプロイで調べられ、長さ・範囲・形・選べる値と、中の方の必須は、呼び出しが走るまで分からない。
+ */
+export function check(api: Service, at: number, v: any, where: string, out: Finding[], target?: Target): void {
   const s = api.shapes[at];
   if (v === null || v === undefined || v instanceof Unknown || s.t === 'any') return;
-  const add = (rule: string, message: string) => void out.push({ rule, message: where ? `${where} ${message}` : message });
-  const bad = (message: string) => add(API_CALL_INVALID_RULE, message);
-  const suspect = (message: string) => add(API_CALL_SUSPECT_RULE, message);
+  const add = (rule: string, message: string, late: boolean) => void out.push(
+    { rule, message: where ? `${where} ${message}` : message, ...(late ? { late } : {}) });
+  const bad = (message: string) => add(API_CALL_INVALID_RULE, message, false);
+  const limit = (message: string) => add(API_CALL_INVALID_RULE, message, !!target);
+  const suspect = (message: string) => add(API_CALL_SUSPECT_RULE, message, !!target);
   const outside = (n: number) => n < (s.min ?? -Infinity) || n > (s.max ?? Infinity);
   const range = s.max === undefined ? `at least ${s.min}` : `${s.min ?? 0} to ${s.max}`;
   const isObject = typeof v === 'object' && !Array.isArray(v);
   if (s.s) {
+    if (target?.textForObjects && typeof v === 'string') return;
     if (!isObject) return bad(`takes an object, not ${show(v)}`);
+    if (target) return checkMembers(api, s, v, where, out, target);
     for (const [k, x] of Object.entries(v)) {
       if (Object.prototype.hasOwnProperty.call(s.s, k)) {
         check(api, s.s[k], x, where ? `${where}.${k}` : k, out);
@@ -192,31 +216,68 @@ function check(api: Service, at: number, v: any, where: string, out: Finding[]):
     for (const r of s.r ?? []) if (v[r] === undefined || v[r] === null) bad(`needs ${r}`);
   } else if (s.l !== undefined) {
     if (!Array.isArray(v)) return bad(`takes a list, not ${show(v)}`);
-    if (outside(v.length)) bad(`has ${v.length} items, and the API takes ${range}`);
-    v.forEach((x, i) => check(api, s.l!, x, `${where}[${i}]`, out));
+    if (outside(v.length)) limit(`has ${v.length} items, and the API takes ${range}`);
+    v.forEach((x, i) => check(api, s.l!, x, `${where}[${i}]`, out, target));
   } else if (s.m) {
     if (!isObject) return bad(`takes a map, not ${show(v)}`);
-    for (const [k, x] of Object.entries(v)) {
-      if (!HOLE.test(k)) check(api, s.m[0], k, `${where}.${k}`, out);
-      check(api, s.m[1], x, `${where}.${k}`, out);
+    for (const [written, x] of Object.entries(v)) {
+      const { k, value } = target ? field(written, x) : { k: written, value: x };
+      if (!HOLE.test(k)) check(api, s.m[0], k, `${where}.${k}`, out, target);
+      check(api, s.m[1], value, `${where}.${k}`, out, target);
     }
   } else if (s.t === 'string') {
-    if (typeof v === 'object') return bad(`takes a string, not ${show(v)}`);
-    if (typeof v !== 'string') return; // 数値や真偽値を文字列に直すサービスもある
+    if (typeof v === 'object') return target?.textFromObjects?.test(where) ? undefined : bad(`takes a string, not ${show(v)}`);
+    if (typeof v !== 'string') return target && bad(`takes a string, not ${show(v)}`); // SDK では、数値や真偽値を文字列に直すサービスもある
     if (s.enum) {
       if (s.enum.includes(v)) return;
       const same = s.enum.find((n) => n.toLowerCase() === v.toLowerCase());
       return suspect(`is ${show(v)}; ${same ? `it is written ${same}` : `the API knows ${s.enum.slice(0, 8).join(', ')}${s.enum.length > 8 ? ', ...' : ''}`}`);
     }
     const length = [...v].length;
-    if (outside(length)) bad(`has ${length} characters, and the API takes ${range}`);
-    else if (s.pattern && !matches(s.pattern, v)) bad(`is ${show(v)}, which does not match ${s.pattern}`);
+    if (outside(length)) limit(`has ${length} characters, and the API takes ${range}`);
+    else if (s.pattern && !matches(s.pattern, v)) limit(`is ${show(v)}, which does not match ${s.pattern}`);
   } else if (s.t === 'number') {
-    const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v; // ハンドラーが文字列を数値に直す
+    const n = !target && typeof v === 'string' && v.trim() !== '' ? Number(v) : v; // カスタムリソースのハンドラーは文字列を数値に直す
     if (typeof n !== 'number' || Number.isNaN(n)) return bad(`takes a number, not ${show(v)}`);
-    if (outside(n)) bad(`is ${n}, and the API takes ${range}`);
-  } else if (typeof v !== 'boolean' && v !== 'true' && v !== 'false') {
+    if (outside(n)) limit(`is ${n}, and the API takes ${range}`);
+  } else if (typeof v !== 'boolean' && v !== 'true' && v !== 'false' && !(target && (typeof v === 'number' || v === ''))) {
     bad(`takes true or false, not ${show(v)}`);
+  }
+}
+
+/** "Name.$" は、値が走るまで決まらない Name（Step Functions の JSONPath） */
+const field = (k: string, x: unknown) => (k.endsWith('.$') ? { k: k.slice(0, -2), value: new Unknown(x, true) } : { k, value: x });
+
+/** Step Functions と Scheduler での、オブジェクトの中身。名前の書き方は 1 通りで、違うものは SDK と違って捨てずに拒む */
+function checkMembers(api: Service, s: Shape, v: any, where: string, out: Finding[], target: Target): void {
+  const at = where ? `${where} ` : '';
+  const members = new Map(Object.keys(s.s!).map((m) => [target.member(m), m]));
+  const written = new Set<string>();
+  for (const [key, x] of Object.entries(v)) {
+    const { k, value } = field(key, x);
+    if (HOLE.test(k)) continue;
+    const name = members.get(k);
+    if (name !== undefined) {
+      written.add(name);
+      if (target.otherTypes?.includes(name)) continue;
+      if (target.without?.includes(name)) {
+        out.push({ rule: API_CALL_SUSPECT_RULE, message: `${at}has a parameter ${k}, which ${target.name} does not take here` });
+      } else {
+        check(api, s.s![name], value, where ? `${where}.${k}` : k, out, target);
+      }
+      continue;
+    }
+    const same = Object.keys(s.s!).find((m) => m.toLowerCase() === k.toLowerCase() || target.member(m).toLowerCase() === k.toLowerCase());
+    if (same) written.add(same);
+    out.push({
+      rule: same ? API_CALL_INVALID_RULE : API_CALL_SUSPECT_RULE,
+      message: `${at}has no parameter ${k}${same ? `; ${target.name} writes it ${target.member(same)}` : `, and ${target.name} turns down what it does not know`}`,
+      // 値が走るまで決まらないと、名前も走るまで調べられない
+      ...(value instanceof Unknown && value.atRun ? { late: true } : {}),
+    });
+  }
+  for (const r of s.r ?? []) {
+    if (!written.has(r)) out.push({ rule: API_CALL_INVALID_RULE, message: `${at}needs ${target.member(r)}`, ...(where ? { late: true } : {}) });
   }
 }
 

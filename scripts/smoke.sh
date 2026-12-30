@@ -47,6 +47,25 @@ new AwsCustomResource(stack, 'Call', {
   },
 });
 
+// ステートマシンの中の呼び出しも同じ表で調べられること（data/integrations.json）
+new CfnResource(stack, 'Machine', {
+  type: 'AWS::StepFunctions::StateMachine',
+  properties: {
+    RoleArn: 'arn:aws:iam::123456789012:role/smoke',
+    DefinitionString: JSON.stringify({
+      StartAt: 'Stop',
+      States: {
+        Stop: {
+          Type: 'Task',
+          Resource: 'arn:aws:states:::aws-sdk:rds:stopDBCluster',
+          Parameters: { [process.env.VIOLATE === '1' ? 'DBClusterIdentifier' : 'DbClusterIdentifier']: 'smoke' },
+          End: true,
+        },
+      },
+    }),
+  },
+});
+
 app.synth();
 TS
 
@@ -61,5 +80,6 @@ if VIOLATE=1 npx tsx app.ts >out.log 2>&1; then
 fi
 grep -q 'pf-lambda-timeout-max' out.log || fail 'expected pf-lambda-timeout-max in the output'
 grep -q 'pf-api-call-invalid' out.log || fail 'expected pf-api-call-invalid in the output'
+grep -q 'rds stopDBCluster' out.log || fail 'expected the call of the state machine in the output'
 
 echo "smoke.sh: OK (aws-cdk-lib $(node -p "require('aws-cdk-lib/package.json').version"))"
