@@ -51,6 +51,7 @@
 | `pf-aoss-security-policy-network-body-shape` | AWS::OpenSearchServerless::SecurityPolicy | A network security policy body must be a JSON array without encryption keys | ERROR | none |
 | `pf-apigw-access-log-format-request-id` | AWS::ApiGateway::Stage | Access log format must include a request id variable | ERROR | none |
 | `pf-apigw-api-key-value-length` | AWS::ApiGateway::ApiKey | An API key value is at least 20 characters | ERROR | none |
+| `pf-apigw-authorizer-identity-source-header` | AWS::ApiGateway::Authorizer | TOKEN and COGNITO_USER_POOLS authorizers read the token from method.request.header.<name> | ERROR | none |
 | `pf-apigw-authorizer-ttl-range` | AWS::ApiGateway::Authorizer | AuthorizerResultTtlInSeconds tops out at 3600 | ERROR | retired: engine E3718 covers it from aws-cdk-lib 2.271.0 |
 | `pf-apigw-authorizer-uri-format` | AWS::ApiGateway::Authorizer | An authorizer URI is an API Gateway invocation ARN | ERROR | none |
 | `pf-apigw-body-lambda-integration-post` | AWS::ApiGateway::RestApi | A Lambda x-amazon-apigateway-integration in a RestApi Body must use httpMethod POST | ERROR | none |
@@ -70,6 +71,7 @@
 | `pf-apigw-integration-request-parameter-value` | AWS::ApiGateway::Method | Static integration request parameters must be single-quoted | ERROR | none |
 | `pf-apigw-integration-response-selection-pattern` | AWS::ApiGateway::Method | SelectionPattern must be a valid regular expression | ERROR | none |
 | `pf-apigw-integration-vpc-link-connection-id` | AWS::ApiGateway::Method | A VPC_LINK integration needs a ConnectionId | ERROR | none |
+| `pf-apigw-lambda-authorizer-uri-required` | AWS::ApiGateway::Authorizer | TOKEN and REQUEST authorizers need AuthorizerUri | ERROR | none |
 | `pf-apigw-lambda-integration-permission` | AWS::ApiGateway::Method<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | A REST API Lambda integration needs a permission that lets apigateway.amazonaws.com invoke the function | WARN | none |
 | `pf-apigw-lambda-integration-post` | AWS::ApiGateway::Method | A Lambda integration's IntegrationHttpMethod must be POST | ERROR | none |
 | `pf-apigw-method-authorization-scopes-cognito` | AWS::ApiGateway::Method | AuthorizationScopes needs COGNITO_USER_POOLS or JWT authorization | ERROR | none |
@@ -146,6 +148,7 @@
 | `pf-apigwv2-response-parameter-action` | AWS::ApiGatewayV2::Integration | Response parameter keys are <action>:<header.name\|statuscode> | ERROR | none |
 | `pf-apigwv2-response-parameter-status-code` | AWS::ApiGatewayV2::Integration | Response parameter mappings are keyed by a 200-599 status | ERROR | none |
 | `pf-apigwv2-route-authorization-scopes-jwt` | AWS::ApiGatewayV2::Route | AuthorizationScopes needs JWT authorization | ERROR | none |
+| `pf-apigwv2-route-custom-authorizer-id` | AWS::ApiGatewayV2::Route | CUSTOM authorization needs an AuthorizerId | ERROR | none |
 | `pf-apigwv2-route-jwt-authorizer-id` | AWS::ApiGatewayV2::Route | JWT authorization needs an AuthorizerId | ERROR | none |
 | `pf-apigwv2-route-key-greedy-last` | AWS::ApiGatewayV2::Route<br>AWS::ApiGatewayV2::Api | A greedy path variable must end the route key | ERROR | none |
 | `pf-apigwv2-route-response-key-default` | AWS::ApiGatewayV2::RouteResponse | RouteResponseKey is $default | ERROR | none |
@@ -159,7 +162,7 @@
 | `pf-apigwv2-vpc-link-subnets-required` | AWS::ApiGatewayV2::VpcLink | A VPC link needs at least one subnet | ERROR | none |
 | `pf-apigwv2-websocket-authorization-connect-only` | AWS::ApiGatewayV2::Route | WebSocket authorization is restricted to $connect | ERROR | none |
 | `pf-apigwv2-websocket-authorizer-type` | AWS::ApiGatewayV2::Authorizer | WebSocket APIs only take REQUEST authorizers | ERROR | none |
-| `pf-apigwv2-websocket-identity-source-expression` | AWS::ApiGatewayV2::Authorizer | WebSocket identity sources use route.request.* | ERROR | none |
+| `pf-apigwv2-websocket-identity-source-expression` | AWS::ApiGatewayV2::Authorizer | WebSocket identity sources use route.request.*, stageVariables.* or context.* | ERROR | none |
 | `pf-apigwv2-websocket-integration-timeout-range` | AWS::ApiGatewayV2::Integration | WebSocket integration timeouts are 50-29000 ms | ERROR | none |
 | `pf-apigwv2-websocket-no-cors` | AWS::ApiGatewayV2::Api | WebSocket APIs take no CORS configuration | ERROR | none |
 | `pf-apigwv2-websocket-payload-version` | AWS::ApiGatewayV2::Integration | WebSocket AWS_PROXY integrations reject payload format 2.0 | ERROR | none |
@@ -443,6 +446,7 @@
 | `pf-asg-predictive-metricspecs-single-element` | AWS::AutoScaling::ScalingPolicy | Predictive scaling takes exactly one metric specification | ERROR | none |
 | `pf-asg-predictive-mq-dup-id-per-array` | AWS::AutoScaling::ScalingPolicy | Metric data query ids are unique within one array | ERROR | none |
 | `pf-asg-predictive-mq-exactly-one-returndata` | AWS::AutoScaling::ScalingPolicy | Exactly one metric data query returns each predictive metric | ERROR | none |
+| `pf-asg-predictive-one-load-one-scaling` | AWS::AutoScaling::ScalingPolicy | A predictive metric specification has one metric pair, or one load and one scaling metric | ERROR | none |
 | `pf-asg-predictive-requires-config` | AWS::AutoScaling::ScalingPolicy | A PredictiveScaling policy carries its configuration | ERROR | none |
 | `pf-asg-sched-capacity-fields-ordering` | AWS::AutoScaling::ScheduledAction | A scheduled action keeps MinSize <= DesiredCapacity <= MaxSize | ERROR | none |
 | `pf-asg-sched-desiredcapacity-nonnegative` | AWS::AutoScaling::ScheduledAction | A scheduled action DesiredCapacity is not negative | ERROR | none |
@@ -497,7 +501,7 @@
 | `pf-asg-wp-weighted-mixed-instances-incompatible` | AWS::AutoScaling::WarmPool<br>AWS::AutoScaling::AutoScalingGroup | A weighted mixed instances policy takes no warm pool | ERROR | none |
 | `pf-asg-zonalshift-cross-zone-disabled-requires-skip-validation` | AWS::AutoScaling::AutoScalingGroup | Zonal shift needs cross-zone load balancing on its target groups | ERROR | none |
 | `pf-asg-zone-list-empty` | AWS::AutoScaling::AutoScalingGroup | AvailabilityZoneIds is never an empty list | ERROR | none |
-| `pf-asg-zone-or-subnet-required` | AWS::AutoScaling::AutoScalingGroup | A group needs AvailabilityZones, AvailabilityZoneIds, or subnets | ERROR | none |
+| `pf-asg-zone-or-subnet-required` | AWS::AutoScaling::AutoScalingGroup<br>AWS::EC2::LaunchTemplate | A group needs AvailabilityZones, AvailabilityZoneIds, or subnets, unless its launch template names the subnet | ERROR | none |
 | `pf-autoscalingplans-predictive-capacity-buffer` | AWS::AutoScalingPlans::ScalingPlan | PredictiveScalingMaxCapacityBuffer goes with SetMaxCapacityAboveForecastCapacity | ERROR | none |
 | `pf-autoscalingplans-predictive-load-metric` | AWS::AutoScalingPlans::ScalingPlan | Predictive scaling needs exactly one load metric specification | ERROR | none |
 | `pf-backup-advanced-setting-backup-options-values` | AWS::Backup::BackupPlan | BackupOptions only accepts WindowsVSS set to enabled or disabled | ERROR | none |
@@ -1023,7 +1027,7 @@
 | `pf-cloudfront-edge-lambda-region` | AWS::CloudFront::Distribution | Lambda@Edge functions associated with a distribution must be in us-east-1 | ERROR | none |
 | `pf-cloudfront-edge-lambda-version` | AWS::CloudFront::Distribution | Lambda@Edge associations must reference a version ARN, not an alias or $LATEST | ERROR | none |
 | `pf-cloudfront-function-association-event-type` | AWS::CloudFront::Distribution | CloudFront Functions only support viewer-request and viewer-response | ERROR | none |
-| `pf-cloudfront-function-association-event-type-unique` | AWS::CloudFront::Distribution | Each CloudFront Function EventType can appear only once per cache behavior | ERROR | none |
+| `pf-cloudfront-function-association-event-type-unique` | AWS::CloudFront::Distribution | A cache behavior takes one CloudFront Function per EventType | ERROR | none |
 | `pf-cloudfront-function-code-empty` | AWS::CloudFront::Function | CloudFront Function code must not be empty | ERROR | none |
 | `pf-cloudfront-function-code-size` | AWS::CloudFront::Function | CloudFront Function code is limited to 10 KB | ERROR | none |
 | `pf-cloudfront-function-kvs-association-count` | AWS::CloudFront::Function | A CloudFront Function can associate at most one key value store | ERROR | none |
@@ -1035,14 +1039,14 @@
 | `pf-cloudfront-grpc-requires-http2` | AWS::CloudFront::Distribution | GrpcConfig requires an HTTP/2 capable HttpVersion | ERROR | none |
 | `pf-cloudfront-grpc-requires-post-method` | AWS::CloudFront::Distribution | GrpcConfig requires POST in AllowedMethods | ERROR | none |
 | `pf-cloudfront-http-version-enum` | AWS::CloudFront::Distribution | HttpVersion must be http1.1, http2, http2and3 or http3 | ERROR | pending-engine |
-| `pf-cloudfront-key-group-item-unique` | AWS::CloudFront::KeyGroup | A key group must not list the same public key twice | ERROR | none |
+| `pf-cloudfront-key-group-item-unique` | AWS::CloudFront::KeyGroup | A key group must not repeat a public key id that CloudFront never issued | ERROR | none |
 | `pf-cloudfront-key-value-store-import-source-arn` | AWS::CloudFront::KeyValueStore | KeyValueStore ImportSource SourceArn must be an S3 object ARN | ERROR | none |
 | `pf-cloudfront-key-value-store-import-source-type` | AWS::CloudFront::KeyValueStore | KeyValueStore ImportSource SourceType must be S3 | ERROR | pending-engine |
 | `pf-cloudfront-lambda-association-event-type-enum` | AWS::CloudFront::Distribution | Lambda@Edge association EventType must be one of the four event types | ERROR | none |
 | `pf-cloudfront-lambda-association-event-type-unique` | AWS::CloudFront::Distribution | Each Lambda@Edge EventType can appear only once per cache behavior | ERROR | none |
 | `pf-cloudfront-lambda-association-include-body-event-type` | AWS::CloudFront::Distribution | IncludeBody is only valid for viewer-request and origin-request | ERROR | none |
-| `pf-cloudfront-logging-bucket-format` | AWS::CloudFront::Distribution | Logging.Bucket must be the S3 bucket DNS name, not the bare bucket name | ERROR | none |
-| `pf-cloudfront-min-ttl-negative` | AWS::CloudFront::Distribution | Cache behavior MinTTL must not be negative | ERROR | none |
+| `pf-cloudfront-logging-bucket-format` | AWS::CloudFront::Distribution<br>AWS::S3::Bucket | Logging.Bucket must be the S3 bucket DNS name, not the bare bucket name | ERROR | none |
+| `pf-cloudfront-min-ttl-negative` | AWS::CloudFront::Distribution | MinTTL of a cache behavior without a cache policy must not be negative | ERROR | none |
 | `pf-cloudfront-oac-excludes-origin-access-identity` | AWS::CloudFront::Distribution | OriginAccessControlId and S3OriginConfig.OriginAccessIdentity are mutually exclusive | ERROR | none |
 | `pf-cloudfront-origin-config-required` | AWS::CloudFront::Distribution | Every origin must declare exactly one origin type configuration | ERROR | none |
 | `pf-cloudfront-origin-connection-attempts-range` | AWS::CloudFront::Distribution | ConnectionAttempts must be between 1 and 3 | ERROR | none |
@@ -1139,6 +1143,7 @@
 | `pf-cloudwatch-alarm-low-sample-enum` | AWS::CloudWatch::Alarm | EvaluateLowSampleCountPercentile must be evaluate or ignore (lower case) | ERROR | none |
 | `pf-cloudwatch-alarm-low-sample-percentile` | AWS::CloudWatch::Alarm | EvaluateLowSampleCountPercentile only applies to percentile statistics | ERROR | none |
 | `pf-cloudwatch-alarm-metric-ids-unique` | AWS::CloudWatch::Alarm | Each query in an alarm's Metrics needs a unique Id | ERROR | none |
+| `pf-cloudwatch-alarm-metric-required-props` | AWS::CloudWatch::Alarm | An alarm on MetricName needs Namespace, Period, a statistic, ComparisonOperator and EvaluationPeriods | ERROR | none |
 | `pf-cloudwatch-alarm-metrics-max` | AWS::CloudWatch::Alarm | An alarm takes at most 10 MetricStat queries | ERROR | none |
 | `pf-cloudwatch-alarm-period` | AWS::CloudWatch::Alarm | Period must be 10, 20, 30 or a multiple of 60 | ERROR | none |
 | `pf-cloudwatch-alarm-search-expression` | AWS::CloudWatch::Alarm | SEARCH() cannot be used in a metric alarm | ERROR | none |
@@ -1468,7 +1473,7 @@
 | `pf-cognito-role-mappings-ambiguous-required` | AWS::Cognito::IdentityPoolRoleAttachment | A role mapping needs AmbiguousRoleResolution | ERROR | none |
 | `pf-cognito-role-mappings-key-format` | AWS::Cognito::IdentityPoolRoleAttachment | A role mapping key is a provider name | ERROR | none |
 | `pf-cognito-role-mappings-rules-required` | AWS::Cognito::IdentityPoolRoleAttachment | A Rules role mapping needs RulesConfiguration | ERROR | none |
-| `pf-cognito-role-mappings-token-no-rules` | AWS::Cognito::IdentityPoolRoleAttachment | A Token role mapping takes no RulesConfiguration | ERROR | none |
+| `pf-cognito-role-mappings-token-no-rules` | AWS::Cognito::IdentityPoolRoleAttachment<br>AWS::Cognito::IdentityPool | A Token role mapping needs a user pool client on the identity pool | ERROR | none |
 | `pf-cognito-schema-attr-datatype-enum` | AWS::Cognito::UserPool | Schema AttributeDataType is String, Number, DateTime or Boolean | ERROR | none |
 | `pf-cognito-schema-attr-length-order` | AWS::Cognito::UserPool | Schema attribute MaxLength cannot undercut MinLength | ERROR | none |
 | `pf-cognito-schema-attr-max` | AWS::Cognito::UserPool | A user pool takes at most 50 custom attributes | ERROR | retired: engine F3032 covers it from aws-cdk-lib 2.268.0 |
@@ -1629,6 +1634,7 @@
 | `pf-dynamodb-global-table-name-length` | AWS::DynamoDB::GlobalTable | GlobalTable TableName must be at least 3 characters | ERROR | none |
 | `pf-dynamodb-global-table-ondemand-settings-billing` | AWS::DynamoDB::GlobalTable | On-demand throughput settings need BillingMode PAY_PER_REQUEST | ERROR | none |
 | `pf-dynamodb-global-table-projection-nonkey` | AWS::DynamoDB::GlobalTable | GlobalTable NonKeyAttributes goes with INCLUDE, and only with INCLUDE | ERROR | none |
+| `pf-dynamodb-global-table-provisioned-read-settings` | AWS::DynamoDB::GlobalTable | Each replica of a PROVISIONED GlobalTable needs ReadProvisionedThroughputSettings | ERROR | none |
 | `pf-dynamodb-global-table-provisioned-write-settings` | AWS::DynamoDB::GlobalTable | A PROVISIONED GlobalTable needs WriteProvisionedThroughputSettings | ERROR | none |
 | `pf-dynamodb-global-table-read-capacity-exclusive` | AWS::DynamoDB::GlobalTable | A replica sets either ReadCapacityUnits or autoscaling, never both or neither | ERROR | none |
 | `pf-dynamodb-global-table-read-settings-multi-account` | AWS::DynamoDB::GlobalTable | Table-level read throughput settings are for multi-account global tables only | ERROR | none |
@@ -1640,7 +1646,7 @@
 | `pf-dynamodb-global-table-stream-required` | AWS::DynamoDB::GlobalTable | An MREC global table with more than one replica needs a stream | ERROR | none |
 | `pf-dynamodb-global-table-witness-region` | AWS::DynamoDB::GlobalTable | A witness lives in a Region that has no replica | ERROR | none |
 | `pf-dynamodb-global-table-witness-requires-mrsc` | AWS::DynamoDB::GlobalTable | GlobalTableWitnesses only exists for MRSC global tables | ERROR | none |
-| `pf-dynamodb-global-table-write-provisioned-with-ppr` | AWS::DynamoDB::GlobalTable | WriteProvisionedThroughputSettings cannot be used with PAY_PER_REQUEST | ERROR | none |
+| `pf-dynamodb-global-table-write-provisioned-with-ppr` | AWS::DynamoDB::GlobalTable | Provisioned throughput settings of a GlobalTable cannot be used with PAY_PER_REQUEST | ERROR | none |
 | `pf-dynamodb-gsi-billing-throughput` | AWS::DynamoDB::Table | GSI ProvisionedThroughput must match the table BillingMode | ERROR | none |
 | `pf-dynamodb-gsi-projection-nonkey` | AWS::DynamoDB::Table | NonKeyAttributes goes with INCLUDE, and only with INCLUDE | ERROR | none |
 | `pf-dynamodb-import-csv-delimiter` | AWS::DynamoDB::Table | A CSV import delimiter is a single character from , ; : \| tab space | ERROR | none |
@@ -1652,6 +1658,7 @@
 | `pf-dynamodb-kinesis-stream-region` | AWS::DynamoDB::Table | A Kinesis streaming destination must be in the table's region | ERROR | none |
 | `pf-dynamodb-lsi-attribute-definitions` | AWS::DynamoDB::Table | LSI key attributes must be defined in AttributeDefinitions | ERROR | retired: engine E3039 covers it from aws-cdk-lib 2.268.0 |
 | `pf-dynamodb-lsi-count` | AWS::DynamoDB::Table | A table can carry at most 5 local secondary indexes | ERROR | none |
+| `pf-dynamodb-lsi-projection-nonkey` | AWS::DynamoDB::Table | NonKeyAttributes of a local secondary index goes with INCLUDE, and only with INCLUDE | ERROR | none |
 | `pf-dynamodb-lsi-shape` | AWS::DynamoDB::Table | An LSI needs a RANGE key and the table's leading hash key | ERROR | none |
 | `pf-dynamodb-ondemand-throughput-billing` | AWS::DynamoDB::Table | OnDemandThroughput belongs to PAY_PER_REQUEST tables only | ERROR | none |
 | `pf-dynamodb-pitr-recovery-period` | AWS::DynamoDB::Table | RecoveryPeriodInDays needs point-in-time recovery turned on | ERROR | none |
@@ -2270,10 +2277,10 @@
 | `pf-events-target-input-exclusive` | AWS::Events::Rule | Input, InputPath and InputTransformer are mutually exclusive | ERROR | none |
 | `pf-events-target-input-json` | AWS::Events::Rule | Target Input must be valid JSON | ERROR | none |
 | `pf-events-target-lambda-permission` | AWS::Events::Rule<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | A Lambda target of an EventBridge rule needs a permission that lets events.amazonaws.com invoke it | WARN | none |
-| `pf-events-target-parameters-mismatch` | AWS::Events::Rule | Target parameter blocks must match the target's resource type | ERROR | none |
+| `pf-events-target-parameters-mismatch` | AWS::Events::Rule<br>AWS::SQS::Queue<br>AWS::SNS::Topic<br>AWS::Lambda::Function<br>AWS::StepFunctions::StateMachine<br>AWS::Kinesis::Stream<br>AWS::KinesisFirehose::DeliveryStream | Target parameter blocks must match the target's resource type | ERROR | none |
 | `pf-events-target-parameters-required` | AWS::Events::Rule | ECS, Batch and FIFO queue targets require their parameter block | ERROR | none |
 | `pf-events-target-redshift-parameters` | AWS::Events::Rule | RedshiftDataParameters takes one statement form and one credential form | ERROR | none |
-| `pf-events-target-role-required` | AWS::Events::Rule | Targets other than Lambda, SNS, SQS and CloudWatch Logs require RoleArn | ERROR | none |
+| `pf-events-target-role-required` | AWS::Events::Rule | Targets other than Lambda, SNS, SQS and CloudWatch Logs require RoleArn (a Kinesis target can use the RoleArn of the rule) | ERROR | none |
 | `pf-events-target-role-trust` | AWS::Events::Rule<br>AWS::IAM::Role | A target's RoleArn must be a role that trusts events.amazonaws.com | ERROR | none |
 | `pf-events-target-sqs-message-group-id` | AWS::Events::Rule | An SQS target's MessageGroupId is capped at 100 characters | ERROR | none |
 | `pf-eventsv2-subscriber-batch-size-target` | AWS::EventsV2::Subscriber | An EventsV2 subscriber's MaxBatchSize is capped by its target's service | ERROR | none |
@@ -2470,11 +2477,11 @@
 | `pf-iam-managed-policy-count` | AWS::IAM::Role<br>AWS::IAM::User<br>AWS::IAM::Group | Managed policies per identity are capped (hard maximums role 25 / user 20 / group 10) | ERROR | none |
 | `pf-iam-managed-policy-reserved` | AWS::IAM::Role<br>AWS::IAM::User<br>AWS::IAM::Group | AWS reserved (/aws-service-role/) policies cannot be attached | ERROR | none |
 | `pf-iam-managed-policy-size` | AWS::IAM::ManagedPolicy | Managed policy documents are limited to 6144 characters (whitespace excluded) | ERROR | none |
-| `pf-iam-name-format` | AWS::IAM::Role<br>AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::ManagedPolicy | IAM entity names allow only alphanumerics and +=,.@-_ | ERROR | none |
+| `pf-iam-name-format` | AWS::IAM::Role<br>AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::ManagedPolicy<br>AWS::IAM::Policy<br>AWS::IAM::RolePolicy<br>AWS::IAM::UserPolicy<br>AWS::IAM::GroupPolicy<br>AWS::IAM::InstanceProfile | IAM entity names allow only alphanumerics and +=,.@-_ | ERROR | none |
 | `pf-iam-oidc-provider-client-id-count` | AWS::IAM::OIDCProvider | An OIDC provider takes at most 100 client ids | ERROR | none |
 | `pf-iam-oidc-provider-url-https` | AWS::IAM::OIDCProvider | An OIDC provider URL starts with https:// | ERROR | none |
 | `pf-iam-path-format` | AWS::IAM::Role<br>AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::InstanceProfile | An IAM path ends with a slash and holds no spaces | ERROR | none |
-| `pf-iam-path-service-role-reserved` | AWS::IAM::Role<br>AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::InstanceProfile<br>AWS::IAM::ManagedPolicy | The /aws-service-role/ path is reserved | ERROR | none |
+| `pf-iam-path-service-role-reserved` | AWS::IAM::Role | The /aws-service-role/ path is reserved | ERROR | none |
 | `pf-iam-permissions-boundary-policy-arn` | AWS::IAM::Role<br>AWS::IAM::User | A permissions boundary is a policy ARN | ERROR | none |
 | `pf-iam-policy-action-format` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy | Actions must carry a service prefix | ERROR | none |
 | `pf-iam-policy-action-required` | AWS::IAM::Role<br>AWS::IAM::Policy<br>AWS::IAM::ManagedPolicy<br>AWS::IAM::User<br>AWS::IAM::Group<br>AWS::IAM::RolePolicy<br>AWS::IAM::UserPolicy<br>AWS::IAM::GroupPolicy | Every statement needs an Action or NotAction | ERROR | retired: engine E3510 covers it from aws-cdk-lib 2.268.0 |
@@ -2803,7 +2810,7 @@
 | `pf-logs-destination-policy-json` | AWS::Logs::Destination | DestinationPolicy must be an IAM policy document | ERROR | none |
 | `pf-logs-emit-system-fields-enum` | AWS::Logs::MetricFilter<br>AWS::Logs::SubscriptionFilter | System fields are @aws.region, @aws.account or @source.log | ERROR | none |
 | `pf-logs-field-index-field-name-length` | AWS::Logs::LogGroup | An indexed field name is at most 100 characters | ERROR | none |
-| `pf-logs-field-index-fields-empty` | AWS::Logs::LogGroup | A field index policy must list at least one field | ERROR | none |
+| `pf-logs-field-index-fields-empty` | AWS::Logs::LogGroup | A field index policy must list at least one field, in Fields or FieldsV2 | ERROR | none |
 | `pf-logs-field-index-fields-max` | AWS::Logs::LogGroup | A field index policy indexes at most 20 fields | ERROR | none |
 | `pf-logs-field-index-standard-class` | AWS::Logs::LogGroup | Field index policies need the Standard log class | ERROR | none |
 | `pf-logs-field-selection-criteria-syntax` | AWS::Logs::MetricFilter | FieldSelectionCriteria must reference an @aws system field | ERROR | none |
@@ -2823,7 +2830,7 @@
 | `pf-logs-query-definition-log-groups-max` | AWS::Logs::QueryDefinition | A saved query names at most 50 log groups | ERROR | none |
 | `pf-logs-resource-policy-json` | AWS::Logs::ResourcePolicy | PolicyDocument must be an IAM policy document | ERROR | none |
 | `pf-logs-subscription-data-format-destination` | AWS::Logs::SubscriptionFilter | FieldSelectionCriteria with @data_format does not go with DestinationArn | ERROR | none |
-| `pf-logs-subscription-destination-vendor` | AWS::Logs::SubscriptionFilter | A subscription destination must be Lambda, Kinesis, Firehose or a Logs destination | ERROR | none |
+| `pf-logs-subscription-destination-vendor` | AWS::Logs::SubscriptionFilter<br>AWS::SQS::Queue | A subscription destination must be Lambda, Kinesis, Firehose or a Logs destination | ERROR | none |
 | `pf-logs-subscription-firehose-role` | AWS::Logs::SubscriptionFilter | A Firehose destination needs RoleArn | ERROR | none |
 | `pf-logs-subscription-kinesis-role` | AWS::Logs::SubscriptionFilter | A Kinesis destination needs RoleArn | ERROR | none |
 | `pf-logs-subscription-lambda-no-role` | AWS::Logs::SubscriptionFilter | A Lambda destination must not carry RoleArn | ERROR | none |
@@ -3630,7 +3637,7 @@
 | `pf-secretsmanager-replica-regions` | AWS::SecretsManager::Secret | ReplicaRegions must name other regions than the one the secret deploys to | ERROR | none |
 | `pf-secretsmanager-resource-policy-document` | AWS::SecretsManager::ResourcePolicy | A secret's resource policy needs Effect, Principal and Resource in every statement, at least one statement, a known Version, and only secretsmanager actions | ERROR | none |
 | `pf-secretsmanager-resource-policy-public-blocked` | AWS::SecretsManager::ResourcePolicy | With BlockPublicPolicy true, a secret's resource policy cannot allow every principal ("*") without a Condition | ERROR | none |
-| `pf-secretsmanager-rotation-lambda` | AWS::SecretsManager::RotationSchedule | A RotationSchedule needs exactly one of RotationLambdaARN (a Lambda ARN in the deploy region) or HostedRotationLambda | ERROR | none |
+| `pf-secretsmanager-rotation-lambda` | AWS::SecretsManager::RotationSchedule<br>AWS::Lambda::Function | A RotationSchedule needs exactly one of RotationLambdaARN (a Lambda ARN in the deploy region) or HostedRotationLambda | ERROR | none |
 | `pf-secretsmanager-rotation-lambda-permission` | AWS::SecretsManager::RotationSchedule<br>AWS::Lambda::Function<br>AWS::Lambda::Permission | A RotationSchedule whose RotationLambdaARN is a function of this template needs a permission that lets secretsmanager.amazonaws.com invoke it | WARN | none |
 | `pf-secretsmanager-rotation-rules` | AWS::SecretsManager::RotationSchedule | RotationRules: AutomaticallyAfterDays (1..1000) or ScheduleExpression, not both; rate() every 4..23 hours or 1..1000 days; cron() with 6 fields, minute 0, year *, one of day-of-month/day-of-week ?, and hours at least 4 apart; Duration Nh in 1..24 that fits the rotation interval and the UTC day | ERROR | none |
 | `pf-secretsmanager-rotation-schedule-unique` | AWS::SecretsManager::RotationSchedule | A secret can have only one RotationSchedule | ERROR | none |
@@ -3755,7 +3762,7 @@
 | `pf-ssm-association-automation-single-target` | AWS::SSM::Association | A rate-controlled Automation association (AutomationTargetParameterName set) takes one target, and that target one tag value or one resource group | ERROR | none |
 | `pf-ssm-association-document` | AWS::SSM::Association | Association document checks: no DocumentVersion on Amazon-owned documents (a new document in this stack only has version 1), the document must be in the deploy region, Session documents cannot be associated, SyncCompliance MANUAL needs an AssociationId parameter, Automation documents with Targets need AutomationTargetParameterName, and Parameters must match the document declaration | ERROR | none |
 | `pf-ssm-association-schedule` | AWS::SSM::Association | Association schedules: rate() of at least 30 minutes with matching singular/plural unit; cron() only in the accepted forms (every 30 minutes, every 1/2/4/8/12 hours, a time every day or on one weekday, nth or last weekday of the month); at() only with ApplyOnlyAtCronInterval; ApplyOnlyAtCronInterval not with rate(); ScheduleOffset only with ApplyOnlyAtCronInterval and a #n/L weekday cron | ERROR | none |
-| `pf-ssm-association-targets` | AWS::SSM::Association | An association needs InstanceId or Targets; target keys are InstanceIds, aws:NoOpAutomationTag, resource-groups:Name, tag-key or tag:<key>, with non-empty values and well-formed instance ids | ERROR | none |
+| `pf-ssm-association-targets` | AWS::SSM::Association<br>AWS::SSM::Document | An association with a document that runs on nodes needs InstanceId or Targets, and AutomationTargetParameterName needs Targets; target keys are InstanceIds, ParameterValues, aws:NoOpAutomationTag, resource-groups:Name, tag-key or tag:<key>, with non-empty values and well-formed instance ids | ERROR | none |
 | `pf-ssm-dhmc-self-managed-role-required` | AWS::SSM::DefaultHostManagementConfiguration | A SELF_MANAGED default host management configuration needs CustomerManagedRoleArn | ERROR | none |
 | `pf-ssm-dhmc-service-managed-no-role` | AWS::SSM::DefaultHostManagementConfiguration | A SERVICE_MANAGED default host management configuration takes no CustomerManagedRoleArn | ERROR | none |
 | `pf-ssm-document-content` | AWS::SSM::Document | Document Content must be JSON for DocumentFormat JSON, have mainSteps (2.x/0.3) or runtimeConfig (1.2), name every step uniquely with a known plugin/action, declare typed parameters that every {{ ref }} resolves to, and keep Automation step links (nextStep, onFailure, isEnd, outputs) consistent | ERROR | none |
