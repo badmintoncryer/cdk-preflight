@@ -294,7 +294,7 @@
 | `pf-appsync-ns-auth-mode-in-api-providers` | AWS::AppSync::ChannelNamespace | A namespace may only use auth modes its API configures | ERROR | none |
 | `pf-appsync-ns-code-handlers-s3-exclusive` | AWS::AppSync::ChannelNamespace | CodeHandlers and CodeS3Location are exclusive | ERROR | none |
 | `pf-appsync-ns-handler-code-requires-code-handlers` | AWS::AppSync::ChannelNamespace | A CODE handler needs handler code | ERROR | none |
-| `pf-appsync-ns-handler-lambda-requires-config` | AWS::AppSync::ChannelNamespace | A DIRECT handler needs LambdaConfig | ERROR | none |
+| `pf-appsync-ns-handler-lambda-requires-config` | AWS::AppSync::ChannelNamespace | A DIRECT handler needs a Lambda data source | ERROR | none |
 | `pf-appsync-ns-integration-data-source-exists` | AWS::AppSync::ChannelNamespace | A handler integration names a data source on the same API | ERROR | none |
 | `pf-appsync-res-caching-ttl-range` | AWS::AppSync::Resolver | CachingConfig.Ttl is between 1 and 3600 seconds | ERROR | none |
 | `pf-appsync-res-code-and-mapping-template-exclusive` | AWS::AppSync::Resolver | Code and mapping templates are exclusive | ERROR | none |
@@ -458,7 +458,7 @@
 | `pf-asg-sched-recurrence-five-fields-no-cron-wrapper` | AWS::AutoScaling::ScheduledAction | Recurrence is a bare five-field cron string | ERROR | none |
 | `pf-asg-sched-recurrence-rejects-question-mark` | AWS::AutoScaling::ScheduledAction | Recurrence takes no ? wildcard | ERROR | none |
 | `pf-asg-sched-requires-a-capacity-field` | AWS::AutoScaling::ScheduledAction | A scheduled action sets at least one capacity field | ERROR | none |
-| `pf-asg-sched-starttime-not-past` | AWS::AutoScaling::ScheduledAction | A scheduled action StartTime is not a date already gone by | ERROR | none |
+| `pf-asg-sched-starttime-not-past` | AWS::AutoScaling::ScheduledAction | A scheduled action StartTime is not a date already gone by | WARN | none |
 | `pf-asg-sched-starttime-unique-per-group` | AWS::AutoScaling::ScheduledAction | Two scheduled actions on one group need different start times | ERROR | none |
 | `pf-asg-sched-timezone-iana-only` | AWS::AutoScaling::ScheduledAction | TimeZone is a canonical IANA zone name | ERROR | none |
 | `pf-asg-simple-forbids-other-policy-props` | AWS::AutoScaling::ScalingPolicy | A SimpleScaling policy carries no step or target-tracking settings | ERROR | none |
@@ -580,7 +580,7 @@
 | `pf-batch-ce-ordered-strategy-instance-bundles` | AWS::Batch::ComputeEnvironment | The ordered allocation strategies reject instance type bundles | ERROR | none |
 | `pf-batch-ce-security-groups-required` | AWS::Batch::ComputeEnvironment | Compute resources require SecurityGroupIds unless a launch template supplies them | ERROR | none |
 | `pf-batch-ce-spot-fleet-role` | AWS::Batch::ComputeEnvironment | SPOT compute resources on the BEST_FIT strategy require SpotIamFleetRole | ERROR | none |
-| `pf-batch-ce-state-enabled` | AWS::Batch::ComputeEnvironment | A compute environment must be created in the ENABLED state | ERROR | none |
+| `pf-batch-ce-state-enabled` | AWS::Batch::ComputeEnvironment | A compute environment must be created in the ENABLED state | WARN | none |
 | `pf-batch-ce-subnets-required` | AWS::Batch::ComputeEnvironment | Managed compute resources require at least one subnet | ERROR | none |
 | `pf-batch-ce-unmanaged-service-linked-role` | AWS::Batch::ComputeEnvironment | The Batch service-linked role cannot serve an UNMANAGED compute environment | ERROR | none |
 | `pf-batch-ce-unmanaged-service-role` | AWS::Batch::ComputeEnvironment | An UNMANAGED compute environment must name a ServiceRole | ERROR | none |
@@ -2536,7 +2536,7 @@
 | `pf-iot-certificate-mode-combo` | AWS::IoT::Certificate | A certificate must use one of the three accepted property combinations | ERROR | none |
 | `pf-iot-certificateprovider-lambda-region` | AWS::IoT::CertificateProvider | A certificate provider's Lambda must live in the provider's region | ERROR | none |
 | `pf-iot-certificateprovider-name-charset` | AWS::IoT::CertificateProvider | CertificateProviderName accepts only [A-Za-z0-9_=,@-] | ERROR | none |
-| `pf-iot-command-namespace-combo` | AWS::IoT::Command | An AWS-IoT command needs a Payload and refuses MandatoryParameters | ERROR | none |
+| `pf-iot-command-namespace-combo` | AWS::IoT::Command | An AWS-IoT command has a Payload, or a PayloadTemplate with MandatoryParameters | ERROR | none |
 | `pf-iot-command-role-namespace` | AWS::IoT::Command | A command in the AWS-IoT namespace has no RoleArn | ERROR | none |
 | `pf-iot-domainconfiguration-auth-combo` | AWS::IoT::DomainConfiguration | AuthenticationType needs ApplicationProtocol, and CUSTOM_AUTH needs an AuthorizerConfig | ERROR | none |
 | `pf-iot-domainconfiguration-name-charset` | AWS::IoT::DomainConfiguration | DomainConfigurationName accepts only [A-Za-z0-9_.-] | ERROR | cfn-schema |
@@ -3520,7 +3520,7 @@
 | `pf-s3-bucket-name-ip-address` | AWS::S3::Bucket | A bucket name must not look like an IP address | ERROR | none |
 | `pf-s3-bucket-name-reserved-prefix` | AWS::S3::Bucket | A bucket name must not start with a reserved prefix | ERROR | none |
 | `pf-s3-bucket-name-reserved-suffix` | AWS::S3::Bucket | A bucket name must not end with a reserved suffix | ERROR | none |
-| `pf-s3-bucket-namespace-account-regional-name` | AWS::S3::Bucket | An account-regional bucket takes a BucketNamePrefix, not a BucketName | ERROR | none |
+| `pf-s3-bucket-namespace-account-regional-name` | AWS::S3::Bucket | The BucketName of an account-regional bucket ends in the account, the Region and -an | ERROR | none |
 | `pf-s3-bucket-policy-action-resource` | AWS::S3::BucketPolicy | Object-level actions need an object-level Resource | ERROR | none |
 | `pf-s3-bucket-policy-principal` | AWS::S3::BucketPolicy | Bucket policy statements need a Principal | ERROR | none |
 | `pf-s3-bucket-policy-version` | AWS::S3::BucketPolicy | A policy document Version must be a known IAM policy language version | ERROR | none |
