@@ -53,7 +53,14 @@ class Evaluator {
   private readonly conditionCache = new Map<string, Maybe<boolean>>();
   private readonly inProgress = new Set<string>();
 
-  constructor(private readonly template: any, private readonly pseudo: PseudoValues) {}
+  constructor(
+    private readonly template: any,
+    private readonly pseudo: PseudoValues,
+    /** Truth values given to the comparisons nothing decides (key: atomKey). */
+    private readonly atoms: ReadonlyMap<string, boolean> = new Map(),
+    /** Collects the comparisons that stayed undecided. */
+    private readonly undecided?: Set<string>,
+  ) {}
 
   /** The value of a condition by name, or UNKNOWN. */
   public condition(name: string): Maybe<boolean> {
@@ -69,6 +76,16 @@ class Evaluator {
   }
 
   private bool(expr: any): Maybe<boolean> {
+    const v = this.decide(expr);
+    // Fn::And / Or / Not and Condition are built from smaller parts: only the parts are free.
+    if (v !== UNKNOWN || (expr && typeof expr === 'object' && ['Condition', 'Fn::Not', 'Fn::And', 'Fn::Or'].includes(Object.keys(expr)[0]))) return v;
+    const key = JSON.stringify(expr);
+    if (this.atoms.has(key)) return this.atoms.get(key)!;
+    this.undecided?.add(key);
+    return UNKNOWN;
+  }
+
+  private decide(expr: any): Maybe<boolean> {
     if (typeof expr === 'boolean') return expr;
     if (typeof expr === 'string') {
       if (expr === 'true') return true;
@@ -230,7 +247,9 @@ const NO_VALUE = Symbol('no-value');
  *     `DependsOn` entries that point at a removed resource;
  *   - an `Fn::If` whose condition is proven is replaced by the branch that is taken, and a
  *     `{"Ref": "AWS::NoValue"}`, taken or written bare, removes the property (or list element) altogether;
- *   - a parameter of an SSM type loses its `Default` (the parameter name, not its value).
+ *   - a parameter of an SSM type loses its `Default` (the parameter name, not its value), and one
+ *     without a default loses its `AllowedValues` (the engine reads the first of them as the value);
+ *   - what a nested stack or a custom resource returns becomes an import, a value nobody can read yet.
  *
  * The engine walks both branches of an `Fn::If` (a value in the branch that is never taken still
  * fires a rule), and it hands every resource to the rules whatever its `Condition` says (#408). A
@@ -244,6 +263,20 @@ export function specializeTemplate(template: unknown, pseudo: PseudoValues = {})
   if (!t || typeof t !== 'object' || !t.Resources || typeof t.Resources !== 'object') return undefined;
   const ev = new Evaluator(t, pseudo);
   let changed = false;
+  // The engine knows aws, aws-cn and aws-us-gov only and resolves AWS::Partition to "aws" everywhere
+  // else, so `arn:${AWS::Partition}:...` would read as a commercial ARN in the other partitions.
+  const other = pseudo.region && /^(eusc|us-iso[a-z]?|eu-isoe)-/.test(pseudo.region) ? partitionOf(pseudo.region) : undefined;
+  const pseudoText: Record<string, string> = other ? { 'AWS::Partition': other.partition, 'AWS::URLSuffix': other.urlSuffix } : {};
+  const fill = (s: string) => Object.entries(pseudoText).reduce((acc, [k, v]) => acc.split(`\${${k}}`).join(v), s);
+  const typeOf = (id: unknown) => (typeof id === 'string' ? String(t.Resources[id]?.Type ?? '') : '');
+  const isCustom = (type: string) => type === 'AWS::CloudFormation::CustomResource' || type.startsWith('Custom::');
+  const unknownReturn = (node: any): string | undefined => {
+    if (isCustom(typeOf(node.Ref))) return node.Ref;
+    const g = node['Fn::GetAtt'];
+    const [id, attr] = Array.isArray(g) ? [g[0], g.slice(1).join('.')] : typeof g === 'string' ? [g.split('.')[0], g.split('.').slice(1).join('.')] : [];
+    const type = typeOf(id);
+    return attr && (isCustom(type) || type === 'AWS::CloudFormation::Stack') ? `${id}.${attr}` : undefined;
+  };
   const walk = (node: any): any => {
     if (Array.isArray(node)) {
       const out: any[] = [];
@@ -259,6 +292,24 @@ export function specializeTemplate(template: unknown, pseudo: PseudoValues = {})
     if (keys.length === 1 && node.Ref === 'AWS::NoValue') {
       changed = true;
       return NO_VALUE;
+    }
+    // What a nested stack or a custom resource returns is unknown until it has run. The engine reads
+    // a reference to one as its logical ID, so two outputs of one stack look equal, and a password
+    // from a custom resource called "Pw" looks two characters long. An import is what the engine
+    // already treats as "a value from elsewhere", one per name.
+    const from = keys.length === 1 ? unknownReturn(node) : undefined;
+    if (from !== undefined) {
+      changed = true;
+      return { 'Fn::ImportValue': from };
+    }
+    if (keys.length === 1 && typeof node.Ref === 'string' && pseudoText[node.Ref] !== undefined) {
+      changed = true;
+      return pseudoText[node.Ref];
+    }
+    if (other && keys.length === 1 && 'Fn::Sub' in node) {
+      changed = true;
+      const f = node['Fn::Sub'];
+      return { 'Fn::Sub': typeof f === 'string' ? fill(f) : Array.isArray(f) && typeof f[0] === 'string' ? [fill(f[0]), walk(f[1])] : f };
     }
     if (keys.length === 1 && keys[0] === 'Fn::If' && Array.isArray(node['Fn::If']) && node['Fn::If'].length === 3
       && typeof node['Fn::If'][0] === 'string') {
@@ -320,6 +371,11 @@ export function specializeTemplate(template: unknown, pseudo: PseudoValues = {})
         const { Default: _drop, ...rest } = p;
         params[id] = rest;
         changed = true;
+      } else if (p && typeof p === 'object' && 'AllowedValues' in p && !('Default' in p)) {
+        // The engine takes the first allowed value for the parameter's value. Nobody has chosen one yet.
+        const { AllowedValues: _drop, ...rest } = p;
+        params[id] = rest;
+        changed = true;
       } else {
         params[id] = p;
       }
@@ -359,6 +415,48 @@ export function specializeTemplateFile(templatePath: string, pseudo: PseudoValue
   } catch {
     return undefined;
   }
+}
+
+/**
+ * The comparisons that decide the conditions the defaults leave open: every `Fn::If` still in the
+ * template and every resource `Condition`. Conditions are derived from these, so an assignment of
+ * them never makes `IsProd` and `Not(IsProd)` true together.
+ */
+export function undecidedComparisons(template: unknown, pseudo: PseudoValues = {}): string[] {
+  const t = template as any;
+  const undecided = new Set<string>();
+  const ev = new Evaluator(t, pseudo, new Map(), undecided);
+  const names = new Set(undecidedConditions(t));
+  for (const r of Object.values<any>(t?.Resources ?? {})) if (typeof r?.Condition === 'string') names.add(r.Condition);
+  for (const n of names) ev.condition(n);
+  return [...undecided];
+}
+
+/**
+ * The template under one assignment of `undecidedComparisons`: resources whose condition is then
+ * false are gone, and every `Fn::If` is its taken branch. Conditions the assignment does not
+ * decide (not defined in the template) count as true.
+ */
+export function templateUnder(template: unknown, pseudo: PseudoValues, atoms: ReadonlyMap<string, boolean>): any | undefined {
+  const t = template as any;
+  const ev = new Evaluator(t, pseudo, atoms);
+  const holds = (name: string) => ev.condition(name) !== false;
+  const out = (forceConditionalBranches(t, holds) ?? { ...t }) as any;
+  if (!out.Resources) return undefined;
+  out.Resources = Object.fromEntries(Object.entries<any>(out.Resources)
+    .filter(([, r]) => typeof r?.Condition !== 'string' || holds(r.Condition)));
+  return out;
+}
+
+/**
+ * Logical IDs of the resources whose properties `Fn::Transform` (`AWS::Include`, a macro) fills in
+ * when the stack deploys. What ends up in them is not in the template, so neither "X is missing"
+ * nor "X does not match Y" can be claimed about them.
+ */
+export function transformedResources(template: unknown): Set<string> {
+  const has = (node: any): boolean => !!node && typeof node === 'object'
+    && ((!Array.isArray(node) && 'Fn::Transform' in node) || Object.values(node).some(has));
+  return new Set(Object.entries<any>((template as any)?.Resources ?? {}).filter(([, r]) => has(r)).map(([id]) => id));
 }
 
 /**
