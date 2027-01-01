@@ -150,17 +150,23 @@ describe('Preflight.apply', () => {
 
   // bench 2026-12-29 us-east-1: "One or more parameter values were invalid: Missing the key sk in the item"
   test('a rule about a type that CloudFormation does not have reads the call, together with the rest of the stack', () => {
-    const item = (Item: object, options?: PreflightOptions) => report((a) => {
+    const item = (Item: object, options?: PreflightOptions, open = false) => report((a) => {
       const s = new Stack(a, 'S');
       const table = new ddb.Table(s, 'T', {
         partitionKey: { name: 'pk', type: ddb.AttributeType.STRING }, sortKey: { name: 'sk', type: ddb.AttributeType.STRING },
       });
-      custom(s, call('DynamoDB', 'putItem', { TableName: table.tableName, Item }));
+      const c = custom(s, call('DynamoDB', 'putItem', { TableName: table.tableName, Item }));
+      if (open) {
+        const on = new CfnCondition(s, 'On', { expression: Fn.conditionEquals(new CfnParameter(s, 'P').valueAsString, 'x') });
+        (c.node.findChild('Resource').node.defaultChild as any).cfnOptions.condition = on;
+      }
     }, options);
     const { threw, found } = item({ pk: { S: 'x' } });
     expect(threw).toBe(true);
     expect(found).toEqual([['cdk-preflight', 'pf-dynamodb-item-key-schema', 'error', 'S/Call/Resource/Default', 'Properties.Create']]);
     expect(item({ pk: { S: 'x' }, sk: { S: 'y' } })).toEqual({ threw: false, found: [] });
     expect(item({ pk: { S: 'x' } }, { exclude: ['pf-dynamodb-item-key-schema'] }).threw).toBe(false);
+    // 既定値では決まらない Condition が付いていても、作られるときは必ず落ちる
+    expect(item({ pk: { S: 'x' } }, {}, true)).toEqual({ threw, found });
   });
 });

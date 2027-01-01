@@ -11,7 +11,7 @@ import {
 } from 'aws-cdk-lib';
 import type { IConstruct } from 'constructs';
 import { callResources, checkApiCalls } from './api-calls';
-import { forceConditionalBranches, specializeTemplateFile, undecidedConditions } from './conditions';
+import { specializeTemplateFile, templateUnder, transformedResources, undecidedComparisons, undecidedConditions, type PseudoValues } from './conditions';
 import { checkIntegrations } from './integrations';
 import { checkQuotas, nestedTemplateFile, type QuotaCheckOptions } from './quota';
 import { BUNDLED_LIBS, type BundledRuleData } from '../rules.generated';
@@ -190,9 +190,10 @@ export class PreflightEnforcePlugin implements IPolicyValidationPlugin {
       disableBuiltinRules: !this.strict,
     });
     const run = (e: any) => runOn(e, checked);
-    const settle = (e: any) => settledFindings(e, runOn, checked, tmp);
+    const settle = (e: any) => settledFindings(e, runOn, checked, tmp, { region: st.region, accountId: st.accountId });
     let report: any;
-    let settled: Set<string> | undefined;
+    let settled: Settled | undefined;
+    const filledIn = transformsIn(checked);
     try {
       report = run(eng);
       settled = settle(eng);
@@ -215,7 +216,9 @@ export class PreflightEnforcePlugin implements IPolicyValidationPlugin {
       violations.push(skippedServicesViolation(st, retried.skipped, e));
     }
     const diagnostics = (report.diagnostics ?? []) as EngineDiagnostic[];
-    for (const d of [...diagnostics, ...callDiagnostics(runOn, eng, checked, tmp, loaded.rules)]) {
+    // 条件の割り当てごとの評価には、API の呼び出しから作ったリソースが入っていない。そちらの指摘は割り当てで落とさない。
+    const called = new Set(callDiagnostics(runOn, eng, checked, tmp, loaded.rules));
+    for (const d of [...diagnostics, ...called]) {
       const isOurs = d.source === 'CUSTOM' && ours.has(d.ruleId);
       const isStrictHit = this.strict
         && d.source !== 'CUSTOM'
@@ -223,11 +226,16 @@ export class PreflightEnforcePlugin implements IPolicyValidationPlugin {
       if (!isOurs && !isStrictHit) continue;
       // 既定値で決まらない Fn::If の片方の枝でしか成り立たない指摘は、デプロイで落ちるとは
       // 言い切れないので synth を止めない（issue #276）。消さずに warning として残す。
-      const unsettled = isOurs && settled !== undefined && !settled.has(findingKey(d));
+      // どの枝でも成り立たない指摘は、決まらない Fn::If のマーカーそのものを値と読んだもの。出さない。
+      const branches = isOurs && !called.has(d) ? settled : undefined;
+      if (branches?.exhaustive && !branches.ever.has(findingKey(d))) continue;
+      const unsettled = branches !== undefined && !branches.always(d);
+      // Fn::Transform の中身はデプロイ時に入る。「ここに X が無い」とは言い切れない。
+      const unseen = isOurs && filledIn.has(d.entity?.logicalId ?? '');
       violations.push({
         ruleName: d.ruleId,
-        description: unsettled ? `${d.message}${UNSETTLED_NOTE}` : d.message,
-        severity: unsettled && BLOCKS_SYNTH.has(mapSeverity(d.severity)) ? 'warning' : mapSeverity(d.severity),
+        description: d.message + (unsettled ? UNSETTLED_NOTE : '') + (unseen ? UNSEEN_NOTE : ''),
+        severity: (unsettled || unseen) && BLOCKS_SYNTH.has(mapSeverity(d.severity)) ? 'warning' : mapSeverity(d.severity),
         // 全ルールが修正文を書いている。CDK 組み込みのプラグイン（観測モード）と同じく fix に載せる。
         ...(d.suggestedFix ? { fix: d.suggestedFix } : {}),
         violatingResources: [{
@@ -385,12 +393,22 @@ const UNSETTLED_NOTE = ' (reported as a warning: it holds on only one branch of 
 
 /**
  * 指摘の同一性。同じルールでも別のプロパティの指摘は別物として数える（#434）。リストの添字は
- * 枝を倒すと `AWS::NoValue` の要素が抜けてずれるので、数字の段は伏せる。
+ * 枝を倒すと `AWS::NoValue` の要素が抜けてずれるので、数字の段は伏せる（`Xs.2.Y` も `Xs[2].Y` も）。
  */
 function findingKey(d: EngineDiagnostic): string {
-  const where = (d.propertyPath ?? '').split('.').map((seg) => (/^\d+$/.test(seg) ? '*' : seg)).join('.');
+  const where = (d.propertyPath ?? '').replace(/\[\d+\]/g, '[*]').split('.').map((seg) => (/^\d+$/.test(seg) ? '*' : seg)).join('.');
   return `${d.ruleId}|${d.entity?.logicalId ?? ''}|${where}`;
 }
+
+function transformsIn(file: string): Set<string> {
+  try {
+    return transformedResources(JSON.parse(fs.readFileSync(file, 'utf8')));
+  } catch {
+    return new Set();
+  }
+}
+
+const UNSEEN_NOTE = ' (reported as a warning: Fn::Transform fills in part of this resource at deploy time)';
 
 /** 決まらない条件がこれ以下なら真偽の全組み合わせ（2^n 通り）を評価する。 */
 const EXHAUSTIVE_CONDITIONS = 3;
@@ -413,37 +431,56 @@ export function conditionAssignments(names: string[]): Map<string, boolean>[] {
   return out;
 }
 
+/** 決まらない条件の割り当てごとの評価をまとめたもの。 */
+interface Settled {
+  /** そのリソースが作られるすべての割り当てで出た指摘か。 */
+  readonly always: (d: EngineDiagnostic) => boolean;
+  /** どれか 1 つの割り当てで出た指摘のキー。 */
+  readonly ever: ReadonlySet<string>;
+  /** 割り当てを全部試したか（条件が多いときは一部だけ）。 */
+  readonly exhaustive: boolean;
+}
+
 /**
- * テンプレートに既定値で決まらない Fn::If が残っているとき、条件名ごとに真偽を割り当てた版を
- * 評価し、どの版でも出た自前ルールの指摘のキーを返す（issue #276、#434）。
+ * テンプレートに既定値で決まらない条件（Fn::If とリソースの Condition）が残っているとき、条件の
+ * もとになる比較ごとに真偽を割り当てた版を評価する（issue #276、#434）。条件名ではなく比較に
+ * 割り当てるので、IsProd と Not(IsProd) が両方真になる版は作らない。
  * 全部を真に倒した版と偽に倒した版の 2 つだけでは、独立した条件が 2 つ以上あるとき、どちらでも
  * 鳴るのにデプロイできる組み合わせ（A 偽 × B 真）を見落として synth を止めていた。
- * Fn::If が残っていない・読めない・評価が失敗したときは undefined で、呼び出し側は何も変えない。
- * ponytail: 条件どうしの関係（Off = Not(On) など）は見ないので、ありえない組み合わせも評価する。
- * そこで鳴らない指摘は warning に落ちる（synth を止めない側に倒れる）。
+ * リソースの Condition も倒すのは、排他の条件で片方しか作られない 2 つのリソースを
+ * 「重複」と読むルールがあるから。作られない版では、そのリソースの指摘は数えない。
+ * 決まらない条件が無い・読めない・評価が失敗したときは undefined で、呼び出し側は何も変えない。
+ * ponytail: Equals(P, a) と Equals(P, b) が両立しないことは見ない（警告に落ちる側に倒れる）。
  */
 function settledFindings(
   eng: any,
   runOn: (e: any, file: string) => any,
   checked: string,
   tmp: string,
-): Set<string> | undefined {
+  pseudo: PseudoValues,
+): Settled | undefined {
   try {
     const tpl = JSON.parse(fs.readFileSync(checked, 'utf8'));
-    const names = undecidedConditions(tpl);
-    if (names.length === 0) return undefined;
-    let settled: Set<string> | undefined;
-    for (const assignment of conditionAssignments(names)) {
-      const forced = forceConditionalBranches(tpl, (name) => assignment.get(name) ?? true);
+    const atoms = undecidedComparisons(tpl, pseudo);
+    if (atoms.length === 0) return undefined;
+    const runs: { keys: Set<string>; ids: Set<string> }[] = [];
+    for (const assignment of conditionAssignments(atoms)) {
+      const forced = templateUnder(tpl, pseudo, assignment);
       if (forced === undefined) return undefined;
+      if (Object.keys(forced.Resources).length === 0) continue;
       const file = path.join(tmp, `${fs.readdirSync(tmp).length}-forced.template.json`);
       fs.writeFileSync(file, JSON.stringify(forced));
       const r = runOn(eng, file);
-      const keys = new Set(((r.diagnostics ?? []) as EngineDiagnostic[]).filter((d) => d.source === 'CUSTOM').map(findingKey));
-      settled = settled === undefined ? keys : new Set([...settled].filter((k) => keys.has(k)));
-      if (settled.size === 0) break;
+      runs.push({
+        keys: new Set(((r.diagnostics ?? []) as EngineDiagnostic[]).filter((d) => d.source === 'CUSTOM').map(findingKey)),
+        ids: new Set(Object.keys(forced.Resources)),
+      });
     }
-    return settled;
+    return {
+      always: (d) => runs.every((r) => !r.ids.has(d.entity?.logicalId ?? '') || r.keys.has(findingKey(d))),
+      ever: new Set(runs.flatMap((r) => [...r.keys])),
+      exhaustive: atoms.length <= EXHAUSTIVE_CONDITIONS,
+    };
   } catch {
     return undefined;
   }
@@ -508,8 +545,8 @@ function retryWithoutFailingServices(
   run: (eng: any) => any,
   firstError: unknown,
   loaded: LoadedRules,
-  settle: (eng: any) => Set<string> | undefined,
-): { report: any; skipped: string[]; settled?: Set<string> } | undefined {
+  settle: (eng: any) => Settled | undefined,
+): { report: any; skipped: string[]; settled?: Settled } | undefined {
   const skipped: string[] = [];
   let err = firstError;
   for (let attempt = 0; attempt < 5; attempt++) {
